@@ -237,6 +237,10 @@ extern "C" {
     .end = (uint32_t) bsp_section_rtemsstack_end, \
     .attributes = AARCH32_PMSA_DATA_READ_WRITE_DEFAULT \
   }, { \
+    .begin = (uint32_t) bsp_section_noinit_begin, \
+    .end = (uint32_t) bsp_section_noinit_end, \
+    .attributes = AARCH32_PMSA_DATA_READ_WRITE_DEFAULT \
+  }, { \
     .begin = (uint32_t) bsp_section_work_begin, \
     .end = (uint32_t) bsp_section_work_end, \
     .attributes = AARCH32_PMSA_DATA_READ_WRITE_DEFAULT \
