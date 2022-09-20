@@ -243,11 +243,11 @@ _start:
 	/* Calculate interrupt stack area end for current processor */
 	ldr	r1, =_ISR_Stack_size
 #ifdef RTEMS_SMP
-	add	r3, r7, #1
-	mul	r1, r1, r3
+	add	r5, r7, #1
+	mul	r1, r1, r5
 #endif
 	ldr	r0, =_ISR_Stack_area_begin
-	add	r3, r1, r0
+	add	r5, r1, r0
 
 	/* Save original CPSR value */
 	mrs	r4, cpsr
@@ -263,8 +263,8 @@ _start:
 	/* Boot loader starts kernel in HYP mode, switch to SVC necessary */
 
 	ldr	r1, =bsp_stack_hyp_size
-	mov	sp, r3
-	sub	r3, r3, r1
+	mov	sp, r5
+	sub	r5, r5, r1
 
 	ldr	r0, =bsp_start_hyp_vector_table_begin
 	mcr	p15, 4, r0, c12, c0, 0
@@ -282,6 +282,14 @@ _start:
 	mrc	p15, 4, r0, c1, c1, 1	/* HDCR */
 	and	r0, #0x1f		/* Preserve HPMN */
 	mcr	p15, 4, r0, c1, c1, 1	/* HDCR */
+
+	/*
+	 * Call bsp_start_hook_hyp_mode().  Keep the device tree pointer of
+	 * the boot loader in r6, since the hook may clobber r2.
+	 */
+	mov	r6, r2
+	bl	bsp_start_hook_hyp_mode
+	mov	r2, r6
 
 	/* Prepare SVC mode for eret */
 	mrs	r0, cpsr
@@ -305,8 +313,8 @@ _start:
 	mov	r0, #(ARM_PSR_M_FIQ | ARM_PSR_I | ARM_PSR_F)
 	msr	cpsr, r0
 	ldr	r1, =bsp_stack_fiq_size
-	mov	sp, r3
-	sub	r3, r3, r1
+	mov	sp, r5
+	sub	r5, r5, r1
 
 #ifdef BSP_START_NEEDS_REGISTER_INITIALIZATION
 	/* These are banked FIQ mode registers */
@@ -321,20 +329,20 @@ _start:
 	mov	r0, #(ARM_PSR_M_ABT | ARM_PSR_I | ARM_PSR_F)
 	msr	cpsr, r0
 	ldr	r1, =bsp_stack_abt_size
-	mov	sp, r3
-	sub	r3, r3, r1
+	mov	sp, r5
+	sub	r5, r5, r1
 
 	/* Enter UND mode and set up the UND stack pointer */
 	mov	r0, #(ARM_PSR_M_UND | ARM_PSR_I | ARM_PSR_F)
 	msr	cpsr, r0
 	ldr	r1, =bsp_stack_und_size
-	mov	sp, r3
-	sub	r3, r3, r1
+	mov	sp, r5
+	sub	r5, r5, r1
 
 	/* Enter IRQ mode and set up the IRQ stack pointer */
 	mov	r0, #(ARM_PSR_M_IRQ | ARM_PSR_I | ARM_PSR_F)
 	msr	cpsr, r0
-	mov	sp, r3
+	mov	sp, r5
 
 	/*
 	 * Enter SVC mode and set up the SVC stack pointer, reuse IRQ stack
@@ -342,7 +350,7 @@ _start:
 	 */
 	mov	r0, #(ARM_PSR_M_SVC | ARM_PSR_I | ARM_PSR_F)
 	msr	cpsr, r0
-	mov	sp, r3
+	mov	sp, r5
 
 	/* Stay in SVC mode */
 

@@ -38,6 +38,7 @@
 
 #include <string.h>
 
+#include <bspopts.h>
 #include <bsp/linker-symbols.h>
 
 #ifdef __cplusplus
@@ -62,6 +63,18 @@ extern "C" {
 * @brief System start entry.
 */
 void _start(void);
+
+#ifdef BSP_START_IN_HYP_SUPPORT
+/**
+ * @brief Start entry hook in hypervisor mode.
+ *
+ * The start code calls this hook on each processor which starts in hypervisor
+ * mode, right before the switch to SVC mode.  A processor which starts in
+ * another mode does not call the hook.  This hook is only used if
+ * BSP_START_IN_HYP_SUPPORT is enabled.
+ */
+void bsp_start_hook_hyp_mode(void);
+#endif
 
 /**
 * @brief Start entry hook 0.
