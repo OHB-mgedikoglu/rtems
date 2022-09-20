@@ -266,22 +266,33 @@ _start:
 	mov	sp, r5
 	sub	r5, r5, r1
 
+	/* Set HVBAR */
 	ldr	r0, =bsp_start_hyp_vector_table_begin
 	mcr	p15, 4, r0, c12, c0, 0
 
+	/* Set HCR and HSTR to zero */
 	mov	r0, #0
 	mcr	p15, 4, r0, c1, c1, 0
-	mcr	p15, 4, r0, c1, c1, 2
 	mcr	p15, 4, r0, c1, c1, 3
-/*
- * HSCTLR.TE
- * optional start of hypervisor handlers in Thumb mode
- *	orr	r0, #(1 << 30)
- */
-	mcr	p15, 4, r0, c1, c0, 0	/* HSCTLR */
-	mrc	p15, 4, r0, c1, c1, 1	/* HDCR */
-	and	r0, #0x1f		/* Preserve HPMN */
-	mcr	p15, 4, r0, c1, c1, 1	/* HDCR */
+
+	/*
+	 * Clear HCPTR[TCPAC], HCPTR[TTA], HCPTR[TASE], HCPTR[TCP11], and
+	 * HCPTR[TCP10].  Keep the RES1 bits.
+	 */
+	mrc	p15, 4, r0, c1, c1, 2
+	ldr	r1, =0x80108c00
+	bic	r0, r0, r1
+	mcr	p15, 4, r0, c1, c1, 2
+
+	/* Clear HSCTLR[TE] to take exceptions in A32 state */
+	mrc	p15, 4, r0, c1, c0, 0
+	bic	r0, #(1 << 30)
+	mcr	p15, 4, r0, c1, c0, 0
+
+	/* Set HDCR to zero except HDCR[HPMN] */
+	mrc	p15, 4, r0, c1, c1, 1
+	and	r0, #0x1f
+	mcr	p15, 4, r0, c1, c1, 1
 
 	/*
 	 * Call bsp_start_hook_hyp_mode().  Keep the device tree pointer of
