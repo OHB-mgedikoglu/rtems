@@ -194,7 +194,7 @@ const console_fns ns16550_fns_polled = {
   false                                /* deviceOutputUsesInterrupts */
 };
 
-static uint32_t NS16550_GetBaudDivisor(const console_tbl *c, uint32_t baud)
+static uint32_t ns16550_get_baud_divisor(const console_tbl *c, uint32_t baud)
 {
   uint32_t clock = c->ulClock;
   uint32_t baudDivisor = (clock != 0 ? clock : 115200) / (baud * 16);
@@ -266,7 +266,7 @@ void ns16550_init(int minor)
 
   /* Set the divisor latch and set the baud rate. */
 
-  ulBaudDivisor = NS16550_GetBaudDivisor(c, (uintptr_t) c->pDeviceParams);
+  ulBaudDivisor = ns16550_get_baud_divisor(c, (uintptr_t) c->pDeviceParams);
   ucDataByte = SP_LINE_DLAB;
   (*setReg)(pNS16550, NS16550_LINE_CONTROL, ucDataByte);
 
@@ -561,7 +561,7 @@ int ns16550_set_attributes(
 
   baud_requested = rtems_termios_baud_to_number(t->c_ospeed);
   _Assert( baud_requested != 0 );
-  ulBaudDivisor = NS16550_GetBaudDivisor(c, baud_requested);
+  ulBaudDivisor = ns16550_get_baud_divisor(c, baud_requested);
 
   ucLineControl = 0;
 

@@ -131,6 +131,7 @@ source:
 - bsps/shared/dev/rtc/mcp7940m.c
 - bsps/shared/dev/rtc/rtcprobe.c
 - bsps/shared/dev/serial/ns16550-context.c
+- bsps/shared/dev/serial/ns16550-polled.c
 - bsps/shared/dev/serial/ns16550.c
 - bsps/shared/dev/serial/serprobe.c
 - bsps/shared/freebsd/sys/arm/ti/am335x/am335x_scm_padconf.c
