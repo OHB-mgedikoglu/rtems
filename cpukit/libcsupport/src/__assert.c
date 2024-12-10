@@ -39,7 +39,6 @@
 #include "config.h"
 #endif
 
-#include <rtems/bspIo.h>
 #include <rtems.h>
 
 #if defined( RTEMS_NEWLIB ) && !defined( HAVE___ASSERT_FUNC )
@@ -63,14 +62,6 @@ void __assert_func(
     .failed_expression = failedexpr
   };
 
-  printk(
-    "assertion \"%s\" failed: file \"%s\", line %d%s%s\n",
-    failedexpr,
-    file,
-    line,
-    ( func ) ? ", function: " : "",
-    ( func ) ? func : ""
-  );
   rtems_fatal( RTEMS_FATAL_SOURCE_ASSERT, (rtems_fatal_code) &assert_context );
 }
 #endif

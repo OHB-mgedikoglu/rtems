@@ -1,4 +1,3 @@
-*** TEST FATAL 11 ***
-assertion "forced" failed: file "testcase.h", line 38
+*** BEGIN OF TEST SPFATAL 11 ***
 Fatal error (asserting with NULL strings...) hit
-*** END OF TEST FATAL 11 ***
+*** END OF TEST SPFATAL 11 ***

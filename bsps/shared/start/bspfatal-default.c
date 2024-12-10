@@ -125,6 +125,18 @@ void bsp_fatal_extension(
         (uintmax_t) code,
         rtems_internal_error_text( code )
       );
+    } else if ( source == RTEMS_FATAL_SOURCE_ASSERT ) {
+      const rtems_assert_context *ctx;
+
+      ctx = (const rtems_assert_context *) code;
+      printk(
+        "assertion \"%s\" failed: file \"%s\", line %d%s%s\n",
+        ctx->failed_expression,
+        ctx->file,
+        ctx->line,
+        ctx->function != NULL ? ", function: " : "",
+        ctx->function != NULL ? ctx->function : ""
+      );
     #if defined(HEAP_PROTECTION)
     } else if ( source == RTEMS_FATAL_SOURCE_HEAP ) {
       Heap_Error_context *error_context = (Heap_Error_context*) code;
