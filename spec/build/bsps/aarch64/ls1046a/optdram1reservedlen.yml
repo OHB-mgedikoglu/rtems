@@ -1,0 +1,22 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+actions:
+- get-integer: null
+- assert-uint64: null
+- env-assign: null
+- format-and-define: null
+build-type: option
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+default:
+- enabled-by: true
+  value: 0x08000000
+description: |
+  Defines the length of the memory at the top of DRAM1 which RTEMS does not
+  use. The ARM Trusted Firmware reserves this memory and stays resident after
+  RTEMS starts. On the FRWY-LS1046A it reserves 66 MiB. Without the ARM
+  Trusted Firmware, a length of 0 leaves all of DRAM1 to RTEMS.
+enabled-by: true
+format: '{:#010x}'
+links: []
+name: BSP_LS1046A_DRAM1_RESERVED_LENGTH
+type: build

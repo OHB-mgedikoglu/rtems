@@ -1,0 +1,41 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+build-type: objects
+cflags: []
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+cppflags: []
+cxxflags: []
+enabled-by: true
+includes: []
+install:
+- destination: ${BSP_INCLUDEDIR}
+  source:
+  - bsps/aarch64/ls1046a/include/bsp.h
+  - bsps/aarch64/ls1046a/include/tm27.h
+- destination: ${BSP_INCLUDEDIR}/bsp
+  source:
+  - bsps/aarch64/include/bsp/aarch64-mmu.h
+  - bsps/aarch64/ls1046a/include/bsp/irq.h
+  - bsps/aarch64/ls1046a/include/bsp/ls1046-regs.h
+links: []
+source:
+- bsps/aarch64/ls1046a/console/console-config.c
+- bsps/aarch64/ls1046a/console/printk-support.c
+- bsps/aarch64/ls1046a/start/bspgetworkarea.c
+- bsps/aarch64/ls1046a/start/bspstart.c
+- bsps/aarch64/ls1046a/start/bspstarthooks.c
+- bsps/aarch64/ls1046a/start/mmu-config.c
+- bsps/aarch64/shared/cache/cache.c
+- bsps/aarch64/shared/mmu/mmu-setup.c
+- bsps/aarch64/shared/mmu/vmsav8-64.c
+- bsps/aarch64/shared/start/start-cpu-mpidr.S
+- bsps/shared/dev/btimer/btimer-cpucounter.c
+- bsps/shared/dev/getentropy/getentropy-cpucounter.c
+- bsps/shared/dev/irq/arm-gicv2-get-attributes.c
+- bsps/shared/dev/serial/console-termios-init.c
+- bsps/shared/dev/serial/console-termios.c
+- bsps/shared/irq/irq-default-handler.c
+- bsps/shared/start/bspreset-arm-psci.S
+- bsps/shared/start/gettargethash-default.c
+- bsps/shared/start/mallocinitmulti.c
+type: build

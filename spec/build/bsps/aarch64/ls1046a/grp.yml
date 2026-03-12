@@ -1,0 +1,77 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+build-type: group
+cflags: []
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+cppflags: []
+cxxflags: []
+enabled-by: true
+includes: []
+install: []
+ldflags: []
+links:
+- role: build-dependency
+  uid: ../../objcoherentnocache
+- role: build-dependency
+  uid: ../../opto2
+- role: build-dependency
+  uid: ../optmmupabits
+- role: build-dependency
+  uid: ../optmmupages
+- role: build-dependency
+  uid: ../../optconsolebaud
+- role: build-dependency
+  uid: optplatformclockfreq
+- role: build-dependency
+  uid: optdram1reservedlen
+- role: build-dependency
+  uid: optnocachelen
+- role: build-dependency
+  uid: optnosecuremonitor
+- role: build-dependency
+  uid: optrambase
+- role: build-dependency
+  uid: optramlength
+- role: build-dependency
+  uid: optenuart1
+- role: build-dependency
+  uid: optenuart2
+- role: build-dependency
+  uid: optenuart3
+- role: build-dependency
+  uid: optenuart4
+- role: build-dependency
+  uid: ../../dev/irq/objarmgicv2
+- role: build-dependency
+  uid: ../../obj
+- role: build-dependency
+  uid: ../../objirq
+- role: build-dependency
+  uid: ../grp
+- role: build-dependency
+  uid: ../start
+- role: build-dependency
+  uid: ../objstarthooks
+- role: build-dependency
+  uid: ../objstarthookel2
+- role: build-dependency
+  uid: ../optstartel3psci
+- role: build-dependency
+  uid: optstartmaxcpus
+- role: build-dependency
+  uid: ../objclockarmgenerictimer
+- role: build-dependency
+  uid: abi
+- role: build-dependency
+  uid: obj
+- role: build-dependency
+  uid: objstartel3
+- role: build-dependency
+  uid: ../objsmppsci
+- role: build-dependency
+  uid: linkercmds
+- role: build-dependency
+  uid: ../../bspopts
+type: build
+use-after: []
+use-before: []

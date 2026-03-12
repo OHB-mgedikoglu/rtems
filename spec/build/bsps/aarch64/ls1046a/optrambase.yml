@@ -1,0 +1,21 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+actions:
+- get-integer: null
+- assert-uint32: null
+- env-assign: null
+- format-and-define: null
+build-type: option
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+default:
+- enabled-by: true
+  value: 0x80000000
+description: |
+  Defines the start address of the memory which RTEMS uses. The address shall
+  be in DRAM1, which spans 0x80000000 to 0xFFFFFFFF. BSP_LS1046A_RAM_LENGTH
+  counts from this address.
+enabled-by: true
+format: '{:#010x}'
+links: []
+name: BSP_LS1046A_RAM_BASE
+type: build

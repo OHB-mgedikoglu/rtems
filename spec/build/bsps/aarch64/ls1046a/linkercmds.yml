@@ -1,0 +1,98 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+build-type: config-file
+content: |
+  /* SPDX-License-Identifier: BSD-2-Clause */
+
+  /*
+   * Copyright (C) 2026 embedded brains GmbH & Co. KG
+   *
+   * Redistribution and use in source and binary forms, with or without
+   * modification, are permitted provided that the following conditions
+   * are met:
+   * 1. Redistributions of source code must retain the above copyright
+   *    notice, this list of conditions and the following disclaimer.
+   * 2. Redistributions in binary form must reproduce the above copyright
+   *    notice, this list of conditions and the following disclaimer in the
+   *    documentation and/or other materials provided with the distribution.
+   *
+   * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+   * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+   * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+   * ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE
+   * LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+   * CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+   * SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+   * INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+   * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+   * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+   * POSSIBILITY OF SUCH DAMAGE.
+   */
+
+  /* RAM1 is a maximum of 2GiB; RAM2 is a 30 GiB region. RAM3 is a 480 GiB region. */
+  DRAM1_BASE = ${BSP_LS1046A_RAM_BASE};
+  DRAM1_LEN = MIN(${BSP_LS1046A_RAM_LENGTH}, 0x100000000 - DRAM1_BASE);
+  DRAM2_LEN = MIN(${BSP_LS1046A_RAM_LENGTH} - DRAM1_LEN, 0x780000000);
+  DRAM3_LEN = MIN(${BSP_LS1046A_RAM_LENGTH} - DRAM1_LEN - DRAM2_LEN, 0x7800000000);
+
+  /* The ARM Trusted Firmware reserves the DRAM1 memory above this address. */
+  DRAM1_USABLE_END = MIN(DRAM1_BASE + DRAM1_LEN, 0x100000000 - ${BSP_LS1046A_DRAM1_RESERVED_LENGTH});
+
+  NOCACHE_LEN = ${BSP_LS1046A_NOCACHE_LENGTH};
+  NOCACHE_START = DRAM1_USABLE_END - ${BSP_LS1046A_NOCACHE_LENGTH};
+
+  MEMORY {
+    OCRAM : ORIGIN = 0x0010000000, LENGTH = 128K
+    QSPI : ORIGIN = 0x0040000000, LENGTH = 512M
+    DRAM1 : ORIGIN = DRAM1_BASE, LENGTH = NOCACHE_START - DRAM1_BASE
+    NOCACHE : ORIGIN = NOCACHE_START, LENGTH = NOCACHE_LEN
+    DRAM2 : ORIGIN = 0x0880000000, LENGTH = DRAM2_LEN
+    DRAM3 : ORIGIN = 0x8800000000, LENGTH = DRAM3_LEN
+  }
+
+  ASSERT (DRAM1_BASE >= 0x80000000 && DRAM1_BASE < NOCACHE_START,
+    "BSP_LS1046A_RAM_BASE is outside of the usable DRAM1")
+
+  REGION_ALIAS ("REGION_START",          DRAM1);
+  REGION_ALIAS ("REGION_VECTOR",         DRAM1);
+  REGION_ALIAS ("REGION_TEXT",           DRAM1);
+  REGION_ALIAS ("REGION_TEXT_LOAD",      DRAM1);
+  REGION_ALIAS ("REGION_RODATA",         DRAM1);
+  REGION_ALIAS ("REGION_RODATA_LOAD",    DRAM1);
+  REGION_ALIAS ("REGION_DATA",           DRAM1);
+  REGION_ALIAS ("REGION_DATA_LOAD",      DRAM1);
+  REGION_ALIAS ("REGION_FAST_TEXT",      DRAM1);
+  REGION_ALIAS ("REGION_FAST_TEXT_LOAD", DRAM1);
+  REGION_ALIAS ("REGION_FAST_DATA",      DRAM1);
+  REGION_ALIAS ("REGION_FAST_DATA_LOAD", DRAM1);
+  REGION_ALIAS ("REGION_BSS",            DRAM1);
+  REGION_ALIAS ("REGION_WORK",           DRAM1);
+  REGION_ALIAS ("REGION_STACK",          DRAM1);
+  REGION_ALIAS ("REGION_NOCACHE",        NOCACHE);
+  REGION_ALIAS ("REGION_NOCACHE_LOAD",   NOCACHE);
+
+  bsp_stack_exception_size = DEFINED (bsp_stack_exception_size) ? bsp_stack_exception_size : 1024;
+
+  bsp_section_rwbarrier_align = DEFINED (bsp_section_rwbarrier_align) ? bsp_section_rwbarrier_align : 1M;
+
+  bsp_vector_table_in_start_section = 1;
+
+  bsp_dram1_base = ORIGIN (DRAM1);
+  bsp_dram1_end = ORIGIN (DRAM1) + LENGTH (DRAM1);
+
+  bsp_dram2_base = ORIGIN (DRAM2);
+  bsp_dram2_end = ORIGIN (DRAM2) + LENGTH (DRAM2);
+
+  bsp_dram3_base = ORIGIN (DRAM3);
+  bsp_dram3_end = ORIGIN (DRAM3) + LENGTH (DRAM3);
+
+  OUTPUT_FORMAT ("elf64-littleaarch64")
+  OUTPUT_ARCH (aarch64)
+
+  INCLUDE linkcmds.base
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+install-path: ${BSP_LIBDIR}
+links: []
+target: linkcmds
+type: build

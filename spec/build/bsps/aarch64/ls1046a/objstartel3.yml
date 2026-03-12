@@ -1,0 +1,17 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+build-type: objects
+cflags: []
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+cppflags: []
+cxxflags: []
+enabled-by: BSP_START_ENABLE_EL3_START_SUPPORT
+extra-files:
+- bsps/include/dev/irq/arm-gicv2-el3.h
+includes: []
+install: []
+links: []
+source:
+- bsps/aarch64/ls1046a/start/bspstarthooks-el3.c
+- bsps/shared/dev/irq/arm-gicv2-el3.c
+type: build

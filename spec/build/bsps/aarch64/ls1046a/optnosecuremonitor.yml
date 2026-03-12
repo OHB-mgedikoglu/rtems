@@ -1,0 +1,20 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+actions:
+- get-boolean: null
+- define-condition: null
+- env-assign: null
+- env-enable: null
+build-type: option
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+default:
+- enabled-by: true
+  value: false
+description: |
+  Add minimal EL3 handlers so that RTEMS can run without a secure monitor. Only
+  has an effect if RTEMS is started in EL3.
+enabled-by: true
+format: '{}'
+links: []
+name: BSP_LS1046A_NO_SECURE_MONITOR
+type: build
