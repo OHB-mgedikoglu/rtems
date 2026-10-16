@@ -258,7 +258,7 @@ static inline void AArch64_interrupt_flash( uint64_t isr_cookie )
 
 #define _CPU_ISR_Disable( _isr_cookie ) \
   do { \
-    _isr_cookie = AArch64_interrupt_disable(); \
+    _isr_cookie = (uint32_t) AArch64_interrupt_disable(); \
   } while (0)
 
 #define _CPU_ISR_Enable( _isr_cookie )  \
