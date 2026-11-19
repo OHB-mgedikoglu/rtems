@@ -1,0 +1,62 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+links:
+- role: validation
+  uid: ../req/terminate-initial-fatal
+- role: inspection-subject
+  scopes:
+  - anchor: content
+    file: cpukit/score/src/interr.c
+    hash: S9AMyxF6jTOFSzKKJLG1vbgIKKOANLcHXHbwS_S6YU0vZAaOpt3rq2kF7ZUESxL6R71HQA0CTvb4zF62at8niw==
+    ranges:
+    - - 51
+      - 77
+    scope: file
+  - anchor: content
+    file: cpukit/include/rtems/rtems/intr.h
+    hash: GcFuW5T0IJk7THHwadKAF4STYQVQLkGiyuBs3TExYBvRPK-SnalPfWFcOZHDNApdFod5PtsFFYrhY_Zautetww==
+    ranges:
+    - - 433
+      - 434
+    scope: file
+  - anchor: content
+    file: cpukit/score/src/userextiterate.c
+    hash: f1jtV58dWSUGT-re0Gz3Vbcm5FbsXEHXTHZhwq5g3Ln6EAQgGSxds0DK0c-2SYOaSBr4cdW9Dx5rPI8DnGIbMw==
+    ranges:
+    - - 283
+      - 309
+    scope: file
+  - anchor: content
+    file: cpukit/score/src/userextiterate.c
+    hash: fPWMZAGkoH6QMQuG5sJ9v9EOwSSqb81W7pFXWwd3Z6mMFIVkum_x1SQlo0u1FCixIwN30fZQ_llmBzZOPu0DRw==
+    ranges:
+    - - 144
+      - 159
+    scope: file
+  - anchor: content
+    file: cpukit/include/rtems/score/userextdata.h
+    hash: 8TiEVRX554AKHQGug2s2GwR7BmUL2jOcWFu0x-OOEYgwj3FzUPtnbMOcEG-Q1RlB6KGRSVQ3a9CRWrocDRXM2A==
+    ranges:
+    - - 90
+      - 102
+    scope: file
+  uid: /ref/rtems/source
+method: by-inspection
+references: []
+text: |
+  Inspection of the referenced ${/glossary/sourcecode:/term} files showed that
+  ${../if/terminate:/name} calls \_ISR_Local_disable(), which implements the
+  ${/rtems/intr/if/local-disable:/name} directive, and then
+  \_User_extensions_Fatal(). This function stores the fatal source and the fatal
+  code in a context on the ${/glossary/stack:/term}. It passes the context and
+  each entry of \_User_extensions_Initial_extensions to
+  \_User_extensions_Fatal_visitor(), and it bounds the entries with
+  \_User_extensions_Initial_count. The header declares the table and the count as
+  const objects, so each definition of them is also const. The visitor loads the
+  fatal extension from the entry and calls it if it is not NULL. After the loop,
+  \_User_extensions_Fatal() calls the fatal extensions of the
+  ${/glossary/dynamic-extension-sets:/term} through
+  \_User_extensions_Iterate_dynamic().
+type: validation

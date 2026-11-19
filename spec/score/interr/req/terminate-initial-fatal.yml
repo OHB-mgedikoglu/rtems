@@ -1,0 +1,24 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+links:
+- role: requirement-refinement
+  uid: terminate
+- role: reference
+  uid: /ref/rtems/c-user/terminate
+non-functional-type: design
+rationale: |
+  The section ${/ref/rtems/c-user/terminate:/name} of the RTEMS Classic API Guide
+  states that the fatal extensions of the initial extension sets need only a
+  valid stack, valid code memory, and valid read-only data. The fatal error
+  handling may run in a state in which the executing thread and the per-processor
+  control are not available, for example in EL3 of AArch64 with the MMU off.
+references: []
+requirement-type: non-functional
+text: |
+  The ${/glossary/systemterminationprocedure:/term} shall call the fatal
+  extensions of the ${/glossary/initial-extension-sets:/term} using only the
+  ${/glossary/stack:/term}, read-only data, and the
+  ${/rtems/intr/if/local-disable:/name} directive.
+type: requirement
