@@ -219,6 +219,17 @@ aarch64_mmu_enable( const aarch64_mmu_control *control )
   /* Flush and invalidate cache */
   rtems_cache_flush_entire_data();
 
+  /*
+   * The TLB of EL1 and EL0 may hold entries which belong to no translation
+   * table of the BSP, for example of an image which ran before the reset.
+   */
+  __asm__ volatile (
+    "tlbi vmalle1\n"
+    "dsb nsh\n"
+    "isb"
+    : : : "memory"
+  );
+
   _AArch64_Write_ttbr0_el1( (uintptr_t) control->ttb );
   _AARCH64_Instruction_synchronization_barrier();
 
