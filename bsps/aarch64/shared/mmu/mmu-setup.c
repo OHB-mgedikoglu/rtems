@@ -92,7 +92,7 @@ BSP_START_TEXT_SECTION static inline uintptr_t aarch64_mmu_get_index(
   uint32_t shift
 )
 {
-  uintptr_t mask = ( 1 << ( MMU_BITS_PER_LEVEL + 1 ) ) - 1;
+  uintptr_t mask = ( 1 << MMU_BITS_PER_LEVEL ) - 1;
 
   return ( ( vaddr - root_address ) >> shift ) & mask;
 }
