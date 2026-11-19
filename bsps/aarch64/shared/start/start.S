@@ -67,6 +67,105 @@
   .word   0 /* reserved 5, PE COFF offset */
 #endif /* BSP_START_IMAGE_HEADER */
 
+/*
+ * The SCTLR_EL1 value has the RES1 bits 29, 28, 23, 22, 20, and 11 set.
+ */
+#if defined(RTEMS_DEBUG)
+#define AARCH64_START_SCTLR_EL1 0x30d00808
+#else
+#define AARCH64_START_SCTLR_EL1 0x30d00800
+#endif
+
+/*
+ * The SCTLR_EL3 and SCTLR_EL2 values have the RES1 fields and SA set.  The
+ * MMU and the caches are off.
+ */
+#define AARCH64_START_SCTLR_EL3 0x30c50838
+
+#define AARCH64_START_SCTLR_EL2 0x30c50838
+
+/*
+ * Writes the start value to SCTLR_ELx, so that the MMU and the caches of the
+ * exception level are off.  With check set to 1, the macro cleans and
+ * invalidates the data and unified caches by set and way, if the previous
+ * SCTLR_ELx value enabled the MMU or the data cache.  PSCI enters a secondary
+ * processor with the MMU and the caches off, so only the boot processor
+ * performs this maintenance.  The macro preserves x0 to x6.
+ */
+.macro START_DISABLE_MMU_AND_CACHES el, sctlr, check
+.if \check
+  mrs x7, SCTLR_EL\el
+.endif
+  ldr x8, =\sctlr
+  msr SCTLR_EL\el, x8
+  isb
+.if \check
+  mov x8, #((1 << 2) | (1 << 0))
+  tst x7, x8
+  b.eq 1f
+  bl .L_clean_and_invalidate_data_caches
+1:
+.endif
+  ic iallu
+.if \el == 1
+  tlbi vmalle1
+.else
+  tlbi alle\el
+.endif
+  dsb sy
+  isb
+.endm
+
+/*
+ * Stores the per-CPU control of the processor with the index in x0 in
+ * TPIDR_EL1.  The macro uses x2.
+ */
+.macro SET_PER_CPU_CONTROL
+#ifdef AARCH64_MULTILIB_ARCH_V8_ILP32
+  ldr w2, =_Per_CPU_Information
+#else
+  ldr x2, =_Per_CPU_Information
+#endif
+#ifdef RTEMS_SMP
+  add x2, x2, x0, lsl #PER_CPU_CONTROL_SIZE_LOG2
+#endif
+  msr TPIDR_EL1, x2
+.endm
+
+/*
+ * Returns the processor index in x0 and the end of the interrupt stack of the
+ * processor in x1.  A processor which is not configured waits forever.
+ */
+.macro GET_INTERRUPT_STACK_END
+#ifdef RTEMS_SMP
+  bl _AArch64_Get_current_processor_for_system_start
+#ifdef AARCH64_MULTILIB_ARCH_V8_ILP32
+  ldr w1, =_SMP_Processor_configured_maximum
+#else
+  ldr x1, =_SMP_Processor_configured_maximum
+#endif
+  ldr w1, [x1]
+  cmp x1, x0
+  b.gt 1f
+2:
+  wfe
+  b 2b
+1:
+#else
+  mov x0, #0
+#endif
+#ifdef AARCH64_MULTILIB_ARCH_V8_ILP32
+  ldr w1, =_ISR_Stack_size
+  ldr w2, =_ISR_Stack_area_begin
+#else
+  ldr x1, =_ISR_Stack_size
+  ldr x2, =_ISR_Stack_area_begin
+#endif
+  add x3, x0, #1
+  mul x1, x1, x3
+  add x1, x1, x2
+.endm
+
 /* Start entry */
 
 _start:
@@ -153,103 +252,107 @@ _start:
 #endif /* AARCH64_MULTILIB_VFP */
 #endif /* BSP_START_NEEDS_REGISTER_INITIALIZATION */
 
-  /* Initialize SCTLR_EL1 */
-  mov x0, XZR
-#if defined(RTEMS_DEBUG)
-  /* Enable Stack alignment checking */
-  orr x0, x0, #(1<<3)
-#endif
-  msr SCTLR_EL1, x0
-
 #if defined(BSP_START_ENABLE_EL2_START_SUPPORT) || \
   defined(BSP_START_ENABLE_EL3_START_SUPPORT)
   mrs x0, CurrentEL
   cmp x0, #(1<<2)
-  b.eq .L_el1_start
+  b.eq .L_entry_el1
 #endif
 
 #if defined(BSP_START_ENABLE_EL3_START_SUPPORT)
   cmp x0, #(2<<2)
-  b.eq .L_el2_start
+  b.eq .L_entry_el2
 
-.L_el3_start:
-  /*
-   * Before leaving the Secure World, we need to initialize the GIC. We
-   * do that here in an early stack context in EL3. This will NOT work
-   * on secondary core boot! We assume only the primary boot core will
-   * start in EL3 if any. Usually on real hardware, we should be running
-   * on top of trusted firmware and will not boot in EL3. Qemu fakes it
-   * for us and will start the primary core in EL3 and secondary cores
-   * will be brought up in EL1NS as expected.
-   */
-  #ifdef AARCH64_MULTILIB_ARCH_V8_ILP32
-    ldr w1, =_ISR_Stack_size
-    ldr w2, =_ISR_Stack_area_begin
-  #else
-    ldr x1, =_ISR_Stack_size
-    ldr x2, =_ISR_Stack_area_begin
-  #endif
-  add x3, x1, x2
-  /* using SP0 for the early init stack context at EL3 */
-  msr spsel, #0
-  mov sp, x3
+  START_DISABLE_MMU_AND_CACHES 3, AARCH64_START_SCTLR_EL3, 1
+  GET_INTERRUPT_STACK_END
+  SET_PER_CPU_CONTROL
 
-  /*
-   * Invoke the start hook 0.
-   * We don't set up exception handling, so this hook better behave.
-   */
+  /* The EL3 stack is the interrupt stack */
+  msr spsel, #1
+  mov sp, x1
+  mov x19, x0
+
+  bl bsp_start_hook_el3
+
+  cbnz x19, .L_el3_no_boot_processor
   bl bsp_start_hook_0
+.L_el3_no_boot_processor:
+  /* EL2 starts with the MMU and the caches off */
+  ldr x0, =AARCH64_START_SCTLR_EL2
+  msr SCTLR_EL2, x0
 
-  /* Drop from EL3 to EL2 */
-
-  /* Initialize HCR_EL2 and SCTLR_EL2 */
-  msr HCR_EL2, XZR
-  msr SCTLR_EL2, XZR
-  /* Set EL2 Execution state via SCR_EL3 */
-  mrs x0, SCR_EL3
-  /* Set EL2 to AArch64 */
-  orr x0, x0, #(1<<10)
-  /* Set EL1 to NS */
-  orr x0, x0, #1
-  msr SCR_EL3, x0
-
-  /* set EL2h mode for eret */
-  mov x0, #0b01001
+  /* Return to EL2h with all exceptions masked */
+  mov x0, #0x3c9
   msr SPSR_EL3, x0
-
-  /* Set EL2 entry point */
-  adr x0, .L_el2_start
+  adr x0, .L_el2_from_el3
   msr ELR_EL3, x0
   eret
 #endif
 
 #if defined(BSP_START_ENABLE_EL2_START_SUPPORT) || \
   defined(BSP_START_ENABLE_EL3_START_SUPPORT)
+.L_entry_el2:
+  START_DISABLE_MMU_AND_CACHES 2, AARCH64_START_SCTLR_EL2, 1
+  b .L_el2_start
+
+.L_el2_from_el3:
+  ic iallu
+  tlbi alle2
+  dsb sy
+  isb
+
 .L_el2_start:
-  /* Drop from EL2 to EL1 */
+  GET_INTERRUPT_STACK_END
+  SET_PER_CPU_CONTROL
 
-  /* Configure HCR_EL2 */
-  mrs x0, HCR_EL2
-  /* Set EL1 Execution state to AArch64 */
-  orr x0, x0, #(1<<31)
-  /* Disable ID traps */
-  bic x0, x0, #(1<<15)
-  bic x0, x0, #(1<<16)
-  bic x0, x0, #(1<<17)
-  bic x0, x0, #(1<<18)
-  msr HCR_EL2, x0
+  /* The EL2 stack is the interrupt stack */
+  msr spsel, #1
+  mov sp, x1
 
-  /* Set to EL1h mode for eret */
-  mov x0, #0b00101
+  bl bsp_start_hook_el2
+
+  /* Return to EL1h with all exceptions masked */
+  mov x0, #0x3c5
   msr SPSR_EL2, x0
-
-  /* Set EL1 entry point */
-  adr x0, .L_el1_start
+  adr x0, .L_el1_from_el2
   msr ELR_EL2, x0
   eret
 
+.L_entry_el1:
+#endif
+
+  START_DISABLE_MMU_AND_CACHES 1, AARCH64_START_SCTLR_EL1, 1
+
+#if defined(BSP_START_ENABLE_EL2_START_SUPPORT) || \
+  defined(BSP_START_ENABLE_EL3_START_SUPPORT)
+  b .L_el1_start
+
+.L_el1_from_el2:
+  START_DISABLE_MMU_AND_CACHES 1, AARCH64_START_SCTLR_EL1, 0
+
 .L_el1_start:
 #endif
+
+  /*
+   * Initialize the EL1 and EL0 controls which have no architectural reset
+   * value or which the previous stage may have changed.  The PMU registers
+   * exist only with PMUv3.
+   */
+  msr CNTV_CTL_EL0, XZR
+  msr CNTP_CTL_EL0, XZR
+  msr MDSCR_EL1, XZR
+  msr CNTKCTL_EL1, XZR
+  mrs x0, ID_AA64DFR0_EL1
+  ubfx x0, x0, #8, #4
+  cbz x0, .L_no_pmu
+  cmp x0, #0xf
+  b.eq .L_no_pmu
+  mov x0, #0xffffffff
+  msr PMCNTENCLR_EL0, x0
+  msr PMINTENCLR_EL1, x0
+  msr PMCR_EL0, XZR
+.L_no_pmu:
+  isb
 
 #ifdef RTEMS_SMP
   bl _AArch64_Get_current_processor_for_system_start
@@ -272,25 +375,10 @@ _start:
   b .Linvalid_processor_wait_for_ever
 .Lconfigured_processor:
 
-  /*
-   * Get current per-CPU control and store it in PL1 only Thread ID
-   * Register (TPIDR_EL1).
-   */
-#ifdef AARCH64_MULTILIB_ARCH_V8_ILP32
-  ldr w1, =_Per_CPU_Information
+  SET_PER_CPU_CONTROL
 #else
-  ldr x1, =_Per_CPU_Information
-#endif
-  add x1, x1, x0, lsl #PER_CPU_CONTROL_SIZE_LOG2
-  msr TPIDR_EL1, x1
-#else
-  /* Store the per-CPU control in the Thread ID Register (TPIDR_EL1) */
-#ifdef AARCH64_MULTILIB_ARCH_V8_ILP32
-  ldr w1, =_Per_CPU_Information
-#else
-  ldr x1, =_Per_CPU_Information
-#endif
-  msr TPIDR_EL1, x1
+  mov x0, #0
+  SET_PER_CPU_CONTROL
 #endif
 
   /* Calculate interrupt stack area end for current processor */
@@ -334,6 +422,7 @@ _start:
 #else
   ldr x1, =bsp_stack_exception_size
 #endif
+
   /* Switch to SP0 and set exception stack */
   msr spsel, #0
   mov sp, x3
@@ -375,5 +464,49 @@ _start:
   /* Branch to boot card */
   mov x0, #0
   bl boot_card
+
+/*
+ * Cleans and invalidates each data and unified cache level up to the Level of
+ * Coherency by set and way.  The function uses x7 to x17 and no memory.
+ */
+.L_clean_and_invalidate_data_caches:
+  mrs x7, CLIDR_EL1
+  ubfx x8, x7, #24, #3
+  mov x9, #0
+  cbz x8, .L_caches_done
+.L_cache_level:
+  add x10, x9, x9, lsl #1
+  lsr x11, x7, x10
+  and x11, x11, #7
+  cmp x11, #2
+  b.lt .L_next_cache_level
+  lsl x12, x9, #1
+  msr CSSELR_EL1, x12
+  isb
+  mrs x13, CCSIDR_EL1
+  and x14, x13, #7
+  add x14, x14, #4
+  ubfx x15, x13, #3, #10
+  ubfx x16, x13, #13, #15
+  clz w17, w15
+.L_cache_way:
+  mov x10, x16
+.L_cache_set:
+  lsl x11, x15, x17
+  orr x11, x12, x11
+  lsl x13, x10, x14
+  orr x11, x11, x13
+  dc cisw, x11
+  subs x10, x10, #1
+  b.ge .L_cache_set
+  subs x15, x15, #1
+  b.ge .L_cache_way
+.L_next_cache_level:
+  add x9, x9, #1
+  cmp x9, x8
+  b.lt .L_cache_level
+.L_caches_done:
+  dsb sy
+  ret
 
   RTEMS_ELF_NOTES

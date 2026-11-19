@@ -65,20 +65,39 @@ extern "C" {
 void _start(void);
 
 /**
-* @brief Start entry hook 0.
-*
-* This hook will be called from the start entry code after all modes and
-* stack pointers are initialized but before the copying of the exception
-* vectors.
-*/
+ * @brief Start hook of each processor in EL3.
+ *
+ * The start code calls this hook on each processor which starts in EL3.  The
+ * MMU and the caches of EL3 are off.  TPIDR_EL1 references the per-CPU control
+ * of the processor.  The hook runs on the interrupt stack of the processor.
+ */
+void bsp_start_hook_el3(void);
+
+/**
+ * @brief Start hook of the boot processor in EL3.
+ *
+ * The start code calls this hook on the boot processor after
+ * bsp_start_hook_el3(), if the system starts in EL3.  The hook runs on the
+ * stack of bsp_start_hook_el3().
+ */
 void bsp_start_hook_0(void);
 
 /**
-* @brief Start entry hook 1.
-*
-* This hook will be called from the start entry code after copying of the
-* exception vectors but before the call to boot_card().
-*/
+ * @brief Start hook of each processor in EL2.
+ *
+ * The start code calls this hook on each processor which starts in EL3 or
+ * EL2, before it returns to EL1.  The MMU and the caches of EL2 are off.
+ * TPIDR_EL1 references the per-CPU control of the processor.  The hook runs on
+ * the interrupt stack of the processor.
+ */
+void bsp_start_hook_el2(void);
+
+/**
+ * @brief Start hook of each processor in EL1.
+ *
+ * The start code calls this hook on each processor in EL1 before the call to
+ * boot_card().
+ */
 void bsp_start_hook_1(void);
 
 BSP_START_TEXT_SECTION static inline void

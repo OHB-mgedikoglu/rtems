@@ -40,6 +40,11 @@
 
 #include <rtems/asm.h>
 
+#if defined(BSP_RESET_SMC) && defined(BSP_START_ENABLE_EL3_START_SUPPORT) && \
+  !defined(BSP_START_ENABLE_EL3_PSCI)
+#error "After a start in EL3, no service handles the SMC of bsp_reset()"
+#endif
+
 FUNCTION_ENTRY(bsp_reset)
 
 	/* PSCI_FN_SYSTEM_RESET = 0x84000009 */

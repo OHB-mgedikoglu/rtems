@@ -36,7 +36,6 @@ source:
 - bsps/shared/dev/serial/console-termios.c
 - bsps/shared/dev/serial/versal-uart.c
 - bsps/shared/irq/irq-default-handler.c
-- bsps/shared/start/bspreset-arm-psci.S
 - bsps/shared/start/gettargethash-default.c
 - bsps/shared/start/sbrk.c
 type: build
