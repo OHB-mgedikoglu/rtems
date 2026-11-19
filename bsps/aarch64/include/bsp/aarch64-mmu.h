@@ -211,7 +211,10 @@ aarch64_mmu_enable( const aarch64_mmu_control *control )
 {
   uint64_t sctlr;
 
-  /* CPUECTLR_EL1.SMPEN is already set on ZynqMP and is not writable */
+  /*
+   * On a processor with CPUECTLR_EL1.SMPEN, the code which runs in EL3 sets
+   * the bit, for example the firmware or bsp_start_hook_el3().
+   */
 
   /* Flush and invalidate cache */
   rtems_cache_flush_entire_data();

@@ -35,6 +35,7 @@
 
 #include <bsp.h>
 #include <bsp/bootcard.h>
+#include <bsp/start.h>
 
 void bsp_reset( rtems_fatal_source source, rtems_fatal_code code )
 {
@@ -43,6 +44,19 @@ void bsp_reset( rtems_fatal_source source, rtems_fatal_code code )
 
   (void) source;
   (void) code;
+
+#ifdef BSP_START_ENABLE_EL3_PSCI
+  {
+    uint64_t current_el;
+
+    /* A fatal error of the PSCI service calls this function in EL3 */
+    __asm__ volatile ( "mrs %0, CurrentEL" : "=r" ( current_el ) );
+
+    if ( current_el == ( UINT64_C( 3 ) << 2 ) ) {
+      bsp_start_el3_psci_system_reset();
+    }
+  }
+#endif
 
   while ( true ) {
     /*

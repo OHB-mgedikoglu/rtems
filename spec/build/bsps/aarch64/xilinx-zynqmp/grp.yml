@@ -19,6 +19,16 @@ links:
 - role: build-dependency
   uid: ../objstarthookel2
 - role: build-dependency
+  uid: ../optstartel2
+- role: build-dependency
+  uid: ../optstartel3
+- role: build-dependency
+  uid: ../optstartel3psci
+- role: build-dependency
+  uid: optstartmaxcpus
+- role: build-dependency
+  uid: objstartel3
+- role: build-dependency
   uid: ../optmmupabits
 - role: build-dependency
   uid: ../optmmupages
