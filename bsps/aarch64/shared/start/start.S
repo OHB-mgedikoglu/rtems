@@ -35,6 +35,7 @@
  */
 
 #include <rtems/asm.h>
+#include <rtems/score/cpu.h>
 #include <rtems/score/percpu.h>
 
 #include <bsp.h>
@@ -83,6 +84,20 @@
 #define AARCH64_START_SCTLR_EL3 0x30c50838
 
 #define AARCH64_START_SCTLR_EL2 0x30c50838
+
+#ifdef BSP_START_ENABLE_EL3_PSCI
+#ifndef BSP_START_MAXIMUM_PROCESSORS
+#error "The PSCI service in EL3 needs BSP_START_MAXIMUM_PROCESSORS"
+#endif
+
+#define AARCH64_START_EL3_STACK_SIZE 4096
+
+  .pushsection ".bsp_el3_stack", "aw", %nobits
+  .balign 4096
+_AArch64_Start_el3_stacks:
+  .space BSP_START_MAXIMUM_PROCESSORS * AARCH64_START_EL3_STACK_SIZE
+  .popsection
+#endif
 
 /*
  * Writes the start value to SCTLR_ELx, so that the MMU and the caches of the
@@ -267,7 +282,19 @@ _start:
   GET_INTERRUPT_STACK_END
   SET_PER_CPU_CONTROL
 
-  /* The EL3 stack is the interrupt stack */
+#ifdef BSP_START_ENABLE_EL3_PSCI
+  /* The PSCI service runs on the EL3 stack of the processor */
+#ifdef AARCH64_MULTILIB_ARCH_V8_ILP32
+  ldr w1, =_AArch64_Start_el3_stacks
+#else
+  ldr x1, =_AArch64_Start_el3_stacks
+#endif
+  add x2, x0, #1
+  mov x3, #AARCH64_START_EL3_STACK_SIZE
+  madd x1, x2, x3, x1
+#endif
+
+  /* Without the PSCI service, the EL3 stack is the interrupt stack */
   msr spsel, #1
   mov sp, x1
   mov x19, x0

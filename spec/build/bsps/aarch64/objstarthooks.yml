@@ -6,11 +6,12 @@ copyrights:
 cppflags: []
 cxxflags: []
 enabled-by: true
+extra-files: []
 includes: []
 install: []
 links: []
 source:
-- bsps/aarch64/shared/start/start-hook-el2-default.c
-- bsps/aarch64/shared/start/start-hook-el3-default.c
+- bsps/aarch64/shared/start/start-el3-initialize.c
+- bsps/aarch64/shared/start/start-el3-psci.c
 - bsps/aarch64/shared/start/start-vectors-el3-el2.S
 type: build

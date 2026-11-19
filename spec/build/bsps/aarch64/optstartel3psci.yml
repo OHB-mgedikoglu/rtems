@@ -1,0 +1,19 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+actions:
+- get-boolean: null
+- define-condition: null
+- env-enable: null
+build-type: option
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+default:
+- enabled-by: true
+  value: true
+description: |
+  If this option is defined, then the BSP serves the PSCI functions CPU_ON and
+  SYSTEM_RESET in exception level 3 (EL3) after a start in EL3.
+enabled-by: BSP_START_ENABLE_EL3_START_SUPPORT
+format: '{}'
+links: []
+name: BSP_START_ENABLE_EL3_PSCI
+type: build

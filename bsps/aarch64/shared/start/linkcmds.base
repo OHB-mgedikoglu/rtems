@@ -321,6 +321,17 @@ SECTIONS {
 	} > REGION_WORK AT > REGION_WORK
 	bsp_section_rtemsstack_size = bsp_section_rtemsstack_end - bsp_section_rtemsstack_begin;
 
+	/*
+	 * The translation tables of EL1 do not map this section.  The PSCI
+	 * service of EL3 uses it with the MMU and the caches off.
+	 */
+	.bspel3stack (NOLOAD) : ALIGN_WITH_INPUT {
+		bsp_section_el3_stack_begin = .;
+		*(.bsp_el3_stack*)
+		bsp_section_el3_stack_end = .;
+	} > REGION_WORK AT > REGION_WORK
+	bsp_section_el3_stack_size = bsp_section_el3_stack_end - bsp_section_el3_stack_begin;
+
 	.noinit (NOLOAD) : ALIGN_WITH_INPUT {
 		bsp_section_noinit_begin = .;
 		*(.noinit.rtems.begin)

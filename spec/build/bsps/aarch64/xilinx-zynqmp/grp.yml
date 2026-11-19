@@ -17,6 +17,8 @@ links:
 - role: build-dependency
   uid: ../objstarthooks
 - role: build-dependency
+  uid: ../objstarthookel2
+- role: build-dependency
   uid: ../optmmupabits
 - role: build-dependency
   uid: ../optmmupages

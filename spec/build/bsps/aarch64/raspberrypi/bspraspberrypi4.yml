@@ -38,6 +38,10 @@ links:
 - role: build-dependency
   uid: ../objstarthooks
 - role: build-dependency
+  uid: ../objstarthookel3
+- role: build-dependency
+  uid: ../objstarthookel2
+- role: build-dependency
   uid: ../optmmupages
 - role: build-dependency
   uid: ../optgtusevirt

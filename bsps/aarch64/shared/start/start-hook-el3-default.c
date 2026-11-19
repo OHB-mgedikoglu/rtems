@@ -39,40 +39,8 @@
 #endif
 
 #include <bsp/start.h>
-#include <rtems/score/aarch64-system-registers.h>
-#include <rtems/score/cpu.h>
-
-/*
- * The RES1 fields, and SA set.  The MMU and the caches are off.
- */
-#define START_SCTLR_EL3 0x30c50838
-
-/*
- * NS, the RES1 bits 5 and 4, SMD, SIF, and RW.  IRQ, FIQ, and SError reach
- * EL1.
- */
-#define START_SCR_EL3 0x6b1
-
-/* SRE and Enable */
-#define START_ICC_SRE_EL3 0x9
-
-void _AArch64_Exception_table_el3( void );
 
 BSP_START_TEXT_SECTION void bsp_start_hook_el3( void )
 {
-  _AArch64_Write_sctlr_el3( START_SCTLR_EL3 );
-  _AARCH64_Instruction_synchronization_barrier();
-  _AArch64_Write_scr_el3( START_SCR_EL3 );
-  _AArch64_Write_cptr_el3( 0 );
-  _AArch64_Write_mdcr_el3( 0 );
-  _AArch64_Write_cntps_ctl_el1( 0 );
-
-  if ( AARCH64_ID_AA64PFR0_EL1_GIC_GET( _AArch64_Read_id_aa64pfr0_el1() ) != 0 ) {
-    __asm__ volatile (
-      "msr ICC_SRE_EL3, %0" : : "r" ( (uint64_t) START_ICC_SRE_EL3 )
-    );
-  }
-
-  _AArch64_Write_vbar_el3( (uint64_t) (uintptr_t) _AArch64_Exception_table_el3 );
-  _AARCH64_Instruction_synchronization_barrier();
+  aarch64_start_el3_initialize();
 }

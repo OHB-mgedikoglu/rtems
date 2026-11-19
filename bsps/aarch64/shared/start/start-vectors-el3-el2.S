@@ -38,7 +38,7 @@
 #include "config.h"
 #endif
 
-#include <bspopts.h>
+#include <bsp.h>
 #include <rtems/asm.h>
 #include <rtems/score/cpu.h>
 
@@ -128,6 +128,73 @@
 	mov	x1, sp
 	bl	_Terminate
 .endm
+
+#ifdef BSP_START_ENABLE_EL3_PSCI
+/*
+ * The synchronous exception of a lower EL in AArch64 goes to the PSCI
+ * dispatcher.  Each other entry ends in the fatal error handling.
+ */
+	.section ".text"
+	.balign 0x800
+	.globl	_AArch64_Exception_table_el3_psci
+_AArch64_Exception_table_el3_psci:
+	.irp	entry, 0, 1, 2, 3, 4, 5, 6, 7
+	VECTOR_ENTRY .Lhandler_el3, VECTOR_BASE_EL3 + \entry
+	.endr
+	VECTOR_ENTRY .Lhandler_el3_psci, VECTOR_BASE_EL3 + 8
+	.irp	entry, 9, 10, 11, 12, 13, 14, 15
+	VECTOR_ENTRY .Lhandler_el3, VECTOR_BASE_EL3 + \entry
+	.endr
+
+/*
+ * The dispatcher returns for a served call.  The handler then restores the
+ * registers from the frame and returns behind the SMC.  SMCCC requires that
+ * the call preserves the SIMD and floating-point registers.
+ */
+	.section ".text"
+.Lhandler_el3_psci:
+	SAVE_FRAME 3
+	mov	x0, sp
+	bl	_AArch64_Exception_el3_psci_dispatch
+	ldp	q0, q1, [sp, #(AARCH64_EXCEPTION_FRAME_REGISTER_Q0_OFFSET + 0x000)]
+	ldp	q2, q3, [sp, #(AARCH64_EXCEPTION_FRAME_REGISTER_Q0_OFFSET + 0x020)]
+	ldp	q4, q5, [sp, #(AARCH64_EXCEPTION_FRAME_REGISTER_Q0_OFFSET + 0x040)]
+	ldp	q6, q7, [sp, #(AARCH64_EXCEPTION_FRAME_REGISTER_Q0_OFFSET + 0x060)]
+	ldp	q8, q9, [sp, #(AARCH64_EXCEPTION_FRAME_REGISTER_Q0_OFFSET + 0x080)]
+	ldp	q10, q11, [sp, #(AARCH64_EXCEPTION_FRAME_REGISTER_Q0_OFFSET + 0x0a0)]
+	ldp	q12, q13, [sp, #(AARCH64_EXCEPTION_FRAME_REGISTER_Q0_OFFSET + 0x0c0)]
+	ldp	q14, q15, [sp, #(AARCH64_EXCEPTION_FRAME_REGISTER_Q0_OFFSET + 0x0e0)]
+	ldp	q16, q17, [sp, #(AARCH64_EXCEPTION_FRAME_REGISTER_Q0_OFFSET + 0x100)]
+	ldp	q18, q19, [sp, #(AARCH64_EXCEPTION_FRAME_REGISTER_Q0_OFFSET + 0x120)]
+	ldp	q20, q21, [sp, #(AARCH64_EXCEPTION_FRAME_REGISTER_Q0_OFFSET + 0x140)]
+	ldp	q22, q23, [sp, #(AARCH64_EXCEPTION_FRAME_REGISTER_Q0_OFFSET + 0x160)]
+	ldp	q24, q25, [sp, #(AARCH64_EXCEPTION_FRAME_REGISTER_Q0_OFFSET + 0x180)]
+	ldp	q26, q27, [sp, #(AARCH64_EXCEPTION_FRAME_REGISTER_Q0_OFFSET + 0x1a0)]
+	ldp	q28, q29, [sp, #(AARCH64_EXCEPTION_FRAME_REGISTER_Q0_OFFSET + 0x1c0)]
+	ldp	q30, q31, [sp, #(AARCH64_EXCEPTION_FRAME_REGISTER_Q0_OFFSET + 0x1e0)]
+	ldp	x0, x1, [sp, #AARCH64_EXCEPTION_FRAME_REGISTER_FPSR_OFFSET]
+	msr	FPSR, x0
+	msr	FPCR, x1
+	ldp	x0, x1, [sp, #0x00]
+	ldp	x2, x3, [sp, #0x10]
+	ldp	x4, x5, [sp, #0x20]
+	ldp	x6, x7, [sp, #0x30]
+	ldp	x8, x9, [sp, #0x40]
+	ldp	x10, x11, [sp, #0x50]
+	ldp	x12, x13, [sp, #0x60]
+	ldp	x14, x15, [sp, #0x70]
+	ldp	x16, x17, [sp, #0x80]
+	ldp	x18, x19, [sp, #0x90]
+	ldp	x20, x21, [sp, #0xa0]
+	ldp	x22, x23, [sp, #0xb0]
+	ldp	x24, x25, [sp, #0xc0]
+	ldp	x26, x27, [sp, #0xd0]
+	ldp	x28, x29, [sp, #0xe0]
+	ldr	lr, [sp, #AARCH64_EXCEPTION_FRAME_REGISTER_LR_OFFSET]
+	add	sp, sp, #AARCH64_EXCEPTION_FRAME_SIZE
+	eret
+
+#endif /* BSP_START_ENABLE_EL3_PSCI */
 
 	VECTOR_TABLE _AArch64_Exception_table_el3, .Lhandler_el3, VECTOR_BASE_EL3
 	VECTOR_TABLE _AArch64_Exception_table_el2, .Lhandler_el2, VECTOR_BASE_EL2
