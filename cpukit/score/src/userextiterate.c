@@ -6,8 +6,9 @@
  * @ingroup RTEMSScoreUserExt
  *
  * @brief This source file contains the definition of ::_User_extensions_List
- *   and the implementation of _User_extensions_Fatal_visitor(),
- *   _User_extensions_Iterate(), _User_extensions_Thread_begin_visitor(),
+ *   and the implementation of _User_extensions_Fatal(),
+ *   _User_extensions_Fatal_visitor(), _User_extensions_Iterate(),
+ *   _User_extensions_Thread_begin_visitor(),
  *   _User_extensions_Thread_create_visitor(),
  *   _User_extensions_Thread_delete_visitor(),
  *   _User_extensions_Thread_exitted_visitor(),
@@ -173,34 +174,19 @@ void _User_extensions_Thread_terminate_visitor(
   }
 }
 
-void _User_extensions_Iterate(
+static void _User_extensions_Iterate_dynamic(
+  Thread_Control          *executing,
   void                    *arg,
   User_extensions_Visitor  visitor,
   Chain_Iterator_direction direction
 )
 {
-  Thread_Control              *executing;
-  const User_extensions_Table *initial_current;
-  const User_extensions_Table *initial_begin;
-  const User_extensions_Table *initial_end;
-  const Chain_Node            *end;
-  Chain_Node                  *node;
-  User_extensions_Iterator     iter;
-  ISR_lock_Context             lock_context;
-
-  executing = _Thread_Get_executing();
-
-  initial_begin = _User_extensions_Initial_extensions;
-  initial_end = initial_begin + _User_extensions_Initial_count;
+  const Chain_Node        *end;
+  Chain_Node              *node;
+  User_extensions_Iterator iter;
+  ISR_lock_Context         lock_context;
 
   if ( direction == CHAIN_ITERATOR_FORWARD ) {
-    initial_current = initial_begin;
-
-    while ( initial_current != initial_end ) {
-      ( *visitor )( executing, arg, initial_current );
-      ++initial_current;
-    }
-
     end = _Chain_Immutable_tail( &_User_extensions_List.Active );
   } else {
     end = _Chain_Immutable_head( &_User_extensions_List.Active );
@@ -209,28 +195,27 @@ void _User_extensions_Iterate(
   _User_extensions_Acquire( &lock_context );
 
   /*
-   * Ignore this warning:
-   *
-   * - storing the address of local variable 'iter' ... [-Wdangling-pointer=]
-   *
-   * We store the local variable &iter.Iterator here on the
-   * &User_extensions_List.Iterators, and then remove it from the list below
-   * at the call to _Chain_Iterator_destroy(). So it is not left dangling.
+   * The iterator registry and the executing thread reference the local
+   * variable iter.  The call to _Chain_Iterator_destroy() removes it from the
+   * registry.  The thread gets back its previous iterator before this function
+   * returns.  So no reference is left dangling.
    */
   #pragma GCC diagnostic push
+  #if defined( __GNUC__ ) && __GNUC__ >= 12
   #pragma GCC diagnostic ignored "-Wdangling-pointer="
+  #endif
   _Chain_Iterator_initialize(
     &_User_extensions_List.Active,
     &_User_extensions_List.Iterators,
     &iter.Iterator,
     direction
   );
-  #pragma GCC diagnostic pop
 
   if ( executing != NULL ) {
     iter.previous = executing->last_user_extensions_iterator;
     executing->last_user_extensions_iterator = &iter;
   }
+  #pragma GCC diagnostic pop
 
   while ( ( node = _Chain_Iterator_next( &iter.Iterator ) ) != end ) {
     const User_extensions_Control *extension;
@@ -252,6 +237,34 @@ void _User_extensions_Iterate(
   _Chain_Iterator_destroy( &iter.Iterator );
 
   _User_extensions_Release( &lock_context );
+}
+
+void _User_extensions_Iterate(
+  void                    *arg,
+  User_extensions_Visitor  visitor,
+  Chain_Iterator_direction direction
+)
+{
+  Thread_Control              *executing;
+  const User_extensions_Table *initial_current;
+  const User_extensions_Table *initial_begin;
+  const User_extensions_Table *initial_end;
+
+  executing = _Thread_Get_executing();
+
+  initial_begin = _User_extensions_Initial_extensions;
+  initial_end = initial_begin + _User_extensions_Initial_count;
+
+  if ( direction == CHAIN_ITERATOR_FORWARD ) {
+    initial_current = initial_begin;
+
+    while ( initial_current != initial_end ) {
+      ( *visitor )( executing, arg, initial_current );
+      ++initial_current;
+    }
+  }
+
+  _User_extensions_Iterate_dynamic( executing, arg, visitor, direction );
 
   if ( direction == CHAIN_ITERATOR_BACKWARD ) {
     initial_current = initial_end;
@@ -261,4 +274,36 @@ void _User_extensions_Iterate(
       ( *visitor )( executing, arg, initial_current );
     }
   }
+}
+
+/*
+ * The calls of the fatal extensions of the initial extension sets use only
+ * the stack and read-only data.
+ */
+void _User_extensions_Fatal(
+  Internal_errors_Source source,
+  Internal_errors_t      error
+)
+{
+  const User_extensions_Table  *initial_current;
+  const User_extensions_Table  *initial_end;
+  User_extensions_Fatal_context ctx;
+
+  ctx.source = source;
+  ctx.error = error;
+
+  initial_current = _User_extensions_Initial_extensions;
+  initial_end = initial_current + _User_extensions_Initial_count;
+
+  while ( initial_current != initial_end ) {
+    _User_extensions_Fatal_visitor( NULL, &ctx, initial_current );
+    ++initial_current;
+  }
+
+  _User_extensions_Iterate_dynamic(
+    _Thread_Get_executing(),
+    &ctx,
+    _User_extensions_Fatal_visitor,
+    CHAIN_ITERATOR_FORWARD
+  );
 }

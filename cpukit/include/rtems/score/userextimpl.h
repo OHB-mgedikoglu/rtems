@@ -493,24 +493,20 @@ static inline void _User_extensions_Thread_exitted( Thread_Control *executing )
 }
 
 /**
- * @brief Forwards all visitors that there was a fatal failure.
+ * @brief Invokes the fatal extensions.
  *
- * @param source The error source.
- * @param error The error.
+ * The function calls the fatal extensions of the initial extension sets using
+ * only the stack and read-only data.  It then calls the fatal extensions of
+ * the dynamic extension sets.
+ *
+ * @param source is the fatal source.
+ *
+ * @param error is the fatal code.
  */
-static inline void _User_extensions_Fatal(
+void _User_extensions_Fatal(
   Internal_errors_Source source,
   Internal_errors_t      error
-)
-{
-  User_extensions_Fatal_context ctx = { source, error };
-
-  _User_extensions_Iterate(
-    &ctx,
-    _User_extensions_Fatal_visitor,
-    CHAIN_ITERATOR_FORWARD
-  );
-}
+);
 
 /**
  * @brief Terminates the executing thread.
