@@ -291,6 +291,68 @@ aarch64_mmu_set_translation_table_entries(
   );
 }
 
+BSP_START_TEXT_SECTION static void aarch64_mmu_invalidate_data_cache(
+  const void *begin,
+  const void *end
+)
+{
+  uintptr_t line_size;
+  uintptr_t address;
+
+  line_size = UINT32_C( 4 ) <<
+    AARCH64_CTR_EL0_DMINLINE_GET( _AArch64_Read_ctr_el0() );
+  address = RTEMS_ALIGN_DOWN( (uintptr_t) begin, line_size );
+
+  while ( address < (uintptr_t) end ) {
+    __asm__ volatile ( "dc ivac, %0" : : "r" ( address ) : "memory" );
+    address += line_size;
+  }
+}
+
+/*
+ * The boot processor wrote these areas with the data cache off.  A line of the
+ * previous stage in the data cache would return the old content after the MMU
+ * enable.  The function discards the lines of these areas.
+ */
+BSP_START_TEXT_SECTION static void aarch64_mmu_invalidate_start_areas( void )
+{
+  aarch64_mmu_invalidate_data_cache(
+    bsp_section_fast_text_begin,
+    bsp_section_fast_text_end
+  );
+  aarch64_mmu_invalidate_data_cache(
+    bsp_section_fast_data_begin,
+    bsp_section_fast_data_end
+  );
+  aarch64_mmu_invalidate_data_cache(
+    bsp_section_vector_begin,
+    bsp_section_vector_end
+  );
+  aarch64_mmu_invalidate_data_cache(
+    bsp_section_data_begin,
+    bsp_section_data_end
+  );
+  aarch64_mmu_invalidate_data_cache(
+    bsp_section_bss_begin,
+    bsp_section_bss_end
+  );
+  aarch64_mmu_invalidate_data_cache(
+    bsp_section_rtemsstack_begin,
+    bsp_section_rtemsstack_end
+  );
+#ifdef BSP_START_ENABLE_EL3_PSCI
+  aarch64_mmu_invalidate_data_cache(
+    bsp_section_el3_stack_begin,
+    bsp_section_el3_stack_end
+  );
+#endif
+  aarch64_mmu_invalidate_data_cache(
+    bsp_translation_table_base,
+    bsp_translation_table_end
+  );
+  __asm__ volatile ( "dsb sy" : : : "memory" );
+}
+
 BSP_START_TEXT_SECTION void aarch64_mmu_setup_translation_table(
   aarch64_mmu_control *control,
   const aarch64_mmu_config_entry *config_table,
@@ -316,4 +378,6 @@ BSP_START_TEXT_SECTION void aarch64_mmu_setup_translation_table(
       bsp_fatal( AARCH64_FATAL_MMU_CANNOT_MAP_BLOCK );
     }
   }
+
+  aarch64_mmu_invalidate_start_areas();
 }

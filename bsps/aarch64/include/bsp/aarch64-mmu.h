@@ -193,6 +193,10 @@ rtems_status_code aarch64_mmu_set_translation_table_entries(
  * mapping is infeasible, then the BSP fatal error
  * ::AARCH64_FATAL_MMU_CANNOT_MAP_BLOCK will be issued.
  *
+ * The boot processor calls this function with the MMU and the data cache off.
+ * The function invalidates the data cache lines of the areas which the start
+ * code writes, including the translation tables.
+ *
  * @param[in, out] control is a reference to the MMU control state.
  *
  * @param[in] config_table is the configuration table with memory regions and
@@ -215,9 +219,6 @@ aarch64_mmu_enable( const aarch64_mmu_control *control )
    * On a processor with CPUECTLR_EL1.SMPEN, the code which runs in EL3 sets
    * the bit, for example the firmware or bsp_start_hook_el3().
    */
-
-  /* Flush and invalidate cache */
-  rtems_cache_flush_entire_data();
 
   /*
    * The TLB of EL1 and EL0 may hold entries which belong to no translation
