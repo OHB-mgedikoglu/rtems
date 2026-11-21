@@ -703,7 +703,7 @@ static bool ns16550_set_attributes(
 )
 {
   ns16550_context        *ctx = (ns16550_context *) base;
-  uint32_t                pNS16550;
+  uintptr_t               pNS16550;
   uint32_t                ulBaudDivisor;
   uint8_t                 ucLineControl;
   uint32_t                baud_requested;
@@ -879,7 +879,7 @@ static void ns16550_write_support_polled(
 int ns16550_polled_getchar(rtems_termios_device_context *base)
 {
   ns16550_context     *ctx = (ns16550_context *) base;
-  uint32_t             pNS16550;
+  uintptr_t            pNS16550;
   unsigned char        ucLineStatus;
   uint8_t              cChar;
   ns16550_get_reg      getReg;
