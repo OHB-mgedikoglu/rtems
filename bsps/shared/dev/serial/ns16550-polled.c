@@ -49,6 +49,7 @@
  */
 
 #include <rtems/bspIo.h>
+#include <rtems/dev/io.h>
 
 #include <libchip/ns16550.h>
 #include <libchip/ns16550_p.h>
@@ -251,9 +252,9 @@ static bool ns16550_polled_transmit(
     }
 
     /* Wait for transmitter holding register to be empty */
-    do {
-      status = get( port, NS16550_LINE_STATUS);
-    } while ((status & SP_LSR_THOLD) == 0);
+    while ((get( port, NS16550_LINE_STATUS) & SP_LSR_THOLD) == 0) {
+      _IO_Relax();
+    }
   }
 
   /* Restore port interrupt mask */
@@ -278,15 +279,19 @@ int ns16550_polled_output_char(rtems_termios_device_context *base, int c)
   }
 
   /* Wait for the transmitter shift register and the holding register */
-  do {
+  while (true) {
     status = (*ctx->get_reg)(ctx->port, NS16550_LINE_STATUS);
 
     if ((status & SP_LSR_TX) != 0) {
       return 0;
     }
-  } while ((c & RTEMS_OUTPUT_CHAR_TRY) == 0);
 
-  return -1;
+    if ((c & RTEMS_OUTPUT_CHAR_TRY) != 0) {
+      return -1;
+    }
+
+    _IO_Relax();
+  }
 }
 
 int ns16550_polled_getchar(rtems_termios_device_context *base)
