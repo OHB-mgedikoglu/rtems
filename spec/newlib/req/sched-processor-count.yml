@@ -1,0 +1,260 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 OHB System AG
+enabled-by: true
+functional-type: action
+links:
+- role: interface-function
+  uid: ../if/sched-processor-count
+- role: requirement-refinement
+  uid: /score/sched/req/group
+post-conditions:
+- name: Result
+  states:
+  - name: ProcessorCount
+    test-code: |
+      T_eq_int( ctx->result, ctx->expected );
+    text: |
+      The ${/glossary/returnvalue:/term} of ${../if/sched-processor-count:/name}
+      shall be the count of processors owned by the
+      ${/glossary/schedulerinstance:/term} specified by the `index` parameter.
+  - name: Zero
+    test-code: |
+      T_eq_int( ctx->result, 0 );
+    text: |
+      The ${/glossary/returnvalue:/term} of ${../if/sched-processor-count:/name}
+      shall be equal to zero.
+  test-epilogue: null
+  test-prologue: null
+pre-conditions:
+- name: Processors
+  states:
+  - name: None
+    test-code: |
+      ctx->expected = 0;
+    text: |
+      While the ${/glossary/schedulerinstance:/term} specified by the `index`
+      parameter owns no processor.
+  - name: One
+    test-code: |
+      ctx->expected = 1;
+    text: |
+      While the ${/glossary/schedulerinstance:/term} specified by the `index`
+      parameter owns exactly one processor.
+  - name: Two
+    test-code: |
+      ctx->expected = 2;
+    text: |
+      While the ${/glossary/schedulerinstance:/term} specified by the `index`
+      parameter owns exactly two processors.
+  test-epilogue: null
+  test-prologue: null
+- name: Index
+  states:
+  - name: Valid
+    representatives:
+    - name: First
+      test-code: |
+        if ( !SelectScheduler( ctx, 0 ) ) {
+          ${.:skip}
+        }
+    - name: Last
+      test-code: |
+        if ( !SelectScheduler( ctx, SCHEDULER_COUNT - 1 ) ) {
+          ${.:skip}
+        }
+    test-code: null
+    text: |
+      While the `index` parameter is greater than or equal to zero and less than the
+      count of ${/glossary/schedulerinstance:/plural} configured by the application.
+  - name: Invalid
+    representatives:
+    - name: Count
+      test-code: |
+        ctx->index = SCHEDULER_COUNT;
+    - name: Max
+      test-code: |
+        ctx->index = INT_MAX;
+    test-code: null
+    text: |
+      While the `index` parameter is greater than or equal to the count of
+      ${/glossary/schedulerinstance:/plural} configured by the application.
+  - name: Negative
+    representatives:
+    - name: MinusOne
+      test-code: |
+        ctx->index = -1;
+    - name: Min
+      test-code: |
+        ctx->index = INT_MIN;
+    test-code: null
+    text: |
+      While the `index` parameter is negative.
+  test-epilogue: null
+  test-prologue: null
+rationale: |
+  The index of a ${/glossary/schedulerinstance:/term} is its position in the
+  scheduler table configured by the application, counted from zero. The test
+  suite has the scheduler instances A, B, C and D in ${/glossary/smp:/term}
+  configurations. Otherwise, it has only scheduler instance A. The
+  representatives First and Last of the state Valid select the first and the last
+  scheduler instance of the table.
+
+  The test moves processors between the scheduler instances to set up the state
+  of Processors. Scheduler instance A owns the processor 0 and the runner task,
+  so it cannot own no processor. A state of Processors which needs more
+  processors than the system has skips the representative. Without SMP support,
+  scheduler instance A owns exactly one processor.
+
+  The function converts the `index` parameter to an unsigned value. A negative
+  index becomes a value greater than the count of scheduler instances.
+requirement-type: functional
+skip-reasons: {}
+test-action: |
+  ctx->result = _Sched_Processor_count( ctx->index );
+test-brief: null
+test-cleanup: |
+  #if defined( RTEMS_SMP )
+    RestoreProcessors( ctx );
+  #else
+    (void) ctx;
+  #endif
+test-context:
+- brief: |
+    This member specifies the `index` parameter value.
+  description: null
+  member: |
+    int index
+- brief: |
+    This member contains the return value of the
+    ${../if/sched-processor-count:/name} call.
+  description: null
+  member: |
+    int result
+- brief: |
+    This member contains the expected count of processors owned by the
+    ${/glossary/schedulerinstance:/term} specified by the `index` parameter.
+  description: null
+  member: |
+    int expected
+- brief: |
+    This member contains the owner of each processor before the test moved it.
+  description: null
+  member: |
+    rtems_id owner[ 3 ]
+test-context-support: null
+test-description: null
+test-header: null
+test-includes:
+- limits.h
+- rtems.h
+- sys/lock.h
+test-local-includes:
+- tx-support.h
+test-prepare: |
+  ctx->index = -2;
+  ctx->result = -3;
+  ctx->owner[ 0 ] = 0;
+  ctx->owner[ 1 ] = 0;
+  ctx->owner[ 2 ] = 0;
+test-setup: null
+test-stop: null
+test-support: |
+  typedef ${.:/test-context-type} Context;
+
+  #if defined( RTEMS_SMP )
+  #define SCHEDULER_COUNT 4
+
+  static const rtems_id scheduler_ids[ SCHEDULER_COUNT ] =
+    { SCHEDULER_A_ID, SCHEDULER_B_ID, SCHEDULER_C_ID, SCHEDULER_D_ID };
+
+  static void MoveProcessor( Context *ctx, uint32_t cpu, rtems_id to )
+  {
+    rtems_status_code sc;
+    rtems_id          from;
+
+    sc = rtems_scheduler_ident_by_processor( cpu, &from );
+    T_quiet_rsc_success( sc );
+
+    if ( from != to ) {
+      RemoveProcessor( from, cpu );
+      AddProcessor( to, cpu );
+      ctx->owner[ cpu ] = from;
+    }
+  }
+
+  static void RestoreProcessors( Context *ctx )
+  {
+    uint32_t cpu;
+
+    for ( cpu = 1; cpu < RTEMS_ARRAY_SIZE( ctx->owner ); ++cpu ) {
+      if ( ctx->owner[ cpu ] != 0 ) {
+        rtems_status_code sc;
+        rtems_id          to;
+
+        sc = rtems_scheduler_ident_by_processor( cpu, &to );
+        T_quiet_rsc_success( sc );
+        RemoveProcessor( to, cpu );
+        AddProcessor( ctx->owner[ cpu ], cpu );
+      }
+    }
+  }
+
+  static bool SelectScheduler( Context *ctx, int index )
+  {
+    rtems_id id;
+    int      needed;
+    uint32_t cpu;
+
+    id = scheduler_ids[ index ];
+
+    /* The scheduler A owns the processor 0 */
+    needed = ctx->expected;
+
+    if ( id == SCHEDULER_A_ID ) {
+      --needed;
+    }
+
+    if (
+      needed < 0 || (uint32_t) needed >= rtems_scheduler_get_processor_maximum()
+    ) {
+      return false;
+    }
+
+    for ( cpu = 1; cpu <= (uint32_t) needed; ++cpu ) {
+      MoveProcessor( ctx, cpu, id );
+    }
+
+    ctx->index = index;
+    return true;
+  }
+  #else
+  #define SCHEDULER_COUNT 1
+
+  static bool SelectScheduler( Context *ctx, int index )
+  {
+    ctx->index = index;
+    return ctx->expected == 1;
+  }
+  #endif
+test-target: testsuites/validation/tc-sched-processor-count.c
+test-teardown: null
+text: |
+  ${.:text-template}
+transition-map:
+- enabled-by: true
+  post-conditions:
+    Result: ProcessorCount
+  pre-conditions:
+    Processors: all
+    Index:
+    - Valid
+- enabled-by: true
+  post-conditions:
+    Result: Zero
+  pre-conditions:
+    Processors: N/A
+    Index:
+    - Invalid
+    - Negative
+type: requirement
