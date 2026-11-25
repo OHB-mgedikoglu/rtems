@@ -1,0 +1,108 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 OHB System AG
+enabled-by: true
+links: []
+test-actions:
+- action-brief: |
+    Call ${../if/sched-count:/name}.
+  action-code: |
+    int count;
+
+    count = _Sched_Count();
+  checks:
+  - brief: |
+      Check that ${../if/sched-count:/name} returned the count of
+      ${/glossary/schedulerinstance:/plural} configured by the test suite.
+    code: |
+      T_eq_int( count, SCHEDULER_COUNT );
+    links:
+    - role: validation
+      uid: ../req/sched-count
+  links: []
+- action-brief: |
+    Call ${../if/sched-index:/name} with each ${/glossary/schedulerinstance:/term}
+    of the scheduler table configured by the application as the
+    ${/glossary/scheduler-home:/term} of the calling thread. Move the processor 1
+    to the scheduler C and D, since a home scheduler needs a processor.
+  action-code: |
+    int    index[ SCHEDULER_COUNT ];
+    size_t i;
+
+    for ( i = 0; i < SCHEDULER_COUNT; ++i ) {
+      index[ i ] = CallSchedIndex( i );
+    }
+  checks:
+  - brief: |
+      Check that ${../if/sched-index:/name} returned the position of the
+      ${/glossary/scheduler-home:/term} of the calling thread in the scheduler table.
+    code: |
+      for ( i = 0; i < SCHEDULER_COUNT; ++i ) {
+        T_eq_int( index[ i ], (int) i );
+      }
+    links:
+    - role: validation
+      uid: ../req/sched-index
+  links: []
+test-brief: |
+  Tests the scheduler queries defined by Newlib.
+test-context: []
+test-context-support: null
+test-description: null
+test-header: null
+test-includes:
+- rtems.h
+- sys/lock.h
+test-local-includes:
+- tx-support.h
+test-setup: null
+test-stop: null
+test-support: |
+  #if defined( RTEMS_SMP )
+  #define SCHEDULER_COUNT 4
+
+  static const rtems_id scheduler_ids[ SCHEDULER_COUNT ] = {
+    SCHEDULER_A_ID,
+    SCHEDULER_B_ID,
+    SCHEDULER_C_ID,
+    SCHEDULER_D_ID
+  };
+  #else
+  #define SCHEDULER_COUNT 1
+  #endif
+
+  static int CallSchedIndex( size_t i )
+  {
+    int index;
+
+  #if defined( RTEMS_SMP )
+    if ( i >= 2 ) {
+      RemoveProcessor( SCHEDULER_B_ID, 1 );
+      AddProcessor( scheduler_ids[ i ], 1 );
+    }
+
+    if ( i > 0 ) {
+      SetSelfScheduler( scheduler_ids[ i ], PRIO_NORMAL );
+    }
+  #else
+    (void) i;
+  #endif
+
+    index = _Sched_Index();
+
+  #if defined( RTEMS_SMP )
+    if ( i > 0 ) {
+      RestoreRunnerScheduler();
+    }
+
+    if ( i >= 2 ) {
+      RemoveProcessor( scheduler_ids[ i ], 1 );
+      AddProcessor( SCHEDULER_B_ID, 1 );
+    }
+  #endif
+
+    return index;
+  }
+test-target: testsuites/validation/tc-sched.c
+test-teardown: null
+type: test-case
