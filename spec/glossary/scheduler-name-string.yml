@@ -1,0 +1,17 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+glossary-type: term
+links:
+- role: glossary-member
+  uid: group
+term: scheduler name string representation
+text: |
+  A scheduler name string representation of the name of a
+  ${schedulerinstance:/term} is a sequence of at most four characters. The
+  character at position i of the sequence, counted from zero and converted to an
+  unsigned 8-bit value, is the byte i of the name. The byte zero is the most
+  significant byte of the name. A byte of the name without a character in the
+  sequence is zero.
+type: glossary
