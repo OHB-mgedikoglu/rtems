@@ -1,0 +1,251 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 OHB System AG
+enabled-by: true
+functional-type: action
+links:
+- role: interface-function
+  uid: ../if/sched-name-to-index
+- role: requirement-refinement
+  uid: /score/sched/req/group
+post-conditions:
+- name: Result
+  states:
+  - name: Index
+    test-code: |
+      T_eq_int( ctx->result, ctx->expected_index );
+    text: |
+      The ${/glossary/returnvalue:/term} of ${../if/sched-name-to-index:/name} shall
+      be the lowest index of the ${/glossary/schedulerinstance:/plural} of the
+      scheduler table configured by the application whose name has a
+      ${/glossary/scheduler-name-string:/term} equal to the
+      ${/glossary/string-prefix:/term} of at most the lesser of the `len` parameter
+      and four characters of the character array referenced by the `name` parameter.
+  - name: None
+    test-code: |
+      T_eq_int( ctx->result, -1 );
+    text: |
+      The ${/glossary/returnvalue:/term} of ${../if/sched-name-to-index:/name} shall
+      be -1.
+  test-epilogue: null
+  test-prologue: null
+pre-conditions:
+- name: SchedulerName
+  states:
+  - name: NoZeroByte
+    test-code: |
+      ctx->expected_index = -3;
+    text: |
+      Where no name of a ${/glossary/schedulerinstance:/term} of the scheduler table
+      configured by the application contains a zero byte.
+  - name: ZeroByte
+    test-code: |
+      ctx->expected_index = -3;
+    text: |
+      Where the name of a ${/glossary/schedulerinstance:/term} of the scheduler table
+      configured by the application contains a zero byte.
+  test-epilogue: null
+  test-prologue: null
+- name: Len
+  states:
+  - name: Zero
+    test-code: |
+      ctx->len = 0;
+    text: |
+      While the `len` parameter is equal to zero.
+  - name: Short
+    representatives:
+    - name: One
+      test-code: |
+        ctx->len = 1;
+    - name: Three
+      test-code: |
+        ctx->len = 3;
+    test-code: null
+    text: |
+      While the `len` parameter is greater than zero and less than four.
+  - name: Four
+    test-code: |
+      ctx->len = 4;
+    text: |
+      While the `len` parameter is equal to four.
+  - name: Long
+    representatives:
+    - name: Five
+      test-code: |
+        ctx->len = 5;
+    - name: Max
+      test-code: |
+        ctx->len = SIZE_MAX;
+    test-code: null
+    text: |
+      While the `len` parameter is greater than four.
+  test-epilogue: null
+  test-prologue: null
+- name: Name
+  states:
+  - name: Match
+    representatives:
+    - name: First
+      test-code: |
+        SetText( ctx, names[ 0 ] );
+        ctx->expected_index = 0;
+    - name: Last
+      test-code: |
+        SetText( ctx, names[ SCHEDULER_COUNT - 1 ] );
+        ctx->expected_index = SCHEDULER_COUNT - 1;
+    test-code: null
+    text: |
+      While the ${/glossary/string-prefix:/term} of at most four characters of the
+      character array referenced by the `name` parameter is a
+      ${/glossary/scheduler-name-string:/term} of the name of a
+      ${/glossary/schedulerinstance:/term} of the scheduler table configured by the
+      application.
+  - name: Other
+    representatives:
+    - name: Letter
+      test-code: |
+        SetText( ctx, rtems_build_name( 'Z', ' ', ' ', ' ' ) );
+    - name: Reversed
+      test-code: |
+        SetText( ctx, __builtin_bswap32( names[ 0 ] ) );
+    - name: LastCharacter
+      test-code: |
+        SetText( ctx, ( names[ 0 ] & ~UINT32_C( 0xff ) ) | 'Z' );
+    test-code: null
+    text: |
+      While the ${/glossary/string-prefix:/term} of at most four characters of the
+      character array referenced by the `name` parameter is no
+      ${/glossary/scheduler-name-string:/term} of the name of a
+      ${/glossary/schedulerinstance:/term} of the scheduler table configured by the
+      application.
+  test-epilogue: null
+  test-prologue: null
+rationale: |
+  The byte order of the ${/glossary/scheduler-name-string:/term} is the byte
+  order of the names which ${/rtems/object/if/build-name:/name} builds. The
+  directive reads no character beyond the fourth one, so a `len` value of
+  ${/c/if/size_max:/name} is valid for a character array of four characters.
+
+  Without SMP support, the test suite configuration provides the scheduler
+  instance A. With SMP support, it provides the scheduler instances A, B, C and
+  D. Each name consists of the letter followed by three space characters. The
+  representatives First and Last of the state Match select the first and the last
+  scheduler of the table. The representative Reversed of the state Other holds
+  the name of the first scheduler in the reverse byte order. The representative
+  LastCharacter differs from the name of the first scheduler in the fourth
+  character only. The scheduler names of the test suites contain no zero byte, so
+  the test cannot set up the state ZeroByte. The names are distinct and consist
+  of ASCII characters. The test therefore cannot observe the lowest index of two
+  equal names or the conversion of a character with the most significant bit set.
+representative-products:
+- - Len
+  - Name
+requirement-type: functional
+skip-reasons:
+  NoSchedulerNameWithZeroByte: |
+    The scheduler names of the test suites contain no zero byte.
+test-action: |
+  ctx->result = _Sched_Name_to_index( ctx->name, ctx->len );
+test-brief: null
+test-cleanup: null
+test-context:
+- brief: |
+    This member contains the return value of the ${../if/sched-name-to-index:/name}
+    call.
+  description: null
+  member: |
+    int result
+- brief: |
+    This member contains the index which the call shall return for a match.
+  description: null
+  member: |
+    int expected_index
+- brief: |
+    This member provides the characters of the string.
+  description: null
+  member: |
+    char text[ 8 ]
+- brief: |
+    This member specifies the `name` parameter value.
+  description: null
+  member: |
+    const char *name
+- brief: |
+    This member specifies the `len` parameter value.
+  description: null
+  member: |
+    size_t len
+test-context-support: null
+test-description: null
+test-header: null
+test-includes:
+- rtems.h
+- stdint.h
+- string.h
+- sys/lock.h
+test-local-includes:
+- ts-config.h
+test-prepare: |
+  memset( ctx->text, 0, sizeof( ctx->text ) );
+  ctx->text[ 4 ] = 'X';
+  ctx->result = -2;
+  ctx->expected_index = -3;
+  ctx->name = ctx->text;
+test-setup: null
+test-stop: null
+test-support: |
+  typedef ${.:/test-context-type} Context;
+
+  #if defined( RTEMS_SMP )
+  #define SCHEDULER_COUNT 4
+  #else
+  #define SCHEDULER_COUNT 1
+  #endif
+
+  static const rtems_name names[ SCHEDULER_COUNT ] = {
+    TEST_SCHEDULER_A_NAME,
+  #if defined( RTEMS_SMP )
+    TEST_SCHEDULER_B_NAME,
+    TEST_SCHEDULER_C_NAME,
+    TEST_SCHEDULER_D_NAME
+  #endif
+  };
+
+  static void SetText( Context *ctx, rtems_name name )
+  {
+    ctx->text[ 0 ] = (char) ( name >> 24 );
+    ctx->text[ 1 ] = (char) ( name >> 16 );
+    ctx->text[ 2 ] = (char) ( name >> 8 );
+    ctx->text[ 3 ] = (char) name;
+  }
+test-target: testsuites/validation/tc-sched-name-to-index.c
+test-teardown: null
+text: |
+  ${.:text-template}
+transition-map:
+- enabled-by: true
+  post-conditions:
+    Result:
+    - if:
+        pre-conditions:
+          Len:
+          - Four
+          - Long
+          Name:
+          - Match
+      then: Index
+    - else: None
+  pre-conditions:
+    SchedulerName:
+    - NoZeroByte
+    Len: all
+    Name: all
+- enabled-by: true
+  post-conditions: NoSchedulerNameWithZeroByte
+  pre-conditions:
+    SchedulerName:
+    - ZeroByte
+    Len: all
+    Name: all
+type: requirement
