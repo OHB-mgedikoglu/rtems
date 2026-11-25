@@ -644,6 +644,7 @@ source:
 - cpukit/score/src/rbtreenext.c
 - cpukit/score/src/rbtreeprev.c
 - cpukit/score/src/rbtreereplace.c
+- cpukit/score/src/sched.c
 - cpukit/score/src/scheduler.c
 - cpukit/score/src/schedulerdefaultmappriority.c
 - cpukit/score/src/schedulerdefaultnodedestroy.c
