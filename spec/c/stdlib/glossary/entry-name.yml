@@ -1,0 +1,15 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+glossary-type: term
+links:
+- role: glossary-member
+  uid: /glossary/group
+term: entry name
+text: |
+  The entry name of an entry of the array referenced by
+  ${/c/unistd/if/environ:/name} is the sequence of the characters of the entry
+  which precede its first equals sign. An entry which contains no equals sign has
+  no entry name.
+type: glossary
