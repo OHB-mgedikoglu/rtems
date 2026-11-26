@@ -1,0 +1,86 @@
+% SPDX-License-Identifier: BSD-2-Clause
+%
+% Copyright (C) 2026 embedded brains GmbH & Co. KG
+%
+% Redistribution and use in source and binary forms, with or without
+% modification, are permitted provided that the following conditions
+% are met:
+% 1. Redistributions of source code must retain the above copyright
+%    notice, this list of conditions and the following disclaimer.
+% 2. Redistributions in binary form must reproduce the above copyright
+%    notice, this list of conditions and the following disclaimer in the
+%    documentation and/or other materials provided with the distribution.
+%
+% THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+% AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+% IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+% ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE
+% LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+% CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+% SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+% INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+% CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+% ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage[T1]{fontenc}
+\makeatletter
+\def\Inter@@scale{}
+\makeatother
+\renewcommand{\sfdefault}{Inter-TLF}
+\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{ebblue}{HTML}{1F4E79}
+\definecolor{boxfill}{HTML}{EAF1F8}
+\definecolor{codefill}{HTML}{FFF4E0}
+\definecolor{codeline}{HTML}{9C6500}
+\definecolor{groupfill}{HTML}{F5F5F5}
+\definecolor{flow}{HTML}{404040}
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    comp/.style={draw=ebblue, fill=boxfill, rounded corners=2pt,
+      minimum width=34mm, minimum height=10mm, align=center},
+    ext/.style={draw=codeline, fill=codefill, rounded corners=2pt,
+      minimum width=34mm, minimum height=10mm, align=center},
+    use/.style={-{Stealth[length=2.5mm]}, thick, draw=flow},
+    alt/.style={-{Stealth[length=2.5mm]}, thick, dashed, draw=flow},
+    lbl/.style={font=\footnotesize, fill=white, inner sep=1.5pt,
+      align=center},
+    lanelabel/.style={font=\footnotesize\bfseries, text=gray!70!black,
+      align=right, anchor=east, text width=26mm}]
+  \foreach \y/\name in {6/Clients, 3/Heaps, 0/Statically Allocated,
+      -2.6/Memory of the BSP} {
+    \fill[groupfill] (-1.7,\y-0.9) rectangle (16.7,\y+0.9);
+    \draw[gray] (-1.7,\y-0.9) rectangle (16.7,\y+0.9);
+    \node[lanelabel] at (-1.9,\y) {\name};
+  }
+  \node[ext] (c1) at (1.55,6) {Task Stacks, Message\\Buffers, POSIX Objects};
+  \node[ext] (c2) at (7.55,6) {malloc(), free(),\\rtems\_malloc()};
+  \node[ext] (c3) at (13.6,6) {rtems\_cache\_coherent\_\\allocate()};
+  \node[comp, minimum width=44mm] (ws) at (1.55,3) {RTEMS Workspace\\first-fit or red-black tree};
+  \node[comp, minimum width=44mm] (ch) at (7.55,3) {C Program Heap\\red-black tree};
+  \node[comp, minimum width=44mm] (cc) at (13.6,3) {Cache-Coherent Heap\\red-black tree};
+  \node[comp, minimum width=27mm] (sa) at (0,0) {Storage Area};
+  \node[comp, minimum width=27mm] (wd) at (3.1,0)
+    {Descriptor Slabs\\{\footnotesize red-black tree only}};
+  \node[comp, minimum width=27mm] (cd) at (6.1,0) {Descriptor Slabs};
+  \node[ext, minimum width=27mm] (ma) at (9,-2.6) {Memory Areas};
+  \node[comp, minimum width=27mm] (cf) at (12.1,0) {First Slab};
+  \node[ext, minimum width=27mm] (ca) at (15.1,-2.6)
+    {Cache-Coherent\\Areas};
+  \draw[use] (c1) -- (ws);
+  \draw[use] (c2) -- (ch);
+  \draw[use] (c3) -- (cc);
+  \draw[use] (ws.south -| sa) -- (sa);
+  \draw[use] (ws.south -| wd) -- (wd);
+  \draw[use] (ch.south -| cd) -- (cd);
+  \draw[use] (ch.south -| ma) -- (ma);
+  \draw[use] (cc.south -| cf) -- (cf);
+  \draw[use] (cc.south -| ca) -- (ca);
+  \draw[alt] (ws.east) -- node[lbl, above=1pt, fill=none] {fallback}
+    (ch.west);
+  \draw[alt] (cc.west) -- node[lbl, above=1pt, fill=none]
+    {further\\slabs} (ch.east);
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,83 @@
+% SPDX-License-Identifier: BSD-2-Clause
+%
+% Copyright (C) 2026 embedded brains GmbH & Co. KG
+%
+% Redistribution and use in source and binary forms, with or without
+% modification, are permitted provided that the following conditions
+% are met:
+% 1. Redistributions of source code must retain the above copyright
+%    notice, this list of conditions and the following disclaimer.
+% 2. Redistributions in binary form must reproduce the above copyright
+%    notice, this list of conditions and the following disclaimer in the
+%    documentation and/or other materials provided with the distribution.
+%
+% THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+% AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+% IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+% ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE
+% LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+% CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+% SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+% INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+% CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+% ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+% POSSIBILITY OF SUCH DAMAGE.
+
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage[T1]{fontenc}
+\makeatletter
+\def\Inter@@scale{}
+\makeatother
+\renewcommand{\sfdefault}{Inter-TLF}
+\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{ebblue}{HTML}{1F4E79}
+\definecolor{boxfill}{HTML}{EAF1F8}
+\definecolor{codefill}{HTML}{FFF4E0}
+\definecolor{codeline}{HTML}{9C6500}
+\definecolor{groupfill}{HTML}{F5F5F5}
+\definecolor{flow}{HTML}{404040}
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    comp/.style={draw=ebblue, fill=boxfill, rounded corners=2pt,
+      minimum width=27mm, minimum height=9mm, align=center},
+    ext/.style={draw=codeline, fill=codefill, rounded corners=2pt,
+      minimum width=27mm, minimum height=9mm, align=center},
+    use/.style={-{Stealth[length=2.5mm]}, thick, draw=flow},
+    lanelabel/.style={font=\footnotesize\bfseries, text=gray!70!black,
+      align=right, anchor=east, text width=26mm}]
+  \foreach \y/\name in {8/Application, 6/API Layer, 3/Super Core,
+      0/CPU Port and BSP, -2/Hardware} {
+    \pgfmathsetmacro{\h}{\y == 3 ? 1.9 : 0.8}
+    \fill[groupfill] (-1.7,\y-\h) rectangle (16.7,\y+\h);
+    \draw[gray] (-1.7,\y-\h) rectangle (16.7,\y+\h);
+    \node[lanelabel] at (-1.9,\y) {\name};
+  }
+  \node[ext] at (2.5,8) {Application Tasks};
+  \node[ext] at (7.5,8) {Application\\Configuration};
+  \node[ext] at (12.5,8) {Fatal Extension\\of the Application};
+  \node[comp] (classic) at (1.5,6) {Classic API};
+  \node[comp] (posix) at (5.5,6) {POSIX API};
+  \node[comp] (libc) at (9.5,6) {C Library};
+  \node[comp] (config) at (13.5,6) {Configuration\\Information};
+  \node[comp] (thread) at (1.5,4) {Thread};
+  \node[comp] (sched) at (5.5,4) {Scheduler};
+  \node[comp] (tq) at (9.5,4) {Thread Queue};
+  \node[comp] (object) at (13.5,4) {Object};
+  \node[comp] (watchdog) at (1.5,2) {Watchdog and\\Timecounter};
+  \node[comp] (heap) at (5.5,2) {Heap and\\Workspace};
+  \node[comp] (smp) at (9.5,2) {ISR, Per-CPU\\and SMP};
+  \node[comp] (userext) at (13.5,2) {User Extensions\\and Termination};
+  \node[comp] (cpu) at (3.5,0) {CPU Architecture\\Support};
+  \node[comp] (bsp) at (11.5,0) {Board Support\\Package};
+  \node[ext] at (1.5,-2) {Processors};
+  \node[ext] at (5.5,-2) {Memory};
+  \node[ext] at (9.5,-2) {Interrupt\\Controller};
+  \node[ext] at (13.5,-2) {Timer and UART};
+  \draw[use] (7.5,7.2) -- (7.5,6.8);
+  \draw[use] (7.5,5.2) -- (7.5,4.9);
+  \draw[use] (7.5,1.1) -- (7.5,0.8);
+  \draw[use] (7.5,-0.8) -- (7.5,-1.2);
+\end{tikzpicture}
+\end{document}

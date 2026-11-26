@@ -1,0 +1,72 @@
+% SPDX-License-Identifier: BSD-2-Clause
+%
+% Copyright (C) 2026 embedded brains GmbH & Co. KG
+%
+% Redistribution and use in source and binary forms, with or without
+% modification, are permitted provided that the following conditions
+% are met:
+% 1. Redistributions of source code must retain the above copyright
+%    notice, this list of conditions and the following disclaimer.
+% 2. Redistributions in binary form must reproduce the above copyright
+%    notice, this list of conditions and the following disclaimer in the
+%    documentation and/or other materials provided with the distribution.
+%
+% THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+% AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+% IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+% ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE
+% LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+% CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+% SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+% INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+% CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+% ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+% POSSIBILITY OF SUCH DAMAGE.
+
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage[T1]{fontenc}
+\makeatletter
+\def\Inter@@scale{}
+\makeatother
+\renewcommand{\sfdefault}{Inter-TLF}
+\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{ebblue}{HTML}{1F4E79}
+\definecolor{boxfill}{HTML}{EAF1F8}
+\definecolor{codefill}{HTML}{FFF4E0}
+\definecolor{codeline}{HTML}{9C6500}
+\definecolor{groupfill}{HTML}{F5F5F5}
+\definecolor{flow}{HTML}{404040}
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    act/.style={draw=ebblue, fill=boxfill, rounded corners=2pt,
+      minimum width=34mm, minimum height=11mm, align=center, text width=32mm},
+    trans/.style={-{Stealth[length=2.5mm]}, thick, draw=flow},
+    ipi/.style={-{Stealth[length=2.5mm]}, thick, dashed, draw=codeline},
+    lbl/.style={font=\scriptsize, align=center, fill=groupfill, inner sep=1pt},
+    gaplbl/.style={font=\scriptsize, align=center, fill=white, inner sep=1pt},
+    lanelabel/.style={font=\footnotesize\bfseries, text=gray!70!black,
+      align=right, anchor=east, text width=22mm}]
+  \foreach \y/\name in {3/Processor A, 0/Processor B} {
+    \fill[groupfill] (-2.2,\y-1.0) rectangle (17.2,\y+1.0);
+    \draw[gray] (-2.2,\y-1.0) rectangle (17.2,\y+1.0);
+    \node[lanelabel] at (-2.4,\y) {\name};
+  }
+  \node[act] (unblock) at (0,3) {executing thread\\unblocks thread T};
+  \node[act] (select) at (5,3) {scheduler selects T\\as heir of B};
+  \node[act] (heir) at (10,3) {set the heir of B\\and request a dispatch};
+  \node[act] (send) at (15,3) {send inter-processor\\interrupt to B};
+  \node[act] (isr) at (15,0) {interrupt entry\\on B};
+  \node[act] (epilogue) at (10,0) {interrupt exit sees\\dispatch necessary};
+  \node[act] (dispatch) at (5,0) {thread dispatch\\switches to T};
+  \node[act] (run) at (0,0) {T executes\\on B};
+  \draw[trans] (unblock) -- (select);
+  \draw[trans] (select) -- (heir);
+  \draw[trans] (heir) -- (send);
+  \draw[ipi] (send) -- node[gaplbl] {interrupt} (isr);
+  \draw[trans] (isr) -- (epilogue);
+  \draw[trans] (epilogue) -- (dispatch);
+  \draw[trans] (dispatch) -- (run);
+\end{tikzpicture}
+\end{document}
