@@ -6,8 +6,8 @@ enabled-by: true
 links: []
 organization: The RTEMS Project
 reference-type: manual
-title: RTEMS CPU Architecture Supplement, Git Commit ${/pkg/source/rtems-docs:/commit}
+title: RTEMS CPU Architecture Supplement
 type: reference
 work-hash: null
-work-url: ${.:/component/deployment-directory}/doc/rtems/cpu-supplement.pdf
+work-url: ${/pkg/deployment/doc-rtems:/directory:relpath}/cpu-supplement.pdf
 year: '2026'
