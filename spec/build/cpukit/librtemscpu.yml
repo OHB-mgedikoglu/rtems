@@ -20,6 +20,11 @@ extra-files:
 - cpukit/doxygen/images/sdd-static-architecture.svg
 - cpukit/doxygen/images/sdd-thread-states.svg
 - cpukit/doxygen/mainpage.h
+- cpukit/doxygen/rtems.css
+- cpukit/doxygen/sdd-design.h
+- cpukit/doxygen/sdd-overview.h
+- cpukit/doxygen/sdd-references.h
+- cpukit/doxygen/sdd-traceability.h
 - cpukit/doxygen/top-level-groups.h
 - cpukit/include/rtems/cpuuseimpl.h
 - cpukit/include/rtems/score/elfnotesbuild.h

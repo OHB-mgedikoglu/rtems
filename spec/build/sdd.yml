@@ -246,6 +246,10 @@ do-build: |
       images = top.find_node("cpukit/doxygen/images")
       if images is not None:
           settings.append(("IMAGE_PATH", f"\"{rel(images.abspath())}\""))
+      style = top.find_node("cpukit/doxygen/rtems.css")
+      if style is not None:
+          settings.append(
+              ("HTML_EXTRA_STYLESHEET", f"\"{rel(style.abspath())}\""))
       lines = [
           "# Run Doxygen in the directory DOXYGEN_BASE_DIRECTORY of the "
           "build.\n"

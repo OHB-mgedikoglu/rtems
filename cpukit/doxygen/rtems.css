@@ -1,0 +1,53 @@
+/* SPDX-License-Identifier: BSD-2-Clause */
+
+/* Copyright (C) 2026 embedded brains GmbH & Co. KG */
+
+/*
+ * This style sheet adds the cards of the main page to the style sheet of
+ * Doxygen.  It uses the colours of Doxygen, so it follows the light and the
+ * dark mode.
+ */
+
+.rtems-cards {
+  display: grid;
+  /* A grid has at most four columns. */
+  grid-template-columns: repeat(auto-fill,
+    minmax(max(14em, calc((100% - 3em) / 4)), 1fr));
+  gap: 1em;
+  margin: 1em 0 1.5em 0;
+}
+
+.rtems-cards-5 {
+  grid-template-columns: repeat(auto-fill,
+    minmax(max(12em, calc((100% - 4em) / 5)), 1fr));
+}
+
+.rtems-card {
+  position: relative;
+  padding: 0.9em 1em;
+  border: 1px solid var(--memdef-border-color);
+  border-radius: 8px;
+  background-color: var(--memdef-proto-background-color);
+}
+
+.rtems-card:hover,
+.rtems-card:focus-within {
+  border-color: var(--page-link-color);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.rtems-card b {
+  font-size: 1.1em;
+}
+
+/* The link of the title covers the whole card. */
+.rtems-card b a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.rtems-card-text {
+  display: block;
+  margin: 0.4em 0 0 0;
+}
