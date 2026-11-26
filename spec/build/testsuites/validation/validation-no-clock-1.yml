@@ -69,6 +69,7 @@ source:
 - testsuites/validation/tc-status-is-successful.c
 - testsuites/validation/tc-status-text.c
 - testsuites/validation/tc-status.c
+- testsuites/validation/tc-stdlib-getenv.c
 - testsuites/validation/tc-stdlib-strtol.c
 - testsuites/validation/tc-stdlib-strtoul.c
 - testsuites/validation/tc-stdlib-strtoull.c
