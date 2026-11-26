@@ -227,6 +227,31 @@ tasks:
     documentation at:
 
     https://docs.rtems.org
+  file-ingroups:
+  - RTEMSImplDoxygen
+  groups:
+  - /glossary/group
+  license: BSD-2-Clause
+  page-name: RTEMSGlossary
+  page-title: "@sddclause{3} Terms, definitions and abbreviated terms"
+  target: cpukit/doxygen/glossary.h
+  task-name: doxygen-glossary
+  task-type: doxygen-glossary
+- automatically-generated-warning: |
+    This file is part of the RTEMS quality process and was automatically
+    generated.  If you find something that needs to be fixed or
+    worded better please post a report or patch to an RTEMS mailing list
+    or raise a bug report:
+
+    https://www.rtems.org/bugs.html
+
+    For information on updating and regenerating please refer to the How-To
+    section in the Software Requirements Engineering chapter of the
+    RTEMS Software Engineering manual.  The manual is provided as a part of
+    a release.  For development sources please refer to the online
+    documentation at:
+
+    https://docs.rtems.org
   hierarchy-subsection-name: Specification Item Hierarchy
   hierarchy-text: |
     The specification item types have the following hierarchy:
