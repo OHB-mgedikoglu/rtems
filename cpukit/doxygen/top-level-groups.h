@@ -295,6 +295,14 @@
  */
 
 /**
+ * @file cpukit/libc/stdlib/getenv.c
+ *
+ * @ingroup libcsupport
+ *
+ * @brief This source file contains the implementation of getenv().
+ */
+
+/**
  * @file cpukit/libc/stdlib/strtol.c
  *
  * @ingroup libcsupport
