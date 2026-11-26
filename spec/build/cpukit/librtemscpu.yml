@@ -13,6 +13,7 @@ extra-files:
 - contrib/cpukit/musl/src/time/time_impl.h
 - cpukit/doxygen/appl-config.h
 - cpukit/doxygen/build.h
+- cpukit/doxygen/glossary.h
 - cpukit/doxygen/hash-algorithms.h
 - cpukit/doxygen/mainpage.h
 - cpukit/doxygen/top-level-groups.h
