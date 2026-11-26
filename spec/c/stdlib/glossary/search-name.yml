@@ -1,0 +1,15 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+glossary-type: term
+links:
+- role: glossary-member
+  uid: /glossary/group
+term: search name
+text: |
+  The search name of a call to ${../if/getenv:/name} is the sequence of the
+  characters of the string referenced by the ${../if/getenv:/params[0]/name}
+  parameter which precede its first equals sign. Where the string contains no
+  equals sign, the search name is the sequence of all characters of the string.
+type: glossary
