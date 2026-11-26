@@ -8,6 +8,7 @@ cppflags: []
 cxxflags: []
 enabled-by: RTEMS_QUAL
 extra-files:
+- cpukit/libc/stdlib/env.h
 - cpukit/libc/string/local.h
 includes: []
 install:
@@ -34,6 +35,7 @@ source:
 - cpukit/libc/misc/errno.c
 - cpukit/libc/misc/ffs.c
 - cpukit/libc/stdlib/environ.c
+- cpukit/libc/stdlib/getenv.c
 - cpukit/libc/stdlib/strtol.c
 - cpukit/libc/stdlib/strtoul.c
 - cpukit/libc/stdlib/strtoull.c
