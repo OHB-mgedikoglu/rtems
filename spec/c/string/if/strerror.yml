@@ -1,0 +1,38 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+brief: |
+  Get the message string of the error number specified by ${.:/params[0]/name}.
+copyrights:
+- Copyright (C) 2026 OHB System AG
+definition:
+  default:
+    attributes: null
+    body: null
+    params:
+    - int ${.:/params[0]/name}
+    return: char *
+  variants: []
+description: null
+enabled-by: true
+index-entries: []
+interface-type: function
+links:
+- role: interface-placement
+  uid: header
+- role: interface-ingroup
+  uid: group
+- role: reference
+  uid: /ref/std/posix-2024/strerror
+name: strerror
+notes: |
+  See ${/ref/std/posix-2024/strerror:/name}.
+params:
+- description: |
+    is the error number.
+  dir: null
+  name: errnum
+return:
+  return: |
+    Returns the pointer to the message string of the error number, or to an empty
+    string if the error number is unknown.
+  return-values: []
+type: interface
