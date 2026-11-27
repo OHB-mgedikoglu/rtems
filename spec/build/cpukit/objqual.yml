@@ -50,6 +50,7 @@ source:
 - cpukit/libc/string/strcmp.c
 - cpukit/libc/string/strcpy.c
 - cpukit/libc/string/strcspn.c
+- cpukit/libc/string/strerror.c
 - cpukit/libc/string/strlcpy.c
 - cpukit/libc/string/strlen.c
 - cpukit/libc/string/strncasecmp.c
