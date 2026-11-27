@@ -232,9 +232,6 @@ install:
 - destination: ${BSP_INCLUDEDIR}/uuid
   source:
   - contrib/cpukit/uuid/uuid/uuid.h
-- destination: ${BSP_INCLUDEDIR}/rtems/libio
-  source:
-  - cpukit/include/rtems/libio/limits.h
 links: []
 source:
 - contrib/cpukit/uuid/clear.c
