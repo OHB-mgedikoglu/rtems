@@ -1,0 +1,17 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 OHB System AG
+enabled-by: true
+functional-type: function
+links:
+- role: interface-function
+  uid: ../if/environ
+rationale: |
+  ${/ref/std/posix-2024/environ:/name} defines the environment as an array of
+  pointers to strings, which a ${/c/if/null:/name} pointer terminates. The system
+  creates no processes, so no environment is passed to the application.
+requirement-type: functional
+text: |
+  The ${../if/environ:/name} variable shall initially reference an array which
+  contains only a ${/c/if/null:/name} pointer.
+type: requirement
