@@ -361,6 +361,7 @@ source:
 - cpukit/libcsupport/src/calloc.c
 - cpukit/libcsupport/src/free.c
 - cpukit/libcsupport/src/getchark.c
+- cpukit/libcsupport/src/libiozeronumberiops.c
 - cpukit/libcsupport/src/malloc.c
 - cpukit/libcsupport/src/malloc_deferred.c
 - cpukit/libcsupport/src/mallocdescdefault.c
@@ -473,6 +474,7 @@ source:
 - cpukit/posix/src/semwait.c
 - cpukit/posix/src/setcancelstate.c
 - cpukit/posix/src/setcanceltype.c
+- cpukit/posix/src/sysconf.c
 - cpukit/posix/src/testcancel.c
 - cpukit/rtems/src/barrier.c
 - cpukit/rtems/src/barriercreate.c

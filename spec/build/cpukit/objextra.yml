@@ -399,7 +399,6 @@ source:
 - cpukit/libcsupport/src/libio_exit.c
 - cpukit/libcsupport/src/libio_init.c
 - cpukit/libcsupport/src/libiozeroiops.c
-- cpukit/libcsupport/src/libiozeronumberiops.c
 - cpukit/libcsupport/src/link.c
 - cpukit/libcsupport/src/lseek.c
 - cpukit/libcsupport/src/lstat.c
@@ -781,7 +780,6 @@ source:
 - cpukit/posix/src/sigfillset.c
 - cpukit/posix/src/sigismember.c
 - cpukit/posix/src/sigprocmask.c
-- cpukit/posix/src/sysconf.c
 - cpukit/posix/src/timespecget.c
 - cpukit/posix/src/timespecgetres.c
 - cpukit/posix/src/vfork.c
