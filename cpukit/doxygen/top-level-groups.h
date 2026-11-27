@@ -278,6 +278,15 @@
  */
 
 /**
+ * @file cpukit/libc/stdlib/strtoull.c
+ *
+ * @ingroup libcsupport
+ *
+ * @brief This source file contains the implementation of the strtoull()
+ *   function.
+ */
+
+/**
  * @file cpukit/libc/string/explicit_bzero.c
  *
  * @ingroup libcsupport
