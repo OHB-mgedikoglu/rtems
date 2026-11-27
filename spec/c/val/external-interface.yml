@@ -186,6 +186,8 @@ links:
 - role: validation
   uid: /c/if/uintptr_t
 - role: validation
+  uid: /c/if/ullong_max
+- role: validation
   uid: /c/if/ulong_max
 - role: validation
   uid: /c/if/va_list
