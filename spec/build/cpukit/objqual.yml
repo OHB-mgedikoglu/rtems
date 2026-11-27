@@ -32,6 +32,7 @@ source:
 - cpukit/libc/misc/ffs.c
 - cpukit/libc/stdlib/strtol.c
 - cpukit/libc/stdlib/strtoul.c
+- cpukit/libc/stdlib/strtoull.c
 - cpukit/libc/string/explicit_bzero.c
 - cpukit/libc/string/ffsl.c
 - cpukit/libc/string/ffsll.c
