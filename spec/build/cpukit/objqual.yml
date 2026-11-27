@@ -33,6 +33,7 @@ source:
 - cpukit/libc/misc/errno.c
 - cpukit/libc/misc/ffs.c
 - cpukit/libc/stdlib/arc4random.c
+- cpukit/libc/stdlib/environ.c
 - cpukit/libc/stdlib/strtol.c
 - cpukit/libc/stdlib/strtoul.c
 - cpukit/libc/stdlib/strtoull.c
