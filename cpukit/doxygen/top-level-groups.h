@@ -287,6 +287,14 @@
  */
 
 /**
+ * @file cpukit/libc/stdlib/environ.c
+ *
+ * @ingroup libcsupport
+ *
+ * @brief This source file contains the definition of environ.
+ */
+
+/**
  * @file cpukit/libc/stdlib/strtol.c
  *
  * @ingroup libcsupport
