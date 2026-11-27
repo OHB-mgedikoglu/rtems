@@ -62,6 +62,7 @@ source:
 - testsuites/validation/tc-status.c
 - testsuites/validation/tc-stdlib-strtol.c
 - testsuites/validation/tc-stdlib-strtoul.c
+- testsuites/validation/tc-stdlib-strtoull.c
 - testsuites/validation/tc-string-strchr.c
 - testsuites/validation/tc-string-strcmp.c
 - testsuites/validation/tc-string-strlcpy.c
