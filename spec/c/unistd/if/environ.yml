@@ -1,0 +1,25 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+brief: |
+  This variable references the environment of the application.
+copyrights:
+- Copyright (C) 2026 OHB System AG
+definition:
+  default: char **${.:/name}
+  variants: []
+description: |
+  The environment is an array of pointers to strings. A ${/c/if/null:/name}
+  pointer terminates the array.
+enabled-by: true
+index-entries: []
+interface-type: variable
+links:
+- role: interface-placement
+  uid: header
+- role: interface-ingroup
+  uid: group
+- role: reference
+  uid: /ref/std/posix-2024/environ
+name: environ
+notes: |
+  See ${/ref/std/posix-2024/environ:/name}.
+type: interface
