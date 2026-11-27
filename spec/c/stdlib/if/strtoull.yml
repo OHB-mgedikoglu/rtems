@@ -1,0 +1,64 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+brief: |
+  Convert the initial part of the string referenced by ${.:/params[0]/name} to a
+  value of type `unsigned long long`.
+copyrights:
+- Copyright (C) 2026 OHB System AG
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+definition:
+  default:
+    attributes: null
+    body: null
+    params:
+    - const char *restrict ${.:/params[0]/name}
+    - char **restrict ${.:/params[1]/name}
+    - int ${.:/params[2]/name}
+    return: unsigned long long
+  variants: []
+description: null
+enabled-by: true
+index-entries: []
+interface-type: function
+links:
+- role: interface-placement
+  uid: /c/if/stdlib
+- role: interface-ingroup
+  uid: /c/if/group
+- role: reference
+  uid: /ref/std/c23/strtol
+- role: reference
+  uid: /ref/std/posix-2024/strtoull
+- description: |
+    The ${.:/params[2]/name} parameter is less than zero, equal to one, or greater
+    than 36.
+  role: errno
+  uid: /c/errno/if/einval
+- description: |
+    The digits of the ${../glossary/subject-sequence:/term} express a value which
+    is outside the range of the return type.
+  role: errno
+  uid: /c/errno/if/erange
+name: strtoull
+notes: |
+  See ${/ref/std/c23/strtol:/name}.
+params:
+- description: |
+    is the pointer to the string to convert.
+  dir: in
+  name: nptr
+- description: |
+    is the pointer to an object. When the pointer is not ${/c/if/null:/name}, the
+    address of the first character after the ${../glossary/subject-sequence:/term}
+    is stored in the object.
+  dir: out
+  name: endptr
+- description: |
+    is the base of the digits of the ${../glossary/subject-sequence:/term}, or
+    zero.
+  dir: null
+  name: base
+return:
+  return: |
+    Returns the converted value.
+  return-values: []
+type: interface
