@@ -1,0 +1,305 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 OHB System AG
+enabled-by: true
+functional-type: action
+links:
+- role: interface-function
+  uid: ../if/sysconf
+- role: reference
+  uid: /ref/std/posix-2024/sysconf
+post-conditions:
+- name: Value
+  states:
+  - name: ClockTicks
+    test-code: |
+      T_eq_long( ctx->value, 1000000 / TEST_MICROSECONDS_PER_TICK );
+    text: |
+      The ${/glossary/returnvalue:/term} of ${../if/sysconf:/name} shall be equal to
+      the number of ${/glossary/clock-tick:/plural} per second.
+  - name: FileDescriptors
+    test-code: |
+      T_eq_long( ctx->value, 0 );
+    text: |
+      The ${/glossary/returnvalue:/term} of ${../if/sysconf:/name} shall be equal to
+      the value of ${/acfg/if/max-file-descriptors:/name}.
+  - name: GetpwRSize
+    test-code: |
+      T_eq_long( ctx->value, 1024 );
+    text: |
+      The ${/glossary/returnvalue:/term} of ${../if/sysconf:/name} shall be equal to
+      1024\.
+  - name: PageSize
+    test-code: |
+      T_eq_long( ctx->value, 4096 );
+    text: |
+      The ${/glossary/returnvalue:/term} of ${../if/sysconf:/name} shall be equal to
+      4096\.
+  - name: SymloopMax
+    test-code: |
+      T_eq_long( ctx->value, 32 );
+    text: |
+      The ${/glossary/returnvalue:/term} of ${../if/sysconf:/name} shall be equal to
+      32\.
+  - name: ConfiguredProcessors
+    test-code: |
+      T_eq_long( ctx->value, CONFIGURED_PROCESSORS );
+    text: |
+      The ${/glossary/returnvalue:/term} of ${../if/sysconf:/name} shall be equal to
+      the maximum number of processors of the application configuration.
+  - name: OnlineProcessors
+    test-code: |
+      T_eq_long( ctx->value, (long) rtems_scheduler_get_processor_maximum() );
+    text: |
+      The ${/glossary/returnvalue:/term} of ${../if/sysconf:/name} shall be equal to
+      the number of processors which the system uses.
+  - name: Posix26Version
+    test-code: |
+      T_eq_long( ctx->value, _POSIX_26_VERSION );
+    text: |
+      The ${/glossary/returnvalue:/term} of ${../if/sysconf:/name} shall be equal to
+      the value of ${../if/posix-26-version:/name}.
+  - name: MinusOne
+    test-code: |
+      T_eq_long( ctx->value, -1 );
+    text: |
+      The ${/glossary/returnvalue:/term} of ${../if/sysconf:/name} shall be equal to
+      minus one.
+  test-epilogue: null
+  test-prologue: null
+- name: Errno
+  states:
+  - name: Nop
+    test-code: |
+      T_eq_int( ctx->errno_value, -1 );
+    text: |
+      The value of ${/c/errno/if/errno:/name} shall not be modified.
+  - name: EINVAL
+    test-code: |
+      T_eq_int( ctx->errno_value, EINVAL );
+    text: |
+      The value of ${/c/errno/if/errno:/name} shall be equal to
+      ${/c/errno/if/einval:/name}.
+  test-epilogue: null
+  test-prologue: null
+pre-conditions:
+- name: Name
+  states:
+  - name: ClkTck
+    test-code: |
+      ctx->name = _SC_CLK_TCK;
+    text: |
+      While the ${../if/sysconf:/params[0]/name} parameter is equal to
+      ${../if/sc-clk-tck:/name}.
+  - name: OpenMax
+    test-code: |
+      ctx->name = _SC_OPEN_MAX;
+    text: |
+      While the ${../if/sysconf:/params[0]/name} parameter is equal to
+      ${../if/sc-open-max:/name}.
+  - name: GetpwRSizeMax
+    test-code: |
+      ctx->name = _SC_GETPW_R_SIZE_MAX;
+    text: |
+      While the ${../if/sysconf:/params[0]/name} parameter is equal to
+      ${../if/sc-getpw-r-size-max:/name}.
+  - name: PageSize
+    test-code: |
+      ctx->name = _SC_PAGESIZE;
+    text: |
+      While the ${../if/sysconf:/params[0]/name} parameter is equal to
+      ${../if/sc-pagesize:/name}.
+  - name: SymloopMax
+    test-code: |
+      ctx->name = _SC_SYMLOOP_MAX;
+    text: |
+      While the ${../if/sysconf:/params[0]/name} parameter is equal to
+      ${../if/sc-symloop-max:/name}.
+  - name: NprocessorsConf
+    test-code: |
+      ctx->name = _SC_NPROCESSORS_CONF;
+    text: |
+      While the ${../if/sysconf:/params[0]/name} parameter is equal to
+      ${../if/sc-nprocessors-conf:/name}.
+  - name: NprocessorsOnln
+    test-code: |
+      ctx->name = _SC_NPROCESSORS_ONLN;
+    text: |
+      While the ${../if/sysconf:/params[0]/name} parameter is equal to
+      ${../if/sc-nprocessors-onln:/name}.
+  - name: Posix26Version
+    test-code: |
+      ctx->name = _SC_POSIX_26_VERSION;
+    text: |
+      While the ${../if/sysconf:/params[0]/name} parameter is equal to
+      ${../if/sc-posix-26-version:/name}.
+  - name: Invalid
+    representatives:
+    - name: Min
+      test-code: |
+        ctx->name = INT_MIN;
+    - name: MinusOne
+      test-code: |
+        ctx->name = -1;
+    - name: ArgMax
+      test-code: |
+        ctx->name = _SC_ARG_MAX;
+    - name: Gap
+      test-code: |
+        ctx->name = _SC_NGROUPS_MAX;
+    - name: AboveLast
+      test-code: |
+        ctx->name = _SC_POSIX_26_VERSION + 1;
+    - name: Max
+      test-code: |
+        ctx->name = INT_MAX;
+    test-code: null
+    text: |
+      While the ${../if/sysconf:/params[0]/name} parameter is not equal to any of
+      ${../if/sc-clk-tck:/name}, ${../if/sc-open-max:/name},
+      ${../if/sc-getpw-r-size-max:/name}, ${../if/sc-pagesize:/name},
+      ${../if/sc-symloop-max:/name}, ${../if/sc-nprocessors-conf:/name},
+      ${../if/sc-nprocessors-onln:/name}, or ${../if/sc-posix-26-version:/name}.
+  test-epilogue: null
+  test-prologue: null
+rationale: |
+  The test suite configuration provides the values of the application
+  configuration. It configures ${/acfg/if/microseconds-per-tick:/name} with
+  `TEST_MICROSECONDS_PER_TICK` and no file descriptors. Its
+  ${/acfg/if/max-processors:/name} is five in a configuration with SMP support.
+  In a configuration without SMP support, the system has exactly one processor.
+
+  The number of processors which the system uses depends on the target, so the
+  test compares the value with the return value of
+  ${/rtems/scheduler/if/get-processor-maximum:/name}.
+
+  A file descriptor needs the file system, which is not pre-qualified. With no
+  file descriptors configured, the definition of the number of file descriptors
+  comes from the pre-qualified library.
+
+  The implementation defines the values for ${../if/sc-getpw-r-size-max:/name},
+  ${../if/sc-pagesize:/name} and ${../if/sc-symloop-max:/name}.
+  ${/ref/std/posix-2024/sysconf:/name} defines no value for them. The page size
+  comes from `PAGE_SHIFT` of `<machine/param.h>`, which is the same for each
+  architecture. The value of ${../if/sc-symloop-max:/name} is the limit of
+  symbolic links which the file system follows in a path.
+
+  The state Invalid holds each value which is not one of the supported names. It
+  takes the minimum and maximum value of type int, the value -1 below the names,
+  ${/c/unistd/if/sc-posix-26-version:/name} plus one above the largest supported
+  name, and two names of POSIX which the implementation does not support:
+  \_SC_ARG_MAX, the smallest name, and \_SC_NGROUPS_MAX, which lies between
+  ${/c/unistd/if/sc-clk-tck:/name} and ${/c/unistd/if/sc-open-max:/name}.
+requirement-type: functional
+skip-reasons: {}
+test-action: |
+  errno = -1;
+  ctx->value = sysconf( ctx->name );
+  ctx->errno_value = errno;
+test-brief: null
+test-cleanup: null
+test-context:
+- brief: |
+    This member specifies the ${../if/sysconf:/params[0]/name} parameter value.
+  description: null
+  member: |
+    int name
+- brief: |
+    This member contains the return value of the ${../if/sysconf:/name} call.
+  description: null
+  member: |
+    long value
+- brief: |
+    This member contains the value of ${/c/errno/if/errno:/name} after the
+    ${../if/sysconf:/name} call.
+  description: null
+  member: |
+    int errno_value
+test-context-support: null
+test-description: null
+test-header: null
+test-includes:
+- errno.h
+- limits.h
+- rtems.h
+- unistd.h
+test-local-includes:
+- ts-config.h
+test-prepare: null
+test-setup: null
+test-stop: null
+test-support: |
+  #if defined( RTEMS_SMP )
+  #define CONFIGURED_PROCESSORS 5
+  #else
+  #define CONFIGURED_PROCESSORS 1
+  #endif
+test-target: testsuites/validation/tc-sysconf.c
+test-teardown: null
+text: |
+  ${.:text-template}
+transition-map:
+- enabled-by: true
+  post-conditions:
+    Value: ClockTicks
+    Errno: Nop
+  pre-conditions:
+    Name:
+    - ClkTck
+- enabled-by: true
+  post-conditions:
+    Value: FileDescriptors
+    Errno: Nop
+  pre-conditions:
+    Name:
+    - OpenMax
+- enabled-by: true
+  post-conditions:
+    Value: GetpwRSize
+    Errno: Nop
+  pre-conditions:
+    Name:
+    - GetpwRSizeMax
+- enabled-by: true
+  post-conditions:
+    Value: PageSize
+    Errno: Nop
+  pre-conditions:
+    Name:
+    - PageSize
+- enabled-by: true
+  post-conditions:
+    Value: SymloopMax
+    Errno: Nop
+  pre-conditions:
+    Name:
+    - SymloopMax
+- enabled-by: true
+  post-conditions:
+    Value: ConfiguredProcessors
+    Errno: Nop
+  pre-conditions:
+    Name:
+    - NprocessorsConf
+- enabled-by: true
+  post-conditions:
+    Value: OnlineProcessors
+    Errno: Nop
+  pre-conditions:
+    Name:
+    - NprocessorsOnln
+- enabled-by: true
+  post-conditions:
+    Value: Posix26Version
+    Errno: Nop
+  pre-conditions:
+    Name:
+    - Posix26Version
+- enabled-by: true
+  post-conditions:
+    Value: MinusOne
+    Errno: EINVAL
+  pre-conditions:
+    Name:
+    - Invalid
+type: requirement
