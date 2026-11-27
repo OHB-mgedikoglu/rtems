@@ -1,0 +1,30 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 OHB System AG
+enabled-by: true
+links: []
+test-actions:
+- action-brief: |
+    Check the initial value of ${../if/environ:/name}.
+  action-code: |
+    T_not_null( environ );
+    T_null( environ[ 0 ] );
+  checks: []
+  links:
+  - role: validation
+    uid: ../req/environ
+test-brief: |
+  Tests the environment of the application.
+test-context: []
+test-context-support: null
+test-description: null
+test-header: null
+test-includes:
+- unistd.h
+test-local-includes: []
+test-setup: null
+test-stop: null
+test-support: null
+test-target: testsuites/validation/tc-environ.c
+test-teardown: null
+type: test-case
