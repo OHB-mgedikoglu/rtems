@@ -120,6 +120,24 @@ links:
 - role: validation
   uid: /c/if/file
 - role: validation
+  uid: /c/unistd/if/posix-26-version
+- role: validation
+  uid: /c/unistd/if/sc-clk-tck
+- role: validation
+  uid: /c/unistd/if/sc-getpw-r-size-max
+- role: validation
+  uid: /c/unistd/if/sc-nprocessors-conf
+- role: validation
+  uid: /c/unistd/if/sc-nprocessors-onln
+- role: validation
+  uid: /c/unistd/if/sc-open-max
+- role: validation
+  uid: /c/unistd/if/sc-pagesize
+- role: validation
+  uid: /c/unistd/if/sc-posix-26-version
+- role: validation
+  uid: /c/unistd/if/sc-symloop-max
+- role: validation
   uid: /c/if/int16_t
 - role: validation
   uid: /c/if/int32_t
