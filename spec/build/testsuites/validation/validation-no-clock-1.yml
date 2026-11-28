@@ -60,6 +60,7 @@ source:
 - testsuites/validation/tc-status-is-successful.c
 - testsuites/validation/tc-status-text.c
 - testsuites/validation/tc-status.c
+- testsuites/validation/tc-stdlib-strtol.c
 - testsuites/validation/tc-string-strchr.c
 - testsuites/validation/tc-string-strcmp.c
 - testsuites/validation/tc-string-strlcpy.c
