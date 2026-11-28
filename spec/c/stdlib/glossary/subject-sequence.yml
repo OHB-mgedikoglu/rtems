@@ -1,0 +1,18 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 OHB System AG
+enabled-by: true
+glossary-type: term
+links:
+- role: glossary-member
+  uid: /glossary/group
+- role: reference
+  uid: /ref/std/c23/strtol
+term: subject sequence
+text: |
+  The subject sequence of a string which a conversion function converts to an
+  integer is the longest initial subsequence of the string after its leading
+  white-space characters which has the expected form. It consists of an optional
+  plus or minus sign, an optional prefix, and a nonempty sequence of digits of
+  the base.
+type: glossary
