@@ -260,6 +260,24 @@
  */
 
 /**
+ * @file cpukit/libc/stdlib/strtol.c
+ *
+ * @ingroup libcsupport
+ *
+ * @brief This source file contains the implementation of the strtol()
+ *   function.
+ */
+
+/**
+ * @file cpukit/libc/stdlib/strtoul.c
+ *
+ * @ingroup libcsupport
+ *
+ * @brief This source file contains the implementation of the strtoul()
+ *   function.
+ */
+
+/**
  * @file cpukit/libc/string/explicit_bzero.c
  *
  * @ingroup libcsupport
