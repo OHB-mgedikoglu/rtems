@@ -1,0 +1,10 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 OHB System AG
+enabled-by: true
+links:
+- role: reference-location
+  uid: ../c23
+location: 7.24.1.7
+name: C23, 7.24.1.7 The strtol, strtoll, strtoul, and strtoull functions
+type: reference-location

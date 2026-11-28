@@ -78,6 +78,10 @@ links:
 - role: validation
   uid: /c/sched/if/fifo
 - role: validation
+  uid: /c/if/long_max
+- role: validation
+  uid: /c/if/long_min
+- role: validation
   uid: /c/pthread/if/mutex-default
 - role: validation
   uid: /c/pthread/if/mutex-errorcheck
@@ -181,6 +185,8 @@ links:
   uid: /c/if/uintptr_max
 - role: validation
   uid: /c/if/uintptr_t
+- role: validation
+  uid: /c/if/ulong_max
 - role: validation
   uid: /c/if/va_list
 method: by-review-of-design

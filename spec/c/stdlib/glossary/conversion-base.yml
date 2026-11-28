@@ -1,0 +1,17 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 OHB System AG
+enabled-by: true
+glossary-type: term
+links:
+- role: glossary-member
+  uid: /glossary/group
+- role: reference
+  uid: /ref/std/c23/strtol
+term: conversion base
+text: |
+  The conversion base of an integer conversion is the value of the base argument
+  if it is not zero. For a base argument of zero, the conversion base is sixteen
+  if the ${subject-sequence:/term} has the prefix `0x` or `0X`, eight if it
+  begins with the digit zero, and ten otherwise.
+type: glossary
