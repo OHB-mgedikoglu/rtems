@@ -1,0 +1,815 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 OHB System AG
+enabled-by: true
+functional-type: action
+links:
+- role: interface-function
+  uid: ../if/strtoul
+- role: reference
+  uid: /ref/std/c23/strtol
+- role: reference
+  uid: /ref/std/posix-2024/strtoul
+post-conditions:
+- name: Result
+  states:
+  - name: Converted
+    test-code: |
+      T_eq_ulong( ctx->result, ctx->expected );
+    text: |
+      The ${/glossary/returnvalue:/term} of ${../if/strtoul:/name} shall be the value
+      which the digits of the ${../glossary/subject-sequence:/term} of the string
+      referenced by the ${../if/strtoul:/params[0]/name} parameter express in the
+      ${../glossary/conversion-base:/term}.
+  - name: Negated
+    test-code: |
+      T_eq_ulong( ctx->result, -ctx->expected );
+    text: |
+      The ${/glossary/returnvalue:/term} of ${../if/strtoul:/name} shall be the
+      negation of the value which the digits of the
+      ${../glossary/subject-sequence:/term} of the string referenced by the
+      ${../if/strtoul:/params[0]/name} parameter express in the
+      ${../glossary/conversion-base:/term}.
+  - name: Zero
+    test-code: |
+      T_eq_ulong( ctx->result, 0 );
+    text: |
+      The ${/glossary/returnvalue:/term} of ${../if/strtoul:/name} shall be zero.
+  - name: Max
+    test-code: |
+      T_eq_ulong( ctx->result, ULONG_MAX );
+    text: |
+      The ${/glossary/returnvalue:/term} of ${../if/strtoul:/name} shall be equal to
+      ${/c/if/ulong_max:/name}.
+  test-epilogue: null
+  test-prologue: null
+- name: Errno
+  states:
+  - name: Nop
+    test-code: |
+      T_eq_int( ctx->errno_value, -1 );
+    text: |
+      The value of ${/c/errno/if/errno:/name} shall not be modified.
+  - name: ERANGE
+    test-code: |
+      T_eq_int( ctx->errno_value, ERANGE );
+    text: |
+      The value of ${/c/errno/if/errno:/name} shall be equal to
+      ${/c/errno/if/erange:/name}.
+  - name: EINVAL
+    test-code: |
+      T_eq_int( ctx->errno_value, EINVAL );
+    text: |
+      The value of ${/c/errno/if/errno:/name} shall be equal to
+      ${/c/errno/if/einval:/name}.
+  test-epilogue: null
+  test-prologue: null
+- name: EndPtr
+  states:
+  - name: Subject
+    test-code: |
+      T_eq_ptr( ctx->end_obj, ctx->expected_end );
+    text: |
+      The value of the object referenced by the ${../if/strtoul:/params[1]/name}
+      parameter shall be the address of the first character after the
+      ${../glossary/subject-sequence:/term}.
+  - name: Nptr
+    test-code: |
+      T_eq_ptr( ctx->end_obj, ctx->buf );
+    text: |
+      The value of the object referenced by the ${../if/strtoul:/params[1]/name}
+      parameter shall be equal to the value of the ${../if/strtoul:/params[0]/name}
+      parameter.
+  - name: Nop
+    test-code: |
+      T_null( ctx->end_obj );
+    text: |
+      The value of the object referenced by the ${../if/strtoul:/params[1]/name}
+      parameter shall not be modified.
+  test-epilogue: null
+  test-prologue: null
+pre-conditions:
+- name: Base
+  states:
+  - name: Zero
+    test-code: |
+      ctx->base = 0;
+    text: |
+      While the ${../if/strtoul:/params[2]/name} parameter is equal to zero.
+  - name: XNoDigit
+    representatives:
+    - name: Two
+      test-code: |
+        ctx->base = 2;
+    - name: Ten
+      test-code: |
+        ctx->base = 10;
+    - name: Fifteen
+      test-code: |
+        ctx->base = 15;
+    - name: Seventeen
+      test-code: |
+        ctx->base = 17;
+    - name: ThirtyThree
+      test-code: |
+        ctx->base = 33;
+    test-code: null
+    text: |
+      While the ${../if/strtoul:/params[2]/name} parameter is greater than or equal
+      to two and less than or equal to 33, while the ${../if/strtoul:/params[2]/name}
+      parameter is not equal to sixteen.
+  - name: Sixteen
+    test-code: |
+      ctx->base = 16;
+    text: |
+      While the ${../if/strtoul:/params[2]/name} parameter is equal to sixteen.
+  - name: XDigit
+    representatives:
+    - name: ThirtyFour
+      test-code: |
+        ctx->base = 34;
+    - name: ThirtySix
+      test-code: |
+        ctx->base = 36;
+    test-code: null
+    text: |
+      While the ${../if/strtoul:/params[2]/name} parameter is greater than or equal
+      to 34 and less than or equal to 36.
+  - name: Invalid
+    representatives:
+    - name: Min
+      test-code: |
+        ctx->base = INT_MIN;
+    - name: MinusOne
+      test-code: |
+        ctx->base = -1;
+    - name: One
+      test-code: |
+        ctx->base = 1;
+    - name: ThirtySeven
+      test-code: |
+        ctx->base = 37;
+    - name: Max
+      test-code: |
+        ctx->base = INT_MAX;
+    test-code: null
+    text: |
+      While the ${../if/strtoul:/params[2]/name} parameter is less than zero, equal
+      to one, or greater than 36.
+  test-epilogue: null
+  test-prologue: null
+- name: Space
+  states:
+  - name: None
+    test-code: |
+      /* The string begins with the next part */
+    text: |
+      While the string referenced by the ${../if/strtoul:/params[0]/name} parameter
+      does not begin with a ${/c/ctype/glossary/white-space:/term}.
+  - name: Leading
+    representatives:
+    - name: One
+      test-code: |
+        Append( ctx, " " );
+    - name: Each
+      test-code: |
+        Append( ctx, " \f\n\r\t\v" );
+    test-code: null
+    text: |
+      While the string referenced by the ${../if/strtoul:/params[0]/name} parameter
+      begins with one or more ${/c/ctype/glossary/white-space:/plural}.
+  test-epilogue: null
+  test-prologue: null
+- name: Sign
+  states:
+  - name: None
+    test-code: |
+      ctx->negative = false;
+    text: |
+      While the first character after the leading
+      ${/c/ctype/glossary/white-space:/plural} of the string referenced by the
+      ${../if/strtoul:/params[0]/name} parameter is neither a plus sign nor a minus
+      sign.
+  - name: Plus
+    test-code: |
+      Append( ctx, "+" );
+      ctx->negative = false;
+    text: |
+      While the first character after the leading
+      ${/c/ctype/glossary/white-space:/plural} of the string referenced by the
+      ${../if/strtoul:/params[0]/name} parameter is a plus sign.
+  - name: Minus
+    test-code: |
+      Append( ctx, "-" );
+      ctx->negative = true;
+    text: |
+      While the first character after the leading
+      ${/c/ctype/glossary/white-space:/plural} of the string referenced by the
+      ${../if/strtoul:/params[0]/name} parameter is a minus sign.
+  test-epilogue: null
+  test-prologue: null
+- name: Prefix
+  states:
+  - name: None
+    test-code: |
+      ctx->radix = ctx->base == 0 ? 10 : ctx->base;
+    text: |
+      While the characters after the optional sign do not begin with the digit zero.
+  - name: Zero
+    test-code: |
+      Append( ctx, "0" );
+      ctx->radix = ctx->base == 0 ? 8 : ctx->base;
+    text: |
+      While the characters after the optional sign begin with the digit zero which is
+      followed by a character other than `x` and `X`.
+  - name: HexLower
+    test-code: |
+      Append( ctx, "0x" );
+      SetHex( ctx );
+    text: |
+      While the characters after the optional sign begin with `0x`.
+  - name: HexUpper
+    test-code: |
+      Append( ctx, "0X" );
+      SetHex( ctx );
+    text: |
+      While the characters after the optional sign begin with `0X`.
+  test-epilogue: null
+  test-prologue: null
+- name: Digits
+  states:
+  - name: None
+    representatives:
+    - name: Symbol
+      test-code: |
+        AppendNone( ctx, "!" );
+    - name: HighBit
+      test-code: |
+        AppendNone( ctx, "\xe9" );
+    test-code: null
+    text: |
+      While the characters after the optional prefix do not begin with a digit of the
+      ${../glossary/conversion-base:/term}.
+  - name: Value
+    representatives:
+    - name: Small
+      test-code: |
+        AppendValue( ctx );
+    - name: BelowMax
+      test-code: |
+        if ( ctx->x_digit ) {
+          ${.:skip}
+        } else {
+          AppendLimit( ctx, -1, "" );
+        }
+    test-code: null
+    text: |
+      While the characters after the optional prefix begin with a sequence of digits
+      of the ${../glossary/conversion-base:/term}, while the value of the sequence is
+      less than the magnitude of the limit of the type `long` in the direction of the
+      sign.
+  - name: Max
+    test-code: |
+      AppendLimit( ctx, 0, "" );
+    text: |
+      While the characters after the optional prefix begin with a sequence of digits
+      of the ${../glossary/conversion-base:/term}, while the value of the sequence is
+      equal to the magnitude of the limit of the type `long` in the direction of the
+      sign.
+  - name: AboveMax
+    representatives:
+    - name: PlusOne
+      test-code: |
+        AppendLimit( ctx, 1, "" );
+    - name: TwoMoreDigits
+      test-code: |
+        AppendLimit( ctx, 0, "00" );
+    test-code: null
+    text: |
+      While the characters after the optional prefix begin with a sequence of digits
+      of the ${../glossary/conversion-base:/term}, while the value of the sequence is
+      greater than the magnitude of the limit of the type `long` in the direction of
+      the sign.
+  test-epilogue: null
+  test-prologue: null
+- name: EndPtr
+  states:
+  - name: 'Null'
+    test-code: |
+      ctx->endptr = NULL;
+    text: |
+      While the ${../if/strtoul:/params[1]/name} parameter is equal to
+      ${/c/if/null:/name}.
+  - name: Valid
+    test-code: |
+      ctx->endptr = &ctx->end_obj;
+    text: |
+      While the ${../if/strtoul:/params[1]/name} parameter references an object of
+      type `char *`.
+  test-epilogue: null
+  test-prologue: null
+rationale: |
+  Dimension Base covers the base, 5 states. ${/ref/std/c23/strtol:/name} permits
+  zero and the values from two to 36. A base of zero selects the base of the
+  ${../glossary/subject-sequence:/term} by its prefix, and a base of sixteen
+  permits the prefix `0x` or `0X`. For the other bases, the letter `x` decides
+  how a prefix `0x` or `0X` reads: it is no digit of the bases from two to 33 and
+  the digit with the value 33 of the bases from 34 to 36. The state XNoDigit
+  takes the bases two and ten, the bases next to sixteen, and the base 33. The
+  state XDigit takes the bases 34 and 36. The state Invalid holds the three
+  conditions of the base check of the implementation and takes the bases -1, one
+  and 37 at the edges of the check and the minimum and maximum of type int. For
+  such a base, the implementation sets ${/c/errno/if/errno:/name} to
+  ${/c/errno/if/einval:/name}, as ${/ref/std/posix-2024/strtoul:/name} permits.
+  It returns before it reads the string. The qualified implementation stores the
+  value of the ${../if/strtoul:/params[0]/name} parameter in the object
+  referenced by the ${../if/strtoul:/params[1]/name} parameter, so that the
+  object has a defined value. The ${../if/strtoul:/name} function of the Newlib
+  of the tools does not check the base, so the transition map uses `RTEMS_QUAL`
+  for the state Invalid. The other dimensions of the string are not applicable.
+
+  Dimension Space covers the leading ${/c/ctype/glossary/white-space:/plural}, 2
+  states. The implementation skips them with ${/c/ctype/if/isspace:/name}. The
+  state Leading takes one space and the six white-space characters of the C
+  locale.
+
+  Dimension Sign covers the optional sign, 3 states. ${/ref/std/c23/strtol:/name}
+  negates the value of a ${../glossary/subject-sequence:/term} which begins with
+  a minus sign in the return type. The value of the state Max with a minus sign
+  is therefore one.
+
+  Dimension Prefix covers the characters after the sign, 4 states. With a base of
+  zero, the state Zero selects the base eight, and the states HexLower and
+  HexUpper select the base sixteen. With a base of two or ten, the `x` or `X` is
+  no digit, so the ${../glossary/subject-sequence:/term} ends after the digit
+  zero. With a base of 36, the `x` or `X` is the digit with the value 33.
+
+  The qualified configuration uses `cpukit/libc/stdlib/strtoul.c`, the other
+  configurations use the function of the Newlib of the tools. It takes `0x` or
+  `0X` without a hexadecimal digit as prefix and sets the end pointer to the
+  string, so the transition map uses `RTEMS_QUAL` for the end pointer of a base
+  of zero or sixteen with the states HexLower or HexUpper and the state None of
+  the dimension Digits.
+
+  Dimension Digits covers the value of the digits, 4 states. The limit is
+  ${/c/if/ulong_max:/name} for both signs. The implementation compares the
+  accumulated value with the limit divided by the base and the last digit with
+  the remainder. The state Value takes small values and the value one below the
+  limit. The representative BelowMax skips a base from 34 to 36 with the prefix
+  `0x` or `0X`, since the `x` is a digit there and the value overflows. The state
+  Max holds the limit itself. The state AboveMax takes the value one above it and
+  the digits of the limit followed by two more digits, so the implementation
+  continues to read digits after it detected the overflow. A value out of range
+  gives ${/c/if/ulong_max:/name} and the error ${/c/errno/if/erange:/name}, also
+  with a minus sign. The digits of the state Value include a digit, an uppercase
+  letter, and a lowercase letter where the base permits them, so the test
+  computes their value for each base. A character which is no digit of the base
+  follows the digits. The representative products combine each base with each
+  value of the digits, since the remainder of the limit divided by the base
+  decides the check of the last digit. The state None takes the character `!` and
+  a character with the most significant bit set, so the implementation reads a
+  character above 0x7f after the sign and after the prefix.
+
+  Dimension EndPtr covers the ${../if/strtoul:/params[1]/name} parameter, 2
+  states.
+representative-products:
+- - Base
+  - Digits
+requirement-type: functional
+skip-reasons:
+  NoBaseCheck: |
+    The ${../if/strtoul:/name} function of the Newlib of the tools does not check
+    the ${../if/strtoul:/params[2]/name} parameter.
+test-action: |
+  errno = -1;
+  ctx->result = strtoul( ctx->buf, ctx->endptr, ctx->base );
+  ctx->errno_value = errno;
+test-brief: null
+test-cleanup: null
+test-context:
+- brief: |
+    This member contains the string to convert.
+  description: null
+  member: |
+    char buf[ 3 * sizeof( unsigned long ) * CHAR_BIT ]
+- brief: |
+    This member contains the length of the string.
+  description: null
+  member: |
+    size_t len
+- brief: |
+    This member specifies the ${../if/strtoul:/params[2]/name} parameter value.
+  description: null
+  member: |
+    int base
+- brief: |
+    This member contains the base of the digits of the
+    ${../glossary/subject-sequence:/term}.
+  description: null
+  member: |
+    int radix
+- brief: |
+    If this member is true, then the string has a minus sign.
+  description: null
+  member: |
+    bool negative
+- brief: |
+    This member contains the index of the `x` or `X` of the prefix, or `SIZE_MAX`
+    if the string has no such prefix.
+  description: null
+  member: |
+    size_t x_index
+- brief: |
+    If this member is true, then the `x` or `X` of the prefix is a digit.
+  description: null
+  member: |
+    bool x_digit
+- brief: |
+    This member specifies the ${../if/strtoul:/params[1]/name} parameter value.
+  description: null
+  member: |
+    char **endptr
+- brief: |
+    This member provides the object referenced by the
+    ${../if/strtoul:/params[1]/name} parameter.
+  description: null
+  member: |
+    char *end_obj
+- brief: |
+    This member contains the ${/glossary/returnvalue:/term} of the call.
+  description: null
+  member: |
+    unsigned long result
+- brief: |
+    This member contains the value of ${/c/errno/if/errno:/name} after the call.
+  description: null
+  member: |
+    int errno_value
+- brief: |
+    This member contains the expected ${/glossary/returnvalue:/term} for the state
+    Converted.
+  description: null
+  member: |
+    unsigned long expected
+- brief: |
+    This member contains the expected end of the
+    ${../glossary/subject-sequence:/term}.
+  description: null
+  member: |
+    const char *expected_end
+test-context-support: null
+test-description: |
+  The pre-conditions append the parts of the string in the order of the
+  dimensions. The state Value appends the digit one, the largest digit of the
+  base, and the letter A for a base greater than ten. The states Max and AboveMax
+  append the digits of the maximum value of the type `unsigned long` in the base,
+  so the test works for each size of the type. Each state records the expected
+  end of the ${../glossary/subject-sequence:/term}.
+test-header: null
+test-includes:
+- errno.h
+- limits.h
+- rtems.h
+- stdint.h
+- stdlib.h
+- string.h
+test-local-includes: []
+test-prepare: |
+  ctx->len = 0;
+  ctx->buf[ 0 ] = '\0';
+  ctx->radix = 0;
+  ctx->negative = false;
+  ctx->x_index = SIZE_MAX;
+  ctx->x_digit = false;
+  ctx->end_obj = NULL;
+  ctx->expected = 0;
+  ctx->expected_end = NULL;
+test-setup: null
+test-stop: null
+test-support: |
+  typedef ${.:/test-context-type} Context;
+
+  static const char digit_chars[] = "0123456789abcdefghijklmnopqrstuvwxyz";
+
+  static void Append( Context *ctx, const char *s )
+  {
+    size_t n;
+
+    n = strlen( s );
+    T_quiet_lt_sz( ctx->len + n, sizeof( ctx->buf ) );
+    memcpy( &ctx->buf[ ctx->len ], s, n + 1 );
+    ctx->len += n;
+  }
+
+  static void SetHex( Context *ctx )
+  {
+    ctx->x_index = ctx->len - 1;
+
+    if ( ctx->base == 0 || ctx->base == 16 ) {
+      ctx->radix = 16;
+    } else {
+      ctx->radix = ctx->base;
+      ctx->x_digit = ctx->radix > 33;
+    }
+  }
+
+  static bool StopsAtX( const Context *ctx )
+  {
+    return ctx->x_index != SIZE_MAX && ctx->radix != 16 && !ctx->x_digit;
+  }
+
+  static void AppendNone( Context *ctx, const char *stop )
+  {
+    if ( ctx->x_index != SIZE_MAX && !ctx->x_digit ) {
+      /* The subject sequence is the digit zero before the x or X */
+      ctx->expected_end = &ctx->buf[ ctx->x_index ];
+    } else {
+      ctx->expected_end = &ctx->buf[ ctx->len ];
+    }
+
+    ctx->expected = ctx->x_digit ? 33 : 0;
+    Append( ctx, stop );
+  }
+
+  static int DigitValue( char c )
+  {
+    const char *d;
+
+    if ( c >= 'A' && c <= 'Z' ) {
+      c = (char) ( c - 'A' + 'a' );
+    }
+
+    d = strchr( digit_chars, c );
+    T_quiet_not_null( d );
+
+    return (int) ( d - digit_chars );
+  }
+
+  /*
+   * The digits use each kind of digit which the base permits: the digit one,
+   * the largest digit of the base, and the uppercase letter A if the base is
+   * greater than ten.  The stop character is the digit character with the value
+   * of the base, or a character above the lowercase letters for the base 36.
+   * It is no digit of the base.
+   */
+  static void AppendValue( Context *ctx )
+  {
+    char          digits[ 4 ];
+    char          stop[ 2 ];
+    unsigned long value;
+    size_t        i;
+
+    digits[ 0 ] = '1';
+    digits[ 1 ] = digit_chars[ ctx->radix - 1 ];
+
+    if ( ctx->radix > 10 ) {
+      digits[ 2 ] = 'A';
+      digits[ 3 ] = '\0';
+    } else {
+      digits[ 2 ] = '\0';
+    }
+
+    if ( ctx->radix < 36 ) {
+      stop[ 0 ] = digit_chars[ ctx->radix ];
+    } else {
+      stop[ 0 ] = '~';
+    }
+
+    stop[ 1 ] = '\0';
+
+    /* If the x or X is a digit, then the digits follow the value 33 */
+    value = ctx->x_digit ? 33 : 0;
+
+    for ( i = 0; digits[ i ] != '\0'; ++i ) {
+      value = value * (unsigned long) ctx->radix +
+              (unsigned long) DigitValue( digits[ i ] );
+    }
+
+    Append( ctx, digits );
+
+    if ( StopsAtX( ctx ) ) {
+      ctx->expected_end = &ctx->buf[ ctx->x_index ];
+    } else {
+      ctx->expected_end = &ctx->buf[ ctx->len ];
+      ctx->expected = value;
+    }
+
+    Append( ctx, stop );
+  }
+
+  static void IncrementDigits( Context *ctx, size_t begin )
+  {
+    size_t i;
+
+    i = ctx->len;
+
+    while ( i > begin ) {
+      const char *d;
+
+      --i;
+      d = strchr( digit_chars, ctx->buf[ i ] );
+      T_quiet_not_null( d );
+
+      if ( d[ 1 ] != '\0' && d - digit_chars + 1 < ctx->radix ) {
+        ctx->buf[ i ] = d[ 1 ];
+        return;
+      }
+
+      ctx->buf[ i ] = '0';
+    }
+
+    T_quiet_lt_sz( ctx->len + 1, sizeof( ctx->buf ) );
+    memmove( &ctx->buf[ begin + 1 ], &ctx->buf[ begin ], ctx->len - begin + 1 );
+    ctx->buf[ begin ] = '1';
+    ++ctx->len;
+  }
+
+  static void AppendLimit( Context *ctx, int delta, const char *more )
+  {
+    char          digits[ sizeof( unsigned long ) * CHAR_BIT + 1 ];
+    unsigned long limit;
+    size_t        begin;
+    size_t        i;
+
+    limit = ULONG_MAX;
+
+    if ( delta < 0 ) {
+      --limit;
+    }
+
+    ctx->expected = limit;
+
+    i = sizeof( digits ) - 1;
+    digits[ i ] = '\0';
+
+    do {
+      --i;
+      digits[ i ] = digit_chars[ limit % (unsigned long) ctx->radix ];
+      limit /= (unsigned long) ctx->radix;
+    } while ( limit != 0 );
+
+    begin = ctx->len;
+    Append( ctx, &digits[ i ] );
+
+    if ( delta > 0 ) {
+      IncrementDigits( ctx, begin );
+    }
+
+    Append( ctx, more );
+
+    if ( StopsAtX( ctx ) ) {
+      ctx->expected_end = &ctx->buf[ ctx->x_index ];
+    } else {
+      ctx->expected_end = &ctx->buf[ ctx->len ];
+    }
+
+    Append( ctx, "!" );
+  }
+test-target: testsuites/validation/tc-stdlib-strtoul.c
+test-teardown: null
+text: |
+  ${.:text-template}
+transition-map:
+- enabled-by: true
+  post-conditions: NoBaseCheck
+  pre-conditions:
+    Base:
+    - Invalid
+    Space: N/A
+    Sign: N/A
+    Prefix: N/A
+    Digits: N/A
+    EndPtr: N/A
+- enabled-by: RTEMS_QUAL
+  post-conditions:
+    Result: Zero
+    Errno: EINVAL
+    EndPtr:
+    - if:
+        pre-conditions:
+          EndPtr: 'Null'
+      then: N/A
+    - else: Nptr
+  pre-conditions:
+    Base:
+    - Invalid
+    Space: N/A
+    Sign: N/A
+    Prefix: N/A
+    Digits: N/A
+    EndPtr: all
+- enabled-by: true
+  post-conditions:
+    Result:
+    - if:
+        pre-conditions:
+          Base: XNoDigit
+          Prefix:
+          - HexLower
+          - HexUpper
+      then: Zero
+    - if:
+        pre-conditions:
+          Digits: None
+          Prefix:
+          - None
+          - Zero
+      then: Zero
+    - if:
+        pre-conditions:
+          Base:
+          - Zero
+          - Sixteen
+          Digits: None
+      then: Zero
+    - if:
+        pre-conditions:
+          Base: XDigit
+          Digits: Max
+          Prefix:
+          - HexLower
+          - HexUpper
+      then: Max
+    - if:
+        pre-conditions:
+          Digits:
+          - None
+          - Value
+          - Max
+          Sign: Minus
+      then: Negated
+    - if:
+        pre-conditions:
+          Digits:
+          - None
+          - Value
+          - Max
+      then: Converted
+    - else: Max
+    Errno:
+    - if:
+        pre-conditions:
+          Base: XNoDigit
+          Prefix:
+          - HexLower
+          - HexUpper
+      then: Nop
+    - if:
+        pre-conditions:
+          Digits: AboveMax
+      then: ERANGE
+    - if:
+        pre-conditions:
+          Base: XDigit
+          Digits: Max
+          Prefix:
+          - HexLower
+          - HexUpper
+      then: ERANGE
+    - else: Nop
+    EndPtr:
+    - if:
+        pre-conditions:
+          EndPtr: 'Null'
+      then: N/A
+    - if:
+        pre-conditions:
+          Digits: None
+          Prefix: None
+      then: Nptr
+    - else: Subject
+  pre-conditions:
+    Base:
+    - Zero
+    - XNoDigit
+    - Sixteen
+    - XDigit
+    Space: all
+    Sign: all
+    Prefix: all
+    Digits: all
+    EndPtr: all
+- enabled-by:
+    not: RTEMS_QUAL
+  post-conditions:
+    Result: Zero
+    Errno: Nop
+    EndPtr:
+    - if:
+        pre-conditions:
+          EndPtr: 'Null'
+      then: N/A
+    - else: Nptr
+  pre-conditions:
+    Base:
+    - Zero
+    - Sixteen
+    Space: all
+    Sign: all
+    Prefix:
+    - HexLower
+    - HexUpper
+    Digits:
+    - None
+    EndPtr: all
+type: requirement
