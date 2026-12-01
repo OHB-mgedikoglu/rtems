@@ -1,0 +1,222 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 OHB System AG
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+functional-type: action
+links:
+- role: interface-function
+  uid: ../if/post
+- role: requirement-refinement
+  uid: ../../req/group-posix-api
+- role: reference
+  uid: /ref/std/posix-2024/sem-post
+- role: function-implementation
+  uid: /score/sem/req/surrender
+post-conditions:
+- name: Status
+  states:
+  - name: MinusOne
+    test-code: |
+      T_eq_int( ctx->status, -1 );
+    text: |
+      The ${/glossary/returnvalue:/term} of ${../if/post:/name} shall be minus one.
+  test-epilogue: null
+  test-prologue: null
+- name: Errno
+  states:
+  - name: Inval
+    test-code: |
+      T_eq_int( ctx->errno_value, EINVAL );
+    text: |
+      The value of ${/c/errno/if/errno:/name} shall be ${/c/errno/if/einval:/name}.
+  test-epilogue: null
+  test-prologue: null
+- name: Object
+  states:
+  - name: Nop
+    test-code: |
+      T_eq_mem( &ctx->sem_obj, &ctx->sem_before, sizeof( ctx->sem_before ) );
+    text: |
+      The object referenced by the ${../if/post:/params[0]/name} parameter shall not
+      be modified.
+  test-epilogue: null
+  test-prologue: null
+- name: Action
+  states:
+  - name: SemSurrender
+    test-code: |
+      ctx->tq_sem_ctx.base.thread_queue_object = ctx->sem;
+      ${/score/sem/req/surrender:/test-run}( &ctx->tq_sem_ctx );
+    text: |
+      The calling thread shall surrender the ${/glossary/countingsemaphore:/term}
+      referenced by the ${../if/post:/params[0]/name} parameter as specified by
+      ${/score/sem/req/surrender:/spec} where the semaphore is a
+      ${/glossary/countingsemaphore:/term} and the thread queue of the semaphore uses
+      the priority discipline.
+  test-epilogue: null
+  test-prologue: null
+pre-conditions:
+- name: Sem
+  states:
+  - name: 'Null'
+    test-code: |
+      ctx->sem = NULL;
+      ctx->sem_initialized = false;
+    text: |
+      While the ${../if/post:/params[0]/name} parameter is ${/c/if/null:/name}.
+  - name: Invalid
+    test-code: |
+      T_eq_int( sem_init( &ctx->sem_obj, 0, 1 ), 0 );
+      T_eq_int( sem_destroy( &ctx->sem_obj ), 0 );
+      ctx->sem = &ctx->sem_obj;
+      ctx->sem_initialized = false;
+    text: |
+      While the object referenced by the ${../if/post:/params[0]/name} parameter is
+      not an initialized ${/glossary/countingsemaphore:/term}.
+  - name: Init
+    test-code: |
+      T_eq_int( sem_init( &ctx->sem_obj, 0, 1 ), 0 );
+      ctx->sem = &ctx->sem_obj;
+      ctx->sem_initialized = true;
+
+      ctx->tq_sem_ctx.base.discipline = TQ_PRIORITY;
+      ctx->tq_sem_ctx.variant = TQ_SEM_COUNTING;
+    text: |
+      While the object referenced by the ${../if/post:/params[0]/name} parameter is
+      an initialized ${/glossary/countingsemaphore:/term}.
+  test-epilogue: null
+  test-prologue: null
+rationale: |
+  ${/ref/std/posix-2024/sem-post:/name} allows ${/c/errno/if/einval:/name} for a
+  ${../if/post:/params[0]/name} parameter which does not refer to a valid
+  semaphore. The standard leaves the behaviour undefined for a
+  ${../if/post:/params[0]/name} parameter which is ${/c/if/null:/name}. The
+  states Invalid and Null of pre-condition Sem specify that RTEMS returns minus
+  one and sets ${/c/errno/if/einval:/name}. State Nop of post-condition Object
+  specifies that RTEMS does not modify an invalid object.
+
+  All other effects of a successful call are specified by the thread queue
+  requirement /score/sem/req/surrender through post-condition Action and are not
+  repeated here. This includes the failure with ${/c/errno/if/eoverflow:/name} at
+  the maximum value.
+
+  The state of post-condition Action names the variant and the discipline of the
+  thread queue requirement. A POSIX semaphore is a counting semaphore with the
+  maximum value ${/c/if/sem_value_max:/name} and the priority discipline.
+requirement-type: functional
+skip-reasons: {}
+test-action: |
+  memcpy( &ctx->sem_before, &ctx->sem_obj, sizeof( ctx->sem_before ) );
+  errno = ERRNO_POISON;
+  ctx->status = sem_post( ctx->sem );
+  ctx->errno_value = errno;
+test-brief: null
+test-cleanup: |
+  if ( ctx->sem_initialized ) {
+    T_eq_int( sem_destroy( &ctx->sem_obj ), 0 );
+  }
+test-context:
+- brief: |
+    This member specifies the ${../if/post:/params[0]/name} parameter value.
+  description: null
+  member: sem_t *sem
+- brief: |
+    This member contains the return value of the ${../if/post:/name} call.
+  description: null
+  member: int status
+- brief: |
+    This member contains the value of ${/c/errno/if/errno:/name} after the
+    ${../if/post:/name} call.
+  description: null
+  member: int errno_value
+- brief: |
+    This member provides the storage for a semaphore.
+  description: null
+  member: sem_t sem_obj
+- brief: |
+    This member contains a copy of the object referenced by the
+    ${../if/post:/params[0]/name} parameter before the call.
+  description: null
+  member: sem_t sem_before
+- brief: |
+    This member is true, if the sem_obj member contains an initialized semaphore.
+  description: null
+  member: bool sem_initialized
+- brief: |
+    This member contains the thread queue test context.
+  description: null
+  member: TQSemContext tq_sem_ctx
+test-context-support: null
+test-description: null
+test-header: null
+test-includes:
+- errno.h
+- limits.h
+- semaphore.h
+- string.h
+test-local-includes:
+- tr-sem-surrender.h
+- tx-support.h
+- tx-thread-queue.h
+test-prepare: |
+  ctx->sem_initialized = false;
+test-setup:
+  brief: null
+  code: |
+    memset( ctx, 0, sizeof( *ctx ) );
+    ctx->tq_sem_ctx.base.enqueue_prepare = TQEnqueuePrepareDefault;
+    ctx->tq_sem_ctx.base.enqueue_done = TQEnqueueDoneDefault;
+    ctx->tq_sem_ctx.base.enqueue = TQEnqueuePOSIXSem;
+    ctx->tq_sem_ctx.base.surrender = TQSurrenderPOSIXSem;
+    ctx->tq_sem_ctx.base.convert_status = TQConvertStatusPOSIX;
+    ctx->tq_sem_ctx.get_count = TQSemGetCountPOSIX;
+    ctx->tq_sem_ctx.set_count = TQSemSetCountPOSIX;
+    ctx->tq_sem_ctx.max_count = SEM_VALUE_MAX;
+    TQInitialize( &ctx->tq_sem_ctx.base );
+  description: null
+test-stop: null
+test-support: |
+  #define ERRNO_POISON -1
+test-target: testsuites/validation/tc-posix-sem-post.c
+test-teardown:
+  brief: null
+  code: |
+    TQDestroy( &ctx->tq_sem_ctx.base );
+  description: null
+text: |
+  ${.:text-template}
+transition-map:
+- enabled-by: true
+  post-conditions:
+    Status:
+    - if:
+        pre-conditions:
+          Sem:
+          - 'Null'
+          - Invalid
+      then: MinusOne
+    - else: N/A
+    Errno:
+    - if:
+        pre-conditions:
+          Sem:
+          - 'Null'
+          - Invalid
+      then: Inval
+    - else: N/A
+    Object:
+    - if:
+        pre-conditions:
+          Sem: Invalid
+      then: Nop
+    - else: N/A
+    Action:
+    - if:
+        pre-conditions:
+          Sem: Init
+      then: SemSurrender
+    - else: N/A
+  pre-conditions:
+    Sem: all
+type: requirement

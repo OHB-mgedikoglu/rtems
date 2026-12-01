@@ -103,6 +103,12 @@ post-conditions:
     text: |
       The thread timer of the calling task shall fire after the specified clock
       ticks.
+  - name: Realtime
+    test-code: |
+      /* Checked by GetProperties() */
+    text: |
+      The thread timer of the calling task shall fire at the specified time point of
+      ${/c/time/if/clock-realtime:/name}.
   - name: 'No'
     test-code: |
       T_eq_int( T_get_thread_timer_state( RTEMS_SELF ), T_THREAD_TIMER_INACTIVE );
@@ -138,6 +144,14 @@ pre-conditions:
       }
     text: |
       Where the directive waits with a timeout in clock ticks.
+  - name: Realtime
+    test-code: |
+      if ( ctx->tq_ctx->base.wait != TQ_WAIT_REALTIME ) {
+        ${.:skip}
+      }
+    text: |
+      Where the directive waits with a timeout at a time point of
+      ${/c/time/if/clock-realtime:/name}.
   - name: None
     test-code: |
       if ( ctx->tq_ctx->base.wait != TQ_WAIT_FOREVER ) {
@@ -250,6 +264,16 @@ test-support: |
         timer_info.expire_ticks - timer_info.now_ticks,
         base->timeout_ticks
       );
+    } else if ( base->wait == TQ_WAIT_REALTIME ) {
+      T_eq_int( timer_info.state, TASK_TIMER_REALTIME );
+      T_eq_i64(
+        timer_info.expire_timespec.tv_sec,
+        base->timeout_realtime.tv_sec
+      );
+      T_eq_long(
+        timer_info.expire_timespec.tv_nsec,
+        base->timeout_realtime.tv_nsec
+      );
     } else {
       T_eq_int( timer_info.state, TASK_TIMER_INACTIVE );
     }
@@ -283,6 +307,19 @@ transition-map:
     Discipline: all
     Timeout:
     - Ticks
+    Count:
+    - Zero
+- enabled-by: true
+  post-conditions:
+    Status: N/A
+    Enqueued:
+    - specified-by: Discipline
+    Count: Nop
+    Timer: Realtime
+  pre-conditions:
+    Discipline: all
+    Timeout:
+    - Realtime
     Count:
     - Zero
 - enabled-by: true

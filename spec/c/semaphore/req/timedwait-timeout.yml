@@ -1,0 +1,20 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+functional-type: function
+links:
+- role: interface-function
+  uid: ../if/timedwait
+- role: function-implementation
+  uid: /score/tq/req/timeout
+- role: requirement-refinement
+  uid: /c/req/group-posix-api
+rationale: null
+references: []
+requirement-type: functional
+text: |
+  When the time point of a ${../if/timedwait:/name} call passes while the calling
+  thread waits for the ${/glossary/countingsemaphore:/term}, the timeout actions
+  shall be done as specified by ${/score/tq/req/timeout:/spec}.
+type: requirement

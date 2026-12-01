@@ -1,0 +1,304 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 OHB System AG
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+functional-type: action
+links:
+- role: interface-function
+  uid: ../if/getvalue
+- role: requirement-refinement
+  uid: /c/req/group-posix-api
+- role: reference
+  uid: /ref/std/posix-2024/sem-getvalue
+post-conditions:
+- name: Status
+  states:
+  - name: Ok
+    test-code: |
+      T_eq_int( ctx->status, 0 );
+    text: |
+      The ${/glossary/returnvalue:/term} of ${../if/getvalue:/name} shall be zero.
+  - name: MinusOne
+    test-code: |
+      T_eq_int( ctx->status, -1 );
+    text: |
+      The ${/glossary/returnvalue:/term} of ${../if/getvalue:/name} shall be minus
+      one.
+  test-epilogue: null
+  test-prologue: null
+- name: Errno
+  states:
+  - name: Inval
+    test-code: |
+      T_eq_int( ctx->errno_value, EINVAL );
+    text: |
+      The value of ${/c/errno/if/errno:/name} shall be ${/c/errno/if/einval:/name}.
+  - name: Nop
+    test-code: |
+      T_eq_int( ctx->errno_value, ERRNO_POISON );
+    text: |
+      The value of ${/c/errno/if/errno:/name} shall not be modified.
+  test-epilogue: null
+  test-prologue: null
+- name: Sval
+  states:
+  - name: Value
+    test-code: |
+      T_eq_int( ctx->sval_obj, (int) ctx->value );
+    text: |
+      The value of the object referenced by the ${../if/getvalue:/params[1]/name}
+      parameter shall be the value of the ${/glossary/countingsemaphore:/term}.
+  - name: Zero
+    test-code: |
+      T_eq_int( ctx->sval_obj, 0 );
+    text: |
+      The value of the object referenced by the ${../if/getvalue:/params[1]/name}
+      parameter shall be zero.
+  - name: Nop
+    test-code: |
+      T_eq_int( ctx->sval_obj, SVAL_POISON );
+    text: |
+      The object referenced by the ${../if/getvalue:/params[1]/name} parameter shall
+      not be modified.
+  test-epilogue: null
+  test-prologue: null
+- name: Object
+  states:
+  - name: Nop
+    test-code: |
+      sem_t expected;
+
+      memcpy( &expected, &ctx->sem_before, sizeof( expected ) );
+      ExpectReleasedLock( ctx, &expected );
+      T_eq_mem( &ctx->sem_obj, &expected, sizeof( ctx->sem_obj ) );
+    text: |
+      The object referenced by the ${../if/getvalue:/params[0]/name} parameter shall
+      not be modified.
+  test-epilogue: null
+  test-prologue: null
+pre-conditions:
+- name: Sem
+  states:
+  - name: 'Null'
+    test-code: |
+      ctx->sem = NULL;
+    text: |
+      While the ${../if/getvalue:/params[0]/name} parameter is ${/c/if/null:/name}.
+  - name: Invalid
+    test-code: |
+      T_eq_int( sem_init( &ctx->sem_obj, 0, 0 ), 0 );
+      T_eq_int( sem_destroy( &ctx->sem_obj ), 0 );
+      ctx->sem = &ctx->sem_obj;
+    text: |
+      While the object referenced by the ${../if/getvalue:/params[0]/name} parameter
+      is not an initialized ${/glossary/countingsemaphore:/term}.
+  - name: Init
+    test-code: |
+      T_eq_int( sem_init( &ctx->sem_obj, 0, 0 ), 0 );
+      ctx->sem = &ctx->sem_obj;
+    text: |
+      While the object referenced by the ${../if/getvalue:/params[0]/name} parameter
+      is an initialized ${/glossary/countingsemaphore:/term}.
+  test-epilogue: null
+  test-prologue: null
+- name: Value
+  states:
+  - name: Zero
+    test-code: |
+      ctx->value = 0;
+      ctx->sem_obj._Semaphore._count = ctx->value;
+    text: |
+      While the value of the ${/glossary/countingsemaphore:/term} is zero and no
+      thread waits for the ${/glossary/countingsemaphore:/term}.
+  - name: Between
+    test-code: |
+      ctx->value = SEM_VALUE_MAX / 2;
+      ctx->sem_obj._Semaphore._count = ctx->value;
+    text: |
+      While the value of the ${/glossary/countingsemaphore:/term} is greater than
+      zero and less than ${/c/if/sem_value_max:/name}.
+  - name: Max
+    test-code: |
+      ctx->value = SEM_VALUE_MAX;
+      ctx->sem_obj._Semaphore._count = ctx->value;
+    text: |
+      While the value of the ${/glossary/countingsemaphore:/term} is
+      ${/c/if/sem_value_max:/name}.
+  - name: Blocked
+    test-code: |
+      ctx->worker_id = CreateTask( "WORK", PRIO_HIGH );
+      StartTask( ctx->worker_id, WaitWorker, ctx );
+      T_not_null( ctx->sem_obj._Semaphore._Queue._heads );
+    text: |
+      While a thread waits for the ${/glossary/countingsemaphore:/term}.
+  test-epilogue: null
+  test-prologue: null
+rationale: |
+  ${/ref/std/posix-2024/sem-getvalue:/name} specifies that
+  ${../if/getvalue:/name} stores the value of the
+  ${/glossary/countingsemaphore:/term} in the object referenced by the
+  ${../if/getvalue:/params[1]/name} parameter. Dimension Value covers the value
+  of the semaphore, 4 states. The largest value shows the conversion to the
+  signed type of the object. For a semaphore on which a thread waits, POSIX
+  allows zero or a negative number whose absolute value is the number of the
+  waiting threads. RTEMS stores zero.
+requirement-type: functional
+skip-reasons: {}
+test-action: |
+  memcpy( &ctx->sem_before, &ctx->sem_obj, sizeof( ctx->sem_before ) );
+  errno = ERRNO_POISON;
+  ctx->status = sem_getvalue( ctx->sem, &ctx->sval_obj );
+  ctx->errno_value = errno;
+test-brief: null
+test-cleanup: |
+  if ( ctx->worker_id != 0 ) {
+    T_eq_int( sem_post( &ctx->sem_obj ), 0 );
+    DeleteTask( ctx->worker_id );
+    ctx->worker_id = 0;
+  }
+
+  if ( ctx->sem != NULL && ctx->sem_obj._flags != 0 ) {
+    T_eq_int( sem_destroy( &ctx->sem_obj ), 0 );
+  }
+test-context:
+- brief: |
+    This member specifies the ${../if/getvalue:/params[0]/name} parameter value.
+  description: null
+  member: |
+    sem_t *sem
+- brief: |
+    This member contains the value of the semaphore which the pre-condition
+    arranges.
+  description: null
+  member: |
+    unsigned int value
+- brief: |
+    This member contains the identifier of the worker task.
+  description: null
+  member: |
+    rtems_id worker_id
+- brief: |
+    This member contains the return value of the ${../if/getvalue:/name} call.
+  description: null
+  member: |
+    int status
+- brief: |
+    This member contains the value of ${/c/errno/if/errno:/name} after the
+    ${../if/getvalue:/name} call.
+  description: null
+  member: |
+    int errno_value
+- brief: |
+    This member contains the semaphore object.
+  description: null
+  member: |
+    sem_t sem_obj
+- brief: |
+    This member contains a copy of the semaphore object before the
+    ${../if/getvalue:/name} call.
+  description: null
+  member: |
+    sem_t sem_before
+- brief: |
+    This member contains the object referenced by the
+    ${../if/getvalue:/params[1]/name} parameter.
+  description: null
+  member: |
+    int sval_obj
+test-context-support: null
+test-description: null
+test-header: null
+test-includes:
+- errno.h
+- limits.h
+- semaphore.h
+- string.h
+test-local-includes:
+- tx-support.h
+test-prepare: |
+  memset( &ctx->sem_obj, 0, sizeof( ctx->sem_obj ) );
+  ctx->sval_obj = SVAL_POISON;
+  ctx->worker_id = 0;
+test-setup:
+  brief: null
+  code: |
+    SetSelfPriority( PRIO_NORMAL );
+  description: null
+test-stop: null
+test-support: |
+  typedef ${.:/test-context-type} Context;
+
+  /*
+   * In SMP configurations, the functions acquire and release the ticket lock of
+   * the thread queue of the semaphore, which advances its counters.  The checks
+   * of the semaphore object expect a released lock and take its counters from
+   * the object.
+   */
+  static void ExpectReleasedLock( const Context *ctx, sem_t *expected )
+  {
+    const struct _Ticket_lock_Control *lock;
+
+    lock = &ctx->sem_obj._Semaphore._Queue._Lock;
+    T_eq_uint( lock->_next_ticket, lock->_now_serving );
+    expected->_Semaphore._Queue._Lock = *lock;
+  }
+
+  static void WaitWorker( rtems_task_argument arg )
+  {
+    Context *ctx;
+
+    ctx = (Context *) arg;
+    T_eq_int( sem_wait( &ctx->sem_obj ), 0 );
+    SuspendSelf();
+  }
+
+  #define ERRNO_POISON -1
+
+  #define SVAL_POISON -1
+test-target: testsuites/validation/tc-posix-sem-getvalue.c
+test-teardown:
+  brief: null
+  code: |
+    RestoreRunnerPriority();
+  description: null
+text: |
+  ${.:text-template}
+transition-map:
+- enabled-by: true
+  post-conditions:
+    Status:
+    - if:
+        pre-conditions:
+          Sem: Init
+      then: Ok
+    - else: MinusOne
+    Errno:
+    - if:
+        post-conditions:
+          Status: Ok
+      then: Nop
+    - else: Inval
+    Sval:
+    - if:
+        pre-conditions:
+          Value: Blocked
+      then: Zero
+    - if:
+        post-conditions:
+          Status: Ok
+      then: Value
+    - else: Nop
+    Object:
+    - if:
+        pre-conditions:
+          Sem: 'Null'
+      then: N/A
+    - else: Nop
+  pre-conditions:
+    Sem: all
+    Value:
+      applicable:
+        pre-conditions:
+          Sem: Init
+type: requirement

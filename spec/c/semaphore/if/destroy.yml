@@ -1,0 +1,68 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+brief: |
+  Destroy the ${../glossary/unnamed-semaphore:/term} referenced by
+  ${.:/params[0]/name}.
+copyrights:
+- Copyright (C) 2026 OHB System AG
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+definition:
+  default:
+    attributes: null
+    body: null
+    params:
+    - ${/c/if/sem_t:/name} *${.:/params[0]/name}
+    return: int
+  variants: []
+description: null
+enabled-by: true
+index-entries: []
+interface-type: function
+links:
+- role: interface-placement
+  uid: /c/if/semaphore
+- role: interface-ingroup
+  uid: group
+- description: |
+    The ${.:/params[0]/name} parameter is ${/c/if/null:/name}.
+  role: errno
+  uid: /c/errno/if/einval
+- description: |
+    The object referenced by the ${.:/params[0]/name} parameter is not an
+    initialized ${/glossary/countingsemaphore:/term}.
+  role: errno
+  uid: /c/errno/if/einval
+- description: |
+    The object referenced by the ${.:/params[0]/name} parameter is a
+    ${../glossary/named-semaphore:/term}.
+  role: errno
+  uid: /c/errno/if/einval
+- description: |
+    There are threads currently blocked on the ${/glossary/countingsemaphore:/term}
+    referenced by ${.:/params[0]/name}.
+  role: errno
+  uid: /c/errno/if/ebusy
+- role: reference
+  uid: /ref/std/posix-2024/sem-destroy
+name: sem_destroy
+notes: |
+  See ${/ref/std/posix-2024/sem-destroy:/name}.
+
+  RTEMS returns ${/c/errno/if/einval:/name} for a ${.:/params[0]/name} parameter
+  which is ${/c/if/null:/name}, which does not reference an initialized semaphore
+  or which references a named semaphore. It returns ${/c/errno/if/ebusy:/name}
+  and does not destroy the semaphore if threads wait on it.
+params:
+- description: |
+    is the pointer to the ${/glossary/countingsemaphore:/term}.
+  dir: inout
+  name: sem
+return:
+  return: null
+  return-values:
+  - description: |
+      The requested operation was successful.
+    value: 0
+  - description: |
+      An error occurred. The ${/c/errno/if/errno:/name} is set to indicate the error.
+    value: -1
+type: interface
