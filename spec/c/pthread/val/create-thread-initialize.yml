@@ -1,0 +1,322 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+links: []
+test-actions:
+- action-brief: |
+    Run the thread initialization tests defined by
+    ${/score/thread/req/initialize:/spec} with ${../if/create:/name}, the explicit
+    scheduling, and an allocated stack for a thread stack size below the minimum.
+  action-code: |
+    Initialize( false, STACK_ALLOCATED_SMALL );
+    ${/score/thread/req/initialize:/test-run}( &tc_ctx.base );
+    Finalize();
+  checks: []
+  links:
+  - role: validation
+    uid: ../req/create-thread-initialize
+- action-brief: |
+    Run the thread initialization tests defined by
+    ${/score/thread/req/initialize:/spec} with ${../if/create:/name}, the explicit
+    scheduling, and an allocated stack for a thread stack size above the minimum.
+  action-code: |
+    Initialize( false, STACK_ALLOCATED_LARGE );
+    ${/score/thread/req/initialize:/test-run}( &tc_ctx.base );
+    Finalize();
+  checks: []
+  links:
+  - role: validation
+    uid: ../req/create-thread-initialize
+- action-brief: |
+    Run the thread initialization tests defined by
+    ${/score/thread/req/initialize:/spec} with ${../if/create:/name}, the explicit
+    scheduling, and the stack of the attributes object.
+  action-code: |
+    Initialize( false, STACK_GIVEN );
+    ${/score/thread/req/initialize:/test-run}( &tc_ctx.base );
+    Finalize();
+  checks: []
+  links:
+  - role: validation
+    uid: ../req/create-thread-initialize
+- action-brief: |
+    Run the thread initialization tests defined by
+    ${/score/thread/req/initialize:/spec} with ${../if/create:/name}, the inherited
+    scheduling, and an allocated stack for a thread stack size below the minimum.
+  action-code: |
+    Initialize( true, STACK_ALLOCATED_SMALL );
+    ${/score/thread/req/initialize:/test-run}( &tc_ctx.base );
+    Finalize();
+  checks: []
+  links:
+  - role: validation
+    uid: ../req/create-thread-initialize
+- action-brief: |
+    Run the thread initialization tests defined by
+    ${/score/thread/req/initialize:/spec} with ${../if/create:/name}, the inherited
+    scheduling, and an allocated stack for a thread stack size above the minimum.
+  action-code: |
+    Initialize( true, STACK_ALLOCATED_LARGE );
+    ${/score/thread/req/initialize:/test-run}( &tc_ctx.base );
+    Finalize();
+  checks: []
+  links:
+  - role: validation
+    uid: ../req/create-thread-initialize
+- action-brief: |
+    Run the thread initialization tests defined by
+    ${/score/thread/req/initialize:/spec} with ${../if/create:/name}, the inherited
+    scheduling, and the stack of the attributes object.
+  action-code: |
+    Initialize( true, STACK_GIVEN );
+    ${/score/thread/req/initialize:/test-run}( &tc_ctx.base );
+    Finalize();
+  checks: []
+  links:
+  - role: validation
+    uid: ../req/create-thread-initialize
+test-brief: |
+  Tests the delegation of the ${../if/create:/name} function to the thread
+  initialization.
+test-context: []
+test-context-support: null
+test-description: null
+test-header: null
+test-includes:
+- pthread.h
+- string.h
+- rtems/posix/priorityimpl.h
+- rtems/score/schedulerimpl.h
+- rtems/score/threadimpl.h
+- rtems/test-thread-queue.h
+test-local-includes:
+- ts-config.h
+- tx-support.h
+- tx-thread-create.h
+- tr-thread-initialize.h
+test-setup: null
+test-stop: null
+test-support: |
+  typedef enum {
+    STACK_ALLOCATED_SMALL,
+    STACK_ALLOCATED_LARGE,
+    STACK_GIVEN
+  } StackKind;
+
+  typedef struct {
+    /**
+     * @brief This member contains the thread creation test context.
+     */
+    ThreadCreateContext base;
+
+    /**
+     * @brief This member is true, if the created thread shall inherit the
+     *   scheduling of the calling thread.
+     */
+    bool inherit;
+
+    /**
+     * @brief This member specifies how the created thread gets its stack.
+     */
+    StackKind stack_kind;
+
+    /**
+     * @brief This member is true, if a thread uses the stack of the attributes
+     *   object.
+     */
+    bool given_stack_in_use;
+
+    /**
+     * @brief This member contains the identifier of the created thread.
+     */
+    pthread_t thread;
+  } Context;
+
+  static Context tc_ctx;
+
+  #define STACK_AREA_SIZE                              \
+    RTEMS_TASK_STORAGE_SIZE(                           \
+      TEST_MAXIMUM_TLS_SIZE + TEST_MINIMUM_STACK_SIZE, \
+      RTEMS_FLOATING_POINT                             \
+    )
+
+  RTEMS_ALIGNED( RTEMS_TASK_STORAGE_ALIGNMENT )
+  static char stack_area[ STACK_AREA_SIZE ];
+
+  static void *Routine( void *arg )
+  {
+    ThreadCreateBody( arg );
+    return NULL;
+  }
+
+  static size_t GetStackSize( const Context *ctx )
+  {
+    if ( ctx->stack_kind == STACK_ALLOCATED_SMALL ) {
+      return TEST_MINIMUM_STACK_SIZE - 1;
+    }
+
+    return TEST_MINIMUM_STACK_SIZE + CPU_STACK_ALIGNMENT;
+  }
+
+  static void PrepareAttributes( Context *ctx, pthread_attr_t *attr )
+  {
+    const ThreadCreateRequest *request;
+    struct sched_param         param;
+
+    request = &ctx->base.request;
+    T_eq_int( pthread_attr_init( attr ), 0 );
+
+    if ( !ctx->inherit ) {
+      T_eq_int(
+        pthread_attr_setinheritsched( attr, PTHREAD_EXPLICIT_SCHED ),
+        0
+      );
+      T_eq_int( pthread_attr_setschedpolicy( attr, SCHED_FIFO ), 0 );
+      memset( &param, 0, sizeof( param ) );
+      param.sched_priority = _POSIX_Priority_From_core(
+        request->scheduler,
+        request->priority
+      );
+      T_eq_int( pthread_attr_setschedparam( attr, &param ), 0 );
+    }
+
+    if ( ctx->stack_kind == STACK_GIVEN ) {
+      T_eq_int(
+        pthread_attr_setstack( attr, stack_area, sizeof( stack_area ) ),
+        0
+      );
+    } else {
+      T_eq_int( pthread_attr_setstacksize( attr, GetStackSize( ctx ) ), 0 );
+    }
+  }
+
+  static size_t GetAllocatedStackSize( pthread_t id )
+  {
+    Thread_Control  *the_thread;
+    ISR_lock_Context lock_context;
+    size_t           size;
+
+    the_thread = _Thread_Get( id, &lock_context );
+    T_quiet_assert_not_null( the_thread );
+    size = the_thread->Start.Initial_stack.size;
+    _ISR_lock_ISR_enable( &lock_context );
+
+    return size;
+  }
+
+  static Status_Control Create( ThreadCreateContext *base )
+  {
+    Context            *ctx;
+    pthread_attr_t      attr;
+    rtems_id            runner_scheduler_id;
+    rtems_id            scheduler_id;
+    rtems_task_priority runner_priority;
+    int                 eno;
+
+    ctx = RTEMS_CONTAINER_OF( base, Context, base );
+
+    /* The function cannot specify the object name */
+    base->request.name = 0;
+
+    /*
+     * The function takes the home scheduler of the calling thread as the home
+     * scheduler of the created thread.
+     */
+    runner_scheduler_id = GetSelfScheduler();
+    runner_priority = GetSelfPriority();
+    scheduler_id = _Scheduler_Build_id(
+      _Scheduler_Get_index( base->request.scheduler )
+    );
+
+    if ( scheduler_id != runner_scheduler_id ) {
+      SetSelfScheduler( scheduler_id, runner_priority );
+    }
+
+    if ( ctx->inherit ) {
+      base->request.priority = _Thread_Get_executing()->Real_priority.priority;
+    }
+
+    PrepareAttributes( ctx, &attr );
+    eno = pthread_create( &ctx->thread, &attr, Routine, base );
+    T_eq_int( pthread_attr_destroy( &attr ), 0 );
+
+    if ( scheduler_id != runner_scheduler_id ) {
+      SetSelfScheduler( runner_scheduler_id, runner_priority );
+    }
+
+    if ( eno == 0 ) {
+      if ( ctx->stack_kind == STACK_GIVEN ) {
+        ctx->given_stack_in_use = true;
+        base->stack_area_begin = stack_area;
+        base->stack_area_size = sizeof( stack_area );
+      } else {
+        size_t size;
+
+        test_task_stack_get_last(
+          &base->stack_area_begin,
+          &base->stack_area_size
+        );
+
+        size = GetStackSize( ctx );
+
+        if ( size < TEST_MINIMUM_STACK_SIZE ) {
+          size = TEST_MINIMUM_STACK_SIZE;
+        }
+
+        T_ge_sz( GetAllocatedStackSize( ctx->thread ), size );
+      }
+    }
+
+    return STATUS_BUILD( 0, eno );
+  }
+
+  static void DestroyThread( ThreadCreateContext *base )
+  {
+    Context *ctx;
+
+    ctx = RTEMS_CONTAINER_OF( base, Context, base );
+    T_eq_int( pthread_join( ctx->thread, NULL ), 0 );
+
+    /* The stack of a joined thread is free when the zombie thread is killed */
+    KillZombies();
+    ctx->given_stack_in_use = false;
+  }
+
+  static size_t GetFreeStacks( ThreadCreateContext *base )
+  {
+    Context *ctx;
+
+    ctx = RTEMS_CONTAINER_OF( base, Context, base );
+
+    if ( ctx->stack_kind == STACK_GIVEN ) {
+      return ctx->given_stack_in_use ? 0 : 1;
+    }
+
+    return test_task_stack_free_count();
+  }
+
+  static void Initialize( bool inherit, StackKind stack_kind )
+  {
+    memset( &tc_ctx, 0, sizeof( tc_ctx ) );
+    tc_ctx.inherit = inherit;
+    tc_ctx.stack_kind = stack_kind;
+    tc_ctx.base.create = Create;
+    tc_ctx.base.destroy = DestroyThread;
+    tc_ctx.base.get_free_stacks = GetFreeStacks;
+    tc_ctx.base.convert_status = TQConvertStatusPOSIX;
+    tc_ctx.base.can_disable_floating_point = false;
+    tc_ctx.base.can_disable_preemption = false;
+    tc_ctx.base.can_disable_interrupts = false;
+    ThreadCreateInitialize( &tc_ctx.base );
+    SetSelfPriority( PRIO_NORMAL );
+  }
+
+  static void Finalize( void )
+  {
+    ThreadCreateDestroy( &tc_ctx.base );
+    RestoreRunnerPriority();
+  }
+test-target: testsuites/validation/tc-pthread-create-thread-initialize.c
+test-teardown: null
+type: test-case

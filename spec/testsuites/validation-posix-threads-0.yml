@@ -1,0 +1,38 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 OHB System AG
+enabled-by: true
+links:
+- role: requirement-refinement
+  uid: validation
+test-brief: |
+  This validation test suite provides two POSIX threads and no
+  ${/glossary/clock-driver:/term}.
+test-code: |
+  const char rtems_test_name[] = "${.:/test-suite-name}";
+
+  #define CONFIGURE_MAXIMUM_PROCESSORS 5
+
+  #define CONFIGURE_APPLICATION_DOES_NOT_NEED_CLOCK_DRIVER
+
+  #define CONFIGURE_MAXIMUM_POSIX_THREADS 2
+
+  #define CONFIGURE_MINIMUM_POSIX_THREAD_STACK_SIZE TEST_MINIMUM_STACK_SIZE
+
+  #define CONFIGURE_STACK_CHECKER_ENABLED
+
+  #include "ts-default.h"
+test-description: |
+  The test cases of this test suite create POSIX threads. The suite configures
+  two POSIX threads, so that a POSIX thread can call a directive which creates a
+  POSIX thread, and so that a test case can use up the inactive thread objects.
+  The minimum stack size of POSIX threads is the minimum task stack size, so that
+  the task storage areas of the test suite can provide the stacks. The stack
+  checker is enabled, so that a thread which overruns its stack stops the test
+  suite. In SMP configurations, up to three scheduler instances using the SMP EDF
+  scheduler are provided using up to four processors.
+test-includes: []
+test-local-includes:
+- ts-config.h
+test-target: testsuites/validation/ts-validation-posix-threads-0.c
+type: test-suite

@@ -1,0 +1,20 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 OHB System AG
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+functional-type: function
+links:
+- role: interface-function
+  uid: ../if/create
+- role: reference
+  uid: /ref/std/posix-2024/pthread-create
+rationale: |
+  ${/ref/std/posix-2024/pthread-create:/name} states that the return value of the
+  start routine is used as the exit status of the thread.
+requirement-type: functional
+text: |
+  When the thread entry routine of a thread of the POSIX API class returns, the
+  ${../glossary/thread-exit-value:/term} of the thread shall be the return value
+  of the thread entry routine.
+type: requirement

@@ -1,0 +1,36 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+functional-type: function
+links:
+- role: interface-function
+  uid: ../if/create
+- role: function-implementation
+  uid: /score/thread/req/initialize
+rationale: null
+requirement-type: functional
+text: |
+  The ${../if/create:/name} function shall initialize the thread as specified by
+  ${/score/thread/req/initialize:/spec} where the object name is zero, where the
+  ${/c/if/sched_param:/definition[0]/default/name} member of the
+  ${/c/sched/glossary/parameter:/term} of the attributes object specifies the
+  priority if the ${../glossary/thread-inherit-scheduler:/term} of the attributes
+  object is ${../if/explicit-sched:/name}, where the
+  ${/glossary/priority-real:/term} of the calling thread specifies the priority
+  if the ${../glossary/thread-inherit-scheduler:/term} of the attributes object
+  is ${../if/inherit-sched:/name}, where the thread is a floating-point thread,
+  where the thread is preemptible, where the interrupt level is zero, where the
+  ${/glossary/scheduler-home:/term} of the calling thread specifies the
+  ${/glossary/scheduler-home:/term}, where the memory area of the
+  ${../glossary/thread-stack-address:/term} and the
+  ${../glossary/thread-stack-size:/term} of the attributes object is the stack
+  area if the ${../glossary/thread-stack-address:/term} is not
+  ${/c/if/null:/name}, where the task stack allocator provides the stack area for
+  a ${../glossary/thread-stack:/term} of at least the
+  ${../glossary/thread-stack-size:/term} of the attributes object and of at least
+  ${/acfg/if/min-posix-thread-stack-size:/name} if the
+  ${../glossary/thread-stack-address:/term} is ${/c/if/null:/name}, and where the
+  stack free handler is the task stack deallocator for a stack area of the task
+  stack allocator and does nothing for the memory area of the attributes object.
+type: requirement

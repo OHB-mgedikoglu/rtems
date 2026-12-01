@@ -1,0 +1,15 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 OHB System AG
+enabled-by: true
+glossary-type: term
+links:
+- role: glossary-member
+  uid: group
+term: CPU budget algorithm
+text: |
+  The CPU budget algorithm of a ${thread:/term} defines how the thread consumes
+  its processor time, for example in timeslices, and what happens when the budget
+  is exhausted. A thread may have no CPU budget algorithm, then it runs until it
+  blocks or a thread with a ${priority-higher:/term} preempts it.
+type: glossary

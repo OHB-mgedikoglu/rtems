@@ -1,0 +1,25 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 OHB System AG
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+functional-type: function
+links:
+- role: interface-function
+  uid: ../if/create
+- role: function-implementation
+  uid: exit
+- role: reference
+  uid: /ref/std/posix-2024/pthread-create
+rationale: |
+  ${/ref/std/posix-2024/pthread-create:/name} states that the return from the
+  start routine of a thread other than the initial thread is an implicit call of
+  ${../if/exit:/name}. The implementation calls ${../if/exit:/name} in its thread
+  exitted extension for each thread of the POSIX API class, so the exit is
+  specified by ${exit:/spec}. ${create-return-value:/spec} states the
+  ${../glossary/thread-exit-value:/term}.
+requirement-type: functional
+text: |
+  When the thread entry routine of a thread of the POSIX API class returns, the
+  thread shall exit as specified by ${exit:/spec}.
+type: requirement
