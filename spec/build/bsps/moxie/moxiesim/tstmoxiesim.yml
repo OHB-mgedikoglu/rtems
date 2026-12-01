@@ -73,6 +73,7 @@ actions:
     - validation-no-clock-2
     - validation-one-cpu-0
     - validation-one-cpu-1
+    - validation-posix-threads-0
     - validation-record-0
     - validation-record-2
     - validation-timecounter-1

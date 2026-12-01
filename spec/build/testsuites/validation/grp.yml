@@ -126,6 +126,8 @@ links:
 - role: build-dependency
   uid: validation-one-cpu-1
 - role: build-dependency
+  uid: validation-posix-threads-0
+- role: build-dependency
   uid: validation-record-0
 - role: build-dependency
   uid: validation-record-1
