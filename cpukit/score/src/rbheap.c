@@ -1307,7 +1307,9 @@ static void _RBHeap_Release_slab( RBHeap_Control *control )
       return;
     }
 
+    /* The least slab is on a list, so it is not full. */
     list = _RBHeap_Slab_list( control, slab, slab->live );
+    _Assert( list != NULL );
     _RBHeap_Slab_remove( list, slab );
 
     if ( list == &control->empty ) {
@@ -2385,20 +2387,25 @@ static uint32_t _RBHeap_Processor_Msb( uintptr_t value )
 static uint32_t _RBHeap_Processor_Class_up( uintptr_t units )
 {
   uint32_t shift;
+  uint32_t size_class;
 
   if ( units <= 4 ) {
     return (uint32_t) units - 1;
   }
 
   shift = _RBHeap_Processor_Msb( units - 1 );
-  return 4 * ( shift - 1 ) +
-         (uint32_t) ( ( units - 1 - ( (uintptr_t) 1 << shift ) ) >>
-                      ( shift - 2 ) );
+  size_class = 4 * ( shift - 1 ) +
+               (uint32_t) ( ( units - 1 - ( (uintptr_t) 1 << shift ) ) >>
+                            ( shift - 2 ) );
+  _Assert( size_class < 4 * ( sizeof( uintptr_t ) * CHAR_BIT - 2 ) );
+  return size_class;
 }
 
 static uintptr_t _RBHeap_Processor_Class_units( uint32_t size_class )
 {
   uint32_t shift;
+
+  _Assert( size_class < 4 * ( sizeof( uintptr_t ) * CHAR_BIT - 2 ) );
 
   if ( size_class < 4 ) {
     return size_class + 1;
@@ -3076,6 +3083,9 @@ bool _RBHeap_Initialize_processor_blocks(
   if ( descriptors == 0 ) {
     return true;
   }
+
+  _Assert( max_size >= 4 * RBHEAP_ALIGNMENT );
+  _Assert( ( max_size & ( max_size - 1 ) ) == 0 );
 
   pairs = descriptors / 2;
   bin_count = _RBHeap_Processor_Class_up( max_size / RBHEAP_ALIGNMENT ) + 1;
