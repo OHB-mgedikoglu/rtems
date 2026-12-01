@@ -95,6 +95,8 @@ static void _RBTree_Remove_color( RBTree_Control *head, RBTree_Node *parent )
 
     if ( elm != sibling ) {
       /* The node is the left child.  The sibling is the right child. */
+      _Assert( sibling != NULL );
+
       if ( _RBTree_Color( sibling ) == RTEMS_RB_RED ) {
         /* The parent and the children of the red sibling are black. */
         tmp1 = _RBTree_Left( sibling );
@@ -163,6 +165,7 @@ static void _RBTree_Remove_color( RBTree_Control *head, RBTree_Node *parent )
     }
 
     sibling = _RBTree_Left( parent );
+    _Assert( sibling != NULL );
 
     if ( _RBTree_Color( sibling ) == RTEMS_RB_RED ) {
       /* The parent and the children of the red sibling are black. */
