@@ -1083,6 +1083,8 @@ void ProduceAndCheckFatalError(
   } else {
     T_true( true );
   }
+
+  SetFatalHandler( NULL, NULL );
 }
 
 static rtems_id task_switch_id;
