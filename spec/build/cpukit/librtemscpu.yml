@@ -453,6 +453,7 @@ source:
 - cpukit/posix/src/pspinunlock.c
 - cpukit/posix/src/psxpriorityisvalid.c
 - cpukit/posix/src/psxtransschedparam.c
+- cpukit/posix/src/pthread.c
 - cpukit/posix/src/pthreadattrdefault.c
 - cpukit/posix/src/pthreadattrdestroy.c
 - cpukit/posix/src/pthreadattrgetdetachstate.c
@@ -472,6 +473,7 @@ source:
 - cpukit/posix/src/pthreadattrsetstack.c
 - cpukit/posix/src/pthreadattrsetstackaddr.c
 - cpukit/posix/src/pthreadattrsetstacksize.c
+- cpukit/posix/src/pthreadcreate.c
 - cpukit/posix/src/pthreaddetach.c
 - cpukit/posix/src/pthreadequal.c
 - cpukit/posix/src/pthreadexit.c
@@ -703,6 +705,7 @@ source:
 - cpukit/score/src/threaddispatch.c
 - cpukit/score/src/threadentryadaptoridle.c
 - cpukit/score/src/threadentryadaptornumeric.c
+- cpukit/score/src/threadentryadaptorpointer.c
 - cpukit/score/src/threadexhausttimeslice.c
 - cpukit/score/src/threadget.c
 - cpukit/score/src/threadgetcputimeused.c
