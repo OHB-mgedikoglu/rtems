@@ -1078,7 +1078,7 @@ static bool _RBHeap_Reserve_descriptor( RBHeap_Control *control )
   return control->spare > 0 || _RBHeap_New_slab( control );
 }
 
-#if defined( RTEMS_DEBUG ) || defined( RTEMS_STATIC_ANALYSIS )
+#if defined( RTEMS_ASSERTIONS_ENABLED )
 /* Returns the count of new descriptors which a carve needs. */
 static uintptr_t _RBHeap_Carve_descriptors(
   const RBHeap_Descriptor *free_desc,

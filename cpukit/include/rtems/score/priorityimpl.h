@@ -227,7 +227,7 @@ static inline void _Priority_Initialize_empty(
   Priority_Aggregation *aggregation
 )
 {
-#if defined( RTEMS_DEBUG )
+#if defined( RTEMS_ASSERTIONS_ENABLED )
 #if defined( RTEMS_SMP )
   aggregation->Action.next = NULL;
 #endif
@@ -249,7 +249,7 @@ static inline void _Priority_Initialize_one(
   Priority_Node        *node
 )
 {
-#if defined( RTEMS_DEBUG )
+#if defined( RTEMS_ASSERTIONS_ENABLED )
 #if defined( RTEMS_SMP )
   aggregation->Action.next = NULL;
 #endif
@@ -387,7 +387,7 @@ static inline void _Priority_Set_action(
  *   is no next action.
  */
 static inline Priority_Aggregation *_Priority_Get_next_action(
-#if defined( RTEMS_DEBUG )
+#if defined( RTEMS_ASSERTIONS_ENABLED )
   Priority_Aggregation *aggregation
 #else
   const Priority_Aggregation *aggregation
@@ -397,7 +397,7 @@ static inline Priority_Aggregation *_Priority_Get_next_action(
   Priority_Aggregation *next;
 
   next = aggregation->Action.next;
-#if defined( RTEMS_DEBUG )
+#if defined( RTEMS_ASSERTIONS_ENABLED )
   aggregation->Action.next = NULL;
 #endif
 

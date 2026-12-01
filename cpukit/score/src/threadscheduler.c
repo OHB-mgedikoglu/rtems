@@ -95,7 +95,7 @@ void _Thread_Scheduler_process_requests( Thread_Control *the_thread )
       scheduler_node->Thread.request = SCHEDULER_NODE_REQUEST_NOT_PENDING;
 
       next = scheduler_node->Thread.next_request;
-#if defined( RTEMS_DEBUG )
+#if defined( RTEMS_ASSERTIONS_ENABLED )
       scheduler_node->Thread.next_request = NULL;
 #endif
 

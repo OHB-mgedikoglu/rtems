@@ -132,7 +132,7 @@ size_t _Chain_Node_count_unprotected( const Chain_Control *chain );
 static inline void _Chain_Set_off_chain( Chain_Node *node )
 {
   node->next = NULL;
-#if defined( RTEMS_DEBUG )
+#if defined( RTEMS_ASSERTIONS_ENABLED )
   node->previous = NULL;
 #endif
 }
@@ -147,7 +147,7 @@ static inline void _Chain_Set_off_chain( Chain_Node *node )
  */
 static inline void _Chain_Initialize_node( Chain_Node *the_node )
 {
-#if defined( RTEMS_DEBUG )
+#if defined( RTEMS_ASSERTIONS_ENABLED )
   _Chain_Set_off_chain( the_node );
 #else
   (void) the_node;
@@ -168,7 +168,7 @@ static inline void _Chain_Initialize_node( Chain_Node *the_node )
 static inline bool _Chain_Is_node_off_chain( const Chain_Node *node )
 {
   if ( node->next == NULL ) {
-#if defined( RTEMS_DEBUG )
+#if defined( RTEMS_ASSERTIONS_ENABLED )
     return node->previous == NULL;
 #else
     return true;
@@ -560,7 +560,7 @@ static inline void _Chain_Extract_unprotected( Chain_Node *the_node )
   next->previous = previous;
   previous->next = next;
 
-#if defined( RTEMS_DEBUG )
+#if defined( RTEMS_ASSERTIONS_ENABLED )
   _Chain_Set_off_chain( the_node );
 #endif
 }
@@ -597,7 +597,7 @@ static inline Chain_Node *_Chain_Get_first_unprotected(
   head->next = new_first;
   new_first->previous = head;
 
-#if defined( RTEMS_DEBUG )
+#if defined( RTEMS_ASSERTIONS_ENABLED )
   _Chain_Set_off_chain( old_first );
 #endif
 

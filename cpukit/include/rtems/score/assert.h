@@ -49,7 +49,18 @@
  * @{
  */
 
+/**
+ * @brief This define is defined, if the assertions are enabled.
+ *
+ * The assertions are enabled in debug configurations and in static analysis
+ * runs.  State which only assertions read is maintained if this define is
+ * defined.
+ */
 #if defined( RTEMS_DEBUG ) || defined( RTEMS_STATIC_ANALYSIS )
+  #define RTEMS_ASSERTIONS_ENABLED
+#endif
+
+#if defined( RTEMS_ASSERTIONS_ENABLED )
   #include <assert.h>
 #endif
 
@@ -61,7 +72,7 @@ extern "C" {
  * @brief Assertion similar to assert() controlled via RTEMS_DEBUG instead of
  *   NDEBUG and static analysis runs.
  */
-#if defined( RTEMS_DEBUG ) || defined( RTEMS_STATIC_ANALYSIS )
+#if defined( RTEMS_ASSERTIONS_ENABLED )
 
   /**
    * @brief Macro with method name used in assert output

@@ -213,7 +213,7 @@ static
     }
 
     node = _Chain_Previous( node );
-#if defined( RTEMS_DEBUG )
+#if defined( RTEMS_ASSERTIONS_ENABLED )
     _Chain_Set_off_chain( &link->Path_node );
 #endif
   }

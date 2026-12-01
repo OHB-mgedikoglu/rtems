@@ -320,7 +320,7 @@ static void _RBTree_Remove( RBTree_Control *head, RBTree_Node *elm )
   }
 }
 
-#if defined( RTEMS_DEBUG ) || defined( RTEMS_STATIC_ANALYSIS )
+#if defined( RTEMS_ASSERTIONS_ENABLED )
 static const RBTree_Node *_RBTree_Find_root( const RBTree_Node *the_node )
 {
   while ( true ) {

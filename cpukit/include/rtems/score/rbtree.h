@@ -333,7 +333,7 @@ void _RBTree_Insert_color( RBTree_Control *the_rbtree, RBTree_Node *the_node );
  */
 static inline void _RBTree_Initialize_node( RBTree_Node *the_node )
 {
-#if defined( RTEMS_DEBUG )
+#if defined( RTEMS_ASSERTIONS_ENABLED )
   _RBTree_Set_off_tree( the_node );
 #else
   (void) the_node;
