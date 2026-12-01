@@ -736,7 +736,6 @@ source:
 - cpukit/posix/src/psxsemaphore.c
 - cpukit/posix/src/psxsemaphoreconfig.c
 - cpukit/posix/src/psxtimerconfig.c
-- cpukit/posix/src/psxtransschedparam.c
 - cpukit/posix/src/pthread.c
 - cpukit/posix/src/pthreadatfork.c
 - cpukit/posix/src/pthreadattrgetaffinitynp.c
@@ -748,7 +747,6 @@ source:
 - cpukit/posix/src/pthreadcreate.c
 - cpukit/posix/src/pthreadgetaffinitynp.c
 - cpukit/posix/src/pthreadgetattrnp.c
-- cpukit/posix/src/pthreadgetschedparam.c
 - cpukit/posix/src/pthreadinitthreads.c
 - cpukit/posix/src/pthreadsetschedparam.c
 - cpukit/posix/src/pthreadsetschedprio.c
@@ -965,7 +963,6 @@ source:
 - cpukit/score/src/stackallocatorinit.c
 - cpukit/score/src/threadallocateunlimited.c
 - cpukit/score/src/threadentryadaptorpointer.c
-- cpukit/score/src/threadexhausttimeslice.c
 - cpukit/score/src/threadplaindispatch.c
 - cpukit/score/src/threadqextract.c
 - cpukit/score/src/threadqfirst.c
