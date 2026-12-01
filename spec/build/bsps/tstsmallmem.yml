@@ -43,6 +43,7 @@ actions:
     - validation-non-smp
     - validation-one-cpu-0
     - validation-one-cpu-1
+    - validation-posix-threads-0
     - validation-record-0
     - validation-record-1
     - validation-record-2
