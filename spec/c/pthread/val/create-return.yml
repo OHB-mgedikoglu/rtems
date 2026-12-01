@@ -1,0 +1,134 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 OHB System AG
+enabled-by: true
+links: []
+test-actions:
+- action-brief: |
+    Create a joinable thread with ${../if/create:/name} whose start routine returns
+    the address of an object. Join the thread.
+  action-code: |
+    pthread_t thread;
+    void     *value;
+
+    value = NULL;
+    T_eq_int( pthread_create( &thread, NULL, Routine, &exit_object ), 0 );
+    T_eq_int( pthread_join( thread, &value ), 0 );
+  checks:
+  - brief: |
+      Check that the ${../glossary/thread-exit-value:/term} of the thread is the
+      return value of its start routine.
+    code: |
+      T_eq_ptr( value, &exit_object );
+    links:
+    - role: validation
+      uid: ../req/create-return
+  links: []
+- action-brief: |
+    Start a task whose entry returns. A thread exitted extension of the test
+    records the call for the task and lets the task exit.
+  action-code: |
+    ctx->exitted_task = 0;
+    ctx->worker_id = CreateTask( "WORK", PRIO_HIGH );
+    SetAffinityOne( ctx->worker_id, 0 );
+    StartTask( ctx->worker_id, Worker, ctx );
+    KillZombies();
+  checks:
+  - brief: |
+      Check that the thread exitted extension of the test was called for the task.
+      The thread exitted extension of ${../if/create:/name} returned before without
+      terminating the task.
+    code: |
+      T_eq_u32( ctx->exitted_task, ctx->worker_id );
+    links:
+    - role: validation
+      uid: ../req/create-return-other
+  links: []
+test-brief: |
+  Tests the termination of threads which return from their entry.
+test-context:
+- brief: |
+    This member contains the identifier of the worker task.
+  description: null
+  member: |
+    rtems_id worker_id
+- brief: |
+    This member contains the identifier of the task for which the thread exitted
+    extension of the test was called.
+  description: null
+  member: |
+    rtems_id exitted_task
+- brief: |
+    This member contains the identifier of the extension set of the test.
+  description: null
+  member: |
+    rtems_id extension_id
+test-context-support: null
+test-description: |
+  The system calls the thread exitted extension of ${../if/create:/name} before
+  the extension of the test, since it adds the extension during the system
+  initialization.
+test-header: null
+test-includes:
+- pthread.h
+- rtems.h
+- rtems/score/threadimpl.h
+test-local-includes:
+- tx-support.h
+test-setup:
+  brief: null
+  code: |
+    rtems_status_code sc;
+
+    SetSelfPriority( PRIO_NORMAL );
+    SetSelfAffinityOne( 0 );
+    sc = rtems_extension_create(
+      rtems_build_name( 'T', 'E', 'X', 'T' ),
+      &extensions,
+      &ctx->extension_id
+    );
+    T_rsc_success( sc );
+  description: null
+test-stop: null
+test-support: |
+  typedef ${.:/test-context-type} Context;
+
+  static int exit_object;
+
+  static void *Routine( void *arg )
+  {
+    return arg;
+  }
+
+  static void Worker( rtems_task_argument arg )
+  {
+    (void) arg;
+  }
+
+  static void ThreadExitted( rtems_tcb *executing )
+  {
+    Context *ctx;
+
+    ctx = T_fixture_context();
+
+    if ( executing->Object.id == ctx->worker_id ) {
+      ctx->exitted_task = ctx->worker_id;
+      rtems_task_exit();
+    }
+  }
+
+  static const rtems_extensions_table extensions = {
+    .thread_exitted = ThreadExitted
+  };
+test-target: testsuites/validation/tc-pthread-create-return.c
+test-teardown:
+  brief: null
+  code: |
+    rtems_status_code sc;
+
+    sc = rtems_extension_delete( ctx->extension_id );
+    T_rsc_success( sc );
+    SetSelfAffinityAll();
+    RestoreRunnerPriority();
+  description: null
+type: test-case
