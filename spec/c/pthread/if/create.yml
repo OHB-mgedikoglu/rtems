@@ -1,18 +1,86 @@
 SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+brief: |
+  Create a ${../glossary/thread:/term} with the attributes referenced by
+  ${.:/params[1]/name} which executes ${.:/params[2]/name} with the argument
+  ${.:/params[3]/name}.
 copyrights:
 - Copyright (C) 2021 embedded brains GmbH & Co. KG
+- Copyright (C) 2026 OHB System AG
+definition:
+  default:
+    attributes: null
+    body: null
+    params:
+    - ${/c/if/pthread_t:/name} *restrict ${.:/params[0]/name}
+    - const ${/c/if/pthread_attr_t:/name} *restrict ${.:/params[1]/name}
+    - void *( *${.:/params[2]/name} )( void * )
+    - void *restrict ${.:/params[3]/name}
+    return: int
+  variants: []
+description: null
 enabled-by: true
 index-entries: []
-interface-type: unspecified-function
+interface-type: function
 links:
 - role: interface-placement
   uid: header
 - role: interface-ingroup
   uid: group
+- role: reference
+  uid: /ref/std/posix-2024/pthread-create
 - role: constraint
-  uid: /constraint/directive-not-pre-qualified
-- path: functions/pthread_create.html
-  role: reference
-  uid: /ref/std/posix-2024
+  uid: /constraint/directive-ctx-devinit
+- role: constraint
+  uid: /constraint/directive-ctx-task
+- role: constraint
+  uid: /constraint/object-allocator
+- role: constraint
+  uid: ../constraint/max
+- role: constraint
+  uid: /constraint/obj-unlimited-alloc
+- role: constraint
+  uid: /constraint/unblock-may-preempt
 name: pthread_create
+notes: |
+  See ${/ref/std/posix-2024/pthread-create:/name}.
+params:
+- description: |
+    is the pointer to the location where the identifier of the created thread will
+    be stored.
+  dir: out
+  name: thread
+- description: |
+    is the pointer to the ${../glossary/thread:/term} attributes object, or
+    ${/c/if/null:/name} for the default attributes.
+  dir: in
+  name: attr
+- description: |
+    is the function which the created thread executes.
+  dir: null
+  name: start_routine
+- description: |
+    is the argument of the function which the created thread executes.
+  dir: null
+  name: arg
+return:
+  return: null
+  return-values:
+  - description: |
+      The successful completion returns zero.
+    value: 0
+  - description: |
+      The system lacked the resources to create another thread, or a thread create
+      user extension failed.
+    value: ${/c/errno/if/eagain:/name}
+  - description: |
+      The ${.:/params[2]/name} parameter was ${/c/if/null:/name}.
+    value: ${/c/errno/if/efault:/name}
+  - description: |
+      The attributes object referenced by the ${.:/params[1]/name} parameter was not
+      initialized, or the attributes of the object were invalid.
+    value: ${/c/errno/if/einval:/name}
+  - description: |
+      The ${../glossary/thread-contention-scope:/term} of the attributes referenced
+      by the ${.:/params[1]/name} parameter was not supported.
+    value: ${/c/errno/if/enotsup:/name}
 type: interface

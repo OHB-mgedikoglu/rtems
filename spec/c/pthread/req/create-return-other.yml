@@ -1,0 +1,28 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 OHB System AG
+enabled-by: true
+functional-type: function
+links:
+- role: interface-function
+  uid: ../if/create
+rationale: |
+  The implementation of ${../if/create:/name} adds a thread exitted extension
+  which the system calls for each thread that returns from its entry. Each
+  application which links ${../if/create:/name} gets this extension, also if it
+  creates no POSIX thread. The extension calls ${../if/exit:/name} only for a
+  thread created by ${../if/create:/name} and returns for the threads of the
+  other APIs. What happens to such a thread after all thread exitted extensions
+  returned is specified by ${/score/thread/req/fatal-thread-exitted:/spec}. The
+  test uses a thread exitted extension of its own to stop the task before that.
+  The system calls the thread exitted extensions in the order of their
+  installation, and the extension of ${../if/create:/name} is installed during
+  the system initialization, before the extension of the test. So the call of the
+  extension of the test shows that the extension of ${../if/create:/name}
+  returned.
+requirement-type: functional
+text: |
+  When the entry of a thread which was not created by ${../if/create:/name}
+  returns, the thread exitted extension of ${../if/create:/name} shall return
+  without terminating the thread.
+type: requirement
