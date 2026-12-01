@@ -191,13 +191,35 @@ typedef struct {
 
 void T_check( const T_check_context *, bool, ... );
 
+#if defined( RTEMS_STATIC_ANALYSIS )
+/*
+ * A failed check with T_CHECK_STOP does not return.  The static analysis sees
+ * this through the following models of the check functions.
+ */
+static inline void T_check_model( const T_check_context *t, bool ok )
+{
+  if ( !ok && ( t->flags & T_CHECK_STOP ) != 0 ) {
+    __builtin_unreachable();
+  }
+}
+
+#define T_CHECK_CALL( t, ... ) \
+  T_check_model( t, T_VA_ARGS_FIRST( __VA_ARGS__ ) )
+#define T_CHECK_NULL_CALL( t, a )     T_check_model( &( t )->base, ( a ) == 0 )
+#define T_CHECK_NOT_NULL_CALL( t, a ) T_check_model( &( t )->base, ( a ) != 0 )
+#else
+#define T_CHECK_CALL( t, ... )        T_check( t, __VA_ARGS__ )
+#define T_CHECK_NULL_CALL( t, a )     T_check_null( t, a )
+#define T_CHECK_NOT_NULL_CALL( t, a ) T_check_not_null( t, a )
+#endif
+
 extern const T_check_context T_special;
 
 #define T_flags_true( flags, ... )                                          \
   {                                                                         \
     static const T_check_context T_check_instance =                         \
       { T_FILE_NAME, __LINE__, ( flags ) | T_VA_ARGS_KIND( __VA_ARGS__ ) }; \
-    T_check(                                                                \
+    T_CHECK_CALL(                                                           \
       &T_check_instance,                                                    \
       T_VA_ARGS_FIRST( __VA_ARGS__ ) T_VA_ARGS_MORE( __VA_ARGS__ )          \
     );                                                                      \
@@ -239,24 +261,24 @@ void T_check_ne_ptr( const T_check_context_msg *, uintptr_t, uintptr_t );
 
 void T_check_null( const T_check_context_msg *, uintptr_t );
 
-#define T_flags_null( a, flags, sa )                      \
-  {                                                       \
-    static const T_check_context_msg T_check_instance = { \
-      { T_FILE_NAME, __LINE__, ( flags ) | T_CHECK_FMT }, \
-      sa                                                  \
-    };                                                    \
-    T_check_null( &T_check_instance, (uintptr_t) a );     \
+#define T_flags_null( a, flags, sa )                       \
+  {                                                        \
+    static const T_check_context_msg T_check_instance = {  \
+      { T_FILE_NAME, __LINE__, ( flags ) | T_CHECK_FMT },  \
+      sa                                                   \
+    };                                                     \
+    T_CHECK_NULL_CALL( &T_check_instance, (uintptr_t) a ); \
   }
 
 void T_check_not_null( const T_check_context_msg *, uintptr_t );
 
-#define T_flags_not_null( a, flags, sa )                  \
-  {                                                       \
-    static const T_check_context_msg T_check_instance = { \
-      { T_FILE_NAME, __LINE__, ( flags ) | T_CHECK_FMT }, \
-      sa                                                  \
-    };                                                    \
-    T_check_not_null( &T_check_instance, (uintptr_t) a ); \
+#define T_flags_not_null( a, flags, sa )                       \
+  {                                                            \
+    static const T_check_context_msg T_check_instance = {      \
+      { T_FILE_NAME, __LINE__, ( flags ) | T_CHECK_FMT },      \
+      sa                                                       \
+    };                                                         \
+    T_CHECK_NOT_NULL_CALL( &T_check_instance, (uintptr_t) a ); \
   }
 
 void T_check_eq_mem(
