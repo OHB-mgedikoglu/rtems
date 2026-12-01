@@ -119,7 +119,7 @@
 
 RTEMS_ALIGNED( RTEMS_TASK_STORAGE_ALIGNMENT )
 static char task_storage[ RTEMS_TASK_STORAGE_SIZE(
-  RTEMS_MINIMUM_STACK_SIZE,
+  TEST_MAXIMUM_TLS_SIZE + RTEMS_MINIMUM_STACK_SIZE,
   RTEMS_DEFAULT_ATTRIBUTES
 ) ];
 
@@ -128,7 +128,7 @@ static const rtems_task_config task_config = {
   .initial_priority = 1,
   .storage_area = task_storage,
   .storage_size = sizeof( task_storage ),
-  .maximum_thread_local_storage_size = 0,
+  .maximum_thread_local_storage_size = TEST_MAXIMUM_TLS_SIZE,
   .initial_modes = RTEMS_DEFAULT_MODES,
   .attributes = RTEMS_DEFAULT_ATTRIBUTES
 };

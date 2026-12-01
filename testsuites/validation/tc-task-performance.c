@@ -114,7 +114,7 @@ static const rtems_task_config config = {
   .initial_priority = PRIO_NORMAL,
   .storage_area = task_storage,
   .storage_size = sizeof( task_storage ),
-  .maximum_thread_local_storage_size = 0,
+  .maximum_thread_local_storage_size = TEST_MAXIMUM_TLS_SIZE,
   .initial_modes = RTEMS_DEFAULT_MODES,
   .attributes = RTEMS_DEFAULT_ATTRIBUTES
 };

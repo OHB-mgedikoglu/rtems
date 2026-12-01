@@ -38,6 +38,7 @@
 #include <rtems.h>
 #include <rtems/bspIo.h>
 #include <rtems/test-info.h>
+#include <rtems/test-support.h>
 #include <rtems/test.h>
 #include <rtems/testopts.h>
 
@@ -106,7 +107,10 @@ static void Init( rtems_task_argument arg )
 
 #define CONFIGURE_APPLICATION_DISABLE_FILESYSTEM
 
-#define CONFIGURE_IDLE_TASK_STORAGE_SIZE RTEMS_MINIMUM_STACK_SIZE
+#define CONFIGURE_MAXIMUM_THREAD_LOCAL_STORAGE_SIZE TEST_MAXIMUM_TLS_SIZE
+
+#define CONFIGURE_IDLE_TASK_STORAGE_SIZE \
+  ( TEST_MAXIMUM_TLS_SIZE + RTEMS_MINIMUM_STACK_SIZE )
 
 #define CONFIGURE_MAXIMUM_TASKS 1
 
@@ -114,10 +118,10 @@ static void Init( rtems_task_argument arg )
 
 #define CONFIGURE_RTEMS_INIT_TASKS_TABLE
 
-#define CONFIGURE_INIT_TASK_CONSTRUCT_STORAGE_SIZE \
-  RTEMS_TASK_STORAGE_SIZE(                         \
-    2 * RTEMS_MINIMUM_STACK_SIZE,                  \
-    RTEMS_DEFAULT_ATTRIBUTES                       \
+#define CONFIGURE_INIT_TASK_CONSTRUCT_STORAGE_SIZE        \
+  RTEMS_TASK_STORAGE_SIZE(                                \
+    TEST_MAXIMUM_TLS_SIZE + 2 * RTEMS_MINIMUM_STACK_SIZE, \
+    RTEMS_DEFAULT_ATTRIBUTES                              \
   )
 
 #define CONFIGURE_INIT

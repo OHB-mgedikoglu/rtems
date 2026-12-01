@@ -77,7 +77,7 @@ static void FatalErrorTestCase(
 
 static RTEMS_ALIGNED( RTEMS_TASK_STORAGE_ALIGNMENT ) char task_storage
   [ RTEMS_TASK_STORAGE_SIZE(
-    RTEMS_MINIMUM_STACK_SIZE,
+    TEST_MAXIMUM_TLS_SIZE + RTEMS_MINIMUM_STACK_SIZE,
     RTEMS_DEFAULT_ATTRIBUTES
   ) ];
 
@@ -86,7 +86,7 @@ static const rtems_task_config task_config = {
   .initial_priority = 1,
   .storage_area = task_storage,
   .storage_size = sizeof( task_storage ),
-  .maximum_thread_local_storage_size = 0,
+  .maximum_thread_local_storage_size = TEST_MAXIMUM_TLS_SIZE,
   .initial_modes = RTEMS_DEFAULT_MODES,
   .attributes = RTEMS_DEFAULT_ATTRIBUTES
 };
@@ -137,7 +137,8 @@ RTEMS_SYSINIT_ITEM(
 
 #define CONFIGURE_MINIMUM_TASKS_WITH_USER_PROVIDED_STORAGE 1
 
-#define CONFIGURE_IDLE_TASK_STORAGE_SIZE RTEMS_MINIMUM_STACK_SIZE
+#define CONFIGURE_IDLE_TASK_STORAGE_SIZE \
+  ( TEST_MAXIMUM_TLS_SIZE + RTEMS_MINIMUM_STACK_SIZE )
 
 static rtems_fatal_source fatal_error_test_source;
 
