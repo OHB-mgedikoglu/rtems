@@ -207,6 +207,10 @@ T_measure_runtime_context *T_measure_runtime_create(
   cpu_set_t cpu;
 #endif
 
+  if ( config->sample_count == 0 ) {
+    return NULL;
+  }
+
   sample_size = config->sample_count * sizeof( ctx->samples[ 0 ] );
 
   cache_line_size = rtems_cache_get_data_line_size();
@@ -437,6 +441,7 @@ static void measure_variant_end(
   T_time        a;
 
   sample_count = ctx->sample_count;
+  _Assert( sample_count > 0 );
   samples = ctx->samples;
   d = T_now() - begin;
   a = accumulate( samples, sample_count );
