@@ -1,0 +1,15 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 OHB System AG
+enabled-by: true
+glossary-type: term
+links:
+- role: glossary-member
+  uid: group
+term: inactive object
+text: |
+  An inactive object is an ${object:/term} of an object class which is not
+  allocated. The application configuration defines the count of objects of a
+  class. An allocation takes an inactive object, the deletion of an object makes
+  it inactive again.
+type: glossary

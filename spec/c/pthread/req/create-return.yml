@@ -1,0 +1,26 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 OHB System AG
+enabled-by: true
+functional-type: function
+links:
+- role: interface-function
+  uid: ../if/create
+- role: function-implementation
+  uid: exit
+- role: reference
+  uid: /ref/std/posix-2024/pthread-create
+rationale: |
+  ${/ref/std/posix-2024/pthread-create:/name} states that the return from the
+  start routine of a thread other than the initial thread is an implicit call of
+  ${../if/exit:/name} with the return value as the
+  ${../glossary/thread-exit-value:/term}. The implementation calls
+  ${../if/exit:/name} in its thread exitted extension, so the termination is
+  specified by ${exit:/spec}. The test shows that the return value reaches
+  ${../if/join:/name} as the ${../glossary/thread-exit-value:/term}.
+requirement-type: functional
+text: |
+  When the start routine of a thread created by ${../if/create:/name} returns,
+  the thread shall call ${../if/exit:/name} with the return value of the start
+  routine.
+type: requirement
