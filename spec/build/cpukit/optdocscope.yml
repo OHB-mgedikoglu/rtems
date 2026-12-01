@@ -1,0 +1,21 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+actions:
+- get-string: null
+- substitute: null
+- env-assign: null
+build-type: option
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+default:
+- enabled-by: RTEMS_SMP
+  value: This documentation covers the BSP ${ARCH}/${BSP_NAME} in the SMP configuration.
+- enabled-by: true
+  value: This documentation covers the BSP ${ARCH}/${BSP_NAME} in the uniprocessor
+    configuration.
+description: |
+  The main page of the software design document states this scope.
+enabled-by: true
+format: '{}'
+links: []
+name: DOCUMENTATION_SCOPE
+type: build

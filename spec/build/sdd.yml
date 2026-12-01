@@ -195,8 +195,18 @@ do-build: |
           # directory, so the roots follow the include directories.
           ("STRIP_FROM_INC_PATH", include_path + roots),
           # A Doxyfile which includes this one may set the location of the
-          # RTEMS documentation.
-          ("ALIASES", "\"rtemsdocs=https://docs.rtems.org/docs/main\""),
+          # RTEMS documentation and of the Software Development Handbook.  It
+          # may also number the pages of the software design document, name
+          # the package which contains the document, refer to the
+          # description of the examples in the package and name the document
+          # which holds the forward traceability.
+          ("ALIASES", "\"rtemsdocs=https://docs.rtems.org/docs/main\" "
+           "\"sdh=https://embedded-brains.github.io/rtems-docs-ecss/doc/technical-notes/sdh\" "
+           "\"sddclause{1}=\" "
+           f"\"rtemsscope={bld.env.DOCUMENTATION_SCOPE}\" "
+           "\"rtemspackage=\" "
+           "\"rtemsexamples=\" "
+           "\"rtemstraceability=\""),
           ("TOC_INCLUDE_HEADINGS", "0"),
           ("EXTRACT_ALL", "YES"),
           ("EXTRACT_STATIC", "YES"),
