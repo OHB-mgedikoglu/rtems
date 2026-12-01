@@ -99,6 +99,11 @@ extern User_extensions_List _User_extensions_List;
 extern Chain_Control _User_extensions_Switches_list;
 
 /**
+ * @brief List of active task switch in extensions.
+ */
+extern Chain_Control _User_extensions_Switches_in_list;
+
+/**
  * @name Extension Maintainance
  *
  * @{
@@ -373,6 +378,53 @@ static inline void _User_extensions_Thread_begin( Thread_Control *executing )
     _User_extensions_Thread_begin_visitor,
     CHAIN_ITERATOR_FORWARD
   );
+}
+
+/**
+ * @brief Invokes the task switch in extensions.
+ *
+ * The caller invokes this function after the context switch to the executing
+ * thread and when a thread begins its execution.
+ *
+ * @param executing is the executing thread.
+ */
+static inline void _User_extensions_Thread_switch_in(
+  Thread_Control *executing
+)
+{
+  const Chain_Control *chain;
+  const Chain_Node    *tail;
+  const Chain_Node    *node;
+
+  chain = &_User_extensions_Switches_in_list;
+  tail = _Chain_Immutable_tail( chain );
+  node = _Chain_Immutable_first( chain );
+
+  if ( node != tail ) {
+#if defined( RTEMS_SMP )
+    ISR_lock_Context lock_context;
+    Per_CPU_Control *cpu_self;
+
+    cpu_self = _Per_CPU_Get();
+
+    _ISR_lock_ISR_disable( &lock_context );
+    _Per_CPU_Acquire( cpu_self, &lock_context );
+    node = _Chain_Immutable_first( chain );
+#endif
+
+    while ( node != tail ) {
+      const User_extensions_Switch_in_control *extension;
+
+      extension = (const User_extensions_Switch_in_control *) node;
+      node = _Chain_Immutable_next( node );
+      ( *extension->thread_switch_in )( executing );
+    }
+
+#if defined( RTEMS_SMP )
+    _Per_CPU_Release( cpu_self, &lock_context );
+    _ISR_lock_ISR_enable( &lock_context );
+#endif
+  }
 }
 
 /**

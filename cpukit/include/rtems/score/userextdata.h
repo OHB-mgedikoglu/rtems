@@ -8,7 +8,8 @@
  * @brief This header file provides data structures used by the implementation
  *   and the @ref RTEMSImplApplConfig to define
  *   ::_User_extensions_Initial_count, ::_User_extensions_Initial_extensions,
- *   and ::_User_extensions_Initial_switch_controls.
+ *   ::_User_extensions_Initial_switch_controls, and
+ *   ::_User_extensions_Initial_switch_in_controls.
  */
 
 /*
@@ -64,15 +65,26 @@ typedef struct {
 } User_extensions_Switch_control;
 
 /**
- * @brief Manages each user extension set.
+ * @brief Manages the switch in callouts.
  *
- * The switch control is part of the extensions control even if not used due to
- * the extension not having a switch handler.
+ * They are managed separately from other extensions for performance reasons.
  */
 typedef struct {
-  Chain_Node                     Node;
-  User_extensions_Switch_control Switch;
-  User_extensions_Table          Callouts;
+  Chain_Node                                 Node;
+  User_extensions_thread_switch_in_extension thread_switch_in;
+} User_extensions_Switch_in_control;
+
+/**
+ * @brief Manages each user extension set.
+ *
+ * The switch controls are part of the extensions control even if not used due
+ * to the extension not having a switch or switch in handler.
+ */
+typedef struct {
+  Chain_Node                        Node;
+  User_extensions_Switch_control    Switch;
+  User_extensions_Switch_in_control Switch_in;
+  User_extensions_Table             Callouts;
 } User_extensions_Control;
 
 /**
@@ -96,6 +108,14 @@ extern const User_extensions_Table _User_extensions_Initial_extensions[];
  */
 extern User_extensions_Switch_control
   _User_extensions_Initial_switch_controls[];
+
+/**
+ * @brief A spare switch in control for each initial user extension.
+ *
+ * Application provided via <rtems/confdefs.h>.
+ */
+extern User_extensions_Switch_in_control
+  _User_extensions_Initial_switch_in_controls[];
 
 /** @} */
 

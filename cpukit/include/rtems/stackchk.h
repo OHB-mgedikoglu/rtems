@@ -259,7 +259,8 @@ void rtems_stack_checker_reporter_print_details(
     rtems_stack_checker_begin_extension,  /* task_begin   */       \
     0,                                    /* task_exitted */       \
     0,                                    /* fatal        */       \
-    0                                     /* terminate    */       \
+    0,                                    /* terminate    */       \
+    0                                     /* task_switch_in */     \
   }
 
 /**

@@ -63,4 +63,14 @@ void _User_extensions_Remove_set( User_extensions_Control *the_extension )
     _Chain_Extract_unprotected( &the_extension->Switch.Node );
     _Per_CPU_Release_all( &lock_context );
   }
+
+  /*
+   * If a switch in handler is present, remove it.
+   */
+
+  if ( the_extension->Callouts.thread_switch_in != NULL ) {
+    _Per_CPU_Acquire_all( &lock_context );
+    _Chain_Extract_unprotected( &the_extension->Switch_in.Node );
+    _Per_CPU_Release_all( &lock_context );
+  }
 }

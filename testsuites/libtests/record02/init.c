@@ -229,7 +229,7 @@ static void fatal_extension(
 }
 
 #define INITIAL_EXTENSION \
-  { NULL, NULL, NULL, NULL, NULL, NULL, NULL, fatal_extension, NULL }
+  { NULL, NULL, NULL, NULL, NULL, NULL, NULL, fatal_extension, NULL, NULL }
 
 #define CONFIGURE_APPLICATION_NEEDS_CLOCK_DRIVER
 

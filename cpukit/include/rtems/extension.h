@@ -9,7 +9,7 @@
  */
 
 /*
- * Copyright (C) 2009, 2021 embedded brains GmbH & Co. KG
+ * Copyright (C) 2009, 2026 embedded brains GmbH & Co. KG
  * Copyright (C) 1988, 2008 On-Line Applications Research Corporation (OAR)
  *
  * Redistribution and use in source and binary forms, with or without
@@ -593,6 +593,44 @@ typedef User_extensions_thread_start_extension rtems_task_start_extension;
  * @endparblock
  */
 typedef User_extensions_thread_switch_extension rtems_task_switch_extension;
+
+/* Find related documentation with spec:/rtems/userext/if/task-switch-in */
+
+/**
+ * @ingroup RTEMSAPIClassicUserExt
+ *
+ * @brief Task switch in extensions are invoked when a thread begins to execute
+ *   on a processor after a thread switch.
+ *
+ * @param executing is the TCB of the executing thread.
+ *
+ * @par Notes
+ * @parblock
+ * The task switch in extensions are invoked in extension forward order.
+ *
+ * The task switch in extensions are invoked after the context switch to the
+ * executing thread. They are also invoked when a thread begins its execution,
+ * so they cover the context switches initiated through the multitasking start
+ * and a thread restart of the executing thread.
+ *
+ * Where the system was built with SMP support enabled, the task switch in
+ * extensions are invoked with maskable interrupts disabled and with ownership
+ * of a processor-specific SMP lock. Task switch in extensions may run in
+ * parallel on multiple processors.
+ * @endparblock
+ *
+ * @par Constraints
+ * @parblock
+ * The following constraints apply to functions of this type:
+ *
+ * - Thread dispatching is disabled.
+ *
+ * - Where the system was built with SMP support enabled, maskable interrupts
+ *   are disabled for the executing thread.
+ * @endparblock
+ */
+typedef User_extensions_thread_switch_in_extension
+  rtems_task_switch_in_extension;
 
 /* Find related documentation with spec:/rtems/userext/if/task-terminate */
 

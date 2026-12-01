@@ -91,4 +91,21 @@ void _User_extensions_Add_set( User_extensions_Control *the_extension )
     );
     _Per_CPU_Release_all( &lock_context );
   }
+
+  /*
+   * If a switch in handler is present, append it to the switch in chain.
+   */
+
+  if ( the_extension->Callouts.thread_switch_in != NULL ) {
+    the_extension->Switch_in.thread_switch_in = the_extension->Callouts
+                                                  .thread_switch_in;
+
+    _Per_CPU_Acquire_all( &lock_context );
+    _Chain_Initialize_node( &the_extension->Switch_in.Node );
+    _Chain_Append_unprotected(
+      &_User_extensions_Switches_in_list,
+      &the_extension->Switch_in.Node
+    );
+    _Per_CPU_Release_all( &lock_context );
+  }
 }
