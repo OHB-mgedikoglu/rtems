@@ -500,6 +500,15 @@
  * "Central Processing Unit".
  * </dd>
  *
+ * <dt>@anchor RTEMSGlossaryCPUBudgetAlgorithm CPU budget algorithm</dt>
+ * <dd>
+ * The CPU budget algorithm of a @ref RTEMSGlossaryThread "thread" defines how
+ * the thread consumes its processor time, for example in timeslices, and what
+ * happens when the budget is exhausted. A thread may have no CPU budget
+ * algorithm, then it runs until it blocks or a thread with a @ref
+ * RTEMSGlossaryHigherPriority "higher priority" preempts it.
+ * </dd>
+ *
  * <dt>@anchor RTEMSGlossaryCPUUsageResetPoint CPU usage reset point</dt>
  * <dd>
  * A CPU usage reset point is the time point from which the CPU usage
