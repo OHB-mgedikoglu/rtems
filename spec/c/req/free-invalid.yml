@@ -46,7 +46,8 @@ test-support: |
 
   #define CONFIGURE_APPLICATION_DOES_NOT_NEED_CLOCK_DRIVER
 
-  #define CONFIGURE_IDLE_TASK_STORAGE_SIZE RTEMS_MINIMUM_STACK_SIZE
+  #define CONFIGURE_IDLE_TASK_STORAGE_SIZE \
+    ( TEST_MAXIMUM_TLS_SIZE + RTEMS_MINIMUM_STACK_SIZE )
 test-target: testsuites/validation/ts-fatal-invalid-heap-free.c
 text: |
   If the `ptr` parameter of a ${../if/free:/name} call is not equal to

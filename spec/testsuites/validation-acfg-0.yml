@@ -11,7 +11,8 @@ test-brief: |
 test-code: |
   const char rtems_test_name[] = "${.:/test-suite-name}";
 
-  #define CONFIGURE_IDLE_TASK_STORAGE_SIZE RTEMS_MINIMUM_STACK_SIZE
+  #define CONFIGURE_IDLE_TASK_STORAGE_SIZE \
+    ( TEST_MAXIMUM_TLS_SIZE + RTEMS_MINIMUM_STACK_SIZE )
 
   #define CONFIGURE_IDLE_TASK_INITIALIZES_APPLICATION
 

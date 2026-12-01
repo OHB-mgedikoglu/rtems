@@ -59,7 +59,10 @@ test-code: |
 
   #define CONFIGURE_APPLICATION_DISABLE_FILESYSTEM
 
-  #define CONFIGURE_IDLE_TASK_STORAGE_SIZE RTEMS_MINIMUM_STACK_SIZE
+  #define CONFIGURE_MAXIMUM_THREAD_LOCAL_STORAGE_SIZE TEST_MAXIMUM_TLS_SIZE
+
+  #define CONFIGURE_IDLE_TASK_STORAGE_SIZE \
+    ( TEST_MAXIMUM_TLS_SIZE + RTEMS_MINIMUM_STACK_SIZE )
 
   #define CONFIGURE_MAXIMUM_TASKS 1
 
@@ -67,10 +70,10 @@ test-code: |
 
   #define CONFIGURE_RTEMS_INIT_TASKS_TABLE
 
-  #define CONFIGURE_INIT_TASK_CONSTRUCT_STORAGE_SIZE \
-    RTEMS_TASK_STORAGE_SIZE(                         \
-      2 * RTEMS_MINIMUM_STACK_SIZE,                  \
-      RTEMS_DEFAULT_ATTRIBUTES                       \
+  #define CONFIGURE_INIT_TASK_CONSTRUCT_STORAGE_SIZE        \
+    RTEMS_TASK_STORAGE_SIZE(                                \
+      TEST_MAXIMUM_TLS_SIZE + 2 * RTEMS_MINIMUM_STACK_SIZE, \
+      RTEMS_DEFAULT_ATTRIBUTES                              \
     )
 
   #define CONFIGURE_INIT
@@ -81,6 +84,7 @@ test-includes:
 - rtems.h
 - rtems/bspIo.h
 - rtems/test-info.h
+- rtems/test-support.h
 - rtems/test.h
 - rtems/testopts.h
 test-local-includes:

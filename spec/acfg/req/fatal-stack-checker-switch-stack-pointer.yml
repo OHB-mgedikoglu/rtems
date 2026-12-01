@@ -40,7 +40,7 @@ test-local-includes: []
 test-support: |
   static RTEMS_ALIGNED( RTEMS_TASK_STORAGE_ALIGNMENT ) char task_storage
     [ RTEMS_TASK_STORAGE_SIZE(
-      RTEMS_MINIMUM_STACK_SIZE,
+      TEST_MAXIMUM_TLS_SIZE + RTEMS_MINIMUM_STACK_SIZE,
       RTEMS_DEFAULT_ATTRIBUTES
     ) ];
 
@@ -49,7 +49,7 @@ test-support: |
     .initial_priority = 1,
     .storage_area = task_storage,
     .storage_size = sizeof( task_storage ),
-    .maximum_thread_local_storage_size = 0,
+    .maximum_thread_local_storage_size = TEST_MAXIMUM_TLS_SIZE,
     .initial_modes = RTEMS_DEFAULT_MODES,
     .attributes = RTEMS_DEFAULT_ATTRIBUTES
   };
@@ -126,7 +126,8 @@ test-support: |
 
   #define CONFIGURE_MINIMUM_TASKS_WITH_USER_PROVIDED_STORAGE 1
 
-  #define CONFIGURE_IDLE_TASK_STORAGE_SIZE RTEMS_MINIMUM_STACK_SIZE
+  #define CONFIGURE_IDLE_TASK_STORAGE_SIZE \
+    ( TEST_MAXIMUM_TLS_SIZE + RTEMS_MINIMUM_STACK_SIZE )
 test-target: testsuites/validation/ts-fatal-stack-checker-switch-stack-pointer.c
 text: |
   Where the application was configured with ${../if/stack-checker-enabled:/name},
