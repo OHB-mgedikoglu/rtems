@@ -791,7 +791,7 @@ static inline void _Scheduler_Thread_change_state(
   Thread_Scheduler_state new_state
 )
 {
-  _Assert(
+  _Assert_debug(
     _ISR_lock_Is_owner( &the_thread->Scheduler.Lock ) ||
     the_thread->Scheduler.state == THREAD_SCHEDULER_BLOCKED ||
     !_System_state_Is_up( _System_state_Get() )

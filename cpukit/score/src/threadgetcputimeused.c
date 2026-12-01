@@ -54,8 +54,8 @@ Timestamp_Control _Thread_Get_CPU_time_used_locked(
   Thread_Control *the_thread
 )
 {
-  _Assert( _Thread_State_is_owner( the_thread ) );
-  _Assert( _ISR_lock_Is_owner(
+  _Assert_debug( _Thread_State_is_owner( the_thread ) );
+  _Assert_debug( _ISR_lock_Is_owner(
     &_Scheduler_Get_context( _Thread_Scheduler_get_home( the_thread ) )->Lock
   ) );
 

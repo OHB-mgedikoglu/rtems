@@ -597,7 +597,7 @@ static inline void _Scheduler_SMP_Cancel_ask_for_help( Thread_Control *thread )
 {
   Per_CPU_Control *cpu;
 
-  _Assert( _ISR_lock_Is_owner( &thread->Scheduler.Lock ) );
+  _Assert_debug( _ISR_lock_Is_owner( &thread->Scheduler.Lock ) );
   cpu = thread->Scheduler.ask_for_help_cpu;
 
   if ( RTEMS_PREDICT_FALSE( cpu != NULL ) ) {

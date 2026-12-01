@@ -828,7 +828,7 @@ static inline void _Thread_queue_Do_release_critical(
 {
   (void) the_thread_queue;
   (void) lock_context;
-  _Assert( _Thread_queue_Is_lock_owner( the_thread_queue ) );
+  _Assert_debug( _Thread_queue_Is_lock_owner( the_thread_queue ) );
 }
 #endif
 
@@ -867,7 +867,7 @@ static inline void _Thread_queue_Release(
 )
 {
   (void) the_thread_queue;
-  _Assert( _Thread_queue_Is_lock_owner( the_thread_queue ) );
+  _Assert_debug( _Thread_queue_Is_lock_owner( the_thread_queue ) );
   _ISR_lock_ISR_enable( &queue_context->Lock_context.Lock_context );
 }
 #endif

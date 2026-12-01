@@ -1377,7 +1377,7 @@ static inline void _Thread_Add_post_switch_action(
 {
   Per_CPU_Control *cpu_of_thread;
 
-  _Assert( _Thread_State_is_owner( the_thread ) );
+  _Assert_debug( _Thread_State_is_owner( the_thread ) );
 
   cpu_of_thread = _Thread_Get_CPU( the_thread );
 
@@ -1407,7 +1407,7 @@ static inline void _Thread_Append_post_switch_action(
   Thread_Action  *action
 )
 {
-  _Assert( _Thread_State_is_owner( the_thread ) );
+  _Assert_debug( _Thread_State_is_owner( the_thread ) );
   _Assert( action->handler != NULL );
 
   _Chain_Append_unprotected(
@@ -1482,7 +1482,7 @@ static inline bool _Thread_Is_life_changing( Thread_Life_state life_state )
  */
 static inline bool _Thread_Is_joinable( const Thread_Control *the_thread )
 {
-  _Assert( _Thread_State_is_owner( the_thread ) );
+  _Assert_debug( _Thread_State_is_owner( the_thread ) );
   return ( the_thread->Life.state & THREAD_LIFE_DETACHED ) == 0;
 }
 

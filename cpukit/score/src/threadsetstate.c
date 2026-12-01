@@ -54,7 +54,7 @@ States_Control _Thread_Set_state_locked(
   States_Control next_state;
 
   _Assert( state != 0 );
-  _Assert( _Thread_State_is_owner( the_thread ) );
+  _Assert_debug( _Thread_State_is_owner( the_thread ) );
 
   previous_state = the_thread->current_state;
   next_state = _States_Set( state, previous_state );

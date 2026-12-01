@@ -108,6 +108,21 @@ extern "C" {
 #endif
 
 /**
+ * @brief Assertion which reads state maintained only in debug configurations.
+ *
+ * The state may change the layout of structures, for example the owner of a
+ * lock.  The static analysis runs use the layout of the build without
+ * RTEMS_DEBUG, so this assertion is only active with RTEMS_DEBUG.
+ *
+ * @param _e is the expression of the assertion.
+ */
+#if defined( RTEMS_DEBUG )
+  #define _Assert_debug( _e ) _Assert( _e )
+#else
+  #define _Assert_debug( _e ) ( (void) 0 )
+#endif
+
+/**
  * @brief Assert if unused return value is equal.
  *
  * Assert whether @a _var and @a _val are equal and ensure @a _var is

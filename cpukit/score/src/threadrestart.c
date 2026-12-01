@@ -328,7 +328,7 @@ static void _Thread_Add_life_change_request( Thread_Control *the_thread )
 {
   uint32_t pending_requests;
 
-  _Assert( _Thread_State_is_owner( the_thread ) );
+  _Assert_debug( _Thread_State_is_owner( the_thread ) );
 
   pending_requests = the_thread->Life.pending_life_change_requests;
   the_thread->Life.pending_life_change_requests = pending_requests + 1;
@@ -385,7 +385,7 @@ Status_Control _Thread_Join(
   Thread_queue_Context *queue_context
 )
 {
-  _Assert( _Thread_State_is_owner( the_thread ) );
+  _Assert_debug( _Thread_State_is_owner( the_thread ) );
 
   executing->Wait.return_argument = NULL;
   _Thread_queue_Context_set_enqueue_callout(

@@ -47,7 +47,7 @@ void _Scheduler_SMP_Remove_ask_for_help_from_processor(
 {
   ISR_lock_Context lock_context;
 
-  _Assert( _ISR_lock_Is_owner( &thread->Scheduler.Lock ) );
+  _Assert_debug( _ISR_lock_Is_owner( &thread->Scheduler.Lock ) );
 
   _Per_CPU_Acquire( cpu, &lock_context );
 
