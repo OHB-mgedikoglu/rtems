@@ -126,7 +126,7 @@ static const char *const ScoreSemReqSeizeWait_PreDesc_Discipline[] =
   { "FIFO", "Priority", "NA" };
 
 static const char *const ScoreSemReqSeizeWait_PreDesc_Timeout[] =
-  { "Ticks", "None", "NA" };
+  { "Ticks", "Realtime", "None", "NA" };
 
 static const char *const ScoreSemReqSeizeWait_PreDesc_Count[] =
   { "Zero", "Positive", "NA" };
@@ -169,6 +169,16 @@ static void GetProperties( TQContext *base, TQWorkerKind enqueued_worker )
     T_eq_u64(
       timer_info.expire_ticks - timer_info.now_ticks,
       base->timeout_ticks
+    );
+  } else if ( base->wait == TQ_WAIT_REALTIME ) {
+    T_eq_int( timer_info.state, TASK_TIMER_REALTIME );
+    T_eq_i64(
+      timer_info.expire_timespec.tv_sec,
+      base->timeout_realtime.tv_sec
+    );
+    T_eq_long(
+      timer_info.expire_timespec.tv_nsec,
+      base->timeout_realtime.tv_nsec
     );
   } else {
     T_eq_int( timer_info.state, TASK_TIMER_INACTIVE );
@@ -219,6 +229,17 @@ static void ScoreSemReqSeizeWait_Pre_Timeout_Prepare(
        * Where the directive waits with a timeout in clock ticks.
        */
       if ( ctx->tq_ctx->base.wait != TQ_WAIT_TIMED ) {
+        ctx->Map.skip = true;
+      }
+      break;
+    }
+
+    case ScoreSemReqSeizeWait_Pre_Timeout_Realtime: {
+      /*
+       * Where the directive waits with a timeout at a time point of
+       * CLOCK_REALTIME.
+       */
+      if ( ctx->tq_ctx->base.wait != TQ_WAIT_REALTIME ) {
         ctx->Map.skip = true;
       }
       break;
@@ -383,6 +404,15 @@ static void ScoreSemReqSeizeWait_Post_Timer_Check(
       break;
     }
 
+    case ScoreSemReqSeizeWait_Post_Timer_Realtime: {
+      /*
+       * The thread timer of the calling task shall fire at the specified time
+       * point of CLOCK_REALTIME.
+       */
+      /* Checked by GetProperties() */
+      break;
+    }
+
     case ScoreSemReqSeizeWait_Post_Timer_No: {
       /*
        * The thread timer of the calling task shall be inactive.
@@ -443,10 +473,18 @@ ScoreSemReqSeizeWait_Entries[] = {
     ScoreSemReqSeizeWait_Post_Count_Nop, ScoreSemReqSeizeWait_Post_Timer_Ticks },
   { 0, 0, 0, 0, ScoreSemReqSeizeWait_Post_Status_NA,
     ScoreSemReqSeizeWait_Post_Enqueued_FIFO,
+    ScoreSemReqSeizeWait_Post_Count_Nop,
+    ScoreSemReqSeizeWait_Post_Timer_Realtime },
+  { 0, 0, 0, 0, ScoreSemReqSeizeWait_Post_Status_NA,
+    ScoreSemReqSeizeWait_Post_Enqueued_FIFO,
     ScoreSemReqSeizeWait_Post_Count_Nop, ScoreSemReqSeizeWait_Post_Timer_No },
   { 0, 0, 0, 0, ScoreSemReqSeizeWait_Post_Status_NA,
     ScoreSemReqSeizeWait_Post_Enqueued_Priority,
     ScoreSemReqSeizeWait_Post_Count_Nop, ScoreSemReqSeizeWait_Post_Timer_Ticks },
+  { 0, 0, 0, 0, ScoreSemReqSeizeWait_Post_Status_NA,
+    ScoreSemReqSeizeWait_Post_Enqueued_Priority,
+    ScoreSemReqSeizeWait_Post_Count_Nop,
+    ScoreSemReqSeizeWait_Post_Timer_Realtime },
   { 0, 0, 0, 0, ScoreSemReqSeizeWait_Post_Status_NA,
     ScoreSemReqSeizeWait_Post_Enqueued_Priority,
     ScoreSemReqSeizeWait_Post_Count_Nop, ScoreSemReqSeizeWait_Post_Timer_No }
@@ -454,7 +492,7 @@ ScoreSemReqSeizeWait_Entries[] = {
 
 static const uint8_t
 ScoreSemReqSeizeWait_Map[] = {
-  1, 0, 2, 0, 3, 0, 4, 0
+  1, 0, 2, 0, 3, 0, 4, 0, 5, 0, 6, 0
 };
 
 /* clang-format on */
@@ -480,7 +518,7 @@ static T_fixture ScoreSemReqSeizeWait_Fixture = {
   .initial_context = &ScoreSemReqSeizeWait_Instance
 };
 
-static const uint8_t ScoreSemReqSeizeWait_Weights[] = { 4, 2, 1 };
+static const uint8_t ScoreSemReqSeizeWait_Weights[] = { 6, 2, 1 };
 
 static void ScoreSemReqSeizeWait_Skip(
   ScoreSemReqSeizeWait_Context *ctx,

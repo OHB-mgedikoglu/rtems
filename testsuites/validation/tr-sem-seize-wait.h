@@ -54,6 +54,7 @@ typedef enum {
 
 typedef enum {
   ScoreSemReqSeizeWait_Pre_Timeout_Ticks,
+  ScoreSemReqSeizeWait_Pre_Timeout_Realtime,
   ScoreSemReqSeizeWait_Pre_Timeout_None,
   ScoreSemReqSeizeWait_Pre_Timeout_NA
 } ScoreSemReqSeizeWait_Pre_Timeout;
@@ -84,6 +85,7 @@ typedef enum {
 
 typedef enum {
   ScoreSemReqSeizeWait_Post_Timer_Ticks,
+  ScoreSemReqSeizeWait_Post_Timer_Realtime,
   ScoreSemReqSeizeWait_Post_Timer_No,
   ScoreSemReqSeizeWait_Post_Timer_NA
 } ScoreSemReqSeizeWait_Post_Timer;

@@ -20,6 +20,11 @@ source:
 - testsuites/validation/tc-cpuuse-reset-point-init.c
 - testsuites/validation/tc-futex-wait.c
 - testsuites/validation/tc-futex-wake.c
+- testsuites/validation/tc-posix-sem-destroy.c
+- testsuites/validation/tc-posix-sem-getvalue.c
+- testsuites/validation/tc-posix-sem-init.c
+- testsuites/validation/tc-posix-sem-post.c
+- testsuites/validation/tc-posix-sem.c
 - testsuites/validation/tc-pthread-getname-np.c
 - testsuites/validation/tc-pthread-mutex-destroy.c
 - testsuites/validation/tc-pthread-mutex-getprioceiling.c
