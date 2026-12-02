@@ -1,7 +1,7 @@
 SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
 brief: |
-  Allocate a zero-initialized memory area for an array of ${.:/params[0]/name}
-  objects of the size specified by ${.:/params[1]/name} from the
+  Allocate a memory area of the size specified by ${.:/params[1]/name} with the
+  alignment specified by ${.:/params[0]/name} from the
   ${/score/heap/glossary/c-program-heap:/term}.
 copyrights:
 - Copyright (C) 2026 embedded brains GmbH & Co. KG
@@ -20,11 +20,14 @@ index-entries: []
 interface-type: function
 links:
 - role: interface-placement
-  uid: stdlib
+  uid: header
 - role: interface-ingroup
   uid: group
 - role: reference
-  uid: /ref/std/c23/calloc
+  uid: /ref/std/c23/aligned-alloc
+- path: functions/aligned_alloc.html
+  role: reference
+  uid: /ref/std/posix-2024
 - role: constraint
   uid: /constraint/directive-ctx-static
 - role: constraint
@@ -35,20 +38,23 @@ links:
   uid: /constraint/directive-ctx-isr
 - role: constraint
   uid: /constraint/directive-ctx-fatal
-name: calloc
+name: aligned_alloc
 notes: null
 params:
 - description: |
-    is the number of objects.
+    is the alignment in bytes of the memory area.
   dir: null
-  name: nmemb
+  name: alignment
 - description: |
-    is the size in bytes of each object.
+    is the size in bytes of the memory area to allocate.
   dir: null
   name: size
 return:
   return: |
     Returns the begin address of the allocated memory area, otherwise
-    ${/c/if/null:/name}.
+    ${/c/if/null:/name}. For an invalid alignment, the function sets
+    ${/c/errno/if/errno:/name} to ${/c/errno/if/einval:/name}. If no memory area
+    can be allocated, the function sets ${/c/errno/if/errno:/name} to
+    ${/c/errno/if/enomem:/name}.
   return-values: []
 type: interface

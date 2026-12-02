@@ -21,7 +21,7 @@ index-entries: []
 interface-type: function
 links:
 - role: interface-placement
-  uid: /c/if/stdlib
+  uid: /c/stdlib/if/header
 - role: interface-ingroup
   uid: /c/if/group
 - role: reference

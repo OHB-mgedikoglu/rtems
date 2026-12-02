@@ -132,8 +132,8 @@ definition:
   variants: []
 definition-kind: typedef-only
 description: |
-  The heap which serves ${/c/if/malloc:/name}, the RTEMS Workspace and each
-  region provide these statistics.
+  The heap which serves ${/c/stdlib/if/malloc:/name}, the RTEMS Workspace and
+  each region provide these statistics.
 enabled-by: true
 index-entries: []
 interface-type: struct

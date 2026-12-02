@@ -7,11 +7,11 @@ links:
 - role: requirement-refinement
   uid: /score/rbheap/req/bound
 - role: interface-function
-  uid: /c/if/malloc
+  uid: /c/stdlib/if/malloc
 - role: interface-function
-  uid: /c/if/free
+  uid: /c/stdlib/if/free
 - role: interface-function
-  uid: /c/if/realloc
+  uid: /c/stdlib/if/realloc
 rationale: |
   A processor block stays a used block of the
   ${/score/heap/glossary/c-program-heap:/term}. The processor which bound the

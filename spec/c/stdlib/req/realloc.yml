@@ -31,7 +31,7 @@ post-conditions:
       T_null( ctx->ptr );
     text: |
       The ${/glossary/returnvalue:/term} of ${../if/realloc:/name} shall be equal to
-      ${../if/null:/name}.
+      ${/c/if/null:/name}.
   test-epilogue: null
   test-prologue: null
 - name: Errno
@@ -111,7 +111,7 @@ pre-conditions:
       ctx->old = NULL;
     text: |
       While the ${../if/realloc:/params[0]/name} parameter is equal to
-      ${../if/null:/name}.
+      ${/c/if/null:/name}.
   - name: Used
     test-code: |
       ctx->old = malloc( OLD_SIZE );
@@ -129,7 +129,7 @@ pre-conditions:
       ctx->old = HeapGetArea();
     text: |
       While the ${../if/realloc:/params[0]/name} parameter is not equal to
-      ${../if/null:/name}, while the ${../if/realloc:/params[0]/name} parameter is
+      ${/c/if/null:/name}, while the ${../if/realloc:/params[0]/name} parameter is
       not the begin address of a ${/score/heap/glossary/used-block:/term} of the
       ${/score/heap/glossary/c-program-heap:/term}.
   test-epilogue: null
@@ -287,7 +287,7 @@ rationale: |
   The ${/score/heap/glossary/c-program-heap:/term} frees the memory area
   referenced by the ${../if/realloc:/params[0]/name} parameter for a
   ${../if/realloc:/params[1]/name} parameter of zero and returns
-  ${../if/null:/name}.
+  ${/c/if/null:/name}.
 
   The heap places the block of the Used state and the block of the Insufficient
   state one after the other. The Neighbour states therefore follow from the order

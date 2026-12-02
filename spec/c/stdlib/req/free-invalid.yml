@@ -51,7 +51,7 @@ test-support: |
 test-target: testsuites/validation/ts-fatal-invalid-heap-free.c
 text: |
   If the `ptr` parameter of a ${../if/free:/name} call is not equal to
-  ${../if/null:/name} and is not the begin address of a
+  ${/c/if/null:/name} and is not the begin address of a
   ${/score/heap/glossary/used-block:/term} of the
   ${/score/heap/glossary/c-program-heap:/term}, then the system shall terminate
   with the ${/score/interr/if/source-invalid-heap-free:/name} fatal source and

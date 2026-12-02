@@ -17,7 +17,7 @@ index-entries: []
 interface-type: function
 links:
 - role: interface-placement
-  uid: stdlib
+  uid: header
 - role: interface-ingroup
   uid: group
 - role: reference
@@ -26,7 +26,7 @@ name: free
 notes: null
 params:
 - description: |
-    is ${../if/null:/name} or the begin address of a memory area which a memory
+    is ${/c/if/null:/name} or the begin address of a memory area which a memory
     allocation function of the ${/score/heap/glossary/c-program-heap:/term}
     returned.
   dir: null

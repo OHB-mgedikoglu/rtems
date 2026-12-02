@@ -43,7 +43,7 @@ pre-conditions:
       ctx->ptr = NULL;
     text: |
       While the ${../if/free:/params[0]/name} parameter is equal to
-      ${../if/null:/name}.
+      ${/c/if/null:/name}.
   - name: Used
     test-code: |
       ctx->ptr = malloc( 1 );
@@ -61,7 +61,7 @@ pre-conditions:
       ctx->ptr = HeapGetArea();
     text: |
       While the ${../if/free:/params[0]/name} parameter is not equal to
-      ${../if/null:/name}, while the ${../if/free:/params[0]/name} parameter is not
+      ${/c/if/null:/name}, while the ${../if/free:/params[0]/name} parameter is not
       the begin address of a ${/score/heap/glossary/used-block:/term} of the
       ${/score/heap/glossary/c-program-heap:/term}.
   test-epilogue: null

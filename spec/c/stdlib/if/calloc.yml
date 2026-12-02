@@ -1,15 +1,17 @@
 SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
 brief: |
-  Allocate a memory area of the size specified by ${.:/params[0]/name} from the
+  Allocate a zero-initialized memory area for an array of ${.:/params[0]/name}
+  objects of the size specified by ${.:/params[1]/name} from the
   ${/score/heap/glossary/c-program-heap:/term}.
 copyrights:
-- Copyright (C) 2020, 2026 embedded brains GmbH & Co. KG
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
 definition:
   default:
     attributes: null
     body: null
     params:
     - ${/c/if/size_t:/name} ${.:/params[0]/name}
+    - ${/c/if/size_t:/name} ${.:/params[1]/name}
     return: void *
   variants: []
 description: null
@@ -18,11 +20,11 @@ index-entries: []
 interface-type: function
 links:
 - role: interface-placement
-  uid: stdlib
+  uid: header
 - role: interface-ingroup
   uid: group
 - role: reference
-  uid: /ref/std/c23/malloc
+  uid: /ref/std/c23/calloc
 - role: constraint
   uid: /constraint/directive-ctx-static
 - role: constraint
@@ -33,11 +35,15 @@ links:
   uid: /constraint/directive-ctx-isr
 - role: constraint
   uid: /constraint/directive-ctx-fatal
-name: malloc
+name: calloc
 notes: null
 params:
 - description: |
-    is the size in bytes of the memory area to allocate.
+    is the number of objects.
+  dir: null
+  name: nmemb
+- description: |
+    is the size in bytes of each object.
   dir: null
   name: size
 return:

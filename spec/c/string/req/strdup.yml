@@ -218,21 +218,22 @@ pre-conditions:
 rationale: |
   ${/ref/std/c23/strdup:/name} defines that the function creates a copy of the
   string referenced by the ${../if/strdup:/params[0]/name} parameter in a space
-  allocated as if by a call to ${/c/if/malloc:/name}, and that it returns a null
-  pointer if no space can be allocated. It leaves the behaviour undefined where
-  the parameter references no string, so the item states no such case.
+  allocated as if by a call to ${/c/stdlib/if/malloc:/name}, and that it returns
+  a null pointer if no space can be allocated. It leaves the behaviour undefined
+  where the parameter references no string, so the item states no such case.
   ${/ref/std/posix-2024/strdup:/name} defines that the function fails with
   ${/c/errno/if/enomem:/name} if the storage space available is insufficient.
 
   The implementation of the pre-qualified library requests a block of the length
-  of the string plus one byte from ${/c/if/malloc:/name}. The representative Unit
-  of state NonEmpty makes this request equal to the size of the smallest block
-  which is larger than the minimum block size. The representative AboveUnit makes
-  the request one byte larger, so that a request of the length of the string
-  alone gets a block which cannot hold the terminating null character. Together
-  with the representative Exact of state Yes, which leaves a free block of
-  exactly the request, the representative Unit detects a request larger than the
-  length of the string plus one. For the state Empty, the request is one byte.
+  of the string plus one byte from ${/c/stdlib/if/malloc:/name}. The
+  representative Unit of state NonEmpty makes this request equal to the size of
+  the smallest block which is larger than the minimum block size. The
+  representative AboveUnit makes the request one byte larger, so that a request
+  of the length of the string alone gets a block which cannot hold the
+  terminating null character. Together with the representative Exact of state
+  Yes, which leaves a free block of exactly the request, the representative Unit
+  detects a request larger than the length of the string plus one. For the state
+  Empty, the request is one byte.
 
   Dimension Length covers the length of the string referenced by the
   ${../if/strdup:/params[0]/name} parameter, 2 states.

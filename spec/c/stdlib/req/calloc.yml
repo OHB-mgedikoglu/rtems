@@ -23,7 +23,7 @@ post-conditions:
       T_null( ctx->ptr );
     text: |
       The ${/glossary/returnvalue:/term} of ${../if/calloc:/name} shall be equal to
-      ${../if/null:/name}.
+      ${/c/if/null:/name}.
   test-epilogue: null
   test-prologue: null
 - name: Errno
@@ -273,7 +273,7 @@ pre-conditions:
   test-epilogue: null
   test-prologue: null
 rationale: |
-  The ${/score/heap/glossary/c-program-heap:/term} returns ${../if/null:/name}
+  The ${/score/heap/glossary/c-program-heap:/term} returns ${/c/if/null:/name}
   for a request of size zero.
 
   The state code of Product reads the ${../if/calloc:/params[0]/name} parameter

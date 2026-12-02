@@ -1,16 +1,15 @@
 SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
-brief: |
-  This is a standard C library header file.
 copyrights:
 - Copyright (C) 2020 embedded brains GmbH & Co. KG
 enabled-by: true
 index-entries: []
-interface-type: header-file
+interface-type: unspecified-function
 links:
 - role: interface-placement
-  uid: domain
+  uid: header
 - role: interface-ingroup
   uid: group
-path: unistd.h
-prefix: ''
+- role: constraint
+  uid: /constraint/directive-not-pre-qualified
+name: sbrk
 type: interface

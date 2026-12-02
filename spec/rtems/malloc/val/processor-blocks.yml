@@ -81,7 +81,7 @@ test-actions:
       free( ctx->ptr );
     links:
     - role: validation
-      uid: /c/req/realloc
+      uid: /c/stdlib/req/realloc
   links: []
 - action-brief: |
     Allocate blocks of sizes beyond the processor blocks and free them.

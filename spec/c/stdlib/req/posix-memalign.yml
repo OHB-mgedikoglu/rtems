@@ -1,72 +1,82 @@
 SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
 copyrights:
-- Copyright (C) 2026 embedded brains GmbH & Co. KG
+- Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
 enabled-by: true
 functional-type: action
 links:
 - role: interface-function
-  uid: ../if/aligned-alloc
+  uid: ../if/posix-memalign
 - role: requirement-refinement
   uid: /score/heap/req/disjoint
 post-conditions:
 - name: Status
   states:
-  - name: Block
+  - name: Zero
     test-code: |
-      T_not_null( ctx->ptr );
+      T_eq_int( ctx->status, 0 );
     text: |
-      The ${/glossary/returnvalue:/term} of ${../if/aligned-alloc:/name} shall be the
-      begin address of a ${/score/heap/glossary/used-block:/term} of the
+      The ${/glossary/returnvalue:/term} of ${../if/posix-memalign:/name} shall be
+      equal to zero.
+  - name: EINVAL
+    test-code: |
+      T_eq_int( ctx->status, EINVAL );
+    text: |
+      The ${/glossary/returnvalue:/term} of ${../if/posix-memalign:/name} shall be
+      equal to ${/c/errno/if/einval:/name}.
+  - name: ENOMEM
+    test-code: |
+      T_eq_int( ctx->status, ENOMEM );
+    text: |
+      The ${/glossary/returnvalue:/term} of ${../if/posix-memalign:/name} shall be
+      equal to ${/c/errno/if/enomem:/name}.
+  test-epilogue: null
+  test-prologue: null
+- name: MemptrVar
+  states:
+  - name: AreaBegin
+    test-code: |
+      T_not_null( ctx->memptr_obj );
+      T_true( _RBHeap_Size_of_block( &_Malloc_Heap, ctx->memptr_obj, &size ) );
+    text: |
+      The value of the object referenced by the
+      ${../if/posix-memalign:/params[0]/name} parameter shall be the begin address of
+      a ${/score/heap/glossary/used-block:/term} of the
       ${/score/heap/glossary/c-program-heap:/term}.
   - name: 'Null'
     test-code: |
-      T_null( ctx->ptr );
+      T_null( ctx->memptr_obj );
     text: |
-      The ${/glossary/returnvalue:/term} of ${../if/aligned-alloc:/name} shall be
-      equal to ${../if/null:/name}.
-  test-epilogue: null
-  test-prologue: null
-- name: Errno
-  states:
+      The value of the object referenced by the
+      ${../if/posix-memalign:/params[0]/name} parameter shall be ${/c/if/null:/name}.
   - name: Nop
     test-code: |
-      T_eq_int( ctx->errno_value, ERRNO_SENTINEL );
+      T_eq_uptr( (uintptr_t) ctx->memptr_obj, 1 );
     text: |
-      The value of ${/c/errno/if/errno:/name} shall not be changed by the
-      ${../if/aligned-alloc:/name} call.
-  - name: EINVAL
-    test-code: |
-      T_eq_int( ctx->errno_value, EINVAL );
-    text: |
-      The value of ${/c/errno/if/errno:/name} shall be equal to
-      ${/c/errno/if/einval:/name}.
-  - name: ENOMEM
-    test-code: |
-      T_eq_int( ctx->errno_value, ENOMEM );
-    text: |
-      The value of ${/c/errno/if/errno:/name} shall be equal to
-      ${/c/errno/if/enomem:/name}.
+      Objects referenced by the ${../if/posix-memalign:/params[0]/name} parameter in
+      past calls to ${../if/posix-memalign:/name} shall not be accessed by the
+      ${../if/posix-memalign:/name} call.
   test-epilogue: null
-  test-prologue: null
+  test-prologue: |
+    uintptr_t size;
 - name: Alignment
   states:
   - name: Valid
     test-code: |
-      T_eq_uptr( (uintptr_t) ctx->ptr % ctx->alignment, 0 );
+      T_eq_uptr( (uintptr_t) ctx->memptr_obj % ctx->alignment, 0 );
     text: |
       The begin address of the ${/score/heap/glossary/used-block:/term} shall be an
-      integral multiple of the ${../if/aligned-alloc:/params[0]/name} parameter.
+      integral multiple of the ${../if/posix-memalign:/params[1]/name} parameter.
   test-epilogue: null
   test-prologue: null
 - name: Size
   states:
   - name: Valid
     test-code: |
-      T_true( _RBHeap_Size_of_block( &_Malloc_Heap, ctx->ptr, &size ) );
+      T_true( _RBHeap_Size_of_block( &_Malloc_Heap, ctx->memptr_obj, &size ) );
       T_ge_uptr( size, ctx->size );
     text: |
       The size of the ${/score/heap/glossary/used-block:/term} shall be greater than
-      or equal to the ${../if/aligned-alloc:/params[1]/name} parameter.
+      or equal to the ${../if/posix-memalign:/params[2]/name} parameter.
   test-epilogue: null
   test-prologue: |
     uintptr_t size;
@@ -87,50 +97,70 @@ post-conditions:
       The ${/score/heap/glossary/used-block:/plural} and the
       ${/score/heap/glossary/free-block:/plural} of the
       ${/score/heap/glossary/c-program-heap:/term} shall not be changed by the
-      ${../if/aligned-alloc:/name} call.
+      ${../if/posix-memalign:/name} call.
   test-epilogue: null
   test-prologue: null
 pre-conditions:
+- name: Memptr
+  states:
+  - name: Valid
+    test-code: |
+      ctx->memptr = &ctx->memptr_obj;
+    text: |
+      While the ${../if/posix-memalign:/params[0]/name} parameter references an
+      object of type `void *`.
+  - name: 'Null'
+    test-code: |
+      ctx->memptr = NULL;
+    text: |
+      While the ${../if/posix-memalign:/params[0]/name} parameter is equal to
+      ${/c/if/null:/name}.
+  test-epilogue: null
+  test-prologue: null
 - name: Alignment
   states:
-  - name: Zero
-    test-code: |
-      ctx->alignment = 0;
+  - name: Tiny
+    representatives:
+    - name: Zero
+      test-code: |
+        ctx->alignment = 0;
+    - name: One
+      test-code: |
+        ctx->alignment = 1;
+    - name: PointerMinusOne
+      test-code: |
+        ctx->alignment = sizeof( void * ) - 1;
+    test-code: null
     text: |
-      While the ${../if/aligned-alloc:/params[0]/name} parameter is equal to zero.
+      While the ${../if/posix-memalign:/params[1]/name} parameter is less than
+      `sizeof( void * )`.
   - name: NotPower2
     representatives:
-    - name: Three
-      test-code: |
-        ctx->alignment = 3;
     - name: PointerPlusOne
       test-code: |
         ctx->alignment = sizeof( void * ) + 1;
-    - name: HeapPlusOne
+    - name: ThreePointers
       test-code: |
-        ctx->alignment = RBHEAP_ALIGNMENT + 1;
-    - name: TwiceHeapMinusOne
+        ctx->alignment = 3 * sizeof( void * );
+    - name: HeapPlusPointer
       test-code: |
-        ctx->alignment = 2 * RBHEAP_ALIGNMENT - 1;
+        ctx->alignment = RBHEAP_ALIGNMENT + sizeof( void * );
     - name: SizeMax
       test-code: |
         ctx->alignment = SIZE_MAX;
     test-code: null
     text: |
-      While the ${../if/aligned-alloc:/params[0]/name} parameter is not equal to
-      zero, while the ${../if/aligned-alloc:/params[0]/name} parameter is not a power
-      of two.
-  - name: Power2
+      While the ${../if/posix-memalign:/params[1]/name} parameter is greater than or
+      equal to `sizeof( void * )`, while the ${../if/posix-memalign:/params[1]/name}
+      parameter is not a power of two.
+  - name: Valid
     representatives:
-    - name: One
-      test-code: |
-        ctx->alignment = 1;
-    - name: Two
-      test-code: |
-        ctx->alignment = 2;
     - name: Pointer
       test-code: |
         ctx->alignment = sizeof( void * );
+    - name: TwicePointer
+      test-code: |
+        ctx->alignment = 2 * sizeof( void * );
     - name: Heap
       test-code: |
         ctx->alignment = RBHEAP_ALIGNMENT;
@@ -142,7 +172,9 @@ pre-conditions:
         ctx->alignment = RBHEAP_SLAB_SIZE;
     test-code: null
     text: |
-      While the ${../if/aligned-alloc:/params[0]/name} parameter is a power of two.
+      While the ${../if/posix-memalign:/params[1]/name} parameter is greater than or
+      equal to `sizeof( void * )`, while the ${../if/posix-memalign:/params[1]/name}
+      parameter is a power of two.
   test-epilogue: null
   test-prologue: null
 - name: Size
@@ -151,7 +183,7 @@ pre-conditions:
     test-code: |
       ctx->size = 0;
     text: |
-      While the ${../if/aligned-alloc:/params[1]/name} parameter is equal to zero.
+      While the ${../if/posix-memalign:/params[2]/name} parameter is equal to zero.
   - name: NonZero
     representatives:
     - name: One
@@ -189,7 +221,7 @@ pre-conditions:
         ctx->size = SIZE_MAX;
     test-code: null
     text: |
-      While the ${../if/aligned-alloc:/params[1]/name} parameter is not equal to
+      While the ${../if/posix-memalign:/params[2]/name} parameter is not equal to
       zero.
   test-epilogue: null
   test-prologue: null
@@ -276,12 +308,9 @@ pre-conditions:
   test-epilogue: null
   test-prologue: null
 rationale: |
-  The ${/score/heap/glossary/c-program-heap:/term} returns ${../if/null:/name}
-  for a request of size zero. Each valid alignment is a power of two, so zero is
-  no valid alignment.
-
-  Dimension Alignment covers the ${../if/aligned-alloc:/params[0]/name}
-  parameter, 3 states.
+  The ${/score/heap/glossary/c-program-heap:/term} stores ${/c/if/null:/name} in
+  the object referenced by the ${../if/posix-memalign:/params[0]/name} parameter
+  for a request of size zero.
 
   Dimension Fit covers the free blocks of the
   ${/score/heap/glossary/c-program-heap:/term}, 2 states.
@@ -308,25 +337,31 @@ test-context:
   member: |
     HeapSnapshot after
 - brief: |
+    This member provides the object referenced by the
+    ${../if/posix-memalign:/params[0]/name} parameter.
+  description: null
+  member: |
+    void *memptr_obj
+- brief: |
     This member contains the ${/glossary/returnvalue:/term} of the
-    ${../if/aligned-alloc:/name} call.
+    ${../if/posix-memalign:/name} call.
   description: null
   member: |
-    void *ptr
+    int status
 - brief: |
-    This member contains the value of ${/c/errno/if/errno:/name} after the
-    ${../if/aligned-alloc:/name} call.
+    This member specifies the ${../if/posix-memalign:/params[0]/name} parameter
+    value.
   description: null
   member: |
-    int errno_value
+    void **memptr
 - brief: |
-    This member specifies the ${../if/aligned-alloc:/params[0]/name} parameter
+    This member specifies the ${../if/posix-memalign:/params[1]/name} parameter
     value.
   description: null
   member: |
     size_t alignment
 - brief: |
-    This member specifies the ${../if/aligned-alloc:/params[1]/name} parameter
+    This member specifies the ${../if/posix-memalign:/params[2]/name} parameter
     value.
   description: null
   member: |
@@ -336,8 +371,7 @@ test-context:
   description: null
   member: |
     HeapCallContext call_context
-test-context-support: |
-  #define ERRNO_SENTINEL -1
+test-context-support: null
 test-description: null
 test-header: null
 test-includes:
@@ -347,6 +381,7 @@ test-includes:
 test-local-includes:
 - tx-heap.h
 test-prepare: |
+  ctx->memptr_obj = (void *) (uintptr_t) 1;
   HeapReset( &ctx->heap );
 test-setup:
   brief: null
@@ -361,12 +396,10 @@ test-support: |
 
     ctx = arg;
     HeapTakeSnapshot( &_Malloc_Heap, &ctx->before );
-    errno = ERRNO_SENTINEL;
-    ctx->ptr = aligned_alloc( ctx->alignment, ctx->size );
-    ctx->errno_value = errno;
+    ctx->status = posix_memalign( ctx->memptr, ctx->alignment, ctx->size );
     HeapTakeSnapshot( &_Malloc_Heap, &ctx->after );
   }
-test-target: testsuites/validation/tc-mem-aligned-alloc.c
+test-target: testsuites/validation/tc-mem-posix-memalign.c
 test-teardown:
   brief: null
   code: |
@@ -377,42 +410,62 @@ text: |
 transition-map:
 - enabled-by: true
   post-conditions:
-    Status: 'Null'
-    Errno: EINVAL
+    Status: EINVAL
+    MemptrVar: Nop
     Alignment: N/A
     Size: N/A
     Heap: Nop
   pre-conditions:
+    Memptr:
+    - 'Null'
+    Alignment: all
+    Size: all
+    Fit: all
+    Context: all
+- enabled-by: true
+  post-conditions:
+    Status: EINVAL
+    MemptrVar: 'Null'
+    Alignment: N/A
+    Size: N/A
+    Heap: Nop
+  pre-conditions:
+    Memptr:
+    - Valid
     Alignment:
-    - Zero
+    - Tiny
     - NotPower2
     Size: all
     Fit: all
     Context: all
 - enabled-by: true
   post-conditions:
-    Status: 'Null'
-    Errno: Nop
+    Status: Zero
+    MemptrVar: 'Null'
     Alignment: N/A
     Size: N/A
     Heap: Nop
   pre-conditions:
+    Memptr:
+    - Valid
     Alignment:
-    - Power2
+    - Valid
     Size:
     - Zero
     Fit: all
     Context: all
 - enabled-by: true
   post-conditions:
-    Status: Block
-    Errno: Nop
+    Status: Zero
+    MemptrVar: AreaBegin
     Alignment: Valid
     Size: Valid
     Heap: Allocated
   pre-conditions:
+    Memptr:
+    - Valid
     Alignment:
-    - Power2
+    - Valid
     Size:
     - NonZero
     Fit:
@@ -424,14 +477,16 @@ transition-map:
     - Fatal
 - enabled-by: true
   post-conditions:
-    Status: 'Null'
-    Errno: ENOMEM
+    Status: ENOMEM
+    MemptrVar: 'Null'
     Alignment: N/A
     Size: N/A
     Heap: Nop
   pre-conditions:
+    Memptr:
+    - Valid
     Alignment:
-    - Power2
+    - Valid
     Size:
     - NonZero
     Fit:
@@ -443,14 +498,16 @@ transition-map:
     - Fatal
 - enabled-by: true
   post-conditions:
-    Status: 'Null'
-    Errno: ENOMEM
+    Status: ENOMEM
+    MemptrVar: 'Null'
     Alignment: N/A
     Size: N/A
     Heap: Nop
   pre-conditions:
+    Memptr:
+    - Valid
     Alignment:
-    - Power2
+    - Valid
     Size:
     - NonZero
     Fit: all

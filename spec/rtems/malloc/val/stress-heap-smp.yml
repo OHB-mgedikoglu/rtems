@@ -106,8 +106,8 @@ test-actions:
   checks: []
   links: []
 test-brief: |
-  Stresses the heap which serves ${/c/if/malloc:/name} with a randomized load on
-  each processor.
+  Stresses the heap which serves ${/c/stdlib/if/malloc:/name} with a randomized
+  load on each processor.
 test-context:
 - brief: |
     This member contains the context of each worker.
@@ -366,7 +366,7 @@ test-description: |
   A heap which serves several processors can fail in ways which a test on one
   processor never shows. A block can lose its contents, a free block can get
   lost, or one processor can starve while the others hold the lock of the heap.
-  This test loads the heap which serves ${/c/if/malloc:/name} from every
+  This test loads the heap which serves ${/c/stdlib/if/malloc:/name} from every
   processor at once and drives it into fragmentation. It checks that the heap
   stays consistent under this load. It also records how fragmented the heap gets
   and how long each call takes, so that you can compare targets and versions.
@@ -393,7 +393,7 @@ test-description: |
   short-lived block to free. Second, a sine curve with a period of 2 s, shared by
   all workers, moves the block sizes between small blocks of 8 to 255 bytes and
   large blocks of 1 KiB to 64 KiB. Third, one allocation of eight calls
-  ${/c/if/posix-memalign:/name} with an alignment of 8 to 4096 bytes.
+  ${/c/stdlib/if/posix-memalign:/name} with an alignment of 8 to 4096 bytes.
 
   The heap must also handle a block which returns from another processor. A
   worker therefore hands a block to its neighbour with the probability 1/8
@@ -417,12 +417,12 @@ test-description: |
   1011656 successful and 91251 failed allocations. Each failed allocation was a
   fragmentation failure, and the median fragmentation of the 180 samples was
   0.999. The test printed 629 us as the median execution time of
-  ${/c/if/malloc:/name}, so the true median lies between 629 us and 1258 us.
-  Nearly every call waited for the lock of the heap, which the 24 workers share.
-  Each worker made between 41554 and 42371 successful allocations, so the lock
-  served the workers evenly. The longest call of ${/c/if/malloc:/name} took 31
-  ms. Worker 0 therefore completed no allocation and free in three periods, and
-  the run failed the progress check.
+  ${/c/stdlib/if/malloc:/name}, so the true median lies between 629 us and 1258
+  us. Nearly every call waited for the lock of the heap, which the 24 workers
+  share. Each worker made between 41554 and 42371 successful allocations, so the
+  lock served the workers evenly. The longest call of
+  ${/c/stdlib/if/malloc:/name} took 31 ms. Worker 0 therefore completed no
+  allocation and free in three periods, and the run failed the progress check.
 
   The fragmentation of a sample is 1 minus the ratio of the largest free block to
   the free size. The test prints it in parts per million. A value near 1 million
@@ -431,13 +431,13 @@ test-description: |
   plus the alignment. Such a failure stems from fragmentation and not from a lack
   of memory.
 
-  The execution times of ${/c/if/malloc:/name} and ${/c/if/free:/name} go into
-  histograms with one bin per power of two of CPU counter ticks. Bin i holds the
-  times from 2^(i - 1) ticks up to below 2^i ticks. The printed median is the
-  lower bound of the bin which holds the median, limited to the range of the
-  values. The true median therefore lies between the printed value and twice that
-  value. The output gives every figure in JSON between the lines "\*\*\* BEGIN OF
-  JSON ***" and "*** END OF JSON \*\*\*".
+  The execution times of ${/c/stdlib/if/malloc:/name} and
+  ${/c/stdlib/if/free:/name} go into histograms with one bin per power of two of
+  CPU counter ticks. Bin i holds the times from 2^(i - 1) ticks up to below 2^i
+  ticks. The printed median is the lower bound of the bin which holds the median,
+  limited to the range of the values. The true median therefore lies between the
+  printed value and twice that value. The output gives every figure in JSON
+  between the lines "\*\*\* BEGIN OF JSON ***" and "*** END OF JSON \*\*\*".
 
   The test suite of this test case exists only in an SMP build without the pre-
   qualified configuration. The build option BUILD_STRESS_TESTS enables it. The

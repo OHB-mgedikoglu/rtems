@@ -10,7 +10,7 @@ links:
   uid: stress
 test-brief: |
   This stress test suite loads the ${/glossary/heap:/term} which serves
-  ${/c/if/malloc:/name} from each processor at once.
+  ${/c/stdlib/if/malloc:/name} from each processor at once.
 test-code: |
   const char rtems_test_name[] = "${.:/test-suite-name}";
 

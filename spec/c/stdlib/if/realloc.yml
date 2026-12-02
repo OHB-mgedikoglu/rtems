@@ -1,8 +1,7 @@
 SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
 brief: |
-  Allocate a memory area of the size specified by ${.:/params[1]/name} with the
-  alignment specified by ${.:/params[0]/name} from the
-  ${/score/heap/glossary/c-program-heap:/term}.
+  Change the size of the memory area referenced by ${.:/params[0]/name} to the
+  size specified by ${.:/params[1]/name}.
 copyrights:
 - Copyright (C) 2026 embedded brains GmbH & Co. KG
 definition:
@@ -10,7 +9,7 @@ definition:
     attributes: null
     body: null
     params:
-    - ${/c/if/size_t:/name} ${.:/params[0]/name}
+    - void *${.:/params[0]/name}
     - ${/c/if/size_t:/name} ${.:/params[1]/name}
     return: void *
   variants: []
@@ -20,14 +19,11 @@ index-entries: []
 interface-type: function
 links:
 - role: interface-placement
-  uid: stdlib
+  uid: header
 - role: interface-ingroup
   uid: group
 - role: reference
-  uid: /ref/std/c23/aligned-alloc
-- path: functions/aligned_alloc.html
-  role: reference
-  uid: /ref/std/posix-2024
+  uid: /ref/std/c23/realloc
 - role: constraint
   uid: /constraint/directive-ctx-static
 - role: constraint
@@ -38,23 +34,22 @@ links:
   uid: /constraint/directive-ctx-isr
 - role: constraint
   uid: /constraint/directive-ctx-fatal
-name: aligned_alloc
+name: realloc
 notes: null
 params:
 - description: |
-    is the alignment in bytes of the memory area.
+    is ${/c/if/null:/name} or the begin address of a memory area which a memory
+    allocation function of the ${/score/heap/glossary/c-program-heap:/term}
+    returned.
   dir: null
-  name: alignment
+  name: ptr
 - description: |
-    is the size in bytes of the memory area to allocate.
+    is the new size in bytes of the memory area.
   dir: null
   name: size
 return:
   return: |
-    Returns the begin address of the allocated memory area, otherwise
-    ${/c/if/null:/name}. For an invalid alignment, the function sets
-    ${/c/errno/if/errno:/name} to ${/c/errno/if/einval:/name}. If no memory area
-    can be allocated, the function sets ${/c/errno/if/errno:/name} to
-    ${/c/errno/if/enomem:/name}.
+    Returns the begin address of the memory area of the new size, otherwise
+    ${/c/if/null:/name}.
   return-values: []
 type: interface

@@ -12,6 +12,7 @@ rationale: null
 requirement-type: functional
 text: |
   The application configuration option shall enable that each memory area
-  returned by C Program Heap allocator functions such as ${/c/if/malloc:/name} is
-  dirtied with a `0xCF` byte pattern before it is handed over to the application.
+  returned by C Program Heap allocator functions such as
+  ${/c/stdlib/if/malloc:/name} is dirtied with a `0xCF` byte pattern before it is
+  handed over to the application.
 type: requirement

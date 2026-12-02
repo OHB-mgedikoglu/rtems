@@ -8,9 +8,9 @@ index-entries: []
 interface-type: header-file
 links:
 - role: interface-placement
-  uid: domain
+  uid: /c/if/domain
 - role: interface-ingroup
   uid: group
-path: stdlib.h
+path: unistd.h
 prefix: ''
 type: interface
