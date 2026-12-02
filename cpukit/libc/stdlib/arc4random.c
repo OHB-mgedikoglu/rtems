@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: ISC */
+
 /*	$OpenBSD: arc4random.c,v 1.58 2022/07/31 13:41:45 tb Exp $	*/
 
 /*
