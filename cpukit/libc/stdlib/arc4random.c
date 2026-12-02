@@ -42,6 +42,7 @@
 #define RSBUFSZ	(16*BLOCKSZ)
 
 #define CHACHA_KEYSETUP_KBITS (KEYSZ * 8)
+#define CHACHA_COUNTER_MAX (RSBUFSZ / BLOCKSZ + 1)
 #endif /* __rtems__ */
 #define KEYSTREAM_ONLY
 #include "chacha_private.h"
