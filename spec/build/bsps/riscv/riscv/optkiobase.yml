@@ -6,7 +6,9 @@ build-type: option
 copyrights:
 - Copyright (C) 2026 embedded brains GmbH & Co. KG
 default:
-- enabled-by: riscv/mpfs_u54
+- enabled-by:
+  - riscv/mpfs_e51
+  - riscv/mpfs_u54
   value: 0x20100000
 - enabled-by: true
   value: null

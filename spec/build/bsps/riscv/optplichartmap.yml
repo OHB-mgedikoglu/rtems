@@ -6,6 +6,8 @@ build-type: option
 copyrights:
 - Copyright (C) 2022 embedded brains GmbH & Co. KG
 default:
+- enabled-by: riscv/mpfs_e51
+  value: '{ 0 }'
 - enabled-by: riscv/mpfs_u54
   value: '{ 1, 3, 5, 7 }'
 - enabled-by: true

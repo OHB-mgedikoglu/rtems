@@ -11,7 +11,9 @@ default:
     - riscv/mpfs_u54
     - RTEMS_SMP
   value: 4
-- enabled-by: riscv/mpfs_u54
+- enabled-by:
+  - riscv/mpfs_e51
+  - riscv/mpfs_u54
   value: 1
 - enabled-by: true
   value: null

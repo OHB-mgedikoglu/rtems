@@ -21,7 +21,9 @@ default:
   value: 0x40000000
 - enabled-by: riscv/beaglevfire
   value: 0x1000000000
-- enabled-by: riscv/mpfs_u54
+- enabled-by:
+  - riscv/mpfs_e51
+  - riscv/mpfs_u54
   value: 0x1000000000
 - enabled-by: true
   value: 0x80000000

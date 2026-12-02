@@ -8,6 +8,7 @@ copyrights:
 default:
 - enabled-by:
   - riscv/beaglevfire
+  - riscv/mpfs_e51
   - riscv/mpfs_u54
   - riscv/kendrytek210
   value: true

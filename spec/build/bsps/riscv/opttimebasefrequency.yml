@@ -7,6 +7,7 @@ copyrights:
 - Copyright (C) 2022 embedded brains GmbH & Co. KG
 default:
 - enabled-by:
+  - riscv/mpfs_e51
   - riscv/mpfs_u54
   value: 1000000
 - enabled-by: true
