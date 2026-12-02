@@ -1,0 +1,619 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 OHB System AG
+enabled-by: true
+functional-type: action
+links:
+- role: interface-function
+  uid: ../if/getschedparam
+- role: reference
+  uid: /ref/std/posix-2024/pthread-getschedparam
+post-conditions:
+- name: Status
+  states:
+  - name: Ok
+    test-code: |
+      T_eq_int( ctx->status, 0 );
+    text: |
+      The ${/glossary/returnvalue:/term} of ${../if/getschedparam:/name} shall be
+      zero.
+  - name: Inval
+    test-code: |
+      T_eq_int( ctx->status, EINVAL );
+    text: |
+      The ${/glossary/returnvalue:/term} of ${../if/getschedparam:/name} shall be
+      ${/c/errno/if/einval:/name}.
+  - name: Srch
+    test-code: |
+      T_eq_int( ctx->status, ESRCH );
+    text: |
+      The ${/glossary/returnvalue:/term} of ${../if/getschedparam:/name} shall be
+      ${/c/errno/if/esrch:/name}.
+  test-epilogue: null
+  test-prologue: null
+- name: Policy
+  states:
+  - name: Fifo
+    test-code: |
+      T_eq_int( ctx->policy_obj, SCHED_FIFO );
+    text: |
+      The value of the object referenced by the
+      ${../if/getschedparam:/params[1]/name} parameter shall be
+      ${/c/sched/if/fifo:/name}.
+  - name: RoundRobin
+    test-code: |
+      T_eq_int( ctx->policy_obj, SCHED_RR );
+    text: |
+      The value of the object referenced by the
+      ${../if/getschedparam:/params[1]/name} parameter shall be
+      ${/c/sched/if/rr:/name}.
+  - name: Other
+    test-code: |
+      T_eq_int( ctx->policy_obj, SCHED_OTHER );
+    text: |
+      The value of the object referenced by the
+      ${../if/getschedparam:/params[1]/name} parameter shall be
+      ${/c/sched/if/other:/name}.
+  - name: Nop
+    test-code: |
+      T_eq_int( ctx->policy_obj, INITIAL_POLICY );
+    text: |
+      The object referenced by the ${../if/getschedparam:/params[1]/name} parameter
+      shall not be modified.
+  test-epilogue: null
+  test-prologue: null
+- name: Priority
+  states:
+  - name: Set
+    test-code: |
+      T_eq_int( ctx->param_obj.sched_priority, ToPOSIXPriority( ctx->priority ) );
+    text: |
+      The sched_priority member of the object referenced by the
+      ${../if/getschedparam:/params[2]/name} parameter shall be the POSIX priority
+      which corresponds to the ${/glossary/priority-real:/term} of the thread
+      specified by the ${../if/getschedparam:/params[0]/name} parameter.
+  - name: Nop
+    test-code: |
+      T_eq_mem( &ctx->param_obj, &ctx->param_initial, sizeof( ctx->param_obj ) );
+    text: |
+      The object referenced by the ${../if/getschedparam:/params[2]/name} parameter
+      shall not be modified.
+  test-epilogue: null
+  test-prologue: null
+pre-conditions:
+- name: Thread
+  states:
+  - name: Executing
+    representatives:
+    - name: Self
+      test-code: |
+        ctx->thread_kind = THREAD_SELF;
+    - name: Zero
+      test-code: |
+        ctx->thread_kind = THREAD_ZERO;
+    test-code: null
+    text: |
+      While the ${../if/getschedparam:/params[0]/name} parameter is associated with
+      the calling thread.
+  - name: Other
+    test-code: |
+      ctx->thread_kind = THREAD_OTHER;
+    text: |
+      While the ${../if/getschedparam:/params[0]/name} parameter is associated with a
+      thread other than the calling thread.
+  - name: Invalid
+    representatives:
+    - name: NoObj
+      test-code: |
+        ctx->thread_kind = THREAD_INVALID;
+        ctx->thread = INVALID_ID;
+    - name: OtherClass
+      test-code: |
+        ctx->thread_kind = THREAD_INVALID;
+        ctx->thread = ctx->mutex_id;
+    - name: Deleted
+      test-code: |
+        ctx->thread_kind = THREAD_INVALID;
+        ctx->thread = ctx->deleted_id;
+    test-code: null
+    text: |
+      While the ${../if/getschedparam:/params[0]/name} parameter is not associated
+      with a thread.
+  test-epilogue: null
+  test-prologue: null
+- name: Policy
+  states:
+  - name: Valid
+    test-code: |
+      ctx->policy = &ctx->policy_obj;
+    text: |
+      While the ${../if/getschedparam:/params[1]/name} parameter references an object
+      of type int.
+  - name: 'Null'
+    test-code: |
+      ctx->policy = NULL;
+    text: |
+      While the ${../if/getschedparam:/params[1]/name} parameter is equal to
+      ${/c/if/null:/name}.
+  test-epilogue: null
+  test-prologue: null
+- name: Param
+  states:
+  - name: Valid
+    test-code: |
+      ctx->param = &ctx->param_obj;
+    text: |
+      While the ${../if/getschedparam:/params[2]/name} parameter references an object
+      of type ${/c/if/sched_param:/name}.
+  - name: 'Null'
+    test-code: |
+      ctx->param = NULL;
+    text: |
+      While the ${../if/getschedparam:/params[2]/name} parameter is equal to
+      ${/c/if/null:/name}.
+  test-epilogue: null
+  test-prologue: null
+- name: Budget
+  states:
+  - name: Fifo
+    test-code: |
+      ctx->budget = BUDGET_FIFO;
+    text: |
+      While the thread specified by the ${../if/getschedparam:/params[0]/name}
+      parameter is a task with the ${/rtems/mode/if/no-timeslice:/name} mode.
+  - name: RoundRobin
+    test-code: |
+      ctx->budget = BUDGET_ROUND_ROBIN;
+    text: |
+      While the thread specified by the ${../if/getschedparam:/params[0]/name}
+      parameter was created by ${../if/create:/name} with the
+      ${/c/sched/glossary/policy:/term} ${/c/sched/if/rr:/name}.
+  - name: Other
+    test-code: |
+      ctx->budget = BUDGET_OTHER;
+    text: |
+      While the thread specified by the ${../if/getschedparam:/params[0]/name}
+      parameter is a task with the ${/rtems/mode/if/timeslice:/name} mode.
+  test-epilogue: null
+  test-prologue: null
+- name: Priority
+  states:
+  - name: Equal
+    representatives:
+    - name: Highest
+      test-code: |
+        ctx->priority = ToTaskPriority( GetPOSIXPriorityMaximum() );
+        ctx->ceiling = false;
+    - name: Lowest
+      test-code: |
+        ctx->priority = ToTaskPriority( GetPOSIXPriorityMinimum() );
+        ctx->ceiling = false;
+    test-code: null
+    text: |
+      While the ${/glossary/priority-current:/term} of the thread specified by the
+      ${../if/getschedparam:/params[0]/name} parameter is equal to its
+      ${/glossary/priority-real:/term}.
+  - name: Differs
+    test-code: |
+      ctx->priority = PRIO_LOW;
+      ctx->ceiling = true;
+    text: |
+      While the ${/glossary/priority-current:/term} of the thread specified by the
+      ${../if/getschedparam:/params[0]/name} parameter differs from its
+      ${/glossary/priority-real:/term}.
+  test-epilogue: null
+  test-prologue: null
+rationale: |
+  Dimension Thread covers the threads which the identifier can reach, 3 states.
+  The identifier zero is associated with the calling thread. The state Invalid
+  takes an identifier without an object, the identifier of a semaphore, and the
+  identifier of a deleted task.
+  ${/ref/std/posix-2024/pthread-getschedparam:/name} states that the function may
+  fail with ${/c/errno/if/esrch:/name} for a thread which does not exist. The
+  implementation checks the pointers before it looks up the thread, so a
+  ${/c/if/null:/name} pointer gives ${/c/errno/if/einval:/name} also for an
+  invalid thread.
+
+  Dimension Policy covers the ${../if/getschedparam:/params[1]/name} parameter, 2
+  states. Dimension Param covers the ${../if/getschedparam:/params[2]/name}
+  parameter, 2 states.
+
+  Dimension Budget covers how the thread got its
+  ${/glossary/cpu-budget-algorithm:/term}, 3 states. The implementation derives
+  the ${/c/sched/glossary/policy:/term} from the algorithm: no algorithm gives
+  ${/c/sched/if/fifo:/name}, the algorithm which exhausts the timeslice gives
+  ${/c/sched/if/rr:/name}, and any other algorithm gives
+  ${/c/sched/if/other:/name}. A task without the timeslice mode has no algorithm,
+  a task with the timeslice mode resets its timeslice, and only
+  ${../if/create:/name} selects the algorithm of ${/c/sched/if/rr:/name} in the
+  pre-qualified feature set. The sporadic server algorithm exists only with
+  RTEMS_POSIX_API, which the pre-qualified build sets to false.
+
+  Dimension Priority covers the relation of the
+  ${/glossary/priority-current:/term} to the ${/glossary/priority-real:/term}, 2
+  states. The function returns the real priority. The state Equal takes the
+  highest and the lowest priority of the scheduler. In the state Differs, the
+  thread owns a priority ceiling mutex with a ceiling priority higher than its
+  real priority. A POSIX priority P corresponds to the task priority
+  sched_get_priority_max( SCHED_FIFO ) + 1 - P.
+
+  The ${/glossary/cpu-budget-algorithm:/term} and the priority apply only to a
+  thread which exists. For each step with such a thread, the test creates the
+  thread under test. For the state Executing, this thread calls the function
+  itself.
+requirement-type: functional
+skip-reasons: {}
+test-action: |
+  if ( ctx->budget != BUDGET_NONE ) {
+    StartWorker( ctx );
+  }
+
+  switch ( ctx->thread_kind ) {
+    case THREAD_SELF:
+    case THREAD_ZERO:
+      SendAndWait( ctx, EVENT_CALL );
+      break;
+    case THREAD_OTHER:
+      ctx->thread = ctx->worker_id;
+      ctx->status = pthread_getschedparam(
+        ctx->thread,
+        ctx->policy,
+        ctx->param
+      );
+      break;
+    default:
+      ctx->status = pthread_getschedparam(
+        ctx->thread,
+        ctx->policy,
+        ctx->param
+      );
+      break;
+  }
+test-brief: null
+test-cleanup: |
+  StopWorker( ctx );
+test-context:
+- brief: |
+    This member contains the identifier of the runner task.
+  description: null
+  member: |
+    rtems_id runner_id
+- brief: |
+    This member contains the identifier of the priority ceiling mutex.
+  description: null
+  member: |
+    rtems_id mutex_id
+- brief: |
+    This member contains the identifier of a deleted task.
+  description: null
+  member: |
+    rtems_id deleted_id
+- brief: |
+    This member contains the identifier of the thread under test.
+  description: null
+  member: |
+    rtems_id worker_id
+- brief: |
+    This member is true, if the thread under test is a POSIX thread.
+  description: null
+  member: |
+    bool worker_is_posix
+- brief: |
+    This member is true, if the thread under test owns the mutex.
+  description: null
+  member: |
+    bool worker_owns_mutex
+- brief: |
+    This member specifies the thread of the call.
+  description: null
+  member: |
+    ThreadKind thread_kind
+- brief: |
+    This member specifies how the thread under test gets its CPU budget algorithm.
+  description: null
+  member: |
+    BudgetKind budget
+- brief: |
+    This member specifies the real task priority of the thread under test.
+  description: null
+  member: |
+    rtems_task_priority priority
+- brief: |
+    This member is true, if the thread under test shall own the priority ceiling
+    mutex during the call.
+  description: null
+  member: |
+    bool ceiling
+- brief: |
+    This member provides the object referenced by the policy parameter.
+  description: null
+  member: |
+    int policy_obj
+- brief: |
+    This member provides the object referenced by the param parameter.
+  description: null
+  member: |
+    struct sched_param param_obj
+- brief: |
+    This member contains the initial value of the object referenced by the param
+    parameter.
+  description: null
+  member: |
+    struct sched_param param_initial
+- brief: |
+    This member contains the return value of the call.
+  description: null
+  member: |
+    int status
+- brief: |
+    This member specifies the ${../if/getschedparam:/params[0]/name} parameter.
+  description: null
+  member: |
+    pthread_t thread
+- brief: |
+    This member specifies the ${../if/getschedparam:/params[1]/name} parameter.
+  description: null
+  member: |
+    int *policy
+- brief: |
+    This member specifies the ${../if/getschedparam:/params[2]/name} parameter.
+  description: null
+  member: |
+    struct sched_param *param
+test-context-support: |
+  typedef enum {
+    THREAD_SELF,
+    THREAD_ZERO,
+    THREAD_OTHER,
+    THREAD_INVALID
+  } ThreadKind;
+
+  typedef enum {
+    BUDGET_NONE,
+    BUDGET_FIFO,
+    BUDGET_ROUND_ROBIN,
+    BUDGET_OTHER
+  } BudgetKind;
+test-description: null
+test-header: null
+test-includes:
+- errno.h
+- pthread.h
+- sched.h
+- string.h
+- rtems.h
+test-local-includes:
+- tx-support.h
+test-prepare: |
+  ctx->budget = BUDGET_NONE;
+  ctx->priority = PRIO_NORMAL;
+  ctx->ceiling = false;
+  ctx->worker_id = INVALID_ID;
+  ctx->worker_owns_mutex = false;
+  ctx->thread = INVALID_ID;
+  ctx->policy_obj = INITIAL_POLICY;
+  memset( &ctx->param_obj, 0xa5, sizeof( ctx->param_obj ) );
+  ctx->param_initial = ctx->param_obj;
+  ctx->status = -1;
+test-setup:
+  brief: null
+  code: |
+    rtems_status_code sc;
+
+    ctx->runner_id = rtems_task_self();
+    (void) SetSelfPriority( PRIO_NORMAL );
+
+    sc = rtems_semaphore_create(
+      rtems_build_name( 'M', 'U', 'T', 'X' ),
+      1,
+      RTEMS_BINARY_SEMAPHORE | RTEMS_PRIORITY | RTEMS_PRIORITY_CEILING,
+      PRIO_HIGH,
+      &ctx->mutex_id
+    );
+    T_rsc_success( sc );
+
+    ctx->deleted_id = CreateTask( "DELE", PRIO_LOW );
+    DeleteTask( ctx->deleted_id );
+    KillZombies();
+  description: null
+test-stop: null
+test-support: |
+  #define INITIAL_POLICY 0x5a5a5a5a
+
+  #define EVENT_CALL RTEMS_EVENT_0
+
+  #define EVENT_OBTAIN RTEMS_EVENT_1
+
+  #define EVENT_RELEASE RTEMS_EVENT_2
+
+  #define EVENT_END RTEMS_EVENT_3
+
+  #define EVENT_DONE RTEMS_EVENT_4
+
+  typedef ${.:/test-context-type} Context;
+
+  static rtems_task_priority ToTaskPriority( int priority )
+  {
+    return (rtems_task_priority) ( GetPOSIXPriorityMaximum() + 1 - priority );
+  }
+
+  static void SendAndWait( Context *ctx, rtems_event_set event )
+  {
+    SendEvents( ctx->worker_id, event );
+    ReceiveAllEvents( EVENT_DONE );
+  }
+
+  static void Worker( Context *ctx )
+  {
+    if ( ctx->budget == BUDGET_OTHER ) {
+      (void) SetMode( RTEMS_TIMESLICE, RTEMS_TIMESLICE_MASK );
+    }
+
+    SendEvents( ctx->runner_id, EVENT_DONE );
+
+    while ( true ) {
+      rtems_event_set events;
+
+      events = ReceiveAnyEvents();
+
+      if ( ( events & EVENT_OBTAIN ) != 0 ) {
+        ObtainMutex( ctx->mutex_id );
+      }
+
+      if ( ( events & EVENT_CALL ) != 0 ) {
+        if ( ctx->thread_kind == THREAD_SELF ) {
+          ctx->thread = pthread_self();
+        } else {
+          ctx->thread = 0;
+        }
+
+        ctx->status = pthread_getschedparam(
+          ctx->thread,
+          ctx->policy,
+          ctx->param
+        );
+      }
+
+      if ( ( events & EVENT_RELEASE ) != 0 ) {
+        ReleaseMutex( ctx->mutex_id );
+      }
+
+      SendEvents( ctx->runner_id, EVENT_DONE );
+
+      if ( ( events & EVENT_END ) != 0 ) {
+        break;
+      }
+    }
+  }
+
+  static void TaskWorker( rtems_task_argument arg )
+  {
+    Worker( (Context *) arg );
+    SuspendSelf();
+  }
+
+  static void *ThreadWorker( void *arg )
+  {
+    Worker( arg );
+
+    return NULL;
+  }
+
+  static void StartWorker( Context *ctx )
+  {
+    if ( ctx->budget == BUDGET_ROUND_ROBIN ) {
+      pthread_attr_t     attr;
+      struct sched_param param;
+      pthread_t          id;
+
+      T_eq_int( pthread_attr_init( &attr ), 0 );
+      T_eq_int(
+        pthread_attr_setinheritsched( &attr, PTHREAD_EXPLICIT_SCHED ),
+        0
+      );
+      T_eq_int( pthread_attr_setschedpolicy( &attr, SCHED_RR ), 0 );
+      memset( &param, 0, sizeof( param ) );
+      param.sched_priority = ToPOSIXPriority( ctx->priority );
+      T_eq_int( pthread_attr_setschedparam( &attr, &param ), 0 );
+      T_assert_eq_int( pthread_create( &id, &attr, ThreadWorker, ctx ), 0 );
+      T_eq_int( pthread_attr_destroy( &attr ), 0 );
+      ctx->worker_id = id;
+      ctx->worker_is_posix = true;
+    } else {
+      ctx->worker_id = CreateTask( "WORK", ctx->priority );
+      StartTask( ctx->worker_id, TaskWorker, ctx );
+      ctx->worker_is_posix = false;
+    }
+
+    ReceiveAllEvents( EVENT_DONE );
+
+    if ( ctx->ceiling ) {
+      SendAndWait( ctx, EVENT_OBTAIN );
+      ctx->worker_owns_mutex = true;
+    }
+  }
+
+  static void StopWorker( Context *ctx )
+  {
+    if ( ctx->worker_id == INVALID_ID ) {
+      return;
+    }
+
+    if ( ctx->worker_owns_mutex ) {
+      SendAndWait( ctx, EVENT_RELEASE );
+      ctx->worker_owns_mutex = false;
+    }
+
+    if ( ctx->worker_is_posix ) {
+      SendAndWait( ctx, EVENT_END );
+      T_eq_int( pthread_join( ctx->worker_id, NULL ), 0 );
+    } else {
+      DeleteTask( ctx->worker_id );
+    }
+
+    KillZombies();
+    ctx->worker_id = INVALID_ID;
+  }
+test-target: testsuites/validation/tc-pthread-getschedparam.c
+test-teardown:
+  brief: null
+  code: |
+    DeleteMutex( ctx->mutex_id );
+    RestoreRunnerPriority();
+  description: null
+text: |
+  ${.:text-template}
+transition-map:
+- enabled-by: true
+  post-conditions:
+    Status:
+    - if:
+        pre-conditions:
+          Policy: 'Null'
+      then: Inval
+    - if:
+        pre-conditions:
+          Param: 'Null'
+      then: Inval
+    - if:
+        pre-conditions:
+          Thread: Invalid
+      then: Srch
+    - else: Ok
+    Policy:
+    - if:
+        post-conditions:
+          Status: Ok
+      then-specified-by: Budget
+    - if:
+        pre-conditions:
+          Policy: Valid
+      then: Nop
+    - else: N/A
+    Priority:
+    - if:
+        post-conditions:
+          Status: Ok
+      then: Set
+    - if:
+        pre-conditions:
+          Param: Valid
+      then: Nop
+    - else: N/A
+  pre-conditions:
+    Thread: all
+    Policy: all
+    Param: all
+    Budget:
+      applicable:
+        pre-conditions:
+          Thread:
+          - Executing
+          - Other
+    Priority:
+      applicable:
+        pre-conditions:
+          Thread:
+          - Executing
+          - Other
+type: requirement
