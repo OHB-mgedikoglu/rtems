@@ -8,9 +8,8 @@ links:
   uid: ../if/setname-np
 - role: requirement-refinement
   uid: ../../req/group-posix-api
-- path: man3/pthread_setname_np.3.html
-  role: reference
-  uid: /ref/man/linux
+- role: reference
+  uid: /ref/man/linux/pthread-setname-np
 post-conditions:
 - name: Status
   states:

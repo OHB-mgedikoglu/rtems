@@ -1,0 +1,10 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+links:
+- role: reference-location
+  uid: ../linux
+name: The Linux man-pages project, pthread_getname_np()
+path: man3/pthread_getname_np.3.html
+type: reference-location

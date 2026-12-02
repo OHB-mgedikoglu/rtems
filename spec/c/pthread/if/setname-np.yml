@@ -31,13 +31,11 @@ links:
     No thread with the ID ${.:/params[0]/name} could be found.
   role: errno
   uid: /c/errno/if/esrch
-- path: man3/pthread_setname_np.3.html
-  role: reference
-  uid: /ref/man/linux
+- role: reference
+  uid: /ref/man/linux/pthread-setname-np
 name: pthread_setname_np
 notes: |
-  See
-  [FreeBSD Manual Pages, pthread_setname_np()](https://man.freebsd.org/cgi/man.cgi?query=pthread_setname_np&sektion=3).
+  See ${/ref/man/linux/pthread-setname-np:/name}.
 params:
 - description: |
     is the thread

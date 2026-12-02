@@ -33,13 +33,11 @@ links:
     No thread with the ID ${.:/params[0]/name} could be found.
   role: errno
   uid: /c/errno/if/esrch
-- path: man3/pthread_getname_np.3.html
-  role: reference
-  uid: /ref/man/linux
+- role: reference
+  uid: /ref/man/linux/pthread-getname-np
 name: pthread_getname_np
 notes: |
-  See
-  [FreeBSD Manual Pages, pthread_getname_np()](https://man.freebsd.org/cgi/man.cgi?query=pthread_getname_np&sektion=3).
+  See ${/ref/man/linux/pthread-getname-np:/name}.
 params:
 - description: |
     is the thread to get the name of.
