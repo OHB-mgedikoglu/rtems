@@ -1,0 +1,62 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+brief: |
+  Get the ${/c/sched/glossary/policy:/term} and the
+  ${/c/sched/glossary/parameter:/term} of the ${../glossary/thread:/term}
+  specified by ${.:/params[0]/name}.
+copyrights:
+- Copyright (C) 2026 OHB System AG
+definition:
+  default:
+    attributes: null
+    body: null
+    params:
+    - ${/c/if/pthread_t:/name} ${.:/params[0]/name}
+    - int *restrict ${.:/params[1]/name}
+    - ${/c/if/sched_param:/name} *restrict ${.:/params[2]/name}
+    return: int
+  variants: []
+description: null
+enabled-by: true
+index-entries: []
+interface-type: function
+links:
+- role: interface-placement
+  uid: header
+- role: interface-ingroup
+  uid: group
+- role: reference
+  uid: /ref/std/posix-2024/pthread-getschedparam
+name: pthread_getschedparam
+notes: |
+  See ${/ref/std/posix-2024/pthread-getschedparam:/name}.
+params:
+- description: |
+    is the thread to get the ${/c/sched/glossary/policy:/term} and the
+    ${/c/sched/glossary/parameter:/term} of.
+  dir: null
+  name: thread
+- description: |
+    is the pointer to the location where the ${/c/sched/glossary/policy:/term} will
+    be stored.
+  dir: out
+  name: policy
+- description: |
+    is the pointer to the location where the ${/c/sched/glossary/parameter:/term}
+    will be stored.
+  dir: out
+  name: param
+return:
+  return: null
+  return-values:
+  - description: |
+      The successful completion returns zero.
+    value: 0
+  - description: |
+      The ${.:/params[1]/name} parameter or the ${.:/params[2]/name} parameter was
+      ${/c/if/null:/name}.
+    value: ${/c/errno/if/einval:/name}
+  - description: |
+      No thread could be found corresponding to that specified by the given
+      ${.:/params[0]/name} ID.
+    value: ${/c/errno/if/esrch:/name}
+type: interface
