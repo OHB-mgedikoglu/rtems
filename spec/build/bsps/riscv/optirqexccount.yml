@@ -1,0 +1,23 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+actions:
+- get-integer: null
+- define: null
+build-type: option
+copyrights:
+- Copyright (C) 2025 embedded brains GmbH & Co. KG
+default:
+- enabled-by: riscv/mpfs_u54
+  value: 64
+- enabled-by: true
+  value: null
+description: |
+  This option defines the count of interrupt exceptions.  Where it has a
+  value, the interrupt vectors below this count are the local interrupts of
+  a hart, and the vectors of the external interrupts start at this count.
+  Where it has no value, the BSP supports only the software and timer
+  interrupts of the hart, and another local interrupt is a fatal error.
+enabled-by: true
+format: '{}'
+links: []
+name: RISCV_INTERRUPT_EXCEPTION_COUNT
+type: build
