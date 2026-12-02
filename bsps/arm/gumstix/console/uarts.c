@@ -37,7 +37,6 @@
  */
 
 #include <bsp.h>
-#include <rtems/libio.h>
 #include <termios.h>
 #include <rtems/bspIo.h>
 

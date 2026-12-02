@@ -155,6 +155,7 @@ install:
   - cpukit/include/rtems/userenv.h
   - cpukit/include/rtems/vmeintr.h
   - cpukit/include/rtems/watchdogdrv.h
+  - cpukit/include/rtems/termiosdevicemode.h
 - destination: ${BSP_INCLUDEDIR}/rtems/debugger
   source:
   - cpukit/include/rtems/debugger/rtems-debugger-bsp.h
@@ -231,6 +232,9 @@ install:
 - destination: ${BSP_INCLUDEDIR}/uuid
   source:
   - contrib/cpukit/uuid/uuid/uuid.h
+- destination: ${BSP_INCLUDEDIR}/rtems/libio
+  source:
+  - cpukit/include/rtems/libio/limits.h
 links: []
 source:
 - contrib/cpukit/uuid/clear.c
@@ -395,6 +399,7 @@ source:
 - cpukit/libcsupport/src/libio_exit.c
 - cpukit/libcsupport/src/libio_init.c
 - cpukit/libcsupport/src/libiozeroiops.c
+- cpukit/libcsupport/src/libiozeronumberiops.c
 - cpukit/libcsupport/src/link.c
 - cpukit/libcsupport/src/lseek.c
 - cpukit/libcsupport/src/lstat.c

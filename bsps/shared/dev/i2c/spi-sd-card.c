@@ -38,7 +38,6 @@
 
 #include <rtems.h>
 #include <rtems/libi2c.h>
-#include <rtems/libio.h>
 #include <rtems/blkdev.h>
 
 #include <libchip/spi-sd-card.h>

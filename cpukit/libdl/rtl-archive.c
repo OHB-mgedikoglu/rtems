@@ -46,7 +46,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include <rtems/libio_.h>
+#include <unistd.h>
 
 #include "rtl-chain-iterator.h"
 #include "rtl-error.h"

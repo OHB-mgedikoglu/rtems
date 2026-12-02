@@ -39,7 +39,6 @@
 
 #include <bsp.h>
 #include <bsp/fatal.h>
-#include <rtems/libio.h>
 #include <stdlib.h>
 #include <assert.h>
 #include <termios.h>

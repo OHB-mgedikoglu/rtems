@@ -11,7 +11,6 @@
 #include <bsp.h>
 #include <bsp/irq-generic.h>
 #include <rtems/libcsupport.h>
-#include <rtems/libio.h>
 #include <pxa255.h>
 
 /*

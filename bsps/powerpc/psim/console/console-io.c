@@ -33,7 +33,6 @@
 
 #include <bsp.h>
 #include <bsp/console-polled.h>
-#include <rtems/libio.h>
 #include <stdlib.h>
 #include <assert.h>
 

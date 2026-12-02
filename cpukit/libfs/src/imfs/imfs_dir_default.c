@@ -40,6 +40,7 @@
 #endif
 
 #include <rtems/imfs.h>
+#include <rtems/libio_.h>
 
 #include <sys/param.h>
 #include <dirent.h>

@@ -39,6 +39,7 @@
 #endif
 
 #include <rtems/imfs.h>
+#include <rtems/libio_.h>
 
 #include <string.h>
 

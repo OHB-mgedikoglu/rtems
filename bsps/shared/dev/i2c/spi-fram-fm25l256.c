@@ -33,7 +33,6 @@
 #include <rtems/libi2c.h>
 
 #include <libchip/spi-fram-fm25l256.h>
-#include <rtems/libio.h>
 
 
 static spi_memdrv_t spi_fram_fm25l256_rw_drv_t = {

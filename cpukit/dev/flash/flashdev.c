@@ -42,6 +42,7 @@
 
 #include <rtems/imfs.h>
 #include <rtems/score/assert.h>
+#include <rtems/seterr.h>
 
 #include <errno.h>
 #include <fcntl.h>

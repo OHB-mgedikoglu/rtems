@@ -47,8 +47,6 @@
 #include <termios.h>
 /* #include <sys/ioctl.h> */
 
-#include <rtems/libio.h>
-
 int tcsendbreak( int fd RTEMS_UNUSED, int duration RTEMS_UNUSED )
 {
   return 0;

@@ -40,7 +40,6 @@
  */
 
 #include <bsp.h>                /* Must be before libio.h */
-#include <rtems/libio.h>
 #include <termios.h>
 #include <rtems/bspIo.h>
 

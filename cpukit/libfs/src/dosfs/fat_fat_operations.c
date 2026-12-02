@@ -23,8 +23,6 @@
 #include <errno.h>
 #include <stdlib.h>
 
-#include <rtems/libio_.h>
-
 #include "fat.h"
 #include "fat_fat_operations.h"
 

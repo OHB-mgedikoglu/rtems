@@ -28,7 +28,6 @@
  */
 
 #include <rtems.h>
-#include <rtems/libio.h>
 #include <rtems/bspIo.h>
 #include <stdio.h>
 #include <bsp.h>

@@ -38,7 +38,6 @@
  */
 
 #include <rtems.h>
-#include <rtems/libio.h>
 #include <rtems/clockdrv.h>
 #include <stdlib.h>                     /* for atexit() */
 #include <assert.h>

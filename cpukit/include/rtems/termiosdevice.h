@@ -39,6 +39,7 @@
 
 #include <rtems/thread.h>
 #include <rtems/rtems/intr.h>
+#include <rtems/termiosdevicemode.h>
 
 #include <sys/ioccom.h>
 
@@ -84,13 +85,6 @@ typedef struct rtems_termios_device_context {
     rtems_interrupt_lock_context *
   );
 } rtems_termios_device_context;
-
-typedef enum {
-  TERMIOS_POLLED,
-  TERMIOS_IRQ_DRIVEN,
-  TERMIOS_TASK_DRIVEN,
-  TERMIOS_IRQ_SERVER_DRIVEN
-} rtems_termios_device_mode;
 
 /**
  * @brief Termios device handler.

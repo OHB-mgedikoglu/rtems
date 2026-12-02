@@ -25,6 +25,8 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 
+#include <sys/param.h>
+
 #include <rtems.h>
 #include <rtems/imfs.h>
 #include <rtems/libcsupport.h>

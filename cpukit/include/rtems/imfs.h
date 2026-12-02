@@ -41,7 +41,7 @@
 #include <sys/statvfs.h>
 #include <limits.h>
 
-#include <rtems/libio_.h>
+#include <rtems/libio.h>
 #include <rtems/pipe.h>
 
 /**
