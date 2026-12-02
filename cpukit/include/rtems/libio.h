@@ -59,7 +59,7 @@
 #include <rtems/fs.h>
 #include <rtems/chain.h>
 #include <rtems/score/atomic.h>
-#include <rtems/termiosdevice.h>
+#include <rtems/termiosdevicemode.h>
 
 #ifdef __cplusplus
 extern "C" {
