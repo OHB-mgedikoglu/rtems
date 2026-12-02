@@ -91,17 +91,19 @@ void *riscv_fdt_get_address(const void *fdt, int node)
   return (void *)(uintptr_t) addr;
 }
 
-#if RISCV_ENABLE_MPFS_SUPPORT != 0
+#if !defined(RISCV_HART_COUNT) && \
+  (defined(RTEMS_SMP) || RISCV_ENABLE_MPFS_SUPPORT != 0)
 uint32_t riscv_hart_count;
-static uint32_t riscv_hart_phandles[5];
-#else
-#ifdef RTEMS_SMP
-uint32_t riscv_hart_count;
+#endif
 
+#if defined(RISCV_HART_COUNT)
+static uint32_t riscv_hart_phandles[RISCV_HART_COUNT];
+#elif RISCV_ENABLE_MPFS_SUPPORT != 0
+static uint32_t riscv_hart_phandles[5];
+#elif defined(RTEMS_SMP)
 static uint32_t riscv_hart_phandles[CPU_MAXIMUM_PROCESSORS];
 #else
 static uint32_t riscv_hart_phandles[1];
-#endif
 #endif
 
 static void riscv_init_fdt_support(void)
@@ -176,12 +178,9 @@ static void riscv_init_fdt_support(void)
     riscv_hart_phandles[hart_index] = phandle;
   }
 
-#if RISCV_ENABLE_MPFS_SUPPORT != 0
+#if !defined(RISCV_HART_COUNT) && \
+  (defined(RTEMS_SMP) || RISCV_ENABLE_MPFS_SUPPORT != 0)
   riscv_hart_count = max_hart_index + 1;
-#else
-#ifdef RTEMS_SMP
-  riscv_hart_count = max_hart_index + 1;
-#endif
 #endif
 
   riscv_fdt_irq_initialize();
