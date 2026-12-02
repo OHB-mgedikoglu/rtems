@@ -92,6 +92,8 @@ links:
 - role: validation
   uid: /score/heap/if/information-block
 - role: validation
+  uid: /score/if/static-analysis-hide-address
+- role: validation
   uid: /score/interr/if/bad-thread-dispatch-disable-level
 - role: validation
   uid: /score/interr/if/bad-thread-dispatch-environment

@@ -7,6 +7,7 @@ definition:
   default:
     attributes: null
     body: |
+      ${/score/if/static-analysis-hide-address:/name}( address );
       *address = value;
     params:
     - volatile ${/c/if/uint16_t:/name} *${.:/params[0]/name}
