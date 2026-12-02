@@ -53,7 +53,6 @@
 
 #if defined( __rtems__ )
   #include <rtems.h>
-  #include <rtems/libio.h>
   #include <pmacros.h>
 
 const char rtems_test_name[] = "PSXRDWRV";
