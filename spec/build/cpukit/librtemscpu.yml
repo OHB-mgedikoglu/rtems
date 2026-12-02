@@ -238,6 +238,9 @@ install:
 - destination: ${BSP_INCLUDEDIR}/rtems/dev
   source:
   - cpukit/include/rtems/dev/io.h
+- destination: ${BSP_INCLUDEDIR}/rtems/libio
+  source:
+  - cpukit/include/rtems/libio/limits.h
 - destination: ${BSP_INCLUDEDIR}/rtems/posix
   source:
   - cpukit/include/rtems/posix/aio_misc.h

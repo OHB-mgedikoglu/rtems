@@ -44,7 +44,7 @@
 
 #include <rtems.h>
 #include <rtems/seterr.h>
-#include <rtems/libio_.h>
+#include <rtems/libio/limits.h>
 
 #include <sys/param.h>
 
