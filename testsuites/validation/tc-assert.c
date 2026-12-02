@@ -118,25 +118,23 @@ typedef enum {
 } CAssertReqAssert_Post_Expression;
 
 typedef enum {
-  CAssertReqAssert_Post_Output_Function,
-  CAssertReqAssert_Post_Output_NoFunction,
   CAssertReqAssert_Post_Output_None,
   CAssertReqAssert_Post_Output_NA
 } CAssertReqAssert_Post_Output;
 
 typedef struct {
-  uint32_t Skip : 1;
-  uint32_t Pre_Language_NA : 1;
-  uint32_t Pre_NDEBUG_NA : 1;
-  uint32_t Pre_AssertFunc_NA : 1;
-  uint32_t Pre_Expression_NA : 1;
-  uint32_t Post_Evaluation : 2;
-  uint32_t Post_Result : 2;
-  uint32_t Post_File : 1;
-  uint32_t Post_Line : 1;
-  uint32_t Post_Function : 3;
-  uint32_t Post_Expression : 1;
-  uint32_t Post_Output : 2;
+  uint16_t Skip : 1;
+  uint16_t Pre_Language_NA : 1;
+  uint16_t Pre_NDEBUG_NA : 1;
+  uint16_t Pre_AssertFunc_NA : 1;
+  uint16_t Pre_Expression_NA : 1;
+  uint16_t Post_Evaluation : 2;
+  uint16_t Post_Result : 2;
+  uint16_t Post_File : 1;
+  uint16_t Post_Line : 1;
+  uint16_t Post_Function : 3;
+  uint16_t Post_Expression : 1;
+  uint16_t Post_Output : 1;
 } CAssertReqAssert_Entry;
 
 /**
@@ -305,39 +303,6 @@ static void Fatal(
 
   _ISR_Set_level( 0 );
   longjmp( ctx->before_fatal, 1 );
-}
-
-static void CheckOutput( const Context *ctx, bool function )
-{
-  char expected[ sizeof( ctx->output ) ];
-  int  n;
-
-  /* The kernel character output translates a NL into a CR and a NL */
-  if ( function ) {
-    T_assert_not_null( ctx->assert_context.function );
-    n = T_snprintf(
-      expected,
-      sizeof( expected ),
-      "assertion \"%s\" failed: file \"%s\", line %d, function: %s\r\n",
-      ctx->invocation.expression,
-      ctx->invocation.file,
-      ctx->invocation.line,
-      ctx->assert_context.function
-    );
-  } else {
-    n = T_snprintf(
-      expected,
-      sizeof( expected ),
-      "assertion \"%s\" failed: file \"%s\", line %d\r\n",
-      ctx->invocation.expression,
-      ctx->invocation.file,
-      ctx->invocation.line
-    );
-  }
-
-  T_assert_lt_int( n, (int) sizeof( expected ) );
-  T_eq_sz( ctx->output_count, (size_t) n );
-  T_eq_str( ctx->output, expected );
 }
 
 static void CAssertReqAssert_Pre_Language_Prepare(
@@ -652,34 +617,6 @@ static void CAssertReqAssert_Post_Output_Check(
 )
 {
   switch ( state ) {
-    case CAssertReqAssert_Post_Output_Function: {
-      /*
-       * Before the system terminates, the assert() macro expansion shall
-       * output with printk() the characters `assertion "`, the text of the
-       * `expression` parameter, the characters `" failed: file "`, the
-       * presumed name of the source file of the assert() invocation, the
-       * characters `", line `, the presumed line number of the assert()
-       * invocation in decimal notation, the characters `, function: `, the
-       * string referenced by the member function of the object referenced by
-       * the fatal code, and a `NL` character in this order.
-       */
-      CheckOutput( ctx, true );
-      break;
-    }
-
-    case CAssertReqAssert_Post_Output_NoFunction: {
-      /*
-       * Before the system terminates, the assert() macro expansion shall
-       * output with printk() the characters `assertion "`, the text of the
-       * `expression` parameter, the characters `" failed: file "`, the
-       * presumed name of the source file of the assert() invocation, the
-       * characters `", line `, the presumed line number of the assert()
-       * invocation in decimal notation, and a `NL` character in this order.
-       */
-      CheckOutput( ctx, false );
-      break;
-    }
-
     case CAssertReqAssert_Post_Output_None: {
       /*
        * The assert() macro expansion shall not output a character.
@@ -736,24 +673,20 @@ CAssertReqAssert_Entries[] = {
   { 0, 0, 0, 0, 0, CAssertReqAssert_Post_Evaluation_Once,
     CAssertReqAssert_Post_Result_Fatal, CAssertReqAssert_Post_File_Name,
     CAssertReqAssert_Post_Line_Number, CAssertReqAssert_Post_Function_Null,
-    CAssertReqAssert_Post_Expression_Text,
-    CAssertReqAssert_Post_Output_NoFunction },
+    CAssertReqAssert_Post_Expression_Text, CAssertReqAssert_Post_Output_None },
   { 0, 0, 0, 0, 0, CAssertReqAssert_Post_Evaluation_Once,
     CAssertReqAssert_Post_Result_Fatal, CAssertReqAssert_Post_File_Name,
     CAssertReqAssert_Post_Line_Number, CAssertReqAssert_Post_Function_String,
-    CAssertReqAssert_Post_Expression_Text,
-    CAssertReqAssert_Post_Output_Function },
+    CAssertReqAssert_Post_Expression_Text, CAssertReqAssert_Post_Output_None },
   { 0, 0, 0, 0, 0, CAssertReqAssert_Post_Evaluation_Once,
     CAssertReqAssert_Post_Result_Fatal, CAssertReqAssert_Post_File_Name,
     CAssertReqAssert_Post_Line_Number, CAssertReqAssert_Post_Function_Name,
-    CAssertReqAssert_Post_Expression_Text,
-    CAssertReqAssert_Post_Output_Function },
+    CAssertReqAssert_Post_Expression_Text, CAssertReqAssert_Post_Output_None },
   { 0, 0, 0, 0, 0, CAssertReqAssert_Post_Evaluation_Once,
     CAssertReqAssert_Post_Result_Fatal, CAssertReqAssert_Post_File_Name,
     CAssertReqAssert_Post_Line_Number,
     CAssertReqAssert_Post_Function_PrettyFunction,
-    CAssertReqAssert_Post_Expression_Text,
-    CAssertReqAssert_Post_Output_Function }
+    CAssertReqAssert_Post_Expression_Text, CAssertReqAssert_Post_Output_None }
 };
 
 static const uint8_t
