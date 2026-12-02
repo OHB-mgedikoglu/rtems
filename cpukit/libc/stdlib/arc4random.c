@@ -71,7 +71,11 @@ static struct _rsx {
 	u_char		rs_buf[RSBUFSZ];	/* keystream blocks */
 } *rsx;
 
+#ifndef __rtems__
 static inline int _rs_allocate(struct _rs **, struct _rsx **);
+#else /* __rtems__ */
+static inline void _rs_allocate(struct _rs **, struct _rsx **);
+#endif /* __rtems__ */
 static inline void _rs_forkdetect(void);
 #include "arc4random.h"
 
@@ -84,8 +88,12 @@ _rs_init(u_char *buf, size_t n)
 		return;
 
 	if (rs == NULL) {
+#ifndef __rtems__
 		if (_rs_allocate(&rs, &rsx) == -1)
 			_exit(1);
+#else /* __rtems__ */
+		_rs_allocate(&rs, &rsx);
+#endif /* __rtems__ */
 	}
 
 	chacha_keysetup(&rsx->rs_chacha, buf, KEYSZ * 8);
