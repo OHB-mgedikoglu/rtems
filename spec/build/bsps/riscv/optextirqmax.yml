@@ -12,7 +12,7 @@ default:
   value: 64
 - enabled-by: riscv/beaglevfire
   value: 187
-- enabled-by: riscv/mpfs64imafdc
+- enabled-by: riscv/mpfs_u54
   value: 187
 - enabled-by: true
   value: 128

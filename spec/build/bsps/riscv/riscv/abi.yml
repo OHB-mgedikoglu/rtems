@@ -9,7 +9,7 @@ copyrights:
 default:
 - enabled-by:
   - riscv/beaglevfire
-  - riscv/mpfs64imafdc
+  - riscv/mpfs_u54
   value:
   - -march=rv64imafdc
   - -mabi=lp64d
