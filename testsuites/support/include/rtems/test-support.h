@@ -1317,6 +1317,19 @@ bool DeleteTimerServer( void );
 void MemoryAllocationFailWhen( uint32_t counter );
 
 /**
+ * @brief Fails an allocation from the RTEMS Workspace when the counter reaches
+ *   zero.
+ *
+ * This function initializes an internal counter which is decremented before
+ * each call of _Workspace_Allocate() from a module which the test program
+ * links with the `--wrap=_Workspace_Allocate` linker option.  When the counter
+ * decrements from one to zero, the allocation fails and NULL will be returned.
+ *
+ * @param counter is the initial counter value.
+ */
+void WorkspaceAllocationFailWhen( uint32_t counter );
+
+/**
  * @brief This structure represents a request to call a handler within the
  *   interrupt service routine of the call within ISR support.
  *
