@@ -222,7 +222,6 @@ rationale: |
 
   Dimension ThreadNameLength covers the length of the thread name relative to the
   size of the buffer, 2 states.
-references: []
 requirement-type: functional
 skip-reasons:
   NoNonEmptyName: |

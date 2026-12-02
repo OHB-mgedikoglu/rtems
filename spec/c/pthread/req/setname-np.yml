@@ -180,7 +180,6 @@ rationale: |
   ${../if/setname-np:/params[1]/name} parameter relative to the maximum thread
   name size, 2 states. The test uses the lengths at the bound, the maximum thread
   name size minus one and the maximum thread name size.
-references: []
 requirement-type: functional
 skip-reasons:
   NoFittingName: |
