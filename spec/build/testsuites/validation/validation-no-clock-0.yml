@@ -51,6 +51,13 @@ source:
 - testsuites/validation/tc-clock-set-tod.c
 - testsuites/validation/tc-clock-set.c
 - testsuites/validation/tc-clock.c
+- testsuites/validation/tc-config-get-maximum-barriers.c
+- testsuites/validation/tc-config-get-maximum-message-queues.c
+- testsuites/validation/tc-config-get-maximum-partitions.c
+- testsuites/validation/tc-config-get-maximum-periods.c
+- testsuites/validation/tc-config-get-maximum-semaphores.c
+- testsuites/validation/tc-config-get-maximum-tasks.c
+- testsuites/validation/tc-config-get-maximum-timers.c
 - testsuites/validation/tc-cpuuse-report-with-plugin.c
 - testsuites/validation/tc-cpuuse-report.c
 - testsuites/validation/tc-cpuuse.c

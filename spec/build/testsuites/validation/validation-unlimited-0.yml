@@ -15,6 +15,13 @@ links: []
 source:
 - testsuites/validation/tc-barrier-create.c
 - testsuites/validation/tc-barrier-delete.c
+- testsuites/validation/tc-config-get-maximum-barriers.c
+- testsuites/validation/tc-config-get-maximum-message-queues.c
+- testsuites/validation/tc-config-get-maximum-partitions.c
+- testsuites/validation/tc-config-get-maximum-periods.c
+- testsuites/validation/tc-config-get-maximum-semaphores.c
+- testsuites/validation/tc-config-get-maximum-tasks.c
+- testsuites/validation/tc-config-get-maximum-timers.c
 - testsuites/validation/tc-message-construct.c
 - testsuites/validation/tc-message-delete.c
 - testsuites/validation/tc-part-create.c

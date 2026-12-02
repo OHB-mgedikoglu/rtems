@@ -13,7 +13,6 @@ links: []
 source:
 - testsuites/unit/tc-base64-decode.c
 - testsuites/unit/tc-compiler-builtins.c
-- testsuites/unit/tc-config.c
 - testsuites/unit/tc-crc.c
 - testsuites/unit/tc-misaligned-builtin-memcpy.c
 - testsuites/unit/tc-score-msgq.c
