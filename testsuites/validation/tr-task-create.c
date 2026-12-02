@@ -57,6 +57,7 @@
  *
  * @ingroup TestsuitesValidationNoClock0
  * @ingroup TestsuitesValidationOneCpu0
+ * @ingroup TestsuitesValidationUnlimited0
  *
  * @brief Tests the action requirement.
  *
@@ -186,7 +187,7 @@ typedef struct {
   void *seized_objects;
 
   /**
-   * @brief This member is true, if the variant needs an inactive task object.
+   * @brief This member is true, if the variant can allocate a task object.
    */
   bool free;
 
@@ -703,14 +704,15 @@ static void StartZombie( Context *ctx )
 
 /*
  * The seized task objects stay seized across the variants.  This function
- * seizes the task objects which a previous variant made inactive.
+ * seizes the task objects which a previous variant made inactive.  The task
+ * object class cannot extend while task objects are seized.
  */
 static void SeizeTasks( Context *ctx )
 {
   Objects_Control *objects;
   Objects_Control *last;
 
-  objects = T_seize_objects( SeizeTask, ctx );
+  objects = SeizeObjects( SeizeTask, ctx );
 
   if ( objects == NULL ) {
     return;
@@ -775,14 +777,14 @@ static bool PrepareTaskObjects( Context *ctx )
   }
 
   if ( ctx->free ) {
-    T_surrender_objects( &ctx->seized_objects, rtems_task_delete );
+    SurrenderObjects( &ctx->seized_objects, rtems_task_delete );
   } else if ( keep_zombie ) {
     T_quiet_eq_sz( CountInactiveTasks(), 0 );
   } else {
     inactive = CountInactiveTasks();
     needed = ctx->zombie ? 1 : 0;
 
-    if ( inactive > needed ) {
+    if ( inactive >= needed ) {
       SeizeTasks( ctx );
       inactive = 0;
     }
@@ -860,7 +862,8 @@ static void RtemsTaskReqCreateTask_Pre_Free_Prepare(
   switch ( state ) {
     case RtemsTaskReqCreateTask_Pre_Free_Yes: {
       /*
-       * While the system has at least one inactive task object available.
+       * While the system can allocate a task object as specified by
+       * spec:/score/object/req/allocate.
        */
       ctx->free = true;
       break;
@@ -868,7 +871,8 @@ static void RtemsTaskReqCreateTask_Pre_Free_Prepare(
 
     case RtemsTaskReqCreateTask_Pre_Free_No: {
       /*
-       * While the system has no inactive task object available.
+       * While the system cannot allocate a task object as specified by
+       * spec:/score/object/req/allocate.
        */
       ctx->free = false;
       break;
@@ -1546,7 +1550,7 @@ static void RtemsTaskReqCreateTask_Teardown(
   rtems_status_code sc;
 
   KillZombies();
-  T_surrender_objects( &ctx->seized_objects, rtems_task_delete );
+  SurrenderObjects( &ctx->seized_objects, rtems_task_delete );
   SetHomeScheduler( ctx->scheduler_a_id );
 
   sc = rtems_extension_delete( ctx->extension_id );

@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2021 embedded brains GmbH & Co. KG
+ * Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -46,6 +46,7 @@
  * @defgroup RtemsBarrierReqCreate spec:/rtems/barrier/req/create
  *
  * @ingroup TestsuitesValidationNoClock0
+ * @ingroup TestsuitesValidationUnlimited0
  *
  * @brief Tests the action requirement of rtems_barrier_create().
  *
@@ -363,7 +364,8 @@ static void RtemsBarrierReqCreate_Pre_Free_Prepare(
   switch ( state ) {
     case RtemsBarrierReqCreate_Pre_Free_Yes: {
       /*
-       * While the system has at least one inactive barrier object available.
+       * While the system can allocate a barrier object as specified by
+       * spec:/score/object/req/allocate.
        */
       /* Nothing to do */
       break;
@@ -371,9 +373,10 @@ static void RtemsBarrierReqCreate_Pre_Free_Prepare(
 
     case RtemsBarrierReqCreate_Pre_Free_No: {
       /*
-       * While the system has no inactive barrier object available.
+       * While the system cannot allocate a barrier object as specified by
+       * spec:/score/object/req/allocate.
        */
-      ctx->seized_objects = T_seize_objects( Create, NULL );
+      ctx->seized_objects = SeizeObjects( Create, NULL );
       break;
     }
 
@@ -595,7 +598,7 @@ static void RtemsBarrierReqCreate_Cleanup( RtemsBarrierReqCreate_Context *ctx )
     ctx->id_value = INVALID_ID;
   }
 
-  T_surrender_objects( &ctx->seized_objects, rtems_barrier_delete );
+  SurrenderObjects( &ctx->seized_objects, rtems_barrier_delete );
 }
 
 /* clang-format off */

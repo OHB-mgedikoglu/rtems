@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2021 embedded brains GmbH & Co. KG
+ * Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -46,6 +46,7 @@
  * @defgroup RtemsRatemonReqCreate spec:/rtems/ratemon/req/create
  *
  * @ingroup TestsuitesValidationNoClock0
+ * @ingroup TestsuitesValidationUnlimited0
  *
  * @brief Tests the action requirement of rtems_rate_monotonic_create().
  *
@@ -235,7 +236,8 @@ static void RtemsRatemonReqCreate_Pre_Free_Prepare(
   switch ( state ) {
     case RtemsRatemonReqCreate_Pre_Free_Yes: {
       /*
-       * While the system has at least one inactive period object available.
+       * While the system can allocate a period object as specified by
+       * spec:/score/object/req/allocate.
        */
       /* Nothing to do */
       break;
@@ -243,9 +245,10 @@ static void RtemsRatemonReqCreate_Pre_Free_Prepare(
 
     case RtemsRatemonReqCreate_Pre_Free_No: {
       /*
-       * While the system has no inactive period object available.
+       * While the system cannot allocate a period object as specified by
+       * spec:/score/object/req/allocate.
        */
-      ctx->seized_objects = T_seize_objects( Create, NULL );
+      ctx->seized_objects = SeizeObjects( Create, NULL );
       break;
     }
 
@@ -399,7 +402,7 @@ static void RtemsRatemonReqCreate_Cleanup( RtemsRatemonReqCreate_Context *ctx )
     ctx->id_value = INVALID_ID;
   }
 
-  T_surrender_objects( &ctx->seized_objects, rtems_rate_monotonic_delete );
+  SurrenderObjects( &ctx->seized_objects, rtems_rate_monotonic_delete );
 }
 
 /* clang-format off */

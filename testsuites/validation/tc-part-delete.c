@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2020 embedded brains GmbH & Co. KG
+ * Copyright (C) 2020, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -36,6 +36,9 @@
 #endif
 
 #include <rtems.h>
+#include <rtems/rtems/partdata.h>
+
+#include "tx-objects.h"
 
 #include <rtems/test.h>
 
@@ -43,6 +46,7 @@
  * @defgroup RtemsPartReqDelete spec:/rtems/part/req/delete
  *
  * @ingroup TestsuitesValidationNoClock0
+ * @ingroup TestsuitesValidationUnlimited0
  *
  * @brief Tests the action requirement of rtems_partition_delete().
  *
@@ -68,11 +72,18 @@ typedef enum {
   RtemsPartReqDelete_Post_Status_NA
 } RtemsPartReqDelete_Post_Status;
 
+typedef enum {
+  RtemsPartReqDelete_Post_Free_Yes,
+  RtemsPartReqDelete_Post_Free_Nop,
+  RtemsPartReqDelete_Post_Free_NA
+} RtemsPartReqDelete_Post_Free;
+
 typedef struct {
   uint8_t Skip : 1;
   uint8_t Pre_Id_NA : 1;
   uint8_t Pre_InUse_NA : 1;
   uint8_t Post_Status : 2;
+  uint8_t Post_Free : 2;
 } RtemsPartReqDelete_Entry;
 
 /**
@@ -251,6 +262,34 @@ static void RtemsPartReqDelete_Post_Status_Check(
   }
 }
 
+static void RtemsPartReqDelete_Post_Free_Check(
+  RtemsPartReqDelete_Context  *ctx,
+  RtemsPartReqDelete_Post_Free state
+)
+{
+  switch ( state ) {
+    case RtemsPartReqDelete_Post_Free_Yes: {
+      /*
+       * The partition object shall be freed as specified by
+       * spec:/score/object/req/free.
+       */
+      T_true( TxObjectsIsFreed( &_Partition_Information, ctx->id ) );
+      break;
+    }
+
+    case RtemsPartReqDelete_Post_Free_Nop: {
+      /*
+       * The rtems_partition_delete() directive shall free no partition object.
+       */
+      T_false( TxObjectsIsFreed( &_Partition_Information, ctx->id ) );
+      break;
+    }
+
+    case RtemsPartReqDelete_Post_Free_NA:
+      break;
+  }
+}
+
 static void RtemsPartReqDelete_Prepare( RtemsPartReqDelete_Context *ctx )
 {
   rtems_status_code sc;
@@ -290,9 +329,12 @@ static void RtemsPartReqDelete_Cleanup( RtemsPartReqDelete_Context *ctx )
 
 static const RtemsPartReqDelete_Entry
 RtemsPartReqDelete_Entries[] = {
-  { 0, 0, 0, RtemsPartReqDelete_Post_Status_InvId },
-  { 0, 0, 0, RtemsPartReqDelete_Post_Status_InUse },
-  { 0, 0, 0, RtemsPartReqDelete_Post_Status_Ok }
+  { 0, 0, 0, RtemsPartReqDelete_Post_Status_InvId,
+    RtemsPartReqDelete_Post_Free_Nop },
+  { 0, 0, 0, RtemsPartReqDelete_Post_Status_InUse,
+    RtemsPartReqDelete_Post_Free_Nop },
+  { 0, 0, 0, RtemsPartReqDelete_Post_Status_Ok,
+    RtemsPartReqDelete_Post_Free_Yes }
 };
 
 static const uint8_t
@@ -340,6 +382,7 @@ static void RtemsPartReqDelete_TestVariant( RtemsPartReqDelete_Context *ctx )
   RtemsPartReqDelete_Pre_InUse_Prepare( ctx, ctx->Map.pcs[ 1 ] );
   RtemsPartReqDelete_Action( ctx );
   RtemsPartReqDelete_Post_Status_Check( ctx, ctx->Map.entry.Post_Status );
+  RtemsPartReqDelete_Post_Free_Check( ctx, ctx->Map.entry.Post_Free );
 }
 
 /**

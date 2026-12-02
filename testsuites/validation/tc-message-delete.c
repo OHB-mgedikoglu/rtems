@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2021 embedded brains GmbH & Co. KG
+ * Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -37,7 +37,9 @@
 
 #include <rtems.h>
 #include <string.h>
+#include <rtems/rtems/messagedata.h>
 
+#include "tx-objects.h"
 #include "tx-support.h"
 
 #include <rtems/test.h>
@@ -46,6 +48,7 @@
  * @defgroup RtemsMessageReqDelete spec:/rtems/message/req/delete
  *
  * @ingroup TestsuitesValidationNoClock0
+ * @ingroup TestsuitesValidationUnlimited0
  *
  * @brief Tests the action requirement of rtems_message_queue_delete().
  *
@@ -76,12 +79,19 @@ typedef enum {
   RtemsMessageReqDelete_Post_Flush_NA
 } RtemsMessageReqDelete_Post_Flush;
 
+typedef enum {
+  RtemsMessageReqDelete_Post_Free_Yes,
+  RtemsMessageReqDelete_Post_Free_Nop,
+  RtemsMessageReqDelete_Post_Free_NA
+} RtemsMessageReqDelete_Post_Free;
+
 typedef struct {
-  uint8_t Skip : 1;
-  uint8_t Pre_Id_NA : 1;
-  uint8_t Post_Status : 2;
-  uint8_t Post_Name : 2;
-  uint8_t Post_Flush : 2;
+  uint16_t Skip : 1;
+  uint16_t Pre_Id_NA : 1;
+  uint16_t Post_Status : 2;
+  uint16_t Post_Name : 2;
+  uint16_t Post_Flush : 2;
+  uint16_t Post_Free : 2;
 } RtemsMessageReqDelete_Entry;
 
 /**
@@ -314,6 +324,35 @@ static void RtemsMessageReqDelete_Post_Flush_Check(
   }
 }
 
+static void RtemsMessageReqDelete_Post_Free_Check(
+  RtemsMessageReqDelete_Context  *ctx,
+  RtemsMessageReqDelete_Post_Free state
+)
+{
+  switch ( state ) {
+    case RtemsMessageReqDelete_Post_Free_Yes: {
+      /*
+       * The message queue object shall be freed as specified by
+       * spec:/score/object/req/free.
+       */
+      T_true( TxObjectsIsFreed( &_Message_queue_Information, ctx->id ) );
+      break;
+    }
+
+    case RtemsMessageReqDelete_Post_Free_Nop: {
+      /*
+       * The rtems_message_queue_delete() directive shall free no message queue
+       * object.
+       */
+      T_false( TxObjectsIsFreed( &_Message_queue_Information, ctx->id ) );
+      break;
+    }
+
+    case RtemsMessageReqDelete_Post_Free_NA:
+      break;
+  }
+}
+
 static void RtemsMessageReqDelete_Setup( RtemsMessageReqDelete_Context *ctx )
 {
   memset( ctx, 0, sizeof( *ctx ) );
@@ -381,10 +420,11 @@ static void RtemsMessageReqDelete_Cleanup( RtemsMessageReqDelete_Context *ctx )
 static const RtemsMessageReqDelete_Entry
 RtemsMessageReqDelete_Entries[] = {
   { 0, 0, RtemsMessageReqDelete_Post_Status_InvId,
-    RtemsMessageReqDelete_Post_Name_Valid, RtemsMessageReqDelete_Post_Flush_No },
+    RtemsMessageReqDelete_Post_Name_Valid, RtemsMessageReqDelete_Post_Flush_No,
+    RtemsMessageReqDelete_Post_Free_Nop },
   { 0, 0, RtemsMessageReqDelete_Post_Status_Ok,
     RtemsMessageReqDelete_Post_Name_Invalid,
-    RtemsMessageReqDelete_Post_Flush_Yes }
+    RtemsMessageReqDelete_Post_Flush_Yes, RtemsMessageReqDelete_Post_Free_Yes }
 };
 
 static const uint8_t
@@ -435,6 +475,7 @@ static void RtemsMessageReqDelete_TestVariant(
   RtemsMessageReqDelete_Post_Status_Check( ctx, ctx->Map.entry.Post_Status );
   RtemsMessageReqDelete_Post_Name_Check( ctx, ctx->Map.entry.Post_Name );
   RtemsMessageReqDelete_Post_Flush_Check( ctx, ctx->Map.entry.Post_Flush );
+  RtemsMessageReqDelete_Post_Free_Check( ctx, ctx->Map.entry.Post_Free );
 }
 
 /**

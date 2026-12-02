@@ -37,9 +37,11 @@
 
 #include <rtems.h>
 #include <string.h>
+#include <rtems/rtems/timerdata.h>
 #include <rtems/score/statesimpl.h>
 #include <rtems/score/threadimpl.h>
 
+#include "tx-objects.h"
 #include "tx-support.h"
 
 #include <rtems/test.h>
@@ -48,6 +50,7 @@
  * @defgroup RtemsTimerReqDelete spec:/rtems/timer/req/delete
  *
  * @ingroup TestsuitesValidationNoClock1
+ * @ingroup TestsuitesValidationUnlimited0
  *
  * @brief Tests the action requirement of rtems_timer_delete().
  *
@@ -104,6 +107,12 @@ typedef enum {
   RtemsTimerReqDelete_Post_YieldAllocMtx_NA
 } RtemsTimerReqDelete_Post_YieldAllocMtx;
 
+typedef enum {
+  RtemsTimerReqDelete_Post_Free_Yes,
+  RtemsTimerReqDelete_Post_Free_Nop,
+  RtemsTimerReqDelete_Post_Free_NA
+} RtemsTimerReqDelete_Post_Free;
+
 typedef struct {
   uint16_t Skip : 1;
   uint16_t Pre_Id_NA : 1;
@@ -114,6 +123,7 @@ typedef struct {
   uint16_t Post_Name : 2;
   uint16_t Post_WaitForServer : 2;
   uint16_t Post_YieldAllocMtx : 2;
+  uint16_t Post_Free : 2;
 } RtemsTimerReqDelete_Entry;
 
 /**
@@ -630,6 +640,34 @@ static void RtemsTimerReqDelete_Post_YieldAllocMtx_Check(
   }
 }
 
+static void RtemsTimerReqDelete_Post_Free_Check(
+  RtemsTimerReqDelete_Context  *ctx,
+  RtemsTimerReqDelete_Post_Free state
+)
+{
+  switch ( state ) {
+    case RtemsTimerReqDelete_Post_Free_Yes: {
+      /*
+       * The timer object shall be freed as specified by
+       * spec:/score/object/req/free.
+       */
+      T_true( TxObjectsIsFreed( &_Timer_Information, ctx->id ) );
+      break;
+    }
+
+    case RtemsTimerReqDelete_Post_Free_Nop: {
+      /*
+       * The rtems_timer_delete() directive shall free no timer object.
+       */
+      T_false( TxObjectsIsFreed( &_Timer_Information, ctx->id ) );
+      break;
+    }
+
+    case RtemsTimerReqDelete_Post_Free_NA:
+      break;
+  }
+}
+
 static void RtemsTimerReqDelete_Setup( RtemsTimerReqDelete_Context *ctx )
 {
   memset( ctx, 0, sizeof( *ctx ) );
@@ -766,35 +804,42 @@ RtemsTimerReqDelete_Entries[] = {
   { 1, 0, 0, 0, 0, RtemsTimerReqDelete_Post_Status_NA,
     RtemsTimerReqDelete_Post_Name_NA,
     RtemsTimerReqDelete_Post_WaitForServer_NA,
-    RtemsTimerReqDelete_Post_YieldAllocMtx_NA },
+    RtemsTimerReqDelete_Post_YieldAllocMtx_NA, RtemsTimerReqDelete_Post_Free_NA },
   { 0, 0, 1, 0, 0, RtemsTimerReqDelete_Post_Status_InvId,
     RtemsTimerReqDelete_Post_Name_NA,
     RtemsTimerReqDelete_Post_WaitForServer_No,
-    RtemsTimerReqDelete_Post_YieldAllocMtx_No },
+    RtemsTimerReqDelete_Post_YieldAllocMtx_No,
+    RtemsTimerReqDelete_Post_Free_Nop },
   { 0, 0, 0, 0, 0, RtemsTimerReqDelete_Post_Status_Ok,
     RtemsTimerReqDelete_Post_Name_Other,
     RtemsTimerReqDelete_Post_WaitForServer_No,
-    RtemsTimerReqDelete_Post_YieldAllocMtx_No },
+    RtemsTimerReqDelete_Post_YieldAllocMtx_No,
+    RtemsTimerReqDelete_Post_Free_Yes },
   { 0, 0, 0, 0, 0, RtemsTimerReqDelete_Post_Status_Ok,
     RtemsTimerReqDelete_Post_Name_None,
     RtemsTimerReqDelete_Post_WaitForServer_No,
-    RtemsTimerReqDelete_Post_YieldAllocMtx_No },
+    RtemsTimerReqDelete_Post_YieldAllocMtx_No,
+    RtemsTimerReqDelete_Post_Free_Yes },
   { 0, 0, 0, 0, 0, RtemsTimerReqDelete_Post_Status_Ok,
     RtemsTimerReqDelete_Post_Name_Other,
     RtemsTimerReqDelete_Post_WaitForServer_No,
-    RtemsTimerReqDelete_Post_YieldAllocMtx_Yes },
+    RtemsTimerReqDelete_Post_YieldAllocMtx_Yes,
+    RtemsTimerReqDelete_Post_Free_Yes },
   { 0, 0, 0, 0, 0, RtemsTimerReqDelete_Post_Status_Ok,
     RtemsTimerReqDelete_Post_Name_Other,
     RtemsTimerReqDelete_Post_WaitForServer_Yes,
-    RtemsTimerReqDelete_Post_YieldAllocMtx_Yes },
+    RtemsTimerReqDelete_Post_YieldAllocMtx_Yes,
+    RtemsTimerReqDelete_Post_Free_Yes },
   { 0, 0, 0, 0, 0, RtemsTimerReqDelete_Post_Status_Ok,
     RtemsTimerReqDelete_Post_Name_None,
     RtemsTimerReqDelete_Post_WaitForServer_No,
-    RtemsTimerReqDelete_Post_YieldAllocMtx_Yes },
+    RtemsTimerReqDelete_Post_YieldAllocMtx_Yes,
+    RtemsTimerReqDelete_Post_Free_Yes },
   { 0, 0, 0, 0, 0, RtemsTimerReqDelete_Post_Status_Ok,
     RtemsTimerReqDelete_Post_Name_None,
     RtemsTimerReqDelete_Post_WaitForServer_Yes,
-    RtemsTimerReqDelete_Post_YieldAllocMtx_Yes }
+    RtemsTimerReqDelete_Post_YieldAllocMtx_Yes,
+    RtemsTimerReqDelete_Post_Free_Yes }
 };
 
 static const uint8_t
@@ -869,6 +914,7 @@ static void RtemsTimerReqDelete_TestVariant( RtemsTimerReqDelete_Context *ctx )
   RtemsTimerReqDelete_Post_YieldAllocMtx_Check(
     ctx->Map.entry.Post_YieldAllocMtx
   );
+  RtemsTimerReqDelete_Post_Free_Check( ctx, ctx->Map.entry.Post_Free );
 }
 
 /**

@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2020 embedded brains GmbH & Co. KG
+ * Copyright (C) 2020, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -47,6 +47,7 @@
  * @defgroup RtemsPartReqCreate spec:/rtems/part/req/create
  *
  * @ingroup TestsuitesValidationNoClock0
+ * @ingroup TestsuitesValidationUnlimited0
  *
  * @brief Tests the action requirement of rtems_partition_create().
  *
@@ -424,7 +425,8 @@ static void RtemsPartReqCreate_Pre_Free_Prepare(
   switch ( state ) {
     case RtemsPartReqCreate_Pre_Free_Yes: {
       /*
-       * While the system has at least one inactive partition object available.
+       * While the system can allocate a partition object as specified by
+       * spec:/score/object/req/allocate.
        */
       /* Nothing to do */
       break;
@@ -432,10 +434,11 @@ static void RtemsPartReqCreate_Pre_Free_Prepare(
 
     case RtemsPartReqCreate_Pre_Free_No: {
       /*
-       * While the system has no inactive partition object available.
+       * While the system cannot allocate a partition object as specified by
+       * spec:/score/object/req/allocate.
        */
       i = 0;
-      ctx->seized_objects = T_seize_objects( Create, &i );
+      ctx->seized_objects = SeizeObjects( Create, &i );
       break;
     }
 
@@ -618,7 +621,7 @@ static void RtemsPartReqCreate_Action( RtemsPartReqCreate_Context *ctx )
 
 static void RtemsPartReqCreate_Cleanup( RtemsPartReqCreate_Context *ctx )
 {
-  T_surrender_objects( &ctx->seized_objects, rtems_partition_delete );
+  SurrenderObjects( &ctx->seized_objects, rtems_partition_delete );
 }
 
 /* clang-format off */

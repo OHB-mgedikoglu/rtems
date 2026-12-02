@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2021 embedded brains GmbH & Co. KG
+ * Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -37,6 +37,9 @@
 
 #include <rtems.h>
 #include <string.h>
+#include <rtems/rtems/ratemondata.h>
+
+#include "tx-objects.h"
 
 #include <rtems/test.h>
 
@@ -44,6 +47,7 @@
  * @defgroup RtemsRatemonReqDelete spec:/rtems/ratemon/req/delete
  *
  * @ingroup TestsuitesValidationNoClock0
+ * @ingroup TestsuitesValidationUnlimited0
  *
  * @brief Tests the action requirement of rtems_rate_monotonic_delete().
  *
@@ -68,11 +72,18 @@ typedef enum {
   RtemsRatemonReqDelete_Post_Name_NA
 } RtemsRatemonReqDelete_Post_Name;
 
+typedef enum {
+  RtemsRatemonReqDelete_Post_Free_Yes,
+  RtemsRatemonReqDelete_Post_Free_Nop,
+  RtemsRatemonReqDelete_Post_Free_NA
+} RtemsRatemonReqDelete_Post_Free;
+
 typedef struct {
   uint8_t Skip : 1;
   uint8_t Pre_Id_NA : 1;
   uint8_t Post_Status : 2;
   uint8_t Post_Name : 2;
+  uint8_t Post_Free : 2;
 } RtemsRatemonReqDelete_Entry;
 
 /**
@@ -217,6 +228,35 @@ static void RtemsRatemonReqDelete_Post_Name_Check(
   }
 }
 
+static void RtemsRatemonReqDelete_Post_Free_Check(
+  RtemsRatemonReqDelete_Context  *ctx,
+  RtemsRatemonReqDelete_Post_Free state
+)
+{
+  switch ( state ) {
+    case RtemsRatemonReqDelete_Post_Free_Yes: {
+      /*
+       * The period object shall be freed as specified by
+       * spec:/score/object/req/free.
+       */
+      T_true( TxObjectsIsFreed( &_Rate_monotonic_Information, ctx->id ) );
+      break;
+    }
+
+    case RtemsRatemonReqDelete_Post_Free_Nop: {
+      /*
+       * The rtems_rate_monotonic_delete() directive shall free no period
+       * object.
+       */
+      T_false( TxObjectsIsFreed( &_Rate_monotonic_Information, ctx->id ) );
+      break;
+    }
+
+    case RtemsRatemonReqDelete_Post_Free_NA:
+      break;
+  }
+}
+
 static void RtemsRatemonReqDelete_Setup( RtemsRatemonReqDelete_Context *ctx )
 {
   memset( ctx, 0, sizeof( *ctx ) );
@@ -272,9 +312,10 @@ static void RtemsRatemonReqDelete_Action( RtemsRatemonReqDelete_Context *ctx )
 static const RtemsRatemonReqDelete_Entry
 RtemsRatemonReqDelete_Entries[] = {
   { 0, 0, RtemsRatemonReqDelete_Post_Status_InvId,
-    RtemsRatemonReqDelete_Post_Name_Valid },
+    RtemsRatemonReqDelete_Post_Name_Valid, RtemsRatemonReqDelete_Post_Free_Nop },
   { 0, 0, RtemsRatemonReqDelete_Post_Status_Ok,
-    RtemsRatemonReqDelete_Post_Name_Invalid }
+    RtemsRatemonReqDelete_Post_Name_Invalid,
+    RtemsRatemonReqDelete_Post_Free_Yes }
 };
 
 static const uint8_t
@@ -324,6 +365,7 @@ static void RtemsRatemonReqDelete_TestVariant(
   RtemsRatemonReqDelete_Action( ctx );
   RtemsRatemonReqDelete_Post_Status_Check( ctx, ctx->Map.entry.Post_Status );
   RtemsRatemonReqDelete_Post_Name_Check( ctx, ctx->Map.entry.Post_Name );
+  RtemsRatemonReqDelete_Post_Free_Check( ctx, ctx->Map.entry.Post_Free );
 }
 
 /**

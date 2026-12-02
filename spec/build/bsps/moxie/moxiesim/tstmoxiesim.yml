@@ -77,6 +77,7 @@ actions:
     - validation-timecounter-1
     - validation-tls-0
     - validation-tls-1
+    - validation-unlimited-0
 build-type: option
 copyrights:
 - Copyright (C) 2026 embedded brains GmbH & Co. KG

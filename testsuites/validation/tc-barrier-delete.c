@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2021 embedded brains GmbH & Co. KG
+ * Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -37,7 +37,9 @@
 
 #include <rtems.h>
 #include <string.h>
+#include <rtems/rtems/barrierdata.h>
 
+#include "tx-objects.h"
 #include "tx-support.h"
 
 #include <rtems/test.h>
@@ -46,6 +48,7 @@
  * @defgroup RtemsBarrierReqDelete spec:/rtems/barrier/req/delete
  *
  * @ingroup TestsuitesValidationNoClock0
+ * @ingroup TestsuitesValidationUnlimited0
  *
  * @brief Tests the action requirement of rtems_barrier_delete().
  *
@@ -76,12 +79,19 @@ typedef enum {
   RtemsBarrierReqDelete_Post_Flush_NA
 } RtemsBarrierReqDelete_Post_Flush;
 
+typedef enum {
+  RtemsBarrierReqDelete_Post_Free_Yes,
+  RtemsBarrierReqDelete_Post_Free_Nop,
+  RtemsBarrierReqDelete_Post_Free_NA
+} RtemsBarrierReqDelete_Post_Free;
+
 typedef struct {
-  uint8_t Skip : 1;
-  uint8_t Pre_Id_NA : 1;
-  uint8_t Post_Status : 2;
-  uint8_t Post_Name : 2;
-  uint8_t Post_Flush : 2;
+  uint16_t Skip : 1;
+  uint16_t Pre_Id_NA : 1;
+  uint16_t Post_Status : 2;
+  uint16_t Post_Name : 2;
+  uint16_t Post_Flush : 2;
+  uint16_t Post_Free : 2;
 } RtemsBarrierReqDelete_Entry;
 
 /**
@@ -290,6 +300,34 @@ static void RtemsBarrierReqDelete_Post_Flush_Check(
   }
 }
 
+static void RtemsBarrierReqDelete_Post_Free_Check(
+  RtemsBarrierReqDelete_Context  *ctx,
+  RtemsBarrierReqDelete_Post_Free state
+)
+{
+  switch ( state ) {
+    case RtemsBarrierReqDelete_Post_Free_Yes: {
+      /*
+       * The barrier object shall be freed as specified by
+       * spec:/score/object/req/free.
+       */
+      T_true( TxObjectsIsFreed( &_Barrier_Information, ctx->id ) );
+      break;
+    }
+
+    case RtemsBarrierReqDelete_Post_Free_Nop: {
+      /*
+       * The rtems_barrier_delete() directive shall free no barrier object.
+       */
+      T_false( TxObjectsIsFreed( &_Barrier_Information, ctx->id ) );
+      break;
+    }
+
+    case RtemsBarrierReqDelete_Post_Free_NA:
+      break;
+  }
+}
+
 static void RtemsBarrierReqDelete_Setup( RtemsBarrierReqDelete_Context *ctx )
 {
   memset( ctx, 0, sizeof( *ctx ) );
@@ -357,10 +395,11 @@ static void RtemsBarrierReqDelete_Cleanup( RtemsBarrierReqDelete_Context *ctx )
 static const RtemsBarrierReqDelete_Entry
 RtemsBarrierReqDelete_Entries[] = {
   { 0, 0, RtemsBarrierReqDelete_Post_Status_InvId,
-    RtemsBarrierReqDelete_Post_Name_Valid, RtemsBarrierReqDelete_Post_Flush_No },
+    RtemsBarrierReqDelete_Post_Name_Valid, RtemsBarrierReqDelete_Post_Flush_No,
+    RtemsBarrierReqDelete_Post_Free_Nop },
   { 0, 0, RtemsBarrierReqDelete_Post_Status_Ok,
     RtemsBarrierReqDelete_Post_Name_Invalid,
-    RtemsBarrierReqDelete_Post_Flush_Yes }
+    RtemsBarrierReqDelete_Post_Flush_Yes, RtemsBarrierReqDelete_Post_Free_Yes }
 };
 
 static const uint8_t
@@ -411,6 +450,7 @@ static void RtemsBarrierReqDelete_TestVariant(
   RtemsBarrierReqDelete_Post_Status_Check( ctx, ctx->Map.entry.Post_Status );
   RtemsBarrierReqDelete_Post_Name_Check( ctx, ctx->Map.entry.Post_Name );
   RtemsBarrierReqDelete_Post_Flush_Check( ctx, ctx->Map.entry.Post_Flush );
+  RtemsBarrierReqDelete_Post_Free_Check( ctx, ctx->Map.entry.Post_Free );
 }
 
 /**

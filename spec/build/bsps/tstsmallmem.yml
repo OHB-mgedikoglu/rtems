@@ -52,6 +52,7 @@ actions:
     - validation-timecounter-1
     - validation-tls-0
     - validation-unlimited-0
+    - validation-unlimited-1
 - set-value: -DPER_ALLOCATION=10
 - append-test-cppflags: sp71
 - set-value: -DMAXIMUM_DISTRIBUTION=10

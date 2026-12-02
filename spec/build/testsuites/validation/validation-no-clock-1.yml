@@ -11,6 +11,7 @@ features: c cprogram
 includes: []
 ldflags:
 - -Wl,--wrap=_RTEMS_Lock_allocator
+- -Wl,--wrap=_Workspace_Allocate
 links:
 - role: build-dependency
   uid: objmrsp
@@ -129,6 +130,7 @@ source:
 - testsuites/validation/tr-tq-timeout-priority-inherit.c
 - testsuites/validation/tr-tq-timeout.c
 - testsuites/validation/ts-validation-no-clock-1.c
+- testsuites/validation/tx-objects.c
 stlib: []
 target: testsuites/validation/ts-validation-no-clock-1.exe
 type: build

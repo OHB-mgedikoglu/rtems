@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2021 embedded brains GmbH & Co. KG
+ * Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -46,6 +46,7 @@
  * @defgroup RtemsTimerReqCreate spec:/rtems/timer/req/create
  *
  * @ingroup TestsuitesValidationNoClock1
+ * @ingroup TestsuitesValidationUnlimited0
  *
  * @brief Tests the action requirement of rtems_timer_create().
  *
@@ -105,8 +106,8 @@ typedef struct {
  */
 typedef struct {
   /**
-   * @brief This member is used by the T_seize_objects() and
-   *   T_surrender_objects() support functions.
+   * @brief This member is used by the SeizeObjects() and SurrenderObjects()
+   *   support functions.
    */
   void *seized_objects;
 
@@ -249,7 +250,8 @@ static void RtemsTimerReqCreate_Pre_Free_Prepare(
   switch ( state ) {
     case RtemsTimerReqCreate_Pre_Free_Yes: {
       /*
-       * While the system has at least one inactive timer object available.
+       * While the system can allocate a timer object as specified by
+       * spec:/score/object/req/allocate.
        */
       /* Ensured by the test suite configuration */
       break;
@@ -257,9 +259,10 @@ static void RtemsTimerReqCreate_Pre_Free_Prepare(
 
     case RtemsTimerReqCreate_Pre_Free_No: {
       /*
-       * While the system has no inactive timer object available.
+       * While the system cannot allocate a timer object as specified by
+       * spec:/score/object/req/allocate.
        */
-      ctx->seized_objects = T_seize_objects( Create, NULL );
+      ctx->seized_objects = SeizeObjects( Create, NULL );
       break;
     }
 
@@ -410,7 +413,7 @@ static void RtemsTimerReqCreate_Cleanup( RtemsTimerReqCreate_Context *ctx )
     ctx->id_value = INVALID_ID;
   }
 
-  T_surrender_objects( &ctx->seized_objects, rtems_timer_delete );
+  SurrenderObjects( &ctx->seized_objects, rtems_timer_delete );
 }
 
 /* clang-format off */

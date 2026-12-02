@@ -10,6 +10,7 @@ features: c cprogram
 includes: []
 ldflags:
 - -Wl,--wrap=_Scheduler_priority_Yield
+- -Wl,--wrap=_Workspace_Allocate
 links: []
 source:
 - testsuites/validation/tc-acfg-one-cpu.c
@@ -33,6 +34,7 @@ source:
 - testsuites/validation/tr-task-create.c
 - testsuites/validation/tr-thread-initialize.c
 - testsuites/validation/ts-validation-one-cpu-0.c
+- testsuites/validation/tx-objects.c
 - testsuites/validation/tx-task-create.c
 - testsuites/validation/tx-thread-create.c
 stlib: []

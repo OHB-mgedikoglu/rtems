@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2021 embedded brains GmbH & Co. KG
+ * Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -37,7 +37,9 @@
 
 #include <rtems.h>
 #include <string.h>
+#include <rtems/rtems/semdata.h>
 
+#include "tx-objects.h"
 #include "tx-support.h"
 
 #include <rtems/test.h>
@@ -46,6 +48,7 @@
  * @defgroup RtemsSemReqDelete spec:/rtems/sem/req/delete
  *
  * @ingroup TestsuitesValidationOneCpu0
+ * @ingroup TestsuitesValidationUnlimited1
  *
  * @brief Tests the action requirement of rtems_semaphore_delete().
  *
@@ -96,6 +99,12 @@ typedef enum {
   RtemsSemReqDelete_Post_Flush_NA
 } RtemsSemReqDelete_Post_Flush;
 
+typedef enum {
+  RtemsSemReqDelete_Post_Free_Yes,
+  RtemsSemReqDelete_Post_Free_Nop,
+  RtemsSemReqDelete_Post_Free_NA
+} RtemsSemReqDelete_Post_Free;
+
 typedef struct {
   uint16_t Skip : 1;
   uint16_t Pre_Id_NA : 1;
@@ -104,6 +113,7 @@ typedef struct {
   uint16_t Post_Status : 2;
   uint16_t Post_Name : 2;
   uint16_t Post_Flush : 2;
+  uint16_t Post_Free : 2;
 } RtemsSemReqDelete_Entry;
 
 /**
@@ -532,6 +542,34 @@ static void RtemsSemReqDelete_Post_Flush_Check(
   }
 }
 
+static void RtemsSemReqDelete_Post_Free_Check(
+  RtemsSemReqDelete_Context  *ctx,
+  RtemsSemReqDelete_Post_Free state
+)
+{
+  switch ( state ) {
+    case RtemsSemReqDelete_Post_Free_Yes: {
+      /*
+       * The semaphore object shall be freed as specified by
+       * spec:/score/object/req/free.
+       */
+      T_true( TxObjectsIsFreed( &_Semaphore_Information, ctx->id ) );
+      break;
+    }
+
+    case RtemsSemReqDelete_Post_Free_Nop: {
+      /*
+       * The rtems_semaphore_delete() directive shall free no semaphore object.
+       */
+      T_false( TxObjectsIsFreed( &_Semaphore_Information, ctx->id ) );
+      break;
+    }
+
+    case RtemsSemReqDelete_Post_Free_NA:
+      break;
+  }
+}
+
 static void RtemsSemReqDelete_Setup( RtemsSemReqDelete_Context *ctx )
 {
   memset( ctx, 0, sizeof( *ctx ) );
@@ -630,17 +668,23 @@ static void RtemsSemReqDelete_Cleanup( RtemsSemReqDelete_Context *ctx )
 static const RtemsSemReqDelete_Entry
 RtemsSemReqDelete_Entries[] = {
   { 0, 0, 0, 0, RtemsSemReqDelete_Post_Status_Ok,
-    RtemsSemReqDelete_Post_Name_Invalid, RtemsSemReqDelete_Post_Flush_No },
+    RtemsSemReqDelete_Post_Name_Invalid, RtemsSemReqDelete_Post_Flush_No,
+    RtemsSemReqDelete_Post_Free_Yes },
   { 0, 0, 0, 0, RtemsSemReqDelete_Post_Status_InUse,
-    RtemsSemReqDelete_Post_Name_Valid, RtemsSemReqDelete_Post_Flush_No },
+    RtemsSemReqDelete_Post_Name_Valid, RtemsSemReqDelete_Post_Flush_No,
+    RtemsSemReqDelete_Post_Free_Nop },
   { 1, 0, 0, 0, RtemsSemReqDelete_Post_Status_NA,
-    RtemsSemReqDelete_Post_Name_NA, RtemsSemReqDelete_Post_Flush_NA },
+    RtemsSemReqDelete_Post_Name_NA, RtemsSemReqDelete_Post_Flush_NA,
+    RtemsSemReqDelete_Post_Free_NA },
   { 0, 0, 0, 0, RtemsSemReqDelete_Post_Status_InvId,
-    RtemsSemReqDelete_Post_Name_Valid, RtemsSemReqDelete_Post_Flush_No },
+    RtemsSemReqDelete_Post_Name_Valid, RtemsSemReqDelete_Post_Flush_No,
+    RtemsSemReqDelete_Post_Free_Nop },
   { 0, 0, 0, 0, RtemsSemReqDelete_Post_Status_Ok,
-    RtemsSemReqDelete_Post_Name_Invalid, RtemsSemReqDelete_Post_Flush_FIFO },
+    RtemsSemReqDelete_Post_Name_Invalid, RtemsSemReqDelete_Post_Flush_FIFO,
+    RtemsSemReqDelete_Post_Free_Yes },
   { 0, 0, 0, 0, RtemsSemReqDelete_Post_Status_Ok,
-    RtemsSemReqDelete_Post_Name_Invalid, RtemsSemReqDelete_Post_Flush_Priority }
+    RtemsSemReqDelete_Post_Name_Invalid, RtemsSemReqDelete_Post_Flush_Priority,
+    RtemsSemReqDelete_Post_Free_Yes }
 };
 
 static const uint8_t
@@ -692,6 +736,7 @@ static void RtemsSemReqDelete_TestVariant( RtemsSemReqDelete_Context *ctx )
   RtemsSemReqDelete_Post_Status_Check( ctx, ctx->Map.entry.Post_Status );
   RtemsSemReqDelete_Post_Name_Check( ctx, ctx->Map.entry.Post_Name );
   RtemsSemReqDelete_Post_Flush_Check( ctx, ctx->Map.entry.Post_Flush );
+  RtemsSemReqDelete_Post_Free_Check( ctx, ctx->Map.entry.Post_Free );
 }
 
 /**

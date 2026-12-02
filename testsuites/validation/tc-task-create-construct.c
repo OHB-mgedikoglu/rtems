@@ -51,6 +51,7 @@
  *
  * @ingroup TestsuitesValidationNoClock0
  * @ingroup TestsuitesValidationOneCpu0
+ * @ingroup TestsuitesValidationUnlimited0
  *
  * @brief Tests the delegations of the rtems_task_create() and
  *   rtems_task_construct() directives to the Classic API task creation and to

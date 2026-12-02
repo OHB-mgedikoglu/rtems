@@ -13,10 +13,26 @@ ldflags:
 - -Wl,--wrap=_Workspace_Allocate
 links: []
 source:
+- testsuites/validation/tc-barrier-create.c
+- testsuites/validation/tc-barrier-delete.c
+- testsuites/validation/tc-message-construct.c
+- testsuites/validation/tc-message-delete.c
+- testsuites/validation/tc-part-create.c
+- testsuites/validation/tc-part-delete.c
+- testsuites/validation/tc-ratemon-create.c
+- testsuites/validation/tc-ratemon-delete.c
 - testsuites/validation/tc-score-object-allocate.c
 - testsuites/validation/tc-score-object-free.c
+- testsuites/validation/tc-sem-create.c
+- testsuites/validation/tc-task-create-construct.c
+- testsuites/validation/tc-timer-create.c
+- testsuites/validation/tc-timer-delete.c
+- testsuites/validation/tr-task-create.c
+- testsuites/validation/tr-thread-initialize.c
 - testsuites/validation/ts-validation-unlimited-0.c
 - testsuites/validation/tx-objects.c
+- testsuites/validation/tx-task-create.c
+- testsuites/validation/tx-thread-create.c
 stlib: []
 target: testsuites/validation/ts-validation-unlimited-0.exe
 type: build
