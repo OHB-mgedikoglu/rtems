@@ -58,6 +58,9 @@ source:
 - testsuites/validation/tc-config-get-maximum-semaphores.c
 - testsuites/validation/tc-config-get-maximum-tasks.c
 - testsuites/validation/tc-config-get-maximum-timers.c
+- testsuites/validation/tc-config-resource-is-unlimited.c
+- testsuites/validation/tc-config-resource-maximum-per-allocation.c
+- testsuites/validation/tc-config-resource.c
 - testsuites/validation/tc-cpuuse-report-with-plugin.c
 - testsuites/validation/tc-cpuuse-report.c
 - testsuites/validation/tc-cpuuse.c

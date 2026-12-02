@@ -126,14 +126,9 @@ extern "C" {
  * @brief This flag is used in augment a resource number so that it indicates
  *   an unlimited resource.
  *
- * @par Constraints
- * @parblock
- * The following constraints apply to this constant:
- *
- * - The directive is not included in the pre-qualified feature set of RTEMS.
- *   Applications which are restricted to only use interfaces of the
- *   pre-qualified feature set of RTEMS shall not use the directive.
- * @endparblock
+ * @par Notes
+ * The bitwise or of this constant and an object allocation count is an
+ * alternative to rtems_resource_unlimited().
  */
 #define RTEMS_UNLIMITED_OBJECTS OBJECTS_UNLIMITED_OBJECTS
 
@@ -912,10 +907,6 @@ uint32_t rtems_configuration_get_maximum_extensions( void );
  * @parblock
  * The following constraints apply to this directive:
  *
- * - The directive is not included in the pre-qualified feature set of RTEMS.
- *   Applications which are restricted to only use interfaces of the
- *   pre-qualified feature set of RTEMS shall not use the directive.
- *
  * - The directive is implemented by a macro and may be called from within
  *   C/C++ constant expressions. In addition, a function implementation of the
  *   directive exists for bindings to other programming languages.
@@ -940,10 +931,6 @@ uint32_t rtems_configuration_get_maximum_extensions( void );
  * @par Constraints
  * @parblock
  * The following constraints apply to this directive:
- *
- * - The directive is not included in the pre-qualified feature set of RTEMS.
- *   Applications which are restricted to only use interfaces of the
- *   pre-qualified feature set of RTEMS shall not use the directive.
  *
  * - The directive is implemented by a macro and may be called from within
  *   C/C++ constant expressions. In addition, a function implementation of the
@@ -975,10 +962,6 @@ uint32_t rtems_configuration_get_maximum_extensions( void );
  * @par Constraints
  * @parblock
  * The following constraints apply to this directive:
- *
- * - The directive is not included in the pre-qualified feature set of RTEMS.
- *   Applications which are restricted to only use interfaces of the
- *   pre-qualified feature set of RTEMS shall not use the directive.
  *
  * - The directive is implemented by a macro and may be called from within
  *   C/C++ constant expressions. In addition, a function implementation of the
