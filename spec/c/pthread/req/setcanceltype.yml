@@ -62,14 +62,20 @@ post-conditions:
   test-prologue: null
 - name: OldType
   states:
-  - name: Set
+  - name: Deferred
     test-code: |
-      T_eq_int( ctx->oldtype_obj, ctx->cancel_type );
+      T_eq_int( ctx->oldtype_obj, PTHREAD_CANCEL_DEFERRED );
     text: |
       The value of the object referenced by the
-      ${../if/setcanceltype:/params[1]/name} parameter shall be set to the
-      ${../glossary/thread-cancel-type:/term} of the ${/glossary/executingtask:/term}
-      before the call.
+      ${../if/setcanceltype:/params[1]/name} parameter shall be
+      ${../if/cancel-deferred:/name}.
+  - name: Asynchronous
+    test-code: |
+      T_eq_int( ctx->oldtype_obj, PTHREAD_CANCEL_ASYNCHRONOUS );
+    text: |
+      The value of the object referenced by the
+      ${../if/setcanceltype:/params[1]/name} parameter shall be
+      ${../if/cancel-asynchronous:/name}.
   - name: Nop
     test-code: |
       T_eq_int( ctx->oldtype_obj, -1 );
@@ -558,7 +564,7 @@ transition-map:
         pre-conditions:
           OldType: 'Null'
       then: N/A
-    - else: Set
+    - specified-by: CancelType
     CancelState: Nop
     Life: Nop
     Return: 'Yes'
@@ -583,7 +589,7 @@ transition-map:
         pre-conditions:
           OldType: 'Null'
       then: N/A
-    - else: Set
+    - specified-by: CancelType
     CancelState: Nop
     Life: Nop
     Return: 'Yes'
@@ -609,7 +615,7 @@ transition-map:
         pre-conditions:
           OldType: 'Null'
       then: N/A
-    - else: Set
+    - specified-by: CancelType
     CancelState: Nop
     Life: Nop
     Return: 'Yes'

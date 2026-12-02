@@ -62,14 +62,20 @@ post-conditions:
   test-prologue: null
 - name: OldState
   states:
-  - name: Set
+  - name: Enable
     test-code: |
-      T_eq_int( ctx->oldstate_obj, ctx->cancel_state );
+      T_eq_int( ctx->oldstate_obj, PTHREAD_CANCEL_ENABLE );
     text: |
       The value of the object referenced by the
-      ${../if/setcancelstate:/params[1]/name} parameter shall be set to the
-      ${../glossary/thread-cancel-state:/term} of the
-      ${/glossary/executingtask:/term} before the call.
+      ${../if/setcancelstate:/params[1]/name} parameter shall be
+      ${../if/cancel-enable:/name}.
+  - name: Disable
+    test-code: |
+      T_eq_int( ctx->oldstate_obj, PTHREAD_CANCEL_DISABLE );
+    text: |
+      The value of the object referenced by the
+      ${../if/setcancelstate:/params[1]/name} parameter shall be
+      ${../if/cancel-disable:/name}.
   - name: Nop
     test-code: |
       T_eq_int( ctx->oldstate_obj, -1 );
@@ -558,7 +564,7 @@ transition-map:
         pre-conditions:
           OldState: 'Null'
       then: N/A
-    - else: Set
+    - specified-by: CancelState
     CancelType: Nop
     Life: Nop
     Return: 'Yes'
@@ -586,7 +592,7 @@ transition-map:
         pre-conditions:
           OldState: 'Null'
       then: N/A
-    - else: Set
+    - specified-by: CancelState
     CancelType: Nop
     Life: Nop
     Return: 'Yes'
@@ -615,7 +621,7 @@ transition-map:
         pre-conditions:
           OldState: 'Null'
       then: N/A
-    - else: Set
+    - specified-by: CancelState
     CancelType: Nop
     Life: Nop
     Return: 'Yes'
@@ -690,7 +696,7 @@ transition-map:
         pre-conditions:
           OldState: 'Null'
       then: N/A
-    - else: Set
+    - specified-by: CancelState
     CancelType: Nop
     Life: Nop
     Return: 'Yes'
