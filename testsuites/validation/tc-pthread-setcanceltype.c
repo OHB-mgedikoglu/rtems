@@ -111,7 +111,8 @@ typedef enum {
 } CPthreadReqSetcanceltype_Post_CancelType;
 
 typedef enum {
-  CPthreadReqSetcanceltype_Post_OldType_Set,
+  CPthreadReqSetcanceltype_Post_OldType_Deferred,
+  CPthreadReqSetcanceltype_Post_OldType_Asynchronous,
   CPthreadReqSetcanceltype_Post_OldType_Nop,
   CPthreadReqSetcanceltype_Post_OldType_NA
 } CPthreadReqSetcanceltype_Post_OldType;
@@ -693,13 +694,21 @@ static void CPthreadReqSetcanceltype_Post_OldType_Check(
 )
 {
   switch ( state ) {
-    case CPthreadReqSetcanceltype_Post_OldType_Set: {
+    case CPthreadReqSetcanceltype_Post_OldType_Deferred: {
       /*
        * The value of the object referenced by the `oldtype` parameter shall be
-       * set to the thread cancel type attribute of the executing task before
-       * the call.
+       * PTHREAD_CANCEL_DEFERRED.
        */
-      T_eq_int( ctx->oldtype_obj, ctx->cancel_type );
+      T_eq_int( ctx->oldtype_obj, PTHREAD_CANCEL_DEFERRED );
+      break;
+    }
+
+    case CPthreadReqSetcanceltype_Post_OldType_Asynchronous: {
+      /*
+       * The value of the object referenced by the `oldtype` parameter shall be
+       * PTHREAD_CANCEL_ASYNCHRONOUS.
+       */
+      T_eq_int( ctx->oldtype_obj, PTHREAD_CANCEL_ASYNCHRONOUS );
       break;
     }
 
@@ -954,14 +963,6 @@ CPthreadReqSetcanceltype_Entries[] = {
     CPthreadReqSetcanceltype_Post_Requests_NA },
   { 0, 0, 0, 0, 0, 0, 0, 0, CPthreadReqSetcanceltype_Post_Status_Ok,
     CPthreadReqSetcanceltype_Post_CancelType_Deferred,
-    CPthreadReqSetcanceltype_Post_OldType_Set,
-    CPthreadReqSetcanceltype_Post_CancelState_Nop,
-    CPthreadReqSetcanceltype_Post_Life_Nop,
-    CPthreadReqSetcanceltype_Post_Return_Yes,
-    CPthreadReqSetcanceltype_Post_ExitValue_NA,
-    CPthreadReqSetcanceltype_Post_Requests_Nop },
-  { 0, 0, 0, 0, 0, 0, 0, 0, CPthreadReqSetcanceltype_Post_Status_Ok,
-    CPthreadReqSetcanceltype_Post_CancelType_Deferred,
     CPthreadReqSetcanceltype_Post_OldType_NA,
     CPthreadReqSetcanceltype_Post_CancelState_Nop,
     CPthreadReqSetcanceltype_Post_Life_Nop,
@@ -986,7 +987,23 @@ CPthreadReqSetcanceltype_Entries[] = {
     CPthreadReqSetcanceltype_Post_Requests_Nop },
   { 0, 0, 0, 0, 0, 0, 0, 0, CPthreadReqSetcanceltype_Post_Status_Ok,
     CPthreadReqSetcanceltype_Post_CancelType_Asynchronous,
-    CPthreadReqSetcanceltype_Post_OldType_Set,
+    CPthreadReqSetcanceltype_Post_OldType_NA,
+    CPthreadReqSetcanceltype_Post_CancelState_Nop,
+    CPthreadReqSetcanceltype_Post_Life_Nop,
+    CPthreadReqSetcanceltype_Post_Return_Yes,
+    CPthreadReqSetcanceltype_Post_ExitValue_NA,
+    CPthreadReqSetcanceltype_Post_Requests_Nop },
+  { 0, 0, 0, 0, 0, 0, 0, 0, CPthreadReqSetcanceltype_Post_Status_Ok,
+    CPthreadReqSetcanceltype_Post_CancelType_Deferred,
+    CPthreadReqSetcanceltype_Post_OldType_Deferred,
+    CPthreadReqSetcanceltype_Post_CancelState_Nop,
+    CPthreadReqSetcanceltype_Post_Life_Nop,
+    CPthreadReqSetcanceltype_Post_Return_Yes,
+    CPthreadReqSetcanceltype_Post_ExitValue_NA,
+    CPthreadReqSetcanceltype_Post_Requests_Nop },
+  { 0, 0, 0, 0, 0, 0, 0, 0, CPthreadReqSetcanceltype_Post_Status_Ok,
+    CPthreadReqSetcanceltype_Post_CancelType_Deferred,
+    CPthreadReqSetcanceltype_Post_OldType_Asynchronous,
     CPthreadReqSetcanceltype_Post_CancelState_Nop,
     CPthreadReqSetcanceltype_Post_Life_Nop,
     CPthreadReqSetcanceltype_Post_Return_Yes,
@@ -994,7 +1011,15 @@ CPthreadReqSetcanceltype_Entries[] = {
     CPthreadReqSetcanceltype_Post_Requests_Nop },
   { 0, 0, 0, 0, 0, 0, 0, 0, CPthreadReqSetcanceltype_Post_Status_Ok,
     CPthreadReqSetcanceltype_Post_CancelType_Asynchronous,
-    CPthreadReqSetcanceltype_Post_OldType_NA,
+    CPthreadReqSetcanceltype_Post_OldType_Deferred,
+    CPthreadReqSetcanceltype_Post_CancelState_Nop,
+    CPthreadReqSetcanceltype_Post_Life_Nop,
+    CPthreadReqSetcanceltype_Post_Return_Yes,
+    CPthreadReqSetcanceltype_Post_ExitValue_NA,
+    CPthreadReqSetcanceltype_Post_Requests_Nop },
+  { 0, 0, 0, 0, 0, 0, 0, 0, CPthreadReqSetcanceltype_Post_Status_Ok,
+    CPthreadReqSetcanceltype_Post_CancelType_Asynchronous,
+    CPthreadReqSetcanceltype_Post_OldType_Asynchronous,
     CPthreadReqSetcanceltype_Post_CancelState_Nop,
     CPthreadReqSetcanceltype_Post_Life_Nop,
     CPthreadReqSetcanceltype_Post_Return_Yes,
@@ -1020,14 +1045,14 @@ CPthreadReqSetcanceltype_Entries[] = {
 
 static const uint8_t
 CPthreadReqSetcanceltype_Map[] = {
-  3, 3, 3, 3, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 2, 2, 2, 4, 4, 4,
-  4, 4, 4, 4, 4, 4, 9, 9, 10, 7, 2, 2, 2, 7, 7, 7, 7, 7, 7, 7, 7, 7, 9, 9, 10,
-  8, 2, 2, 2, 8, 8, 8, 8, 8, 8, 8, 8, 8, 5, 5, 5, 5, 2, 2, 2, 5, 5, 5, 5, 5, 5,
-  5, 5, 5, 6, 6, 6, 6, 2, 2, 2, 6, 6, 6, 6, 6, 6, 6, 6, 6, 0, 0, 0, 0, 2, 2, 2,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0,
-  0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 1, 1, 1, 1,
-  1, 1, 1, 1, 1, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2,
-  2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1
+  7, 7, 7, 7, 2, 2, 2, 8, 7, 7, 7, 7, 8, 8, 8, 8, 3, 3, 3, 3, 2, 2, 2, 3, 3, 3,
+  3, 3, 3, 3, 3, 3, 11, 11, 12, 9, 2, 2, 2, 10, 9, 9, 9, 9, 10, 10, 10, 10, 11,
+  11, 12, 6, 2, 2, 2, 6, 6, 6, 6, 6, 6, 6, 6, 6, 4, 4, 4, 4, 2, 2, 2, 4, 4, 4,
+  4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 2, 2, 2, 5, 5, 5, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0,
+  2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1,
+  1, 1, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1,
+  1, 1, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1
 };
 
 /* clang-format on */
