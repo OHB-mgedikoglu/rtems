@@ -1,0 +1,18 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+glossary-type: term
+links:
+- role: glossary-member
+  uid: /glossary/group
+term: arc4random generator
+text: |
+  The pseudo-random number generator which ${../if/arc4random:/name} and
+  ${../if/arc4random-buf:/name} share. It produces its output from the key stream
+  of the ChaCha20 cipher. Its state consists of the ChaCha20 key of 32 bytes, the
+  ChaCha20 nonce of 8 bytes, the position in the key stream, the
+  ${key-stream-buffer:/term}, the ${available-bytes:/term} and the
+  ${reseed-count:/term}. Each change of the ChaCha20 key and nonce restarts the
+  key stream.
+type: glossary

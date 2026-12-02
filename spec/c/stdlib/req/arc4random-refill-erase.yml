@@ -1,0 +1,22 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+functional-type: function
+links:
+- role: interface-function
+  uid: ../if/arc4random
+- role: interface-function
+  uid: ../if/arc4random-buf
+- path: man.cgi?query=arc4random&sektion=3
+  role: reference
+  uid: /ref/man/freebsd
+rationale: null
+requirement-type: functional
+text: |
+  When the ${../glossary/arc4random-generator:/term} refills the
+  ${../glossary/key-stream-buffer:/term}, the
+  ${../glossary/arc4random-generator:/term} shall set the first 40 bytes of the
+  ${../glossary/key-stream-buffer:/term} to zero after it set the ChaCha20 key
+  and nonce.
+type: requirement

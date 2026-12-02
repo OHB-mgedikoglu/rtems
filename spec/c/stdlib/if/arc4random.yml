@@ -1,0 +1,38 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+brief: |
+  Get a pseudo-random number.
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+definition:
+  default:
+    attributes: null
+    body: null
+    params: []
+    return: ${/c/if/uint32_t:/name}
+  variants: []
+description: null
+enabled-by: true
+index-entries: []
+interface-type: function
+links:
+- role: interface-placement
+  uid: header
+- role: interface-ingroup
+  uid: group
+- role: constraint
+  uid: /constraint/directive-ctx-sysinit
+- role: constraint
+  uid: /constraint/directive-ctx-task
+- path: man.cgi?query=arc4random&sektion=3
+  role: reference
+  uid: /ref/man/freebsd
+name: arc4random
+notes: |
+  No standard defines this function. The FreeBSD manual page arc4random(3)
+  describes it.
+params: []
+return:
+  return: |
+    Returns a pseudo-random number.
+  return-values: []
+type: interface

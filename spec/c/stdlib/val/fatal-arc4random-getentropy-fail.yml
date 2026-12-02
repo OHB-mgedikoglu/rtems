@@ -1,0 +1,66 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+links: []
+test-actions:
+- action-brief: |
+    The test action is carried out by a call of ${../if/arc4random:/name} during
+    the system initialization while ${/c/unistd/if/getentropy:/name} fails.
+  action-code: |
+    /* Nothing to do */
+  checks:
+  - brief: |
+      Check that the expected fatal source is present.
+    code: |
+      T_step_eq_int( ${.:/step}, ctx->source, INTERNAL_ERROR_CORE );
+    links:
+    - role: validation
+      uid: ../req/arc4random-seed
+    - role: validation
+      uid: ../req/fatal-arc4random-getentropy-fail
+  - brief: |
+      Check that the expected fatal code is present.
+    code: |
+      T_step_eq_ulong(
+        ${.:/step},
+        ctx->code,
+        INTERNAL_ERROR_ARC4RANDOM_GETENTROPY_FAIL
+      );
+    links:
+    - role: validation
+      uid: ../req/fatal-arc4random-getentropy-fail
+  links: []
+test-brief: |
+  Tests a fatal error.
+test-context: []
+test-context-support: null
+test-description: null
+test-header:
+  code: null
+  freestanding: true
+  includes:
+  - rtems.h
+  local-includes: []
+  run-params:
+  - description: |
+      is fatal source.
+    dir: null
+    name: source
+    specifier: ${/rtems/userext/if/fatal-source:/name} ${.:name}
+  - description: |
+      is fatal code.
+    dir: null
+    name: code
+    specifier: ${/rtems/userext/if/fatal-code:/name} ${.:name}
+  target: testsuites/validation/tr-fatal-arc4random-getentropy-fail.h
+test-includes:
+- rtems.h
+test-local-includes:
+- tr-fatal-arc4random-getentropy-fail.h
+test-setup: null
+test-stop: null
+test-support: null
+test-target: testsuites/validation/tr-fatal-arc4random-getentropy-fail.c
+test-teardown: null
+type: test-case

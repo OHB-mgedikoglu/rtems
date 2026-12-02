@@ -1,0 +1,14 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+glossary-type: term
+links:
+- role: glossary-member
+  uid: /glossary/group
+term: arc4random seed
+text: |
+  The 40 bytes which the ${arc4random-generator:/term} obtains from one
+  ${/c/unistd/if/getentropy:/name} call. A seed makes the output unpredictable
+  even to an observer who knows earlier output.
+type: glossary

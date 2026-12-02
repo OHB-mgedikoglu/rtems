@@ -1,0 +1,14 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+glossary-type: term
+links:
+- role: glossary-member
+  uid: /glossary/group
+term: byte request
+text: |
+  The ${arc4random-request:/term} for the number of bytes specified by the
+  ${../if/arc4random-buf:/params[1]/name} parameter which
+  ${../if/arc4random-buf:/name} issues.
+type: glossary

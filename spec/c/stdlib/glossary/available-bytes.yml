@@ -1,0 +1,13 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+glossary-type: term
+links:
+- role: glossary-member
+  uid: /glossary/group
+term: available bytes
+text: |
+  The count of bytes at the end of the ${key-stream-buffer:/term} which the
+  ${arc4random-generator:/term} did not output yet.
+type: glossary

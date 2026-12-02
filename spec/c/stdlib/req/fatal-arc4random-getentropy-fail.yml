@@ -1,0 +1,21 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+functional-type: function
+links:
+- role: requirement-refinement
+  uid: /req/fatal-error
+- role: interface-function
+  uid: ../if/arc4random
+- role: interface-function
+  uid: ../if/arc4random-buf
+rationale: null
+requirement-type: functional
+text: |
+  While the ${../glossary/arc4random-generator:/term} takes an
+  ${../glossary/arc4random-seed:/term}, if the ${/c/unistd/if/getentropy:/name}
+  call fails, then the system shall terminate with the
+  ${/score/interr/if/internal-error-core:/name} fatal source and the
+  ${/score/interr/if/arc4random-getentropy-fail:/name} fatal code.
+type: requirement

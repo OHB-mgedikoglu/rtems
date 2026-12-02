@@ -1,0 +1,28 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+links:
+- role: validation
+  uid: ../req/arc4random-count-zero
+- role: validation
+  uid: ../req/arc4random-refill-erase
+- role: validation
+  uid: ../req/arc4random-output-erase
+- location: cpukit/libc/stdlib/arc4random.c
+  role: reference
+  uid: /ref/rtems/source
+method: by-inspection
+text: |
+  Inspection of the referenced ${/glossary/sourcecode:/term} file showed that
+  \_rs_stir_if_needed() subtracts the minimum of the request and the
+  ${../glossary/reseed-count:/term} from the ${../glossary/reseed-count:/term}.
+  It showed that \_rs_rekey() sets the first 40 bytes of the
+  ${../glossary/key-stream-buffer:/term} to zero after it set the ChaCha20 key
+  and nonce from them. It showed that \_rs_random_u32() and \_rs_random_buf() set
+  each output byte in the ${../glossary/key-stream-buffer:/term} to zero. A test
+  cannot reach a request of at least 1 ${/glossary/mib:/term} on each
+  ${/glossary/target:/term}, and a test cannot observe the content of the
+  ${../glossary/key-stream-buffer:/term}. This shows that the requirements are
+  implemented as specified.
+type: validation

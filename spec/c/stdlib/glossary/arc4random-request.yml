@@ -1,0 +1,14 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+glossary-type: term
+links:
+- role: glossary-member
+  uid: /glossary/group
+term: arc4random request
+text: |
+  A request for a number of bytes which a call issues to the
+  ${arc4random-generator:/term}. The generator handles a request in three steps:
+  the seed check, the count down and the output.
+type: glossary

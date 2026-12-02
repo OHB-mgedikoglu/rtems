@@ -1,0 +1,279 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+links: []
+test-actions:
+- action-brief: |
+    Issue the first word request through a call of ${../if/arc4random:/name} with
+    known seeds.
+  action-code: |
+    SetGetentropyData( seeds, sizeof( seeds ) );
+    ctx->calls = GetGetentropyCalls();
+    ctx->word = arc4random();
+  checks:
+  - brief: |
+      Check that the generator took no seed before the request.
+    code: |
+      T_step_eq_u32( ${.:/step}, ctx->calls, 0 );
+    links: []
+  - brief: |
+      Check that the generator took the first seed.
+    code: |
+      T_step_eq_u32( ${.:/step}, GetGetentropyCalls(), 1 );
+    links:
+    - role: validation
+      uid: ../req/arc4random-seed
+  - brief: |
+      Check that the output is the first output of the key stream buffer which the
+      generator filled with the key and nonce of the first seed.
+    code: |
+      T_step_eq_mem( ${.:/step}, &ctx->word, word_first, sizeof( word_first ) );
+    links:
+    - role: validation
+      uid: ../req/arc4random-seed-key
+    - role: validation
+      uid: ../req/arc4random-seed-available
+    - role: validation
+      uid: ../req/arc4random-refill-word
+    - role: validation
+      uid: ../req/arc4random-refill-fill
+    - role: validation
+      uid: ../req/arc4random-refill-key
+    - role: validation
+      uid: ../req/arc4random-refill-available
+    - role: validation
+      uid: ../req/arc4random-output
+    - role: validation
+      uid: ../req/arc4random-output-available
+  links: []
+- action-brief: |
+    Issue a byte request through a call of ${../if/arc4random-buf:/name} which
+    needs more bytes than available.
+  action-code: |
+    arc4random_buf( buffer, REFILL_BYTE_SIZE );
+    ctx->hash = Hash( HASH_INIT, buffer, REFILL_BYTE_SIZE );
+  checks:
+  - brief: |
+      Check that the output continues with the next key stream buffer.
+    code: |
+      T_step_eq_u32( ${.:/step}, ctx->hash, HASH_REFILL_BYTE );
+    links:
+    - role: validation
+      uid: ../req/arc4random-refill-byte
+    - role: validation
+      uid: ../req/arc4random-refill-fill
+    - role: validation
+      uid: ../req/arc4random-refill-key
+    - role: validation
+      uid: ../req/arc4random-refill-available
+    - role: validation
+      uid: ../req/arc4random-output
+    - role: validation
+      uid: ../req/arc4random-output-available
+  - brief: |
+      Check that the generator took no seed.
+    code: |
+      T_step_eq_u32( ${.:/step}, GetGetentropyCalls(), 1 );
+    links:
+    - role: validation
+      uid: ../req/arc4random-count-down
+  links: []
+- action-brief: |
+    Issue a byte request through a call of ${../if/arc4random-buf:/name} which
+    leaves two available bytes.
+  action-code: |
+    arc4random_buf( buffer, LEAVE_TWO_SIZE );
+    ctx->hash = Hash( HASH_INIT, buffer, LEAVE_TWO_SIZE );
+  checks:
+  - brief: |
+      Check that the output continues in the key stream buffer.
+    code: |
+      T_step_eq_u32( ${.:/step}, ctx->hash, HASH_LEAVE_TWO );
+    links:
+    - role: validation
+      uid: ../req/arc4random-output
+    - role: validation
+      uid: ../req/arc4random-output-available
+  links: []
+- action-brief: |
+    Issue a word request through a call of ${../if/arc4random:/name} while two
+    bytes are available.
+  action-code: |
+    ctx->word = arc4random();
+  checks:
+  - brief: |
+      Check that the generator refilled the key stream buffer before the output.
+    code: |
+      T_step_eq_mem( ${.:/step}, &ctx->word, word_refill, sizeof( word_refill ) );
+    links:
+    - role: validation
+      uid: ../req/arc4random-refill-word
+    - role: validation
+      uid: ../req/arc4random-refill-fill
+    - role: validation
+      uid: ../req/arc4random-refill-key
+    - role: validation
+      uid: ../req/arc4random-refill-available
+    - role: validation
+      uid: ../req/arc4random-output
+  links: []
+- action-brief: |
+    Issue byte requests through calls of ${../if/arc4random-buf:/name} until one
+    byte is left of the reseed count.
+  action-code: |
+    size_t left;
+
+    ctx->hash = HASH_INIT;
+    left = COUNT_DOWN_BYTES;
+
+    while ( left > 0 ) {
+      size_t n;
+
+      n = left < sizeof( buffer ) ? left : sizeof( buffer );
+      arc4random_buf( buffer, n );
+      ctx->hash = Hash( ctx->hash, buffer, n );
+      left -= n;
+    }
+  checks:
+  - brief: |
+      Check that the output continues in the key stream.
+    code: |
+      T_step_eq_u32( ${.:/step}, ctx->hash, HASH_COUNT_DOWN );
+    links:
+    - role: validation
+      uid: ../req/arc4random-output
+    - role: validation
+      uid: ../req/arc4random-refill-byte
+  - brief: |
+      Check that the generator took no seed.
+    code: |
+      T_step_eq_u32( ${.:/step}, GetGetentropyCalls(), 1 );
+    links:
+    - role: validation
+      uid: ../req/arc4random-reseed
+    - role: validation
+      uid: ../req/arc4random-count-down
+    - role: validation
+      uid: ../req/arc4random-seed-count
+  links: []
+- action-brief: |
+    Issue a byte request for one byte through a call of
+    ${../if/arc4random-buf:/name}.
+  action-code: |
+    arc4random_buf( buffer, 1 );
+  checks:
+  - brief: |
+      Check that the generator took the second seed.
+    code: |
+      T_step_eq_u32( ${.:/step}, GetGetentropyCalls(), 2 );
+    links:
+    - role: validation
+      uid: ../req/arc4random-reseed
+    - role: validation
+      uid: ../req/arc4random-count-down
+    - role: validation
+      uid: ../req/arc4random-seed-count
+  - brief: |
+      Check that the output is the first output of the key stream buffer which the
+      generator filled with the key and nonce derived from the second seed.
+    code: |
+      T_step_eq_u8( ${.:/step}, buffer[ 0 ], BYTE_RESEED );
+    links:
+    - role: validation
+      uid: ../req/arc4random-seed-refill
+    - role: validation
+      uid: ../req/arc4random-refill-mix
+    - role: validation
+      uid: ../req/arc4random-seed-available
+    - role: validation
+      uid: ../req/arc4random-refill-byte
+    - role: validation
+      uid: ../req/arc4random-refill-fill
+    - role: validation
+      uid: ../req/arc4random-refill-key
+    - role: validation
+      uid: ../req/arc4random-output
+  links: []
+test-brief: |
+  Tests the state transitions of the ${../glossary/arc4random-generator:/term}
+  with known seeds.
+test-context:
+- brief: |
+    This member contains the count of ${/c/unistd/if/getentropy:/name} calls before
+    the first request.
+  description: null
+  member: |
+    uint32_t calls
+- brief: |
+    This member contains the output of a word request.
+  description: null
+  member: |
+    uint32_t word
+- brief: |
+    This member contains the hash of the output of byte requests.
+  description: null
+  member: |
+    uint32_t hash
+test-context-support: null
+test-description: |
+  The test case shall run before any other
+  ${../glossary/arc4random-request:/term} of the test program. The expected
+  values come from a model of the generator which uses an independent
+  implementation of the ChaCha20 cipher.
+test-header: null
+test-includes:
+- stdint.h
+- stdlib.h
+test-local-includes:
+- tx-getentropy.h
+test-setup: null
+test-stop: null
+test-support: |
+  #define HASH_INIT 0x811c9dc5
+
+  #define REFILL_BYTE_SIZE 1080
+
+  #define LEAVE_TWO_SIZE 882
+
+  #define HASH_REFILL_BYTE 0x94e34879
+
+  #define HASH_LEAVE_TWO 0x29bd86b4
+
+  #if __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
+  #define COUNT_DOWN_BYTES 1071280
+  #define HASH_COUNT_DOWN 0x9a386531
+  #define BYTE_RESEED 0x79
+  #else
+  #define COUNT_DOWN_BYTES 1050794
+  #define HASH_COUNT_DOWN 0xe982fa16
+  #define BYTE_RESEED 0x57
+  #endif
+
+  static const unsigned char seeds[] = {
+    1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
+    21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39,
+    40, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114,
+    115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129,
+    130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140
+  };
+
+  static const unsigned char word_first[] = { 0xc1, 0x0f, 0x45, 0x9c };
+
+  static const unsigned char word_refill[] = { 0x20, 0xfe, 0x8b, 0x24 };
+
+  static unsigned char buffer[ 4096 ];
+
+  static uint32_t Hash( uint32_t hash, const unsigned char *data, size_t n )
+  {
+    size_t i;
+
+    for ( i = 0; i < n; ++i ) {
+      hash = ( hash ^ data[ i ] ) * 0x01000193;
+    }
+
+    return hash;
+  }
+test-target: testsuites/validation/tc-arc4random-generator.c
+test-teardown: null
+type: test-case

@@ -1,0 +1,22 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+links:
+- role: requirement-refinement
+  uid: validation
+test-brief: |
+  This validation test suite contains a test case which needs the
+  ${/c/stdlib/glossary/arc4random-generator:/term} without a seed at the start.
+test-code: |
+  const char rtems_test_name[] = "${.:/test-suite-name}";
+
+  #define CONFIGURE_MAXIMUM_PROCESSORS 4
+
+  #include "ts-default.h"
+test-description: |
+  The test program wraps ${/c/unistd/if/getentropy:/name} to provide known seeds.
+test-includes: []
+test-local-includes: []
+test-target: testsuites/validation/ts-validation-arc4random.c
+type: test-suite

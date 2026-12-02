@@ -1,0 +1,49 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+brief: |
+  Fill the memory area referenced by ${.:/params[0]/name} with pseudo-random
+  numbers for the number of bytes specified by ${.:/params[1]/name}.
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+definition:
+  default:
+    attributes: null
+    body: null
+    params:
+    - void *${.:/params[0]/name}
+    - ${/c/if/size_t:/name} ${.:/params[1]/name}
+    return: void
+  variants: []
+description: null
+enabled-by: true
+index-entries: []
+interface-type: function
+links:
+- role: interface-placement
+  uid: header
+- role: interface-ingroup
+  uid: group
+- role: constraint
+  uid: /constraint/directive-ctx-sysinit
+- role: constraint
+  uid: /constraint/directive-ctx-task
+- path: man.cgi?query=arc4random_buf&sektion=3
+  role: reference
+  uid: /ref/man/freebsd
+name: arc4random_buf
+notes: |
+  No standard defines this function. The FreeBSD manual page arc4random(3)
+  describes it.
+params:
+- description: |
+    is the pointer to the memory area to be filled.
+  dir: out
+  name: buf
+- description: |
+    is the number of bytes to fill.
+  dir: null
+  name: nbytes
+return:
+  return: |
+    None.
+  return-values: []
+type: interface

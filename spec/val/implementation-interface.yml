@@ -94,6 +94,8 @@ links:
 - role: validation
   uid: /score/if/static-analysis-hide-address
 - role: validation
+  uid: /score/interr/if/arc4random-getentropy-fail
+- role: validation
   uid: /score/interr/if/bad-thread-dispatch-disable-level
 - role: validation
   uid: /score/interr/if/bad-thread-dispatch-environment

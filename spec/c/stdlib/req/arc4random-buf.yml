@@ -1,0 +1,174 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+functional-type: action
+links:
+- role: interface-function
+  uid: ../if/arc4random-buf
+- path: man.cgi?query=arc4random_buf&sektion=3
+  role: reference
+  uid: /ref/man/freebsd
+post-conditions:
+- name: Area
+  states:
+  - name: Filled
+    test-code: |
+      T_eq_sz( ctx->unfilled, 0 );
+    text: |
+      The memory area referenced by the ${../if/arc4random-buf:/params[0]/name}
+      parameter shall be filled with pseudo-random numbers for the number of bytes
+      specified by the ${../if/arc4random-buf:/params[1]/name} parameter.
+  test-epilogue: null
+  test-prologue: null
+- name: Beyond
+  states:
+  - name: Unchanged
+    test-code: |
+      T_true( ctx->guards_unchanged );
+    text: |
+      The memory before and after the filled memory area shall not be changed by the
+      ${../if/arc4random-buf:/name} call.
+  test-epilogue: null
+  test-prologue: null
+pre-conditions:
+- name: Length
+  states:
+  - name: Zero
+    test-code: |
+      ctx->length = 0;
+    text: |
+      While the ${../if/arc4random-buf:/params[1]/name} parameter is equal to zero.
+  - name: NonZero
+    representatives:
+    - name: One
+      test-code: |
+        ctx->length = 1;
+    - name: StreamMinusOne
+      test-code: |
+        ctx->length = KEY_STREAM_SIZE - 1;
+    - name: Stream
+      test-code: |
+        ctx->length = KEY_STREAM_SIZE;
+    - name: StreamPlusOne
+      test-code: |
+        ctx->length = KEY_STREAM_SIZE + 1;
+    - name: Large
+      test-code: |
+        ctx->length = LENGTH_MAX;
+    test-code: null
+    text: |
+      While the ${../if/arc4random-buf:/params[1]/name} parameter is greater than
+      zero.
+  test-epilogue: null
+  test-prologue: null
+rationale: |
+  Dimension Length covers the ${../if/arc4random-buf:/params[1]/name} parameter,
+  2 states. The pseudo-random number generator produces its output in portions of
+  984 bytes. The representatives of the state NonZero take the edges of this
+  portion size and a length of more than four portions.
+requirement-type: functional
+skip-reasons: {}
+test-action: |
+  size_t round;
+  size_t i;
+
+  ctx->unfilled = ctx->length;
+  ctx->guards_unchanged = true;
+
+  for ( i = 0; i < ctx->length; ++i ) {
+    ctx->kept[ i ] = true;
+  }
+
+  for ( round = 0; round < ROUNDS; ++round ) {
+    unsigned char pattern;
+
+    pattern = PATTERN( round );
+    memset( ctx->area, pattern, sizeof( ctx->area ) );
+    arc4random_buf( &ctx->area[ GUARD ], ctx->length );
+
+    for ( i = 0; i < GUARD; ++i ) {
+      if (
+        ctx->area[ i ] != pattern ||
+        ctx->area[ GUARD + ctx->length + i ] != pattern
+      ) {
+        ctx->guards_unchanged = false;
+      }
+    }
+
+    for ( i = 0; i < ctx->length; ++i ) {
+      if ( ctx->area[ GUARD + i ] != pattern && ctx->kept[ i ] ) {
+        ctx->kept[ i ] = false;
+        --ctx->unfilled;
+      }
+    }
+  }
+test-brief: null
+test-cleanup: null
+test-context:
+- brief: |
+    This member provides the memory area and the guard areas before and after it.
+  description: null
+  member: |
+    unsigned char area[ GUARD + LENGTH_MAX + GUARD ]
+- brief: |
+    This member specifies the ${../if/arc4random-buf:/params[1]/name} parameter
+    value.
+  description: null
+  member: |
+    size_t length
+- brief: |
+    If an element of this member is true, then the corresponding byte of the memory
+    area had the fill pattern after each call.
+  description: null
+  member: |
+    bool kept[ LENGTH_MAX ]
+- brief: |
+    This member contains the count of bytes which had the fill pattern after each
+    call.
+  description: null
+  member: |
+    size_t unfilled
+- brief: |
+    This member is true, if no call changed a byte of the guard areas.
+  description: null
+  member: |
+    bool guards_unchanged
+test-context-support: |
+  #define KEY_STREAM_SIZE 984
+
+  #define LENGTH_MAX 4096
+
+  #define GUARD 16
+
+  #define ROUNDS 4
+
+  #define PATTERN( round ) ( ( round ) % 2 == 0 ? 0x00 : 0xff )
+test-description: |
+  The action calls the function four times with the same parameters. Before each
+  call, it fills the memory area and the guard areas with a pattern which
+  alternates between 0x00 and 0xff. A byte which has the pattern after each of
+  the four calls counts as not filled. A filled byte has the pattern after each
+  call with a probability of 2 to the power of minus 32.
+test-header: null
+test-includes:
+- stdbool.h
+- stdlib.h
+- string.h
+test-local-includes: []
+test-prepare: null
+test-setup: null
+test-stop: null
+test-support: null
+test-target: testsuites/validation/tc-arc4random-buf.c
+test-teardown: null
+text: |
+  ${.:text-template}
+transition-map:
+- enabled-by: true
+  post-conditions:
+    Area: Filled
+    Beyond: Unchanged
+  pre-conditions:
+    Length: all
+type: requirement

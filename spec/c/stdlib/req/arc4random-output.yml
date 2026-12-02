@@ -1,0 +1,21 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+functional-type: function
+links:
+- role: interface-function
+  uid: ../if/arc4random
+- role: interface-function
+  uid: ../if/arc4random-buf
+- path: man.cgi?query=arc4random&sektion=3
+  role: reference
+  uid: /ref/man/freebsd
+rationale: null
+requirement-type: functional
+text: |
+  When the ${../glossary/arc4random-generator:/term} outputs a byte, the
+  ${../glossary/arc4random-generator:/term} shall output the byte of the
+  ${../glossary/key-stream-buffer:/term} at the offset of 1024 minus the
+  ${../glossary/available-bytes:/term}.
+type: requirement
