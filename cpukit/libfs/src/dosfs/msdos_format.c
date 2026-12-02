@@ -49,7 +49,6 @@
 #include <ctype.h>
 #include <inttypes.h>
 
-#include <rtems/libio_.h>
 #include <rtems/dosfs.h>
 
 #include "fat.h"

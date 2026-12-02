@@ -19,7 +19,6 @@
 #include <stdlib.h>
 
 #include <rtems.h>
-#include <rtems/libio.h>
 #include <rtems/ramdisk.h>
 
 rtems_device_driver ramdisk_initialize(

@@ -42,8 +42,6 @@
 #include <termios.h>
 #include <stdint.h>
 #include <sys/ioccom.h>
-#include <rtems/libio.h>
-#include <rtems/libio_.h>
 #include <rtems/seterr.h>
 
 int tcflush( int fd, int which )

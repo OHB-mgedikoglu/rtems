@@ -47,8 +47,6 @@
 #include <termios.h>
 /* #include <sys/ioctl.h> */
 
-#include <rtems/libio.h>
-
 int tcgetattr( int fd, struct termios *tp )
 {
   return ioctl( fd, TIOCGETA, tp );
