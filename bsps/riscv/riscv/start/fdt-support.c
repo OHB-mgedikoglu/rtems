@@ -38,7 +38,7 @@
 #include <bsp/fatal.h>
 #include <bsp/fdt.h>
 #include <bsp/irq.h>
-#include <bsp/riscv-fdt-irq.h>
+#include <bsp/irqimpl.h>
 #include <bsp/riscv.h>
 #include <rtems/sysinit.h>
 
@@ -91,10 +91,18 @@ void *riscv_fdt_get_address(const void *fdt, int node)
   return (void *)(uintptr_t) addr;
 }
 
+uint32_t bsp_fdt_map_intr(const uint32_t *intr, size_t icells)
+{
+  (void) icells;
+  return RISCV_INTERRUPT_VECTOR_EXTERNAL(intr[0]);
+}
+
 #if !defined(RISCV_HART_COUNT) && \
   (defined(RTEMS_SMP) || RISCV_ENABLE_MPFS_SUPPORT != 0)
 uint32_t riscv_hart_count;
 #endif
+
+#if !defined(RISCV_FIXED_IRQ) || !defined(RISCV_HART_COUNT)
 
 #if defined(RISCV_HART_COUNT)
 static uint32_t riscv_hart_phandles[RISCV_HART_COUNT];
@@ -183,7 +191,9 @@ static void riscv_init_fdt_support(void)
   riscv_hart_count = max_hart_index + 1;
 #endif
 
+#ifndef RISCV_FIXED_IRQ
   riscv_fdt_irq_initialize();
+#endif
 }
 
 uint32_t riscv_get_hart_index_by_phandle(uint32_t phandle)
@@ -199,14 +209,10 @@ uint32_t riscv_get_hart_index_by_phandle(uint32_t phandle)
   return UINT32_MAX;
 }
 
-uint32_t bsp_fdt_map_intr(const uint32_t *intr, size_t icells)
-{
-  (void) icells;
-  return RISCV_INTERRUPT_VECTOR_EXTERNAL(intr[0]);
-}
-
 RTEMS_SYSINIT_ITEM(
   riscv_init_fdt_support,
   RTEMS_SYSINIT_BSP_START,
   RTEMS_SYSINIT_ORDER_SECOND
 );
+
+#endif

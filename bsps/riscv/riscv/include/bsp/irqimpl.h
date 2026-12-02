@@ -37,6 +37,13 @@
 #ifndef LIBBSP_RISCV_RISCV_BSP_IRQIMPL_H
 #define LIBBSP_RISCV_RISCV_BSP_IRQIMPL_H
 
+#include <bspopts.h>
+
+#if defined(RISCV_CLINT_BASE) && defined(RISCV_PLIC_BASE) && \
+  !defined(RISCV_USE_S_MODE)
+#include <bsp/riscv-fixed-irq.h>
+#else
 #include <bsp/riscv-fdt-irq.h>
+#endif
 
 #endif /* LIBBSP_RISCV_RISCV_BSP_IRQIMPL_H */

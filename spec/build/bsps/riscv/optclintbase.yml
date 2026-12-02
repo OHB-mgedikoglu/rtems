@@ -1,0 +1,21 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+actions:
+- get-integer: null
+- format-and-define: null
+build-type: option
+copyrights:
+- Copyright (C) 2022 embedded brains GmbH & Co. KG
+default:
+- enabled-by:
+  - riscv/mpfs_u54
+  value: 0x02000000
+- enabled-by: true
+  value: null
+description: |
+  This option defines the base address of the CLINT.  Where it has no value,
+  the BSP reads the address from the device tree.
+enabled-by: true
+format: '{:#010x}'
+links: []
+name: RISCV_CLINT_BASE
+type: build

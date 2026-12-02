@@ -23,9 +23,19 @@ links:
 - role: build-dependency
   uid: ../../optgcc
 - role: build-dependency
+  uid: ../optclintbase
+- role: build-dependency
+  uid: ../optclinthartmap
+- role: build-dependency
   uid: ../optextirqmax
 - role: build-dependency
   uid: ../opthartcount
+- role: build-dependency
+  uid: ../optplicbase
+- role: build-dependency
+  uid: ../optplichartmap
+- role: build-dependency
+  uid: ../opttimebasefrequency
 - role: build-dependency
   uid: ../optplicprobeprio
 - role: build-dependency

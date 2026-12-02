@@ -1,0 +1,21 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+actions:
+- get-integer: null
+- define: null
+build-type: option
+copyrights:
+- Copyright (C) 2022 embedded brains GmbH & Co. KG
+default:
+- enabled-by:
+  - riscv/mpfs_u54
+  value: 1000000
+- enabled-by: true
+  value: null
+description: |
+  This option defines the frequency of the machine timer in Hz.  The BSP
+  uses it together with RISCV_CLINT_BASE and RISCV_PLIC_BASE.
+enabled-by: true
+format: '{}'
+links: []
+name: RISCV_TIMEBASE_FREQUENCY
+type: build
