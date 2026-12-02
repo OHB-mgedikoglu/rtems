@@ -7,6 +7,7 @@
  */
 
 /*
+ * Copyright (C) 2026 OHB System AG
  * Copyright (C) 2021 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
@@ -37,6 +38,7 @@
 
 #include <bsp.h>
 #include <string.h>
+#include <rtems/posix/pthreadimpl.h>
 #include <rtems/score/percpu.h>
 #include <rtems/score/userextdata.h>
 
@@ -99,6 +101,10 @@
  *     value of zero for CONFIGURE_MAXIMUM_POSIX_THREADS is used by the test
  *     suite containing the test case. The test suite defines
  *     CONFIGURE_IDLE_TASK_INITIALIZES_APPLICATION.
+ *
+ * - Try to allocate a POSIX thread object.
+ *
+ *   - Check that no POSIX thread object was allocated.
  *
  * - Try to create a timer.
  *
@@ -319,9 +325,28 @@ static void AcfgValDefault_Action_7( void )
 }
 
 /**
- * @brief Try to create a timer.
+ * @brief Try to allocate a POSIX thread object.
  */
 static void AcfgValDefault_Action_8( void )
+{
+  Objects_Control *the_thread;
+
+  _Objects_Allocator_lock();
+  the_thread = _Objects_Allocate_unprotected(
+    &_POSIX_Threads_Information.Objects
+  );
+  _Objects_Allocator_unlock();
+
+  /*
+   * Check that no POSIX thread object was allocated.
+   */
+  T_step_null( 13, the_thread );
+}
+
+/**
+ * @brief Try to create a timer.
+ */
+static void AcfgValDefault_Action_9( void )
 {
   rtems_status_code sc;
   rtems_id          id;
@@ -331,13 +356,13 @@ static void AcfgValDefault_Action_8( void )
   /*
    * Check that the returned status code is RTEMS_TOO_MANY.
    */
-  T_step_rsc( 13, sc, RTEMS_TOO_MANY );
+  T_step_rsc( 14, sc, RTEMS_TOO_MANY );
 }
 
 /**
  * @brief Try to create a user extension set.
  */
-static void AcfgValDefault_Action_9( void )
+static void AcfgValDefault_Action_10( void )
 {
   rtems_extensions_table table;
   rtems_status_code      sc;
@@ -349,13 +374,13 @@ static void AcfgValDefault_Action_9( void )
   /*
    * Check that the returned status code is RTEMS_TOO_MANY.
    */
-  T_step_rsc( 14, sc, RTEMS_TOO_MANY );
+  T_step_rsc( 15, sc, RTEMS_TOO_MANY );
 }
 
 /**
  * @brief Get the record buffer of each processor.
  */
-static void AcfgValDefault_Action_10( void )
+static void AcfgValDefault_Action_11( void )
 {
   uint32_t cpu_index;
   uint32_t record_buffers;
@@ -374,7 +399,7 @@ static void AcfgValDefault_Action_10( void )
   /*
    * Check that no processor has a record buffer.
    */
-  T_step_eq_u32( 15, record_buffers, 0 );
+  T_step_eq_u32( 16, record_buffers, 0 );
 }
 
 /**
@@ -382,7 +407,7 @@ static void AcfgValDefault_Action_10( void )
  */
 T_TEST_CASE( AcfgValDefault )
 {
-  T_plan( 16 );
+  T_plan( 17 );
 
   AcfgValDefault_Action_0();
   AcfgValDefault_Action_1();
@@ -395,6 +420,7 @@ T_TEST_CASE( AcfgValDefault )
   AcfgValDefault_Action_8();
   AcfgValDefault_Action_9();
   AcfgValDefault_Action_10();
+  AcfgValDefault_Action_11();
 }
 
 /** @} */
