@@ -159,30 +159,33 @@ pre-conditions:
   test-epilogue: null
   test-prologue: |
     int eno;
-- name: NameLen
+- name: Name
   states:
-  - name: NullZero
+  - name: 'Null'
     test-code: |
       ctx->name = NULL;
-      ctx->len = 0;
     text: |
-      While the ${../if/getname-np:/params[1]/name} parameter is ${/c/if/null:/name}
-      and the ${../if/getname-np:/params[2]/name} parameter is zero.
-  - name: ValidZero
+      While the ${../if/getname-np:/params[1]/name} parameter is ${/c/if/null:/name}.
+  - name: Buffer
     test-code: |
       ctx->name = ctx->name_buf;
-      ctx->len = 0;
-    text: |
-      While the ${../if/getname-np:/params[1]/name} parameter references a buffer and
-      the ${../if/getname-np:/params[2]/name} parameter is zero.
-  - name: Valid
-    test-code: |
-      ctx->name = ctx->name_buf;
-      ctx->len = RTEMS_ARRAY_SIZE( ctx->name_buf );
     text: |
       While the ${../if/getname-np:/params[1]/name} parameter references a buffer of
-      the size specified by the ${../if/getname-np:/params[2]/name} parameter, which
-      is greater than zero.
+      the size specified by the ${../if/getname-np:/params[2]/name} parameter.
+  test-epilogue: null
+  test-prologue: null
+- name: Len
+  states:
+  - name: Zero
+    test-code: |
+      ctx->len = 0;
+    text: |
+      While the ${../if/getname-np:/params[2]/name} parameter is zero.
+  - name: Positive
+    test-code: |
+      ctx->len = RTEMS_ARRAY_SIZE( ctx->name_buf );
+    text: |
+      While the ${../if/getname-np:/params[2]/name} parameter is greater than zero.
   test-epilogue: null
   test-prologue: null
 - name: ThreadNameLength
@@ -214,15 +217,21 @@ rationale: |
   ${../if/getname-np:/params[0]/name} parameter references, 3 states. An
   identifier references no object, a thread, or an object of another class.
 
-  Dimension NameLen covers the combinations of the buffer pointer and the buffer
-  size, 3 states.
-
   Dimension ThreadName covers the string name of the thread, 2 states.
+
+  Dimension Name covers the buffer pointer, 2 states. Dimension Len covers the
+  buffer size, 2 states. A ${/c/if/null:/name}
+  ${../if/getname-np:/params[1]/name} parameter references no buffer of a size
+  greater than zero, so the map skips these variants.
 
   Dimension ThreadNameLength covers the length of the thread name relative to the
   size of the buffer, 2 states.
 requirement-type: functional
 skip-reasons:
+  NoBuffer: |
+    A ${/c/if/null:/name} ${../if/getname-np:/params[1]/name} parameter references
+    no buffer of the size specified by the ${../if/getname-np:/params[2]/name}
+    parameter.
   NoNonEmptyName: |
     Where the value of the ${/acfg/if/max-thread-name-size:/name} application
     configuration option is one, the thread name storage holds only the empty
@@ -327,32 +336,33 @@ transition-map:
       then: Srch
     - if:
         pre-conditions:
-          NameLen: Valid
+          Len: Positive
           ThreadNameLength: Fits
       then: Ok
     - else: Range
     Name:
     - if:
         pre-conditions:
-          NameLen: ValidZero
+          Len: Zero
+          Name: Buffer
       then: Unchanged
     - if:
         pre-conditions:
-          NameLen: Valid
+          Len: Positive
           Thread:
           - NoObj
           - OtherClass
       then: Empty
     - if:
         pre-conditions:
-          NameLen: Valid
+          Len: Positive
           NameStorage: String
           ThreadName: NonEmpty
           ThreadNameLength: TooLong
       then: PartialString
     - if:
         pre-conditions:
-          NameLen: Valid
+          Len: Positive
           ThreadNameLength: TooLong
       then: PartialObject
     - if:
@@ -377,14 +387,15 @@ transition-map:
           - TerminatorOnly
           - String
           Thread: Valid
-    NameLen: all
+    Name: all
+    Len: all
     ThreadNameLength:
       applicable:
       - pre-conditions:
           Thread: Valid
           ThreadNameLength: TooLong
       - pre-conditions:
-          NameLen: Valid
+          Len: Positive
           Thread: Valid
 - enabled-by: true
   post-conditions: NoNonEmptyName
@@ -395,6 +406,18 @@ transition-map:
     - Valid
     ThreadName:
     - NonEmpty
-    NameLen: all
+    Name: all
+    Len: all
+    ThreadNameLength: all
+- enabled-by: true
+  post-conditions: NoBuffer
+  pre-conditions:
+    NameStorage: all
+    Thread: all
+    ThreadName: all
+    Name:
+    - 'Null'
+    Len:
+    - Positive
     ThreadNameLength: all
 type: requirement
