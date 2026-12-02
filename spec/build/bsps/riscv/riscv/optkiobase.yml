@@ -1,0 +1,21 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+actions:
+- get-integer: null
+- format-and-define: null
+build-type: option
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+default:
+- enabled-by: riscv/mpfs_u54
+  value: 0x20100000
+- enabled-by: true
+  value: null
+description: |
+  This is the base address of the NS16550 device which the kernel I/O
+  support uses.  The kernel I/O support reads the device tree where this
+  option has no value.
+enabled-by: true
+format: '{:#010x}'
+links: []
+name: RISCV_CONSOLE_KERNEL_IO_BASE
+type: build
