@@ -39,8 +39,9 @@ notes: |
 
   - The header does not define the macro `__STDC_VERSION_ASSERT_H__`.
 
-  - The macro outputs the message with ${/rtems/io/if/printk:/name}. The standard
-    specifies the standard error stream.
+  - The macro outputs no message. The standard specifies a message on the
+    standard error stream. The default BSP fatal extension prints the message
+    where the BSP option `BSP_VERBOSE_FATAL_EXTENSION` is enabled.
 
   - The macro terminates the system with the fatal source
     ${/score/interr/if/source-assert:/name}. The standard specifies a call to

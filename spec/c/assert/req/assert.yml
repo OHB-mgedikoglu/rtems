@@ -134,30 +134,6 @@ post-conditions:
   test-prologue: null
 - name: Output
   states:
-  - name: Function
-    test-code: |
-      CheckOutput( ctx, true );
-    text: |
-      Before the system terminates, the ${../if/assert:/name} macro expansion shall
-      output with ${/rtems/io/if/printk:/name} the characters `assertion "`, the text
-      of the ${../if/assert:/params[0]/name} parameter, the characters
-      `" failed: file "`, the presumed name of the source file of the
-      ${../if/assert:/name} invocation, the characters `", line `, the presumed line
-      number of the ${../if/assert:/name} invocation in decimal notation, the
-      characters `, function: `, the string referenced by the member
-      ${/rtems/fatal/if/assert-context:/definition[2]/default/name} of the object
-      referenced by the fatal code, and a `NL` character in this order.
-  - name: NoFunction
-    test-code: |
-      CheckOutput( ctx, false );
-    text: |
-      Before the system terminates, the ${../if/assert:/name} macro expansion shall
-      output with ${/rtems/io/if/printk:/name} the characters `assertion "`, the text
-      of the ${../if/assert:/params[0]/name} parameter, the characters
-      `" failed: file "`, the presumed name of the source file of the
-      ${../if/assert:/name} invocation, the characters `", line `, the presumed line
-      number of the ${../if/assert:/name} invocation in decimal notation, and a `NL`
-      character in this order.
   - name: None
     test-code: |
       T_eq_sz( ctx->output_count, 0 );
@@ -275,14 +251,15 @@ rationale: |
   one parameter where ${/user/if/ndebug:/name} is not defined. The macro
   therefore evaluates the expression exactly once.
 
-  ${/ref/std/c23/assert:/name} lists the information which the macro writes. The
-  presumed name of the source file and the presumed line number are the values of
-  `__FILE__` and `__LINE__` of ${/ref/std/c23/mandatory-macros:/name}. In
-  ${/glossary/c:/term}, the name of the enclosing function is the value of
-  ${/compiler/if/func:/name} of ${/ref/std/c23/predefined-identifiers:/name}. In
-  C++, ${/compiler/if/pretty-function:/name} adds the return type and the
-  parameter types to the name. The standard leaves the format of the message to
-  the implementation.
+  ${/ref/std/c23/assert:/name} lists the information of the message. The assert
+  context carries this information. The presumed name of the source file and the
+  presumed line number are the values of `__FILE__` and `__LINE__` of
+  ${/ref/std/c23/mandatory-macros:/name}. In ${/glossary/c:/term}, the name of
+  the enclosing function is the value of ${/compiler/if/func:/name} of
+  ${/ref/std/c23/predefined-identifiers:/name}. In C++,
+  ${/compiler/if/pretty-function:/name} adds the return type and the parameter
+  types to the name. The standard leaves the format of the message to the
+  implementation.
 
   The section ${/ref/rtems/c-user/fatal-error-sources:/name} of the RTEMS Classic
   API Guide states the fatal source and the fatal code which terminate the
@@ -434,39 +411,6 @@ test-support: |
     _ISR_Set_level( 0 );
     longjmp( ctx->before_fatal, 1 );
   }
-
-  static void CheckOutput( const Context *ctx, bool function )
-  {
-    char expected[ sizeof( ctx->output ) ];
-    int  n;
-
-    /* The kernel character output translates a NL into a CR and a NL */
-    if ( function ) {
-      T_assert_not_null( ctx->assert_context.function );
-      n = T_snprintf(
-        expected,
-        sizeof( expected ),
-        "assertion \"%s\" failed: file \"%s\", line %d, function: %s\r\n",
-        ctx->invocation.expression,
-        ctx->invocation.file,
-        ctx->invocation.line,
-        ctx->assert_context.function
-      );
-    } else {
-      n = T_snprintf(
-        expected,
-        sizeof( expected ),
-        "assertion \"%s\" failed: file \"%s\", line %d\r\n",
-        ctx->invocation.expression,
-        ctx->invocation.file,
-        ctx->invocation.line
-      );
-    }
-
-    T_assert_lt_int( n, (int) sizeof( expected ) );
-    T_eq_sz( ctx->output_count, (size_t) n );
-    T_eq_str( ctx->output, expected );
-  }
 test-target: testsuites/validation/tc-assert.c
 test-teardown: null
 text: |
@@ -524,12 +468,7 @@ transition-map:
       then: PrettyFunction
     - else: Name
     Expression: Text
-    Output:
-    - if:
-        pre-conditions:
-          AssertFunc: 'Null'
-      then: NoFunction
-    - else: Function
+    Output: None
   pre-conditions:
     Language: all
     NDEBUG:
