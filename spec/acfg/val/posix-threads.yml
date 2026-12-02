@@ -1,0 +1,142 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 OHB System AG
+enabled-by: true
+links: []
+test-actions:
+- action-brief: |
+    Create as many POSIX threads as the test suite configures. The stack size
+    attribute of each thread is one less than the minimum stack size which the test
+    suite configures.
+  action-code: |
+    pthread_attr_t attr;
+    size_t         i;
+
+    T_eq_int( pthread_attr_init( &attr ), 0 );
+    T_eq_int(
+      pthread_attr_setstacksize( &attr, TEST_MINIMUM_STACK_SIZE - 1 ),
+      0
+    );
+
+    for ( i = 0; i < MAX_POSIX_THREADS; ++i ) {
+      eno[ i ] = pthread_create( &threads[ i ], &attr, Occupant, NULL );
+    }
+
+    T_eq_int( pthread_attr_destroy( &attr ), 0 );
+  checks:
+  - brief: |
+      Check that each POSIX thread was created. This shows that the configured number
+      of POSIX threads can be active at the same time.
+    code: |
+      for ( i = 0; i < MAX_POSIX_THREADS; ++i ) {
+        T_eq_int( eno[ i ], 0 );
+      }
+    links:
+    - role: validation
+      uid: ../req/max-posix-threads
+  - brief: |
+      Check that the stack of each POSIX thread has at least the configured minimum
+      stack size, although the stack size attribute was less.
+    code: |
+      for ( i = 0; i < MAX_POSIX_THREADS; ++i ) {
+        T_ge_sz( GetStackSize( threads[ i ] ), TEST_MINIMUM_STACK_SIZE );
+      }
+    links:
+    - role: validation
+      uid: ../req/min-posix-thread-stack-size
+  links: []
+- action-brief: |
+    Try to create one more POSIX thread.
+  action-code: |
+    pthread_t other;
+    int       other_eno;
+
+    other_eno = pthread_create( &other, NULL, Occupant, NULL );
+  checks:
+  - brief: |
+      Check that the create failed with ${/c/errno/if/eagain:/name}, since all
+      configured POSIX threads are active.
+    code: |
+      T_eq_int( other_eno, EAGAIN );
+    links:
+    - role: validation
+      uid: ../req/max-posix-threads
+  links: []
+test-brief: |
+  Tests the maximum number of POSIX threads and the minimum stack size of POSIX
+  threads which the test suite configures.
+test-context: []
+test-context-support: null
+test-description: |
+  The test suite defines ${/acfg/if/max-posix-threads:/name} to one and
+  ${/acfg/if/min-posix-thread-stack-size:/name} to the minimum task stack size of
+  the test suites.
+test-header: null
+test-includes:
+- errno.h
+- pthread.h
+- rtems/posix/pthreadimpl.h
+- rtems/score/threadimpl.h
+test-local-includes:
+- tx-support.h
+test-setup:
+  brief: null
+  code: |
+    size_t i;
+
+    T_eq_u32(
+      _Objects_Get_maximum_index( &_POSIX_Threads_Information.Objects ),
+      MAX_POSIX_THREADS
+    );
+
+    for ( i = 0; i < MAX_POSIX_THREADS; ++i ) {
+      eno[ i ] = -1;
+    }
+  description: null
+test-stop: null
+test-support: |
+  #define MAX_POSIX_THREADS 2
+
+  #define EVENT_RELEASE RTEMS_EVENT_0
+
+  static pthread_t threads[ MAX_POSIX_THREADS ];
+
+  static int eno[ MAX_POSIX_THREADS ];
+
+  static void *Occupant( void *arg )
+  {
+    (void) arg;
+    ReceiveAllEvents( EVENT_RELEASE );
+
+    return NULL;
+  }
+
+  static size_t GetStackSize( pthread_t id )
+  {
+    Thread_Control  *the_thread;
+    ISR_lock_Context lock_context;
+    size_t           size;
+
+    the_thread = _Thread_Get( id, &lock_context );
+    T_quiet_not_null( the_thread );
+    size = the_thread->Start.Initial_stack.size;
+    _ISR_lock_ISR_enable( &lock_context );
+
+    return size;
+  }
+test-target: testsuites/validation/tc-acfg-posix-threads.c
+test-teardown:
+  brief: null
+  code: |
+    size_t i;
+
+    for ( i = 0; i < MAX_POSIX_THREADS; ++i ) {
+      if ( eno[ i ] == 0 ) {
+        SendEvents( threads[ i ], EVENT_RELEASE );
+        T_eq_int( pthread_join( threads[ i ], NULL ), 0 );
+      }
+    }
+
+    KillZombies();
+  description: null
+type: test-case
