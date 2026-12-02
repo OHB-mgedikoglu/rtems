@@ -90,9 +90,9 @@ typedef enum {
 } CPthreadReqGetnameNp_Pre_ThreadNameLength;
 
 typedef enum {
-  CPthreadReqGetnameNp_Post_Status_Zero,
-  CPthreadReqGetnameNp_Post_Status_ESRCH,
-  CPthreadReqGetnameNp_Post_Status_ERANGE,
+  CPthreadReqGetnameNp_Post_Status_Ok,
+  CPthreadReqGetnameNp_Post_Status_Srch,
+  CPthreadReqGetnameNp_Post_Status_Range,
   CPthreadReqGetnameNp_Post_Status_NA
 } CPthreadReqGetnameNp_Post_Status;
 
@@ -419,25 +419,25 @@ static void CPthreadReqGetnameNp_Post_Status_Check(
 )
 {
   switch ( state ) {
-    case CPthreadReqGetnameNp_Post_Status_Zero: {
+    case CPthreadReqGetnameNp_Post_Status_Ok: {
       /*
-       * The return value of pthread_getname_np() shall be equal to zero.
+       * The return value of pthread_getname_np() shall be zero.
        */
       T_eq_int( ctx->status, 0 );
       break;
     }
 
-    case CPthreadReqGetnameNp_Post_Status_ESRCH: {
+    case CPthreadReqGetnameNp_Post_Status_Srch: {
       /*
-       * The return value of pthread_getname_np() shall be equal to ESRCH.
+       * The return value of pthread_getname_np() shall be ESRCH.
        */
       T_eq_int( ctx->status, ESRCH );
       break;
     }
 
-    case CPthreadReqGetnameNp_Post_Status_ERANGE: {
+    case CPthreadReqGetnameNp_Post_Status_Range: {
       /*
-       * The return value of pthread_getname_np() shall be equal to ERANGE.
+       * The return value of pthread_getname_np() shall be ERANGE.
        */
       T_eq_int( ctx->status, ERANGE );
       break;
@@ -597,55 +597,55 @@ CPthreadReqGetnameNp_Entries[] = {
   { 1, 0, 0, 0, 0, 0, CPthreadReqGetnameNp_Post_Status_NA,
     CPthreadReqGetnameNp_Post_Name_NA,
     CPthreadReqGetnameNp_Post_AllocatorLock_NA },
-  { 0, 0, 0, 1, 0, 1, CPthreadReqGetnameNp_Post_Status_ESRCH,
+  { 0, 0, 0, 1, 0, 1, CPthreadReqGetnameNp_Post_Status_Srch,
     CPthreadReqGetnameNp_Post_Name_NA,
     CPthreadReqGetnameNp_Post_AllocatorLock_Once },
-  { 0, 0, 0, 1, 0, 1, CPthreadReqGetnameNp_Post_Status_ESRCH,
+  { 0, 0, 0, 1, 0, 1, CPthreadReqGetnameNp_Post_Status_Srch,
     CPthreadReqGetnameNp_Post_Name_Unchanged,
     CPthreadReqGetnameNp_Post_AllocatorLock_Once },
-  { 0, 0, 0, 1, 0, 1, CPthreadReqGetnameNp_Post_Status_ESRCH,
+  { 0, 0, 0, 1, 0, 1, CPthreadReqGetnameNp_Post_Status_Srch,
     CPthreadReqGetnameNp_Post_Name_Empty,
     CPthreadReqGetnameNp_Post_AllocatorLock_Once },
-  { 0, 0, 0, 0, 0, 1, CPthreadReqGetnameNp_Post_Status_ERANGE,
+  { 0, 0, 0, 0, 0, 1, CPthreadReqGetnameNp_Post_Status_Range,
     CPthreadReqGetnameNp_Post_Name_NA,
     CPthreadReqGetnameNp_Post_AllocatorLock_Once },
-  { 0, 0, 0, 0, 0, 0, CPthreadReqGetnameNp_Post_Status_ERANGE,
+  { 0, 0, 0, 0, 0, 0, CPthreadReqGetnameNp_Post_Status_Range,
     CPthreadReqGetnameNp_Post_Name_NA,
     CPthreadReqGetnameNp_Post_AllocatorLock_Once },
-  { 0, 0, 0, 0, 0, 1, CPthreadReqGetnameNp_Post_Status_ERANGE,
+  { 0, 0, 0, 0, 0, 1, CPthreadReqGetnameNp_Post_Status_Range,
     CPthreadReqGetnameNp_Post_Name_Unchanged,
     CPthreadReqGetnameNp_Post_AllocatorLock_Once },
-  { 0, 0, 0, 0, 0, 0, CPthreadReqGetnameNp_Post_Status_ERANGE,
+  { 0, 0, 0, 0, 0, 0, CPthreadReqGetnameNp_Post_Status_Range,
     CPthreadReqGetnameNp_Post_Name_Unchanged,
     CPthreadReqGetnameNp_Post_AllocatorLock_Once },
-  { 0, 0, 0, 0, 0, 0, CPthreadReqGetnameNp_Post_Status_Zero,
+  { 0, 0, 0, 0, 0, 0, CPthreadReqGetnameNp_Post_Status_Ok,
     CPthreadReqGetnameNp_Post_Name_FullObject,
     CPthreadReqGetnameNp_Post_AllocatorLock_Once },
-  { 0, 0, 0, 0, 0, 0, CPthreadReqGetnameNp_Post_Status_ERANGE,
+  { 0, 0, 0, 0, 0, 0, CPthreadReqGetnameNp_Post_Status_Range,
     CPthreadReqGetnameNp_Post_Name_PartialObject,
     CPthreadReqGetnameNp_Post_AllocatorLock_Once },
-  { 0, 0, 0, 1, 0, 1, CPthreadReqGetnameNp_Post_Status_ERANGE,
+  { 0, 0, 0, 1, 0, 1, CPthreadReqGetnameNp_Post_Status_Range,
     CPthreadReqGetnameNp_Post_Name_NA,
     CPthreadReqGetnameNp_Post_AllocatorLock_Once },
-  { 0, 0, 0, 1, 0, 0, CPthreadReqGetnameNp_Post_Status_ERANGE,
+  { 0, 0, 0, 1, 0, 0, CPthreadReqGetnameNp_Post_Status_Range,
     CPthreadReqGetnameNp_Post_Name_NA,
     CPthreadReqGetnameNp_Post_AllocatorLock_Once },
-  { 0, 0, 0, 1, 0, 1, CPthreadReqGetnameNp_Post_Status_ERANGE,
+  { 0, 0, 0, 1, 0, 1, CPthreadReqGetnameNp_Post_Status_Range,
     CPthreadReqGetnameNp_Post_Name_Unchanged,
     CPthreadReqGetnameNp_Post_AllocatorLock_Once },
-  { 0, 0, 0, 1, 0, 0, CPthreadReqGetnameNp_Post_Status_ERANGE,
+  { 0, 0, 0, 1, 0, 0, CPthreadReqGetnameNp_Post_Status_Range,
     CPthreadReqGetnameNp_Post_Name_Unchanged,
     CPthreadReqGetnameNp_Post_AllocatorLock_Once },
-  { 0, 0, 0, 1, 0, 0, CPthreadReqGetnameNp_Post_Status_Zero,
+  { 0, 0, 0, 1, 0, 0, CPthreadReqGetnameNp_Post_Status_Ok,
     CPthreadReqGetnameNp_Post_Name_FullObject,
     CPthreadReqGetnameNp_Post_AllocatorLock_Once },
-  { 0, 0, 0, 1, 0, 0, CPthreadReqGetnameNp_Post_Status_ERANGE,
+  { 0, 0, 0, 1, 0, 0, CPthreadReqGetnameNp_Post_Status_Range,
     CPthreadReqGetnameNp_Post_Name_PartialObject,
     CPthreadReqGetnameNp_Post_AllocatorLock_Once },
-  { 0, 0, 0, 0, 0, 0, CPthreadReqGetnameNp_Post_Status_Zero,
+  { 0, 0, 0, 0, 0, 0, CPthreadReqGetnameNp_Post_Status_Ok,
     CPthreadReqGetnameNp_Post_Name_FullString,
     CPthreadReqGetnameNp_Post_AllocatorLock_Once },
-  { 0, 0, 0, 0, 0, 0, CPthreadReqGetnameNp_Post_Status_ERANGE,
+  { 0, 0, 0, 0, 0, 0, CPthreadReqGetnameNp_Post_Status_Range,
     CPthreadReqGetnameNp_Post_Name_PartialString,
     CPthreadReqGetnameNp_Post_AllocatorLock_Once }
 };
