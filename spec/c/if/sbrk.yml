@@ -6,7 +6,7 @@ index-entries: []
 interface-type: unspecified-function
 links:
 - role: interface-placement
-  uid: unistd
+  uid: /c/unistd/if/header
 - role: interface-ingroup
   uid: group
 - role: constraint
