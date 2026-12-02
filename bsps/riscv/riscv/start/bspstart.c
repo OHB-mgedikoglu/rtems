@@ -1,3 +1,14 @@
+/* SPDX-License-Identifier: BSD-2-Clause */
+
+/**
+ * @file
+ *
+ * @ingroup RTEMSBSPsRISCVGeneric
+ *
+ * @brief This source file contains the implementation of bsp_start() of the
+ *   generic RISC-V BSP.
+ */
+
 /*
  * Copyright (c) 2018, 2026 embedded brains GmbH & Co. KG
  *

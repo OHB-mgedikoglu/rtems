@@ -3,7 +3,7 @@
 /**
  * @file
  *
- * @ingroup RISCV_IRQ
+ * @ingroup RTEMSBSPsRISCVGeneric
  *
  * @brief Interrupt definitions.
  */

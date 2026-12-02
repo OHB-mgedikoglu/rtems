@@ -1,3 +1,12 @@
+/**
+ * @file
+ *
+ * @ingroup RTEMSBSPsRISCVGeneric
+ *
+ * @brief This header file provides the interfaces of the generic RISC-V BSP
+ *   to the device tree, the processor frequency and the harts.
+ */
+
 /*
  * Copyright (c) 2018 embedded brains GmbH & Co. KG
  *

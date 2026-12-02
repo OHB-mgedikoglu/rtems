@@ -1,3 +1,12 @@
+/**
+ * @file
+ *
+ * @ingroup RTEMSBSPsRISCVGeneric
+ *
+ * @brief This source file contains the implementation of bsp_reset() of the
+ *   generic RISC-V BSP.
+ */
+
 /*
  * Copyright (c) 2018 embedded brains GmbH & Co. KG
  *
