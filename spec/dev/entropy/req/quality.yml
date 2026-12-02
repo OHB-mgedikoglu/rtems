@@ -1,0 +1,17 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+functional-type: function
+links:
+- role: requirement-refinement
+  uid: group
+rationale: |
+  The implementation of ${/c/unistd/if/getentropy:/name} depends on the
+  ${/glossary/target:/term}. A refinement of this requirement states the entropy
+  source of each implementation and the quality of its data.
+requirement-type: functional
+text: |
+  The ${/c/unistd/if/getentropy:/name} function shall fill the memory area with
+  data from the entropy source of the ${/glossary/target:/term}.
+type: requirement

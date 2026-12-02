@@ -1,0 +1,15 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+identifier: null
+links:
+- role: interface-ingroup
+  uid: ../../req/group
+non-functional-type: design-group
+rationale: null
+requirement-type: non-functional
+text: |
+  The device driver component shall have a component containing the
+  implementations of ${/c/unistd/if/getentropy:/name}.
+type: requirement

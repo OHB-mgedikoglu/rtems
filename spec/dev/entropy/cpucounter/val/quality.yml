@@ -1,0 +1,21 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by:
+  or:
+  - bsps/riscv/noel
+  - bsps/sparc/leon3
+links:
+- role: validation
+  uid: ../req/quality
+- location: bsps/shared/dev/getentropy/getentropy-cpucounter.c
+  role: reference
+  uid: /ref/rtems/source
+method: by-inspection
+text: |
+  Inspection of the referenced ${/glossary/sourcecode:/term} file showed that
+  ${/c/unistd/if/getentropy:/name} mixes the value of the CPU counter into a
+  state and fills the memory area from this state. A system initialization
+  handler initializes the state from the time of the realtime clock. This shows
+  that the ${../req/quality:/spec} requirement is implemented as specified.
+type: validation

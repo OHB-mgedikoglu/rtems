@@ -1,0 +1,213 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+functional-type: action
+links:
+- role: interface-function
+  uid: ../if/getentropy
+- role: function-implementation
+  uid: /dev/entropy/req/quality
+- role: reference
+  uid: /ref/std/posix-2024/getentropy
+post-conditions:
+- name: Status
+  states:
+  - name: Zero
+    test-code: |
+      T_eq_int( ctx->status, 0 );
+    text: |
+      The ${/glossary/returnvalue:/term} of ${../if/getentropy:/name} shall be equal
+      to zero.
+  test-epilogue: null
+  test-prologue: null
+- name: Area
+  states:
+  - name: Filled
+    test-code: |
+      T_eq_sz( ctx->unfilled, 0 );
+    text: |
+      The memory area referenced by the ${../if/getentropy:/params[0]/name} parameter
+      shall be filled as specified by ${/dev/entropy/req/quality:/spec} for the
+      number of bytes specified by the ${../if/getentropy:/params[1]/name} parameter.
+  test-epilogue: null
+  test-prologue: null
+- name: Beyond
+  states:
+  - name: Unchanged
+    test-code: |
+      T_true( ctx->guards_unchanged );
+    text: |
+      The memory before and after the filled memory area shall not be changed by the
+      ${../if/getentropy:/name} call.
+  test-epilogue: null
+  test-prologue: null
+pre-conditions:
+- name: Length
+  states:
+  - name: Zero
+    test-code: |
+      ctx->length = 0;
+    text: |
+      While the ${../if/getentropy:/params[1]/name} parameter is equal to zero.
+  - name: UpToMax
+    representatives:
+    - name: One
+      test-code: |
+        ctx->length = 1;
+    - name: WordMinusOne
+      test-code: |
+        ctx->length = sizeof( uint32_t ) - 1;
+    - name: Word
+      test-code: |
+        ctx->length = sizeof( uint32_t );
+    - name: WordPlusOne
+      test-code: |
+        ctx->length = sizeof( uint32_t ) + 1;
+    - name: MaxMinusOne
+      test-code: |
+        ctx->length = GETENTROPY_MAX - 1;
+    - name: Max
+      test-code: |
+        ctx->length = GETENTROPY_MAX;
+    test-code: null
+    text: |
+      While the ${../if/getentropy:/params[1]/name} parameter is greater than zero,
+      while the ${../if/getentropy:/params[1]/name} parameter is less than or equal
+      to 256.
+  - name: AboveMax
+    representatives:
+    - name: MaxPlusOne
+      test-code: |
+        ctx->length = GETENTROPY_MAX + 1;
+    - name: Large
+      test-code: |
+        ctx->length = LENGTH_MAX;
+    test-code: null
+    text: |
+      While the ${../if/getentropy:/params[1]/name} parameter is greater than 256.
+  test-epilogue: null
+  test-prologue: null
+rationale: |
+  Dimension Length covers the ${../if/getentropy:/params[1]/name} parameter, 3
+  states. ${/ref/std/posix-2024/getentropy:/name} limits the parameter to the
+  value of `GETENTROPY_MAX`, which is 256 in other systems. The system defines no
+  such limit, so the function fills the memory area for each value. The
+  implementations fill the memory area in words. The representatives of the
+  states take the edges of the word size and the edges of the limit.
+requirement-type: functional
+skip-reasons: {}
+test-action: |
+  size_t round;
+  size_t i;
+
+  ctx->unfilled = ctx->length;
+  ctx->guards_unchanged = true;
+
+  for ( i = 0; i < ctx->length; ++i ) {
+    ctx->kept[ i ] = true;
+  }
+
+  for ( round = 0; round < ROUNDS; ++round ) {
+    unsigned char pattern;
+
+    pattern = PATTERN( round );
+    memset( ctx->area, pattern, sizeof( ctx->area ) );
+    ctx->status = getentropy( &ctx->area[ GUARD ], ctx->length );
+
+    if ( ctx->status != 0 ) {
+      break;
+    }
+
+    for ( i = 0; i < GUARD; ++i ) {
+      if (
+        ctx->area[ i ] != pattern ||
+        ctx->area[ GUARD + ctx->length + i ] != pattern
+      ) {
+        ctx->guards_unchanged = false;
+      }
+    }
+
+    for ( i = 0; i < ctx->length; ++i ) {
+      if ( ctx->area[ GUARD + i ] != pattern && ctx->kept[ i ] ) {
+        ctx->kept[ i ] = false;
+        --ctx->unfilled;
+      }
+    }
+  }
+test-brief: null
+test-cleanup: null
+test-context:
+- brief: |
+    This member provides the memory area and the guard areas before and after it.
+  description: null
+  member: |
+    unsigned char area[ GUARD + LENGTH_MAX + GUARD ]
+- brief: |
+    This member specifies the ${../if/getentropy:/params[1]/name} parameter value.
+  description: null
+  member: |
+    size_t length
+- brief: |
+    This member contains the ${/glossary/returnvalue:/term} of the last
+    ${../if/getentropy:/name} call.
+  description: null
+  member: |
+    int status
+- brief: |
+    If an element of this member is true, then the corresponding byte of the memory
+    area had the fill pattern after each call.
+  description: null
+  member: |
+    bool kept[ LENGTH_MAX ]
+- brief: |
+    This member contains the count of bytes which had the fill pattern after each
+    call.
+  description: null
+  member: |
+    size_t unfilled
+- brief: |
+    This member is true, if no call changed a byte of the guard areas.
+  description: null
+  member: |
+    bool guards_unchanged
+test-context-support: |
+  #define GETENTROPY_MAX 256
+
+  #define LENGTH_MAX 4096
+
+  #define GUARD 16
+
+  #define ROUNDS 4
+
+  #define PATTERN( round ) ( ( round ) % 2 == 0 ? 0x00 : 0xff )
+test-description: |
+  The action calls the function four times with the same parameters. Before each
+  call, it fills the memory area and the guard areas with a pattern which
+  alternates between 0x00 and 0xff. A byte which has the pattern after each of
+  the four calls counts as not filled. A filled byte has the pattern after each
+  call with a probability of 2 to the power of minus 32.
+test-header: null
+test-includes:
+- stdbool.h
+- stdint.h
+- string.h
+- unistd.h
+test-local-includes: []
+test-prepare: null
+test-setup: null
+test-stop: null
+test-support: null
+test-target: testsuites/validation/tc-getentropy.c
+test-teardown: null
+text: |
+  ${.:text-template}
+transition-map:
+- enabled-by: true
+  post-conditions:
+    Status: Zero
+    Area: Filled
+    Beyond: Unchanged
+  pre-conditions:
+    Length: all
+type: requirement
