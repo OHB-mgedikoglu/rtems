@@ -14,7 +14,6 @@ source:
 - bsps/riscv/noel/console/console.c
 - bsps/riscv/noel/start/amba.c
 - bsps/shared/dev/btimer/btimer-cpucounter.c
-- bsps/shared/dev/getentropy/getentropy-cpucounter.c
 - bsps/shared/dev/serial/console-termios.c
 - bsps/shared/grlib/uart/apbuart_termios.c
 - bsps/shared/start/gettargethash-default.c

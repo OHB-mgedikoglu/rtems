@@ -317,7 +317,6 @@ source:
 - cpukit/libcsupport/src/_realloc_r.c
 - cpukit/libcsupport/src/_rename_r.c
 - cpukit/libcsupport/src/access.c
-- cpukit/libcsupport/src/arc4random_getentropy_fail.c
 - cpukit/libcsupport/src/assoc32tostring.c
 - cpukit/libcsupport/src/assoclocalbyname.c
 - cpukit/libcsupport/src/assoclocalbyremote.c

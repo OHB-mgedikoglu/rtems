@@ -358,6 +358,7 @@ source:
 - cpukit/dev/iorelax.c
 - cpukit/libcsupport/src/__assert.c
 - cpukit/libcsupport/src/alignedalloc.c
+- cpukit/libcsupport/src/arc4random_getentropy_fail.c
 - cpukit/libcsupport/src/calloc.c
 - cpukit/libcsupport/src/free.c
 - cpukit/libcsupport/src/getchark.c

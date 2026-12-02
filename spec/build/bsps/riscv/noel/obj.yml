@@ -35,6 +35,7 @@ source:
 - bsps/riscv/shared/start/bspgetworkarea-fromstack.c
 - bsps/riscv/shared/start/sendipi.c
 - bsps/shared/cache/nocache.c
+- bsps/shared/dev/getentropy/getentropy-cpucounter.c
 - bsps/shared/grlib/uart/apbuart_polled.c
 - bsps/shared/irq/irq-default-handler.c
 - bsps/shared/start/mallocinitone.c
