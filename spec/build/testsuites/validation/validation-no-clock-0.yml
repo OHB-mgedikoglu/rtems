@@ -143,6 +143,7 @@ source:
 - testsuites/validation/tc-ratemon-timeout.c
 - testsuites/validation/tc-ratemon.c
 - testsuites/validation/tc-score-object-allocate.c
+- testsuites/validation/tc-score-object-free.c
 - testsuites/validation/tc-task-construct.c
 - testsuites/validation/tc-task-create-construct.c
 - testsuites/validation/tc-task-create.c

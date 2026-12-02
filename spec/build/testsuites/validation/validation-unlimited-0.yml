@@ -14,6 +14,7 @@ ldflags:
 links: []
 source:
 - testsuites/validation/tc-score-object-allocate.c
+- testsuites/validation/tc-score-object-free.c
 - testsuites/validation/ts-validation-unlimited-0.c
 - testsuites/validation/tx-objects.c
 stlib: []
