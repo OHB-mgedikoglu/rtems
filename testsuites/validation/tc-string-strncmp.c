@@ -290,9 +290,10 @@ static void CStringReqStrncmp_Pre_Compare_Prepare(
   switch ( state ) {
     case CStringReqStrncmp_Pre_Compare_Equal: {
       /*
-       * While the first `n` characters of the strings referenced by the `s1`
-       * and `s2` parameters are equal, where no character which follows a null
-       * character is compared.
+       * While the string prefix of at most the `n` parameter characters of the
+       * string referenced by the `s1` parameter is equal to the string prefix
+       * of at most the `n` parameter characters of the string referenced by
+       * the `s2` parameter.
        */
       ctx->compare = 0;
       break;

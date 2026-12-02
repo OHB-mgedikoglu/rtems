@@ -460,9 +460,10 @@ static void CStringReqStrlcpy_Post_DstArea_Check(
 
     case CStringReqStrlcpy_Post_DstArea_CopiedTruncated: {
       /*
-       * Only the first characters of the string referenced by `src`, up to one
-       * less than the size specified by `size`, followed by a terminating null
-       * character shall be copied to the memory area referenced by `dst`.
+       * Only the string prefix of at most the size specified by `size` minus
+       * one characters of the string referenced by `src`, followed by a
+       * terminating null character, shall be copied to the memory area
+       * referenced by `dst`.
        */
       T_eq_nstr( ctx->dst, ctx->src, ctx->size - 1 );
       T_eq_uint( ctx->dst[ ctx->size - 1 ], 0 );

@@ -1076,8 +1076,8 @@ static void RtemsStackchkReqVisit_Post_Name_Check(
   switch ( state ) {
     case RtemsStackchkReqVisit_Post_Name_Thread: {
       /*
-       * The name member of the stack information shall reference the name of
-       * the thread truncated to at most 21 characters.
+       * The name member of the stack information shall reference the string
+       * prefix of at most 21 characters of the name of the thread.
        */
       T_eq_str( ctx->name, ctx->expected_name );
       break;

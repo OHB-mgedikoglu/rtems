@@ -385,9 +385,9 @@ static void CPthreadReqSetnameNp_Post_Name_Check(
 
     case CPthreadReqSetnameNp_Post_Name_Partial: {
       /*
-       * The string name of the thread shall be the first characters of the
-       * string referenced by the `name` parameter up to the maximum thread
-       * name size minus one.
+       * The string name of the thread shall be the string prefix of at most
+       * the maximum thread name size minus one characters of the string
+       * referenced by the `name` parameter.
        */
       T_eq_sz( strlen( ctx->name_buf ), _Thread_Maximum_name_size - 1 );
       T_eq_int(

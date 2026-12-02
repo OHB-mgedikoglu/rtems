@@ -465,9 +465,9 @@ static void CPthreadReqGetnameNp_Post_Name_Check(
 
     case CPthreadReqGetnameNp_Post_Name_PartialObject: {
       /*
-       * The string referenced by the `name` parameter shall contain the first
-       * characters of the object name of the thread, up to the value of the
-       * `len` parameter minus one.
+       * The string referenced by the `name` parameter shall contain the string
+       * prefix of at most the value of the `len` parameter minus one
+       * characters of the object name of the thread.
        */
       T_eq_char( ctx->name_buf[ 0 ], ctx->expected_name[ 0 ] );
       T_eq_char( ctx->name_buf[ 1 ], '\0' );
@@ -485,9 +485,9 @@ static void CPthreadReqGetnameNp_Post_Name_Check(
 
     case CPthreadReqGetnameNp_Post_Name_PartialString: {
       /*
-       * The string referenced by the `name` parameter shall contain the first
-       * characters of the string name of the thread, up to the value of the
-       * `len` parameter minus one.
+       * The string referenced by the `name` parameter shall contain the string
+       * prefix of at most the value of the `len` parameter minus one
+       * characters of the string name of the thread.
        */
       T_eq_str( ctx->name_buf, "s" );
       break;

@@ -766,8 +766,9 @@ static void RtemsCpuuseReqReportWithPlugin_Post_Name_Check(
 
     case RtemsCpuuseReqReportWithPlugin_Post_Name_Truncated: {
       /*
-       * The NAME field of the thread line of the thread shall be the first 37
-       * characters of the name of the thread, followed by one space character.
+       * The NAME field of the thread line of the thread shall be the string
+       * prefix of at most 37 characters of the name of the thread, followed by
+       * one space character.
        */
       CheckName( ctx, NAME_FIELD_SIZE - 1 );
       break;
