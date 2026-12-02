@@ -51,6 +51,7 @@ source:
 - testsuites/validation/tc-cpuuse-report.c
 - testsuites/validation/tc-cpuuse.c
 - testsuites/validation/tc-events.c
+- testsuites/validation/tc-getentropy.c
 - testsuites/validation/tc-gmtime-r.c
 - testsuites/validation/tc-io-getchark.c
 - testsuites/validation/tc-io-output-char-is-drain.c
