@@ -9,6 +9,7 @@
  */
 
 /*
+ * Copyright (C) 2026 OHB System AG
  * Copyright (C) 2019, 2026 embedded brains GmbH & Co. KG
  * Copyright (C) 2010 Gedare Bloom
  * Copyright (C) 1988, 2023 On-Line Applications Research Corporation (OAR)
@@ -4960,11 +4961,6 @@
  * @parblock
  * The following constraints apply to this configuration option:
  *
- * - The configuration option is not included in the pre-qualified feature set
- *   of RTEMS. Applications which are restricted to only use interfaces of the
- *   pre-qualified feature set of RTEMS shall not use the application
- *   configuration option.
- *
  * - The value of the configuration option shall be greater than or equal to
  *   zero.
  *
@@ -5073,11 +5069,6 @@
  * @par Constraints
  * @parblock
  * The following constraints apply to this configuration option:
- *
- * - The configuration option is not included in the pre-qualified feature set
- *   of RTEMS. Applications which are restricted to only use interfaces of the
- *   pre-qualified feature set of RTEMS shall not use the application
- *   configuration option.
  *
  * - The value of the configuration option shall be small enough so that the
  *   task stack space calculation carried out by `<rtems/confdefs.h>` does not
