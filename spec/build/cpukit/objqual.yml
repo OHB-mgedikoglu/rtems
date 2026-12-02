@@ -10,7 +10,10 @@ enabled-by: RTEMS_QUAL
 extra-files:
 - cpukit/libc/string/local.h
 includes: []
-install: []
+install:
+- destination: ${BSP_INCLUDEDIR}/rtems/libio
+  source:
+  - cpukit/include/rtems/libio/limits.h
 links: []
 source:
 - cpukit/libc/ctype/ctype_.c
