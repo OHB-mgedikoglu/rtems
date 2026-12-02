@@ -123,6 +123,29 @@ extern "C" {
 #endif
 
 /**
+ * @brief Hides the address from the static analysis.
+ *
+ * Some configurations use constant addresses, for example the addresses of
+ * memory-mapped registers.  The static analysis would report each access
+ * through such an address as a dereference of a fixed address.  A NULL
+ * address stays visible, so that the static analysis reports an access
+ * through a NULL pointer.  Builds without RTEMS_STATIC_ANALYSIS keep the
+ * address unchanged.
+ *
+ * @param _address is the variable which contains the address.
+ */
+#if defined( RTEMS_STATIC_ANALYSIS )
+  #define RTEMS_STATIC_ANALYSIS_HIDE_ADDRESS( _address ) \
+  do {                                                   \
+    if ( ( _address ) != NULL ) {                        \
+      RTEMS_OBFUSCATE_VARIABLE( _address );              \
+    }                                                    \
+  } while ( 0 )
+#else
+  #define RTEMS_STATIC_ANALYSIS_HIDE_ADDRESS( _address ) (void) ( _address )
+#endif
+
+/**
  * @brief Assert if unused return value is equal.
  *
  * Assert whether @a _var and @a _val are equal and ensure @a _var is
