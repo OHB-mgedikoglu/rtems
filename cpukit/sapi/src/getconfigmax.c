@@ -76,7 +76,8 @@ uint32_t rtems_configuration_get_maximum_barriers( void )
 
 uint32_t rtems_configuration_get_maximum_extensions( void )
 {
-  return get_config_max( &_Extension_Information );
+  /* The object class of the user extensions has no unlimited mode */
+  return _Objects_Get_maximum_index( &_Extension_Information );
 }
 
 uint32_t rtems_configuration_get_maximum_message_queues( void )
