@@ -90,8 +90,12 @@ typedef struct {
   rtems_id maximum_id;
 
   /**
-   * @brief This member contains the maximum number of active objects configured
-   *   for this class.
+   * @brief This member contains the maximum object index of this class.
+   *
+   * For a class which is not in unlimited mode, the maximum object index is the
+   * configured maximum number of objects. For a class in unlimited mode, the
+   * maximum object index grows with each allocation block which extends the
+   * object index range. A released allocation block keeps its object indices.
    */
   uint32_t maximum;
 
@@ -890,10 +894,6 @@ const char *rtems_object_get_api_class_name( int the_api, int the_class );
  * @par Constraints
  * @parblock
  * The following constraints apply to this directive:
- *
- * - The directive is not included in the pre-qualified feature set of RTEMS.
- *   Applications which are restricted to only use interfaces of the
- *   pre-qualified feature set of RTEMS shall not use the directive.
  *
  * - The directive may be called from within any runtime context.
  *

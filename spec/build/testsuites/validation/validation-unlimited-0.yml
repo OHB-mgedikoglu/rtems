@@ -24,6 +24,7 @@ source:
 - testsuites/validation/tc-config-get-maximum-timers.c
 - testsuites/validation/tc-message-construct.c
 - testsuites/validation/tc-message-delete.c
+- testsuites/validation/tc-object-get-class-information.c
 - testsuites/validation/tc-part-create.c
 - testsuites/validation/tc-part-delete.c
 - testsuites/validation/tc-ratemon-create.c
