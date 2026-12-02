@@ -217,8 +217,9 @@ rationale: |
   Dimension RestartPending covers a pending restart of the executing task, 2
   states. The section ${/ref/rtems/c-user/task-life-states:/name} of the RTEMS
   Classic API Guide states that the deferred life changes delay a restart until
-  the task calls ${../if/testcancel:/name}. The item /rtems/task/req/restart
-  states that a terminating task which restarts terminates.
+  the task calls ${../if/testcancel:/name}. The requirement of
+  ${/rtems/task/if/restart:/name} states that a terminating task which restarts
+  terminates.
 
   A task with the enabled state and the asynchronous type acted upon each request
   when the request was made. The request is then never pending, so the map skips

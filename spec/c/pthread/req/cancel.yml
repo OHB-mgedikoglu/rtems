@@ -12,6 +12,8 @@ links:
   uid: /ref/rtems/c-user/task-life-states
 - role: reference
   uid: /ref/std/posix-2024/cancellation-points
+- role: reference
+  uid: /ref/std/posix-2024/cancelability-states
 post-conditions:
 - name: Status
   states:
@@ -263,16 +265,17 @@ rationale: |
   the thread, 2 states. Dimension CancelType covers its
   ${../glossary/thread-cancel-type:/term}, 2 states.
   ${/ref/std/posix-2024/pthread-cancel:/name} states that they decide when the
-  cancellation takes effect. Section 2.9.5.1 defines both sets of states. The
-  section ${/ref/rtems/c-user/task-life-states:/name} of the RTEMS Classic API
-  Guide states that the protection and the deferred life changes block a
-  termination request.
+  cancellation takes effect. ${/ref/std/posix-2024/cancelability-states:/name}
+  defines both sets of states. The section
+  ${/ref/rtems/c-user/task-life-states:/name} of the RTEMS Classic API Guide
+  states that the protection and the deferred life changes block a termination
+  request.
 
   Dimension CancelPending covers a pending
   ${../glossary/thread-cancel-request:/term} of the thread, 2 states. Dimension
-  RestartPending covers a pending restart of the thread, 2 states. The item
-  /rtems/task/req/restart states that a terminating task which restarts
-  terminates.
+  RestartPending covers a pending restart of the thread, 2 states. The
+  requirement of ${/rtems/task/if/restart:/name} states that a terminating task
+  which restarts terminates.
 
   Dimension Blocked covers the scheduler state of a thread other than the calling
   thread, 2 states. ${/ref/std/posix-2024/cancellation-points:/name} states that
@@ -281,7 +284,8 @@ rationale: |
   A thread with the enabled state and the asynchronous type acted upon each
   request when the request was made. The request is then never pending, so the
   map skips these variants. The detached state of the thread is no input of the
-  call, and /c/pthread/req/detach states the reclaim of the thread.
+  call, and the requirement of ${../if/detach:/name} states the reclaim of the
+  thread.
 requirement-type: functional
 skip-reasons:
   ActedUpon: |

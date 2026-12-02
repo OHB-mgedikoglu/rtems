@@ -310,8 +310,8 @@ rationale: |
   asynchronous type, the enabled state ends the block of the Task Life States
   section. The notes of ${/rtems/task/if/delete:/name} state that a terminating
   task with a protected task life executes normally until it disables the
-  protection. The item /rtems/task/req/restart states that a terminating task
-  which restarts terminates.
+  protection. The requirement of ${/rtems/task/if/restart:/name} states that a
+  terminating task which restarts terminates.
 
   A call during the termination of the executing task is no state of a dimension.
   ${/ref/std/posix-2024/thread-cancellation-cleanup-handlers:/name} leaves a

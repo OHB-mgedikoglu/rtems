@@ -309,9 +309,9 @@ rationale: |
   ${/ref/std/posix-2024/cancelability-states:/name} states that a change of the
   type has no immediate effect while the state is disabled. The Task Life States
   section states that the deferred life changes delay the requests. With the
-  enabled state, the asynchronous type therefore ends the delay. The item
-  /rtems/task/req/restart states that a terminating task which restarts
-  terminates.
+  enabled state, the asynchronous type therefore ends the delay. The requirement
+  of ${/rtems/task/if/restart:/name} states that a terminating task which
+  restarts terminates.
 
   A call during the termination of the executing task falls into the state
   Disable of the CancelState dimension.
