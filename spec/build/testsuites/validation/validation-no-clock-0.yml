@@ -11,6 +11,7 @@ features: c cprogram
 includes: []
 ldflags:
 - -Wl,--wrap=_RTEMS_Lock_allocator
+- -Wl,--wrap=_Workspace_Allocate
 - -Wl,--wrap=getentropy
 - -Wl,--wrap=rtems_version_release_label
 links:
@@ -141,6 +142,7 @@ source:
 - testsuites/validation/tc-ratemon-reset-statistics.c
 - testsuites/validation/tc-ratemon-timeout.c
 - testsuites/validation/tc-ratemon.c
+- testsuites/validation/tc-score-object-allocate.c
 - testsuites/validation/tc-task-construct.c
 - testsuites/validation/tc-task-create-construct.c
 - testsuites/validation/tc-task-create.c
@@ -184,6 +186,7 @@ source:
 - testsuites/validation/ts-validation-no-clock-0.c
 - testsuites/validation/tx-assert.c
 - testsuites/validation/tx-getentropy.c
+- testsuites/validation/tx-objects.c
 - testsuites/validation/tx-task-create.c
 - testsuites/validation/tx-thread-create.c
 stlib: []
