@@ -14,24 +14,23 @@ links:
 post-conditions:
 - name: Status
   states:
-  - name: Zero
+  - name: Ok
     test-code: |
       T_eq_int( ctx->status, 0 );
     text: |
-      The ${/glossary/returnvalue:/term} of ${../if/setname-np:/name} shall be equal
-      to zero.
-  - name: ESRCH
+      The ${/glossary/returnvalue:/term} of ${../if/setname-np:/name} shall be zero.
+  - name: Srch
     test-code: |
       T_eq_int( ctx->status, ESRCH );
     text: |
-      The ${/glossary/returnvalue:/term} of ${../if/setname-np:/name} shall be equal
-      to ${/c/errno/if/esrch:/name}.
-  - name: ERANGE
+      The ${/glossary/returnvalue:/term} of ${../if/setname-np:/name} shall be
+      ${/c/errno/if/esrch:/name}.
+  - name: Range
     test-code: |
       T_eq_int( ctx->status, ERANGE );
     text: |
-      The ${/glossary/returnvalue:/term} of ${../if/setname-np:/name} shall be equal
-      to ${/c/errno/if/erange:/name}.
+      The ${/glossary/returnvalue:/term} of ${../if/setname-np:/name} shall be
+      ${/c/errno/if/erange:/name}.
   test-epilogue: null
   test-prologue: null
 - name: Name
@@ -285,12 +284,12 @@ transition-map:
           Thread:
           - NoObj
           - OtherClass
-      then: ESRCH
+      then: Srch
     - if:
         pre-conditions:
           Length: Fits
-      then: Zero
-    - else: ERANGE
+      then: Ok
+    - else: Range
     Name:
     - if:
         pre-conditions:
