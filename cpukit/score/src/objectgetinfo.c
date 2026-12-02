@@ -39,6 +39,7 @@
 #include "config.h"
 #endif
 
+#include <rtems/score/assert.h>
 #include <rtems/score/objectimpl.h>
 
 Objects_Information *_Objects_Get_information(
@@ -66,10 +67,7 @@ Objects_Information *_Objects_Get_information(
     return NULL;
   }
 
-  if ( !_Objects_Information_table[ the_api ] ) {
-    return NULL;
-  }
-
+  _Assert( _Objects_Information_table[ the_api ] != NULL );
   info = _Objects_Information_table[ the_api ][ the_class ];
   if ( !info ) {
     return NULL;
