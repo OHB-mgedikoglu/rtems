@@ -1330,6 +1330,40 @@ void MemoryAllocationFailWhen( uint32_t counter );
 void WorkspaceAllocationFailWhen( uint32_t counter );
 
 /**
+ * @brief Seizes the objects of a class and lets the extension of the class
+ *   fail.
+ *
+ * The function makes each allocation from the RTEMS Workspace fail in a module
+ * which the test program links with the `--wrap=_Workspace_Allocate` linker
+ * option.  It then calls T_seize_objects().  An object class in unlimited mode
+ * therefore has no inactive object and cannot extend until the call of
+ * SurrenderObjects().
+ *
+ * @param create is the object create handler of T_seize_objects().
+ *
+ * @param arg is the argument of the create handler.
+ *
+ * @return Returns the seized objects.
+ */
+void *SeizeObjects(
+  rtems_status_code ( *create )( void *, uint32_t * ),
+  void *arg
+);
+
+/**
+ * @brief Lets the allocations from the RTEMS Workspace succeed and surrenders
+ *   the objects which SeizeObjects() seized.
+ *
+ * @param objects is the seized objects.
+ *
+ * @param delete is the object delete handler of T_surrender_objects().
+ */
+void SurrenderObjects(
+  void **objects,
+  rtems_status_code ( *delete )( uint32_t )
+);
+
+/**
  * @brief This structure represents a request to call a handler within the
  *   interrupt service routine of the call within ISR support.
  *

@@ -6,7 +6,8 @@
  * @ingroup RTEMSTestSuitesValidation
  *
  * @brief This source file contains the implementation of
- *   WorkspaceAllocationFailWhen() and __wrap__Workspace_Allocate().
+ *   WorkspaceAllocationFailWhen(), SeizeObjects(), SurrenderObjects(), and
+ *   __wrap__Workspace_Allocate().
  */
 
 /*
@@ -39,12 +40,15 @@
 #endif
 
 #include <rtems/test-support.h>
+#include <rtems/test.h>
 
 void *__real__Workspace_Allocate( size_t );
 
 void *__wrap__Workspace_Allocate( size_t );
 
 static uint32_t fail_when_counter;
+
+static bool fail_all;
 
 void WorkspaceAllocationFailWhen( uint32_t counter )
 {
@@ -54,6 +58,10 @@ void WorkspaceAllocationFailWhen( uint32_t counter )
 static bool IsFail( void )
 {
   uint32_t counter;
+
+  if ( fail_all ) {
+    return true;
+  }
 
   counter = fail_when_counter;
 
@@ -76,4 +84,22 @@ void *__wrap__Workspace_Allocate( size_t size )
   }
 
   return __real__Workspace_Allocate( size );
+}
+
+void *SeizeObjects(
+  rtems_status_code ( *create )( void *, uint32_t * ),
+  void *arg
+)
+{
+  fail_all = true;
+  return T_seize_objects( create, arg );
+}
+
+void SurrenderObjects(
+  void **objects,
+  rtems_status_code ( *delete )( uint32_t )
+)
+{
+  fail_all = false;
+  T_surrender_objects( objects, delete );
 }

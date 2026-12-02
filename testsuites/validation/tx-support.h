@@ -31,7 +31,8 @@
  *   SetTimecounterFrequency(), SetGetTimecountHandler(), UnsetClock(),
  *   GetTaskTimerInfo(), and DaysFromCivil().
  *
- * - Memory: MemoryAllocationFailWhen() and WorkspaceAllocationFailWhen().
+ * - Memory: MemoryAllocationFailWhen(), WorkspaceAllocationFailWhen(),
+ *   SeizeObjects(), and SurrenderObjects().
  *
  * - Interrupts: CallWithinISR(), CallWithinISRSubmit(),
  *   GetTestableInterruptVector(), and RaiseSoftwareInterrupt().
