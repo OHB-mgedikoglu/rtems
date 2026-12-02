@@ -30,7 +30,8 @@ post-conditions:
       T_eq_str( ctx->name, ctx->expected_name );
     text: |
       The ${../if/info:/definition[1]/default/name} member of the stack information
-      shall reference the name of the thread truncated to at most 21 characters.
+      shall reference the ${/glossary/string-prefix:/term} of at most 21 characters
+      of the name of the thread.
   - name: Interrupt
     test-code: |
       T_eq_str( ctx->name, "Interrupt Stack" );

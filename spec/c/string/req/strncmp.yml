@@ -51,10 +51,12 @@ pre-conditions:
     test-code: |
       ctx->compare = 0;
     text: |
-      While the first ${../if/strncmp:/params[2]/name} characters of the strings
-      referenced by the ${../if/strncmp:/params[0]/name} and
-      ${../if/strncmp:/params[1]/name} parameters are equal, where no character which
-      follows a null character is compared.
+      While the ${/glossary/string-prefix:/term} of at most the
+      ${../if/strncmp:/params[2]/name} parameter characters of the string referenced
+      by the ${../if/strncmp:/params[0]/name} parameter is equal to the
+      ${/glossary/string-prefix:/term} of at most the
+      ${../if/strncmp:/params[2]/name} parameter characters of the string referenced
+      by the ${../if/strncmp:/params[1]/name} parameter.
   - name: Less
     test-code: |
       ctx->compare = -1;

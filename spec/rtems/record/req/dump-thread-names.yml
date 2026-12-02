@@ -16,8 +16,8 @@ text: |
   ${../if/event:/enumerators[11]/name} ${../glossary/recorditem:/term} with the
   thread identifier as event data followed by
   ${../if/event:/enumerators[12]/name} ${../glossary/recorditem:/plural} which
-  contain the first 31 characters of the name of the thread, or the whole name if
-  it is shorter, as specified by ${string-to-items:/spec} where the item array
-  has as many items as the string needs or more items than the string needs,
-  after the stream header.
+  contain the ${/glossary/string-prefix:/term} of at most 31 characters of the
+  name of the thread, as specified by ${string-to-items:/spec} where the item
+  array has as many items as the string needs or more items than the string
+  needs, after the stream header.
 type: requirement

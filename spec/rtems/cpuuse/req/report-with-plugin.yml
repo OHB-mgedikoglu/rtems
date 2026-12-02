@@ -19,8 +19,9 @@ post-conditions:
     test-code: |
       CheckName( ctx, NAME_FIELD_SIZE - 1 );
     text: |
-      The NAME field of the thread line of the thread shall be the first 37
-      characters of the name of the thread, followed by one space character.
+      The NAME field of the thread line of the thread shall be the
+      ${/glossary/string-prefix:/term} of at most 37 characters of the name of the
+      thread, followed by one space character.
   test-epilogue: null
   test-prologue: null
 - name: Seconds

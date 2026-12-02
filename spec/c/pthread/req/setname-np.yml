@@ -50,9 +50,9 @@ post-conditions:
         0
       );
     text: |
-      The string name of the thread shall be the first characters of the string
-      referenced by the ${../if/setname-np:/params[1]/name} parameter up to the
-      maximum thread name size minus one.
+      The string name of the thread shall be the ${/glossary/string-prefix:/term} of
+      at most the maximum thread name size minus one characters of the string
+      referenced by the ${../if/setname-np:/params[1]/name} parameter.
   - name: Empty
     test-code: |
       T_eq_str( ctx->name_buf, ctx->object_name );

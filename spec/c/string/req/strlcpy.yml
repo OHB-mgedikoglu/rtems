@@ -67,9 +67,9 @@ post-conditions:
         T_quiet_eq_uint( ctx->dst_buf[ i ], 0xaa );
       }
     text: |
-      Only the first characters of the string referenced by
-      ${../if/strlcpy:/params[1]/name}, up to one less than the size specified by
-      ${../if/strlcpy:/params[2]/name}, followed by a terminating null character
+      Only the ${/glossary/string-prefix:/term} of at most the size specified by
+      ${../if/strlcpy:/params[2]/name} minus one characters of the string referenced
+      by ${../if/strlcpy:/params[1]/name}, followed by a terminating null character,
       shall be copied to the memory area referenced by
       ${../if/strlcpy:/params[0]/name}.
   test-epilogue: null
