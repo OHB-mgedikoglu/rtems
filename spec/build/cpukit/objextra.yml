@@ -814,7 +814,6 @@ source:
 - cpukit/rtems/src/rtemsobjectapiminimumclass.c
 - cpukit/rtems/src/rtemsobjectgetapiclassname.c
 - cpukit/rtems/src/rtemsobjectgetapiname.c
-- cpukit/rtems/src/rtemsobjectgetclassinfo.c
 - cpukit/rtems/src/rtemsobjectidapimaximum.c
 - cpukit/rtems/src/rtemsobjectidapiminimum.c
 - cpukit/rtems/src/rtemsobjectidgetapi.c
@@ -895,9 +894,7 @@ source:
 - cpukit/score/src/memoryzerobeforeuse.c
 - cpukit/score/src/memoryzerofreeareas.c
 - cpukit/score/src/objectactivecount.c
-- cpukit/score/src/objectapimaximumclass.c
 - cpukit/score/src/objectclose.c
-- cpukit/score/src/objectgetinfo.c
 - cpukit/score/src/objectgetinfoid.c
 - cpukit/score/src/objectgetnext.c
 - cpukit/score/src/objectnamespaceremove.c

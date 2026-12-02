@@ -544,6 +544,7 @@ source:
 - cpukit/rtems/src/rtemsmaxprio.c
 - cpukit/rtems/src/rtemsnametoid.c
 - cpukit/rtems/src/rtemsobjectgetclassicname.c
+- cpukit/rtems/src/rtemsobjectgetclassinfo.c
 - cpukit/rtems/src/rtemsobjectgetname.c
 - cpukit/rtems/src/rtemstimer.c
 - cpukit/rtems/src/scheduleraddprocessor.c
@@ -649,11 +650,13 @@ source:
 - cpukit/score/src/objectallocatenone.c
 - cpukit/score/src/objectallocatestatic.c
 - cpukit/score/src/objectallocateunlimited.c
+- cpukit/score/src/objectapimaximumclass.c
 - cpukit/score/src/objectclose.c
 - cpukit/score/src/objectextendinformation.c
 - cpukit/score/src/objectfree.c
 - cpukit/score/src/objectfreenothing.c
 - cpukit/score/src/objectfreestatic.c
+- cpukit/score/src/objectgetinfo.c
 - cpukit/score/src/objectgetlocal.c
 - cpukit/score/src/objectgetnameasstring.c
 - cpukit/score/src/objectgetnoprotection.c
