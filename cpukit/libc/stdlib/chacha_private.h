@@ -49,7 +49,12 @@ typedef struct
   a = PLUS(a,b); d = ROTATE(XOR(d,a), 8); \
   c = PLUS(c,d); b = ROTATE(XOR(b,c), 7);
 
+#ifndef __rtems__
 static const char sigma[16] = "expand 32-byte k";
+#else /* __rtems__ */
+static const char sigma[16] __attribute__((__nonstring__)) =
+    "expand 32-byte k";
+#endif /* __rtems__ */
 #ifndef __rtems__
 static const char tau[16] = "expand 16-byte k";
 #else /* __rtems__ */
