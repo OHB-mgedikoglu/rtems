@@ -13,6 +13,8 @@
  *  COPYRIGHT (c) 1989-1999.
  *  On-Line Applications Research Corporation (OAR).
  *
+ *  Copyright (C) 2026 embedded brains GmbH & Co. KG
+ *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
  * are met:
@@ -39,6 +41,7 @@
 #include "config.h"
 #endif
 
+#include <rtems/score/assert.h>
 #include <rtems/score/objectimpl.h>
 #include <rtems/score/chainimpl.h>
 
@@ -47,35 +50,34 @@ void _Objects_Free_unlimited(
   Objects_Control     *the_object
 )
 {
+  Objects_Maximum objects_per_block;
+  Objects_Maximum index;
+
+  _Assert( _Objects_Is_auto_extend( information ) );
   _Chain_Append_unprotected( &information->Inactive, &the_object->Node );
 
-  if ( _Objects_Is_auto_extend( information ) ) {
-    Objects_Maximum objects_per_block;
-    Objects_Maximum index;
+  objects_per_block = information->objects_per_block;
+  index = _Objects_Get_index( the_object->id ) - OBJECTS_INDEX_MINIMUM;
 
-    objects_per_block = information->objects_per_block;
-    index = _Objects_Get_index( the_object->id ) - OBJECTS_INDEX_MINIMUM;
+  if ( _Objects_Is_in_allocated_block( index, objects_per_block ) ) {
+    Objects_Maximum block;
+    Objects_Maximum inactive;
 
-    if ( _Objects_Is_in_allocated_block( index, objects_per_block ) ) {
-      Objects_Maximum block;
-      Objects_Maximum inactive;
+    block = index / objects_per_block;
 
-      block = index / objects_per_block;
+    ++information->inactive_per_block[ block ];
 
-      ++information->inactive_per_block[ block ];
+    inactive = information->inactive;
+    ++inactive;
+    information->inactive = inactive;
 
-      inactive = information->inactive;
-      ++inactive;
-      information->inactive = inactive;
+    /*
+     *  Check if the threshold level has been met of
+     *  1.5 x objects_per_block are free.
+     */
 
-      /*
-       *  Check if the threshold level has been met of
-       *  1.5 x objects_per_block are free.
-       */
-
-      if ( inactive > ( objects_per_block + ( objects_per_block >> 1 ) ) ) {
-        _Objects_Shrink_information( information );
-      }
+    if ( inactive > ( objects_per_block + ( objects_per_block >> 1 ) ) ) {
+      _Objects_Shrink_information( information );
     }
   }
 }
