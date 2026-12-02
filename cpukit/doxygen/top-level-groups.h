@@ -260,6 +260,33 @@
  */
 
 /**
+ * @file cpukit/libc/stdlib/arc4random.c
+ *
+ * @ingroup libcsupport
+ *
+ * @brief This source file contains the implementation of the arc4random()
+ *   and arc4random_buf() functions.
+ */
+
+/**
+ * @file cpukit/libc/stdlib/arc4random.h
+ *
+ * @ingroup libcsupport
+ *
+ * @brief This header file provides the system dependent parts of the
+ *   arc4random() implementation.
+ */
+
+/**
+ * @file cpukit/libc/stdlib/chacha_private.h
+ *
+ * @ingroup libcsupport
+ *
+ * @brief This header file provides the ChaCha stream cipher used by the
+ *   arc4random() implementation.
+ */
+
+/**
  * @file cpukit/libc/stdlib/strtol.c
  *
  * @ingroup libcsupport
