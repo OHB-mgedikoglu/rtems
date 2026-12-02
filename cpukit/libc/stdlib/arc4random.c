@@ -159,10 +159,14 @@ _rs_stir_if_needed(size_t len)
 	_rs_forkdetect();
 	if (!rs || rs->rs_count <= len)
 		_rs_stir();
+#ifndef __rtems__
 	if (rs->rs_count <= len)
 		rs->rs_count = 0;
 	else
 		rs->rs_count -= len;
+#else /* __rtems__ */
+	rs->rs_count -= minimum(len, rs->rs_count);
+#endif /* __rtems__ */
 }
 
 static inline void
