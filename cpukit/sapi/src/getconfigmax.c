@@ -60,7 +60,9 @@
 #include <rtems/rtems/timerimpl.h>
 #include <rtems/score/objectimpl.h>
 
-static uint32_t get_config_max( const Objects_Information *info )
+/* The directives share one copy of this function */
+static RTEMS_NO_INLINE uint32_t
+get_config_max( const Objects_Information *info )
 {
   if ( _Objects_Is_auto_extend( info ) ) {
     return info->objects_per_block | RTEMS_UNLIMITED_OBJECTS;
