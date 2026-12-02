@@ -39,6 +39,7 @@
 #include <rtems/imfs.h>
 #include <rtems/malloc.h>
 #include <rtems/libcsupport.h>
+#include <rtems/libio_.h>
 
 #include <tmacros.h>
 
