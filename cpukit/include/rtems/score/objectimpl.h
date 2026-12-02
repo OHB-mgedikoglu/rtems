@@ -932,13 +932,14 @@ static inline void _Objects_Activate_unlimited(
   objects_per_block = information->objects_per_block;
   index = _Objects_Get_index( the_object->id ) - OBJECTS_INDEX_MINIMUM;
 
+  information->inactive--;
+
   if ( _Objects_Is_in_allocated_block( index, objects_per_block ) ) {
     Objects_Maximum block;
 
     block = index / objects_per_block;
 
     information->inactive_per_block[ block ]--;
-    information->inactive--;
   }
 }
 

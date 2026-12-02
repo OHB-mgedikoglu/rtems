@@ -52,32 +52,29 @@ void _Objects_Free_unlimited(
 {
   Objects_Maximum objects_per_block;
   Objects_Maximum index;
+  Objects_Maximum inactive;
 
   _Assert( _Objects_Is_auto_extend( information ) );
   _Chain_Append_unprotected( &information->Inactive, &the_object->Node );
 
   objects_per_block = information->objects_per_block;
   index = _Objects_Get_index( the_object->id ) - OBJECTS_INDEX_MINIMUM;
+  inactive = information->inactive;
+  ++inactive;
+  information->inactive = inactive;
 
   if ( _Objects_Is_in_allocated_block( index, objects_per_block ) ) {
     Objects_Maximum block;
-    Objects_Maximum inactive;
 
     block = index / objects_per_block;
-
     ++information->inactive_per_block[ block ];
+  }
 
-    inactive = information->inactive;
-    ++inactive;
-    information->inactive = inactive;
-
-    /*
-     *  Check if the threshold level has been met of
-     *  1.5 x objects_per_block are free.
-     */
-
-    if ( inactive > ( objects_per_block + ( objects_per_block >> 1 ) ) ) {
-      _Objects_Shrink_information( information );
-    }
+  /*
+   * Release an allocation block if more than one and a half allocation blocks
+   * of objects are inactive.
+   */
+  if ( inactive > ( objects_per_block + ( objects_per_block >> 1 ) ) ) {
+    _Objects_Shrink_information( information );
   }
 }
