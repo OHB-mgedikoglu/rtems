@@ -35,6 +35,14 @@
 #include <sys/types.h>
 #include <sys/time.h>
 
+#ifdef __rtems__
+#define KEYSZ	32
+#define IVSZ	8
+#define BLOCKSZ	64
+#define RSBUFSZ	(16*BLOCKSZ)
+
+#define CHACHA_KEYSETUP_KBITS (KEYSZ * 8)
+#endif /* __rtems__ */
 #define KEYSTREAM_ONLY
 #include "chacha_private.h"
 
@@ -46,10 +54,12 @@
 #define inline
 #endif				/* !__GNUC__ && !_MSC_VER */
 
+#ifndef __rtems__
 #define KEYSZ	32
 #define IVSZ	8
 #define BLOCKSZ	64
 #define RSBUFSZ	(16*BLOCKSZ)
+#endif /* __rtems__ */
 
 #if SIZE_MAX <= 65535
 #define REKEY_BASE	(  (size_t)32*1024) /* NB. should be a power of 2 */
@@ -96,7 +106,11 @@ _rs_init(u_char *buf, size_t n)
 #endif /* __rtems__ */
 	}
 
+#ifndef __rtems__
 	chacha_keysetup(&rsx->rs_chacha, buf, KEYSZ * 8);
+#else /* __rtems__ */
+	chacha_keysetup(&rsx->rs_chacha, buf);
+#endif /* __rtems__ */
 	chacha_ivsetup(&rsx->rs_chacha, buf + KEYSZ);
 }
 

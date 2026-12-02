@@ -50,10 +50,20 @@ typedef struct
   c = PLUS(c,d); b = ROTATE(XOR(b,c), 7);
 
 static const char sigma[16] = "expand 32-byte k";
+#ifndef __rtems__
 static const char tau[16] = "expand 16-byte k";
+#else /* __rtems__ */
+#if CHACHA_KEYSETUP_KBITS != 256
+static const char tau[16] = "expand 16-byte k";
+#endif
+#endif /* __rtems__ */
 
 static void
+#ifndef __rtems__
 chacha_keysetup(chacha_ctx *x,const u8 *k,u32 kbits)
+#else /* __rtems__ */
+chacha_keysetup(chacha_ctx *x,const u8 *k)
+#endif /* __rtems__ */
 {
   const char *constants;
 
@@ -61,12 +71,21 @@ chacha_keysetup(chacha_ctx *x,const u8 *k,u32 kbits)
   x->input[5] = U8TO32_LITTLE(k + 4);
   x->input[6] = U8TO32_LITTLE(k + 8);
   x->input[7] = U8TO32_LITTLE(k + 12);
+#ifndef __rtems__
   if (kbits == 256) { /* recommended */
     k += 16;
     constants = sigma;
   } else { /* kbits == 128 */
     constants = tau;
   }
+#else /* __rtems__ */
+#if CHACHA_KEYSETUP_KBITS == 256
+  k += 16;
+  constants = sigma;
+#else
+  constants = tau;
+#endif
+#endif /* __rtems__ */
   x->input[8] = U8TO32_LITTLE(k + 0);
   x->input[9] = U8TO32_LITTLE(k + 4);
   x->input[10] = U8TO32_LITTLE(k + 8);
