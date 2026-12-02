@@ -1,0 +1,22 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+build-type: test-program
+cflags: []
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+cppflags: []
+cxxflags: []
+enabled-by: true
+features: c cprogram
+includes: []
+ldflags:
+- -Wl,--wrap=getentropy
+links: []
+source:
+- testsuites/validation/tc-arc4random-generator.c
+- testsuites/validation/ts-validation-arc4random.c
+- testsuites/validation/tx-getentropy.c
+stlib: []
+target: testsuites/validation/ts-validation-arc4random.exe
+type: build
+use-after: []
+use-before: []

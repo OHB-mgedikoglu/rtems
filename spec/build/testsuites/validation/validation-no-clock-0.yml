@@ -11,6 +11,7 @@ features: c cprogram
 includes: []
 ldflags:
 - -Wl,--wrap=_RTEMS_Lock_allocator
+- -Wl,--wrap=getentropy
 - -Wl,--wrap=rtems_version_release_label
 links:
 - role: build-dependency
@@ -29,6 +30,8 @@ source:
 - testsuites/validation/tc-acfg-max-thread-name-size.c
 - testsuites/validation/tc-acfg-stack-checker-enabled.c
 - testsuites/validation/tc-acfg.c
+- testsuites/validation/tc-arc4random-buf.c
+- testsuites/validation/tc-arc4random.c
 - testsuites/validation/tc-assert.c
 - testsuites/validation/tc-attr.c
 - testsuites/validation/tc-barrier-create.c
@@ -176,6 +179,7 @@ source:
 - testsuites/validation/tr-tod-convert-time.c
 - testsuites/validation/ts-validation-no-clock-0.c
 - testsuites/validation/tx-assert.c
+- testsuites/validation/tx-getentropy.c
 stlib: []
 target: testsuites/validation/ts-validation-no-clock-0.exe
 type: build

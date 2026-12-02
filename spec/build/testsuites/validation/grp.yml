@@ -17,6 +17,7 @@ extra-files:
 - testsuites/validation/ts-record.h
 - testsuites/validation/ts-sysinit.h
 - testsuites/validation/tx-assert.h
+- testsuites/validation/tx-getentropy.h
 - testsuites/validation/tx-heap.h
 - testsuites/validation/tx-isr-lock.h
 - testsuites/validation/tx-register-check.h
@@ -29,6 +30,8 @@ includes:
 install: []
 ldflags: []
 links:
+- role: build-dependency
+  uid: fatal-arc4random-getentropy-fail
 - role: build-dependency
   uid: fatal-boot-processor-not-assigned-to-scheduler
 - role: build-dependency
@@ -93,6 +96,8 @@ links:
   uid: validation-0
 - role: build-dependency
   uid: validation-1
+- role: build-dependency
+  uid: validation-arc4random
 - role: build-dependency
   uid: validation-acfg-0
 - role: build-dependency
