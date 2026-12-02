@@ -44,6 +44,7 @@
 #define _GRLIB_IO_H
 
 #include <stdint.h>
+#include <rtems/score/assert.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -73,6 +74,7 @@ extern "C" {
  */
 static inline uint8_t grlib_load_8( const volatile uint8_t *address )
 {
+  RTEMS_STATIC_ANALYSIS_HIDE_ADDRESS( address );
   return *address;
 }
 
@@ -90,6 +92,7 @@ static inline uint8_t grlib_load_8( const volatile uint8_t *address )
  */
 static inline uint16_t grlib_load_16( const volatile uint16_t *address )
 {
+  RTEMS_STATIC_ANALYSIS_HIDE_ADDRESS( address );
   return *address;
 }
 
@@ -107,6 +110,7 @@ static inline uint16_t grlib_load_16( const volatile uint16_t *address )
  */
 static inline uint32_t grlib_load_32( const volatile uint32_t *address )
 {
+  RTEMS_STATIC_ANALYSIS_HIDE_ADDRESS( address );
   return *address;
 }
 
@@ -124,6 +128,7 @@ static inline uint32_t grlib_load_32( const volatile uint32_t *address )
  */
 static inline uint64_t grlib_load_64( const volatile uint64_t *address )
 {
+  RTEMS_STATIC_ANALYSIS_HIDE_ADDRESS( address );
   return *address;
 }
 
@@ -140,6 +145,7 @@ static inline uint64_t grlib_load_64( const volatile uint64_t *address )
  */
 static inline void grlib_store_8( volatile uint8_t *address, uint8_t value )
 {
+  RTEMS_STATIC_ANALYSIS_HIDE_ADDRESS( address );
   *address = value;
 }
 
@@ -156,6 +162,7 @@ static inline void grlib_store_8( volatile uint8_t *address, uint8_t value )
  */
 static inline void grlib_store_16( volatile uint16_t *address, uint16_t value )
 {
+  RTEMS_STATIC_ANALYSIS_HIDE_ADDRESS( address );
   *address = value;
 }
 
@@ -172,6 +179,7 @@ static inline void grlib_store_16( volatile uint16_t *address, uint16_t value )
  */
 static inline void grlib_store_32( volatile uint32_t *address, uint32_t value )
 {
+  RTEMS_STATIC_ANALYSIS_HIDE_ADDRESS( address );
   *address = value;
 }
 
@@ -188,6 +196,7 @@ static inline void grlib_store_32( volatile uint32_t *address, uint32_t value )
  */
 static inline void grlib_store_64( volatile uint64_t *address, uint64_t value )
 {
+  RTEMS_STATIC_ANALYSIS_HIDE_ADDRESS( address );
   *address = value;
 }
 
