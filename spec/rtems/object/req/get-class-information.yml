@@ -1,0 +1,836 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+functional-type: action
+links:
+- role: interface-function
+  uid: ../if/get-class-information
+post-conditions:
+- name: Status
+  states:
+  - name: Ok
+    test-code: |
+      T_rsc_success( ctx->status );
+    text: |
+      The return status of ${../if/get-class-information:/name} shall be
+      ${../../status/if/successful:/name}.
+  - name: InvAddr
+    test-code: |
+      T_rsc( ctx->status, RTEMS_INVALID_ADDRESS );
+    text: |
+      The return status of ${../if/get-class-information:/name} shall be
+      ${../../status/if/invalid-address:/name}.
+  - name: InvNum
+    test-code: |
+      T_rsc( ctx->status, RTEMS_INVALID_NUMBER );
+    text: |
+      The return status of ${../if/get-class-information:/name} shall be
+      ${../../status/if/invalid-number:/name}.
+  test-epilogue: null
+  test-prologue: null
+- name: Ids
+  states:
+  - name: Set
+    test-code: |
+      T_eq_u32(
+        ctx->info_obj.minimum_id,
+        rtems_build_id( ctx->api, ctx->class, 1, 1 )
+      );
+      T_eq_u32(
+        ctx->info_obj.maximum_id,
+        rtems_build_id( ctx->api, ctx->class, 1, ctx->maximum )
+      );
+    text: |
+      The ${../if/api-class-information:/definition[0]/default/name} and
+      ${../if/api-class-information:/definition[1]/default/name} members of the
+      object referenced by the ${../if/get-class-information:/params[2]/name}
+      parameter shall be set to the minimum and the maximum object identifier of the
+      ${/score/object/glossary/object-class:/term}.
+  - name: Nop
+    test-code: |
+      T_eq_u32( ctx->info_obj.minimum_id, 0xffffffff );
+      T_eq_u32( ctx->info_obj.maximum_id, 0xffffffff );
+    text: |
+      The ${../if/api-class-information:/definition[0]/default/name} and
+      ${../if/api-class-information:/definition[1]/default/name} members of the
+      object referenced by the ${../if/get-class-information:/params[2]/name}
+      parameter shall be unchanged.
+  test-epilogue: null
+  test-prologue: null
+- name: Maximum
+  states:
+  - name: Set
+    test-code: |
+      T_eq_u32( ctx->info_obj.maximum, ctx->maximum );
+    text: |
+      The ${../if/api-class-information:/definition[2]/default/name} member of the
+      object referenced by the ${../if/get-class-information:/params[2]/name}
+      parameter shall be set to the maximum
+      ${/score/object/glossary/object-index:/term} of the
+      ${/score/object/glossary/object-class:/term}.
+  - name: Nop
+    test-code: |
+      T_eq_u32( ctx->info_obj.maximum, 0xffffffff );
+    text: |
+      The ${../if/api-class-information:/definition[2]/default/name} member of the
+      object referenced by the ${../if/get-class-information:/params[2]/name}
+      parameter shall be unchanged.
+  test-epilogue: null
+  test-prologue: null
+- name: AutoExtend
+  states:
+  - name: 'True'
+    test-code: |
+      T_true( ctx->info_obj.auto_extend );
+    text: |
+      The ${../if/api-class-information:/definition[3]/default/name} member of the
+      object referenced by the ${../if/get-class-information:/params[2]/name}
+      parameter shall be set to true.
+  - name: 'False'
+    test-code: |
+      T_false( ctx->info_obj.auto_extend );
+    text: |
+      The ${../if/api-class-information:/definition[3]/default/name} member of the
+      object referenced by the ${../if/get-class-information:/params[2]/name}
+      parameter shall be set to false.
+  - name: Nop
+    test-code: |
+      T_eq_u8( *(uint8_t *) &ctx->info_obj.auto_extend, 0xff );
+    text: |
+      The ${../if/api-class-information:/definition[3]/default/name} member of the
+      object referenced by the ${../if/get-class-information:/params[2]/name}
+      parameter shall be unchanged.
+  test-epilogue: null
+  test-prologue: null
+- name: Unallocated
+  states:
+  - name: Set
+    test-code: |
+      T_eq_u32( ctx->info_obj.unallocated, ctx->inactive );
+    text: |
+      The ${../if/api-class-information:/definition[4]/default/name} member of the
+      object referenced by the ${../if/get-class-information:/params[2]/name}
+      parameter shall be set to the number of
+      ${/score/object/glossary/inactive-object:/plural} of the
+      ${/score/object/glossary/object-class:/term}.
+  - name: Nop
+    test-code: |
+      T_eq_u32( ctx->info_obj.unallocated, 0xffffffff );
+    text: |
+      The ${../if/api-class-information:/definition[4]/default/name} member of the
+      object referenced by the ${../if/get-class-information:/params[2]/name}
+      parameter shall be unchanged.
+  test-epilogue: null
+  test-prologue: null
+pre-conditions:
+- name: Api
+  states:
+  - name: Internal
+    test-code: |
+      ctx->api = OBJECTS_INTERNAL_API;
+    text: |
+      While the ${../if/get-class-information:/params[0]/name} parameter is the
+      internal object API.
+  - name: Classic
+    test-code: |
+      ctx->api = OBJECTS_CLASSIC_API;
+    text: |
+      While the ${../if/get-class-information:/params[0]/name} parameter is the
+      Classic API.
+  - name: Posix
+    test-code: |
+      ctx->api = OBJECTS_POSIX_API;
+    text: |
+      While the ${../if/get-class-information:/params[0]/name} parameter is the POSIX
+      API.
+  - name: Invalid
+    representatives:
+    - name: Zero
+      test-code: |
+        ctx->api = 0;
+    - name: Large
+      test-code: |
+        ctx->api = OBJECTS_APIS_LAST + 1;
+    test-code: null
+    text: |
+      While the ${../if/get-class-information:/params[0]/name} parameter is not a
+      valid object API.
+  test-epilogue: null
+  test-prologue: null
+- name: Class
+  states:
+  - name: Configured
+    test-code: |
+      ctx->class_state = CLASS_CONFIGURED;
+
+      if ( ctx->api == OBJECTS_INTERNAL_API ) {
+        ctx->class = OBJECTS_INTERNAL_THREADS;
+      } else if ( ctx->api == OBJECTS_CLASSIC_API ) {
+        ctx->class = OBJECTS_RTEMS_EXTENSIONS;
+      } else {
+        /* The pre-qualified feature set has no POSIX object class */
+        ${.:skip}
+      }
+    text: |
+      While the ${../if/get-class-information:/params[1]/name} parameter is an object
+      class of the object API with at least one configured object.
+  - name: NoInformation
+    test-code: |
+      ctx->class_state = CLASS_NO_INFORMATION;
+      ctx->class = GetEmptyClass( ctx->api );
+    text: |
+      While the ${../if/get-class-information:/params[1]/name} parameter is an object
+      class of the object API which no linked manager registers.
+  - name: ZeroMaximum
+    test-code: |
+      ctx->class_state = CLASS_ZERO_MAXIMUM;
+
+      if ( !InstallZeroMaximumClass( ctx ) ) {
+        ${.:skip}
+      }
+    text: |
+      While the ${../if/get-class-information:/params[1]/name} parameter is an object
+      class of the object API which a linked manager registers with no configured
+      object.
+  - name: Invalid
+    representatives:
+    - name: Zero
+      test-code: |
+        ctx->class_state = CLASS_INVALID;
+        ctx->class = 0;
+    - name: Large
+      test-code: |
+        ctx->class_state = CLASS_INVALID;
+        ctx->class = GetLastClass( ctx->api ) + 1;
+    test-code: null
+    text: |
+      While the ${../if/get-class-information:/params[1]/name} parameter is not an
+      object class of the object API.
+  test-epilogue: null
+  test-prologue: null
+- name: Info
+  states:
+  - name: Valid
+    test-code: |
+      ctx->info = &ctx->info_obj;
+    text: |
+      While the ${../if/get-class-information:/params[2]/name} parameter references
+      an object of type ${../if/api-class-information:/name}.
+  - name: 'Null'
+    test-code: |
+      ctx->info = NULL;
+    text: |
+      While the ${../if/get-class-information:/params[2]/name} parameter is equal to
+      ${/c/if/null:/name}.
+  test-epilogue: null
+  test-prologue: null
+- name: Unlimited
+  states:
+  - name: 'Yes'
+    test-code: |
+      ctx->unlimited = true;
+      ctx->class = OBJECTS_RTEMS_TIMERS;
+    text: |
+      While the ${/score/object/glossary/object-class:/term} is in
+      ${/score/object/glossary/unlimited-mode:/term}.
+  - name: 'No'
+    test-code: |
+      ctx->unlimited = false;
+    text: |
+      While the ${/score/object/glossary/object-class:/term} is not in
+      ${/score/object/glossary/unlimited-mode:/term}.
+  test-epilogue: null
+  test-prologue: null
+- name: Released
+  states:
+  - name: 'Yes'
+    test-code: |
+      ctx->released = true;
+    text: |
+      While the ${/score/object/glossary/object-class:/term} has an
+      ${/score/object/glossary/allocation-block:/term} which the system released.
+  - name: 'No'
+    test-code: |
+      ctx->released = false;
+    text: |
+      While the ${/score/object/glossary/object-class:/term} has no
+      ${/score/object/glossary/allocation-block:/term} which the system released.
+  test-epilogue: null
+  test-prologue: null
+rationale: |
+  Dimension Api covers the three object APIs and the invalid values, 4 states.
+
+  Dimension Class covers the object classes of an object API, 4 states. The test
+  installs an object information with no object to construct the state
+  ZeroMaximum. A build with ${/build/cpukit/optmpci:/name} accepts such a class,
+  since a remote node may provide the objects of the class.
+
+  Dimension Unlimited covers the two allocation modes of the object class, 2
+  states. In limited mode, the state Configured of the Classic API has a closed
+  object which the system did not free yet. Such an object is no inactive object.
+
+  Dimension Released covers whether the object class has a released allocation
+  block, 2 states. The objects of a released block are no inactive objects.
+references: []
+requirement-type: functional
+skip-reasons:
+  InternalNeverUnlimited: |
+    The object class of the internal threads is never in unlimited mode.
+  InternalThreadsOnly: |
+    The internal object API has one object class, the class of the internal
+    threads. The system registers this class with one idle thread for each
+    configured processor.
+  LimitedNeverReleased: |
+    An object class which is not in unlimited mode has no released allocation
+    block.
+test-action: |
+  if ( ctx->class_state == CLASS_CONFIGURED ) {
+    if ( ctx->unlimited ) {
+      ArrangeTimers( ctx );
+    } else if ( ctx->api == OBJECTS_CLASSIC_API ) {
+      CreateClosedExtension( ctx );
+    }
+  }
+
+  if ( ctx->class_state != CLASS_INVALID ) {
+    const Objects_Information *info;
+
+    info = NULL;
+
+    if ( ctx->class_state == CLASS_CONFIGURED ) {
+      info = _Objects_Get_information( ctx->api, ctx->class );
+      T_assert_not_null( info );
+    } else if ( ctx->class_state == CLASS_ZERO_MAXIMUM ) {
+      info = ctx->zero_information;
+    }
+
+    if ( info != NULL ) {
+      ctx->maximum = _Objects_Get_maximum_index( info );
+      ctx->inactive = TxObjectsCountInactive( info );
+    }
+  }
+
+  memset( &ctx->info_obj, 0xff, sizeof( ctx->info_obj ) );
+  ctx->status = rtems_object_get_class_information(
+    ctx->api,
+    ctx->class,
+    ctx->info
+  );
+test-brief: null
+test-cleanup: |
+  DeleteTimers( ctx );
+  FreeExtension( ctx );
+  RemoveZeroMaximumClass( ctx );
+test-context:
+- brief: |
+    This member specifies the ${../if/get-class-information:/params[0]/name}
+    parameter value.
+  description: null
+  member: |
+    int api
+- brief: |
+    This member specifies the ${../if/get-class-information:/params[1]/name}
+    parameter value.
+  description: null
+  member: |
+    int class
+- brief: |
+    This member specifies the ${../if/get-class-information:/params[2]/name}
+    parameter value.
+  description: null
+  member: |
+    rtems_object_api_class_information *info
+- brief: |
+    This member provides the object referenced by the
+    ${../if/get-class-information:/params[2]/name} parameter.
+  description: null
+  member: |
+    rtems_object_api_class_information info_obj
+- brief: |
+    This member specifies the state of the object class.
+  description: null
+  member: |
+    ClassState class_state
+- brief: |
+    This member is true, if the object class is in unlimited mode.
+  description: null
+  member: |
+    bool unlimited
+- brief: |
+    This member is true, if the object class has a released allocation block.
+  description: null
+  member: |
+    bool released
+- brief: |
+    This member contains the timers which the test created.
+  description: null
+  member: |
+    rtems_id timers[ TIMER_COUNT ]
+- brief: |
+    This member contains the count of timers which the test created.
+  description: null
+  member: |
+    size_t timer_count
+- brief: |
+    This member references the object information with no object which the test
+    installed, otherwise it is NULL.
+  description: null
+  member: |
+    Objects_Information *zero_information
+- brief: |
+    This member references the user extension set which the test created and
+    closed.
+  description: null
+  member: |
+    Extension_Control *extension
+- brief: |
+    This member contains the maximum object index of the class before the action.
+  description: null
+  member: |
+    uint32_t maximum
+- brief: |
+    This member contains the count of inactive objects of the class before the
+    action.
+  description: null
+  member: |
+    uint32_t inactive
+- brief: |
+    This member contains the return status of the action.
+  description: null
+  member: |
+    rtems_status_code status
+test-context-support: |
+  #define TIMER_COUNT 1024
+
+  typedef enum {
+    CLASS_CONFIGURED,
+    CLASS_NO_INFORMATION,
+    CLASS_ZERO_MAXIMUM,
+    CLASS_INVALID
+  } ClassState;
+test-description: null
+test-header: null
+test-includes:
+- rtems.h
+- rtems/extensionimpl.h
+- rtems/rtems/timerdata.h
+- rtems/score/objectimpl.h
+- rtems/score/userextimpl.h
+- string.h
+test-local-includes:
+- tx-objects.h
+test-prepare: |
+  ctx->timer_count = 0;
+  ctx->zero_information = NULL;
+  ctx->extension = NULL;
+  ctx->class = OBJECTS_RTEMS_TIMERS;
+  ctx->class_state = CLASS_INVALID;
+  ctx->unlimited = false;
+  ctx->released = false;
+test-setup: null
+test-stop: null
+test-support: |
+  typedef RtemsObjectReqGetClassInformation_Context Context;
+
+  static void CreateTimer( Context *ctx )
+  {
+    rtems_status_code sc;
+
+    T_assert_lt_sz( ctx->timer_count, TIMER_COUNT );
+    sc = rtems_timer_create(
+      rtems_build_name( 'T', 'E', 'S', 'T' ),
+      &ctx->timers[ ctx->timer_count ]
+    );
+    T_assert_rsc_success( sc );
+    ++ctx->timer_count;
+  }
+
+  static void DeleteTimer( Context *ctx, size_t i )
+  {
+    rtems_status_code sc;
+
+    sc = rtems_timer_delete( ctx->timers[ i ] );
+    T_rsc_success( sc );
+    ctx->timers[ i ] = 0;
+  }
+
+  static void DeleteTimers( Context *ctx )
+  {
+    size_t i;
+
+    for ( i = ctx->timer_count; i > 0; --i ) {
+      if ( ctx->timers[ i - 1 ] != 0 ) {
+        DeleteTimer( ctx, i - 1 );
+      }
+    }
+
+    ctx->timer_count = 0;
+  }
+
+  static const rtems_extensions_table extensions;
+
+  /*
+   * The table entries of the ports and of the shared memory objects are empty,
+   * since the application uses neither of them.  The test installs an object
+   * information with no object in one of these entries to construct a
+   * registered object class with no object.
+   */
+  OBJECTS_INFORMATION_DEFINE_ZERO(
+    TestZeroClassic,
+    OBJECTS_CLASSIC_API,
+    OBJECTS_RTEMS_PORTS,
+    OBJECTS_NO_STRING_NAME
+  );
+
+  OBJECTS_INFORMATION_DEFINE_ZERO(
+    TestZeroPosix,
+    OBJECTS_POSIX_API,
+    OBJECTS_POSIX_SHMS,
+    OBJECTS_NO_STRING_NAME
+  );
+
+  static int GetEmptyClass( int api )
+  {
+    if ( api == OBJECTS_POSIX_API ) {
+      return OBJECTS_POSIX_SHMS;
+    }
+
+    return OBJECTS_RTEMS_PORTS;
+  }
+
+  static int GetLastClass( int api )
+  {
+    switch ( api ) {
+      case OBJECTS_INTERNAL_API:
+        return OBJECTS_INTERNAL_CLASSES_LAST;
+      case OBJECTS_POSIX_API:
+        return OBJECTS_POSIX_CLASSES_LAST;
+      default:
+        return OBJECTS_RTEMS_CLASSES_LAST;
+    }
+  }
+
+  static bool InstallZeroMaximumClass( Context *ctx )
+  {
+    Objects_Information **entry;
+    Objects_Information  *info;
+
+    ctx->class = GetEmptyClass( ctx->api );
+
+    /* Only the Classic and the POSIX API have a table entry for the class */
+    if ( ctx->api != OBJECTS_CLASSIC_API && ctx->api != OBJECTS_POSIX_API ) {
+      return true;
+    }
+
+    entry = &_Objects_Information_table[ ctx->api ][ ctx->class ];
+
+    if ( *entry != NULL ) {
+      return false;
+    }
+
+    if ( ctx->api == OBJECTS_POSIX_API ) {
+      info = &TestZeroPosix_Information;
+    } else {
+      info = &TestZeroClassic_Information;
+    }
+
+    *entry = info;
+    ctx->zero_information = info;
+    return true;
+  }
+
+  static void RemoveZeroMaximumClass( Context *ctx )
+  {
+    if ( ctx->zero_information != NULL ) {
+      _Objects_Information_table[ ctx->api ][ ctx->class ] = NULL;
+      ctx->zero_information = NULL;
+    }
+  }
+
+  static void CreateClosedExtension( Context *ctx )
+  {
+    rtems_status_code sc;
+    rtems_id          id;
+
+    sc = rtems_extension_create(
+      rtems_build_name( 'T', 'E', 'S', 'T' ),
+      &extensions,
+      &id
+    );
+    T_assert_rsc_success( sc );
+
+    /*
+     * A closed object which the system did not free yet is no inactive
+     * object.  A deleted task stays in this state until the system frees it.
+     */
+    _Objects_Allocator_lock();
+    ctx->extension = _Extension_Get( id );
+
+    if ( ctx->extension != NULL ) {
+      _Objects_Close( &_Extension_Information, &ctx->extension->Object );
+    }
+
+    _Objects_Allocator_unlock();
+    T_assert_not_null( ctx->extension );
+  }
+
+  static void FreeExtension( Context *ctx )
+  {
+    if ( ctx->extension != NULL ) {
+      _Objects_Allocator_lock();
+      _User_extensions_Remove_set( &ctx->extension->Extension );
+      _Extension_Free( ctx->extension );
+      _Objects_Allocator_unlock();
+      ctx->extension = NULL;
+    }
+  }
+
+  static void ArrangeTimers( Context *ctx )
+  {
+    const Objects_Information *info;
+    size_t                     n;
+    size_t                     first;
+    size_t                     i;
+
+    info = &_Timer_Information;
+    n = info->objects_per_block;
+
+    /* Create timers until no inactive timer and no released block exists */
+    while (
+      TxObjectsCountInactive( info ) > 0 || TxObjectsHasReleasedBlock( info )
+    ) {
+      CreateTimer( ctx );
+    }
+
+    if ( !ctx->released ) {
+      return;
+    }
+
+    /*
+     * Create two blocks of timers and delete more than half of the timers of
+     * the second block.  The delete of the last timer of the first block then
+     * exceeds the threshold of 1.5 blocks of inactive objects and releases
+     * the first block.
+     */
+    first = ctx->timer_count;
+
+    for ( i = 0; i < 2 * n; ++i ) {
+      CreateTimer( ctx );
+    }
+
+    for ( i = 0; i < n / 2 + 1; ++i ) {
+      DeleteTimer( ctx, first + n + i );
+    }
+
+    for ( i = 0; i < n; ++i ) {
+      DeleteTimer( ctx, first + i );
+    }
+
+    T_assert_true( TxObjectsHasReleasedBlock( info ) );
+  }
+test-target: testsuites/validation/tc-object-get-class-information.c
+test-teardown:
+  brief: null
+  code: |
+    DeleteTimers( ctx );
+    FreeExtension( ctx );
+    RemoveZeroMaximumClass( ctx );
+  description: null
+text: |
+  ${.:text-template}
+transition-map:
+- enabled-by: true
+  post-conditions:
+    Status: InvAddr
+    Ids: Nop
+    Maximum: Nop
+    AutoExtend: Nop
+    Unallocated: Nop
+  pre-conditions:
+    Api:
+    - Invalid
+    - Classic
+    - Posix
+    Class: all
+    Info:
+    - 'Null'
+    Unlimited: N/A
+    Released: N/A
+- enabled-by: true
+  post-conditions:
+    Status: InvAddr
+    Ids: Nop
+    Maximum: Nop
+    AutoExtend: Nop
+    Unallocated: Nop
+  pre-conditions:
+    Api:
+    - Internal
+    Class:
+    - Configured
+    - Invalid
+    Info:
+    - 'Null'
+    Unlimited: N/A
+    Released: N/A
+- enabled-by: true
+  post-conditions:
+    Status: InvNum
+    Ids: Nop
+    Maximum: Nop
+    AutoExtend: Nop
+    Unallocated: Nop
+  pre-conditions:
+    Api:
+    - Invalid
+    Class: N/A
+    Info:
+    - Valid
+    Unlimited: N/A
+    Released: N/A
+- enabled-by: true
+  post-conditions:
+    Status: InvNum
+    Ids: Nop
+    Maximum: Nop
+    AutoExtend: Nop
+    Unallocated: Nop
+  pre-conditions:
+    Api:
+    - Classic
+    - Posix
+    Class:
+    - NoInformation
+    - Invalid
+    Info:
+    - Valid
+    Unlimited: N/A
+    Released: N/A
+- enabled-by: true
+  post-conditions:
+    Status: InvNum
+    Ids: Nop
+    Maximum: Nop
+    AutoExtend: Nop
+    Unallocated: Nop
+  pre-conditions:
+    Api:
+    - Internal
+    Class:
+    - Invalid
+    Info:
+    - Valid
+    Unlimited: N/A
+    Released: N/A
+- enabled-by: true
+  post-conditions:
+    Status: InvNum
+    Ids: Nop
+    Maximum: Nop
+    AutoExtend: Nop
+    Unallocated: Nop
+  pre-conditions:
+    Api:
+    - Classic
+    - Posix
+    Class:
+    - ZeroMaximum
+    Info:
+    - Valid
+    Unlimited: N/A
+    Released: N/A
+- enabled-by: RTEMS_MULTIPROCESSING
+  post-conditions:
+    Status: Ok
+    Ids: Set
+    Maximum: Set
+    AutoExtend: 'False'
+    Unallocated: Set
+  pre-conditions:
+    Api:
+    - Classic
+    - Posix
+    Class:
+    - ZeroMaximum
+    Info:
+    - Valid
+    Unlimited: N/A
+    Released: N/A
+- enabled-by: true
+  post-conditions:
+    Status: Ok
+    Ids: Set
+    Maximum: Set
+    AutoExtend: 'True'
+    Unallocated: Set
+  pre-conditions:
+    Api:
+    - Classic
+    - Posix
+    Class:
+    - Configured
+    Info:
+    - Valid
+    Unlimited:
+    - 'Yes'
+    Released: all
+- enabled-by: true
+  post-conditions:
+    Status: Ok
+    Ids: Set
+    Maximum: Set
+    AutoExtend: 'False'
+    Unallocated: Set
+  pre-conditions:
+    Api:
+    - Internal
+    - Classic
+    - Posix
+    Class:
+    - Configured
+    Info:
+    - Valid
+    Unlimited:
+    - 'No'
+    Released:
+    - 'No'
+- enabled-by: true
+  post-conditions: LimitedNeverReleased
+  pre-conditions:
+    Api:
+    - Internal
+    - Classic
+    - Posix
+    Class:
+    - Configured
+    Info:
+    - Valid
+    Unlimited:
+    - 'No'
+    Released:
+    - 'Yes'
+- enabled-by: true
+  post-conditions: InternalThreadsOnly
+  pre-conditions:
+    Api:
+    - Internal
+    Class:
+    - NoInformation
+    - ZeroMaximum
+    Info: all
+    Unlimited: N/A
+    Released: N/A
+- enabled-by: true
+  post-conditions: InternalNeverUnlimited
+  pre-conditions:
+    Api:
+    - Internal
+    Class:
+    - Configured
+    Info:
+    - Valid
+    Unlimited:
+    - 'Yes'
+    Released: all
+type: requirement
