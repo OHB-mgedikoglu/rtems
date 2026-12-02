@@ -444,7 +444,7 @@ static void RunProcessorBins( Context *ctx )
 {
 #if defined( RTEMS_SMP )
   RBHeap_Control *heap;
-  void           *bound[ 9 ];
+  void           *bound[ 12 ];
   void           *other;
   uintptr_t       old_size;
   size_t          i;
@@ -455,15 +455,22 @@ static void RunProcessorBins( Context *ctx )
   T_assert_true( ok );
 
   /*
-   * Eighteen descriptors serve the nine size classes up to ten units of the
-   * heap alignment, so each bin holds one block.  The size class after eight
-   * units has ten units.
+   * A block of nine units of the heap alignment lies between the size
+   * classes of eight and ten units, so it goes into the bin of eight units.
+   * Nine units is the smallest such size, because each size class up to
+   * eight units has one unit more than the class before it.
+   *
+   * The maximum size of sixteen units is the smallest power of two above
+   * nine units.  It gives twelve size classes and twelve bins.  The
+   * twenty-four descriptors give twelve pairs, so each bin holds one block.
+   * After twelve used processor blocks, the processor has no spare pair, and
+   * the heap frees the next block.
    */
   T_true( _RBHeap_Initialize_processor_blocks(
     heap,
     rtems_configuration_get_maximum_processors(),
-    18,
-    10 * RBHEAP_ALIGNMENT
+    24,
+    16 * RBHEAP_ALIGNMENT
   ) );
 
   /* A block between two size classes goes into the bin of the lower one */
