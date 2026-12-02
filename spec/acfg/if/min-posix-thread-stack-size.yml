@@ -2,6 +2,7 @@ SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
 appl-config-option-type: integer
 copyrights:
 - Copyright (C) 1988, 2008 On-Line Applications Research Corporation (OAR)
+- Copyright (C) 2026 OHB System AG
 default-value: |
   The default value is two times the value of
   ${min-task-stack-size:/name}.
@@ -17,8 +18,6 @@ links:
   uid: domain
 - role: interface-ingroup
   uid: group-posix
-- role: constraint
-  uid: ../constraint/option-not-pre-qualified
 - role: constraint
   uid: ../constraint/stack-space
 - role: constraint

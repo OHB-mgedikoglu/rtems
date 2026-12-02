@@ -1,6 +1,7 @@
 SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
 copyrights:
 - Copyright (C) 2021 embedded brains GmbH & Co. KG
+- Copyright (C) 2026 OHB System AG
 enabled-by: true
 links: []
 test-actions:
@@ -209,6 +210,25 @@ test-actions:
       uid: /rtems/config/req/get-maximum-tasks
   links: []
 - action-brief: |
+    Try to allocate a POSIX thread object.
+  action-code: |
+    Objects_Control *the_thread;
+
+    _Objects_Allocator_lock();
+    the_thread = _Objects_Allocate_unprotected(
+      &_POSIX_Threads_Information.Objects
+    );
+    _Objects_Allocator_unlock();
+  checks:
+  - brief: |
+      Check that no POSIX thread object was allocated.
+    code: |
+      T_step_null( ${.:/step}, the_thread );
+    links:
+    - role: validation
+      uid: ../if/max-posix-threads
+  links: []
+- action-brief: |
     Try to create a timer.
   action-code: |
     rtems_status_code sc;
@@ -276,6 +296,7 @@ test-header: null
 test-includes:
 - bsp.h
 - string.h
+- rtems/posix/pthreadimpl.h
 - rtems/score/percpu.h
 - rtems/score/userextdata.h
 test-local-includes:
