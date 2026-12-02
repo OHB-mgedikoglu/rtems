@@ -1,0 +1,15 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+glossary-type: term
+links:
+- role: glossary-member
+  uid: /glossary/group
+term: allocation block
+text: |
+  An allocation block is a set of objects of one ${object-class:/term} which the
+  system allocates as one unit. The number of objects of an allocation block is
+  the value which the application passes to
+  ${/rtems/config/if/resource-unlimited:/name}.
+type: glossary

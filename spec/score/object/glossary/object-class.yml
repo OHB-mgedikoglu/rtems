@@ -1,0 +1,14 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+glossary-type: term
+links:
+- role: glossary-member
+  uid: /glossary/group
+term: object class
+text: |
+  An object class is the set of all ${/glossary/object:/plural} of one kind, such
+  as the tasks or the timers. The application configuration defines the maximum
+  number of objects of each object class.
+type: glossary

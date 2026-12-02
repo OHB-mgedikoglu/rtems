@@ -1,0 +1,14 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+glossary-type: term
+links:
+- role: glossary-member
+  uid: /glossary/group
+term: inactive object
+text: |
+  An inactive object is an object of an ${object-class:/term} which is not in
+  use. The system takes the object of a create directive from the inactive
+  objects of the object class.
+type: glossary

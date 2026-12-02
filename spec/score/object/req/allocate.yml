@@ -1,0 +1,922 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+functional-type: action
+links:
+- role: requirement-refinement
+  uid: ../if/group
+post-conditions:
+- name: Object
+  states:
+  - name: Inactive
+    test-code: |
+      T_not_null( ctx->object );
+      T_false( IsInNewBlock( ctx, ctx->object ) );
+    text: |
+      The system shall return an ${../glossary/inactive-object:/term} which the
+      ${../glossary/object-class:/term} had before the allocation.
+  - name: New
+    test-code: |
+      T_not_null( ctx->object );
+      T_true( IsInNewBlock( ctx, ctx->object ) );
+    text: |
+      The system shall return an object of a new
+      ${../glossary/allocation-block:/term}.
+  - name: None
+    test-code: |
+      T_null( ctx->object );
+    text: |
+      The system shall return no object.
+  test-epilogue: null
+  test-prologue: null
+- name: Maximum
+  states:
+  - name: Extended
+    test-code: |
+      T_eq_u32(
+        _Objects_Get_maximum_index( ctx->info ),
+        ctx->maximum_before + ctx->info->objects_per_block
+      );
+    text: |
+      The maximum number of objects of the ${../glossary/object-class:/term} shall be
+      increased by the number of objects of an ${../glossary/allocation-block:/term}.
+  - name: Nop
+    test-code: |
+      T_eq_u32( _Objects_Get_maximum_index( ctx->info ), ctx->maximum_before );
+    text: |
+      The maximum number of objects of the ${../glossary/object-class:/term} shall be
+      unchanged.
+  test-epilogue: null
+  test-prologue: null
+- name: Inactive
+  states:
+  - name: MinusOne
+    test-code: |
+      T_eq_sz( TxObjectsCountInactive( ctx->info ), ctx->inactive_before - 1 );
+    text: |
+      The number of ${../glossary/inactive-object:/plural} of the
+      ${../glossary/object-class:/term} shall be decreased by one.
+  - name: BlockMinusOne
+    test-code: |
+      T_eq_sz(
+        TxObjectsCountInactive( ctx->info ),
+        ctx->inactive_before + ctx->info->objects_per_block - 1
+      );
+    text: |
+      The number of ${../glossary/inactive-object:/plural} of the
+      ${../glossary/object-class:/term} shall be increased by the number of objects
+      of an ${../glossary/allocation-block:/term} minus one.
+  - name: Nop
+    test-code: |
+      T_eq_sz( TxObjectsCountInactive( ctx->info ), ctx->inactive_before );
+    text: |
+      The number of ${../glossary/inactive-object:/plural} of the
+      ${../glossary/object-class:/term} shall be unchanged.
+  test-epilogue: null
+  test-prologue: null
+- name: Memory
+  states:
+  - name: Block
+    test-code: |
+      T_ge_u64(
+        TxObjectsGetAllocatedSize() - ctx->allocated_before,
+        (uint64_t) ctx->info->objects_per_block * ctx->info->object_size
+      );
+    text: |
+      The memory which the ${../../heap/glossary/workspace:/term} and the
+      ${../../heap/glossary/c-program-heap:/term} allocated shall be increased by at
+      least the size of the objects of an ${../glossary/allocation-block:/term}.
+  - name: Nop
+    test-code: |
+      T_eq_u64( TxObjectsGetAllocatedSize(), ctx->allocated_before );
+    text: |
+      The memory which the ${../../heap/glossary/workspace:/term} and the
+      ${../../heap/glossary/c-program-heap:/term} allocated shall be unchanged.
+  test-epilogue: null
+  test-prologue: null
+- name: Heads
+  states:
+  - name: Allocated
+    test-code: |
+      T_eq_sz(
+        TxObjectsCountFreeHeads(),
+        ctx->heads_count_before > ctx->info->objects_per_block
+          ? ctx->heads_count_before
+          : ctx->info->objects_per_block
+      );
+    text: |
+      The class of the tasks shall have a free thread queue heads for each object of
+      the new ${../glossary/allocation-block:/term}.
+  - name: Unchanged
+    test-code: |
+      T_eq_sz( TxObjectsCountFreeHeads(), ctx->heads_count_before );
+
+      if ( ctx->heads_first_before != NULL ) {
+        T_true( TxObjectsIsFreeHeads( ctx->heads_first_before ) );
+      }
+    text: |
+      The free thread queue heads of the class of the tasks shall be unchanged.
+  test-epilogue: null
+  test-prologue: null
+pre-conditions:
+- name: Unlimited
+  states:
+  - name: 'Yes'
+    test-code: |
+      ctx->unlimited = true;
+    text: |
+      While the ${../glossary/object-class:/term} is in
+      ${../glossary/unlimited-mode:/term}.
+  - name: 'No'
+    test-code: |
+      ctx->unlimited = false;
+    text: |
+      While the ${../glossary/object-class:/term} is not in
+      ${../glossary/unlimited-mode:/term}.
+  test-epilogue: null
+  test-prologue: null
+- name: Class
+  states:
+  - name: Task
+    test-code: |
+      ctx->kind = CLASS_TASK;
+      ctx->info = &_RTEMS_tasks_Information.Objects;
+
+      if ( _Objects_Is_auto_extend( ctx->info ) != ctx->unlimited ) {
+        ${.:skip}
+      }
+    text: |
+      While the ${../glossary/object-class:/term} is the class of the tasks.
+  - name: Other
+    representatives:
+    - name: Timer
+      test-code: |
+        ctx->kind = CLASS_TIMER;
+        ctx->info = &_Timer_Information;
+
+        if ( _Objects_Is_auto_extend( ctx->info ) != ctx->unlimited ) {
+          ${.:skip}
+        }
+    - name: Minimal
+      test-code: |
+        ctx->kind = CLASS_MINIMAL;
+
+        if ( ctx->unlimited ) {
+          /*
+           * The application configuration provides the fallback of the RTEMS
+           * Workspace to the C Program Heap, if an object class of the
+           * configuration is in unlimited mode.
+           */
+          if ( !_Workspace_Has_fallback ) {
+            ${.:skip}
+          }
+
+          ctx->info = &TxMinimalUnlimited_Information;
+        } else {
+          ctx->info = &TxMinimalLimited_Information;
+        }
+    test-code: null
+    text: |
+      While the ${../glossary/object-class:/term} is a class other than the class of
+      the tasks.
+  test-epilogue: null
+  test-prologue: null
+- name: Index
+  states:
+  - name: Enough
+    representatives:
+    - name: Ample
+      test-code: |
+        ctx->index = INDEX_AMPLE;
+    - name: Exact
+      test-code: |
+        if ( ctx->kind != CLASS_MINIMAL || !ProbeExactSource( ctx ) ) {
+          ${.:skip}
+        }
+
+        ctx->index = INDEX_EXACT;
+    test-code: null
+    text: |
+      While the ${../glossary/object-index:/term} range above the maximum number of
+      objects of the ${../glossary/object-class:/term} holds an
+      ${../glossary/allocation-block:/term}.
+  - name: Exhausted
+    representatives:
+    - name: Full
+      test-code: |
+        if ( ctx->kind != CLASS_MINIMAL ) {
+          ${.:skip}
+        }
+
+        ctx->index = INDEX_EXHAUSTED;
+    test-code: null
+    text: |
+      While the ${../glossary/object-index:/term} range above the maximum number of
+      objects of the ${../glossary/object-class:/term} does not hold an
+      ${../glossary/allocation-block:/term}.
+  test-epilogue: null
+  test-prologue: null
+- name: Released
+  states:
+  - name: 'Yes'
+    test-code: |
+      ctx->released = true;
+    text: |
+      While the ${../glossary/object-class:/term} has an
+      ${../glossary/allocation-block:/term} which the system released.
+  - name: 'No'
+    test-code: |
+      ctx->released = false;
+    text: |
+      While the ${../glossary/object-class:/term} has no
+      ${../glossary/allocation-block:/term} which the system released.
+  test-epilogue: null
+  test-prologue: null
+- name: Inactive
+  states:
+  - name: 'Yes'
+    test-code: |
+      if ( ctx->unlimited && ctx->index == INDEX_AMPLE ) {
+        ctx->inactive = INACTIVE_EXTENSION;
+      } else {
+        ctx->inactive = INACTIVE_INITIAL;
+      }
+    text: |
+      While the ${../glossary/object-class:/term} has an
+      ${../glossary/inactive-object:/term}.
+  - name: 'No'
+    test-code: |
+      ctx->inactive = INACTIVE_NO;
+    text: |
+      While the ${../glossary/object-class:/term} has no
+      ${../glossary/inactive-object:/term}.
+  test-epilogue: null
+  test-prologue: null
+- name: Memory
+  states:
+  - name: Enough
+    test-code: |
+      ctx->fail_when = 0;
+    text: |
+      While the ${../../heap/glossary/workspace:/term} or the
+      ${../../heap/glossary/c-program-heap:/term} can provide the memory for one more
+      ${../glossary/allocation-block:/term} of the ${../glossary/object-class:/term}.
+  - name: Exhausted
+    representatives:
+    - name: Block
+      test-code: |
+        ctx->fail_when = NeedsHeads( ctx ) ? 2 : 1;
+    - name: Table
+      test-code: |
+        if ( ctx->released ) {
+          ${.:skip}
+        }
+
+        ctx->fail_when = NeedsHeads( ctx ) ? 3 : 2;
+    - name: Heads
+      test-code: |
+        if ( !NeedsHeads( ctx ) ) {
+          ${.:skip}
+        }
+
+        ctx->fail_when = 1;
+    test-code: null
+    text: |
+      While neither the ${../../heap/glossary/workspace:/term} nor the
+      ${../../heap/glossary/c-program-heap:/term} can provide the memory for one more
+      ${../glossary/allocation-block:/term} of the ${../glossary/object-class:/term}.
+  test-epilogue: null
+  test-prologue: null
+rationale: |
+  Dimension Unlimited covers the two allocation modes of an
+  ${../glossary/object-class:/term}, 2 states.
+
+  Dimension Class covers the seven object classes which support the
+  ${../glossary/unlimited-mode:/term} in the pre-qualified feature set, 2 states.
+  An object of the class of the tasks needs a thread queue heads beyond its
+  ${../glossary/allocation-block:/term}. The class of the tasks is therefore a
+  state of its own. The other six classes need no such memory. The state Other
+  takes the timers and an object class of the test as representatives. The
+  objects of the class of the test contain only the members which all objects
+  share.
+
+  Dimension Index covers whether the free part of the
+  ${../glossary/object-index:/term} range holds an
+  ${../glossary/allocation-block:/term}, 2 states. The class of the test arranges
+  the two states, since the range of 65535 objects needs more memory than some
+  targets provide. The test sets the maximum of the class near the end of the
+  range and gives the class small block tables. The representative Exact leaves
+  room for exactly one allocation block.
+
+  Dimension Released covers whether the object class has an allocation block
+  which a shrink released, 2 states. An extension reuses the released block, so
+  it does not increase the maximum.
+
+  The post-condition Heads observes the free thread queue heads of the class of
+  the tasks. An extension which reuses a released block needs no new heads, since
+  the released objects left their heads on the free chain.
+
+  Dimension Inactive covers whether the object class has an
+  ${../glossary/inactive-object:/term}, 2 states.
+
+  Dimension Memory covers the memory which the extension needs, 2 states. The
+  test makes the n-th allocation from the ${../../heap/glossary/workspace:/term}
+  fail to arrange the state Exhausted. The representatives name the memory which
+  the failed allocation was for: the objects, the block tables or the thread
+  queue heads.
+
+  The test allocates and frees the objects through the object information. It
+  does not create the objects through a directive. The tests of the create
+  directives check that each directive allocates its object as specified by this
+  requirement.
+references: []
+representative-products:
+- - Class
+  - Index
+  - Memory
+requirement-type: functional
+skip-reasons: {}
+test-action: |
+  Arrange( ctx );
+  ctx->maximum_before = _Objects_Get_maximum_index( ctx->info );
+  ctx->inactive_before = TxObjectsCountInactive( ctx->info );
+  ctx->allocated_before = TxObjectsGetAllocatedSize();
+  ctx->heads_count_before = TxObjectsCountFreeHeads();
+  ctx->heads_first_before = TxObjectsGetFirstFreeHeads();
+  TakeBlockSnapshot( ctx );
+
+  _Objects_Allocator_lock();
+  WorkspaceAllocationFailWhen( ctx->fail_when );
+  ctx->object = _Objects_Allocate_unprotected( ctx->info );
+  WorkspaceAllocationFailWhen( 0 );
+  _Objects_Allocator_unlock();
+test-brief: null
+test-cleanup: |
+  Cleanup( ctx );
+test-context:
+- brief: |
+    This member references the object information of the object class.
+  description: null
+  member: |
+    Objects_Information *info
+- brief: |
+    This member specifies the object class.
+  description: null
+  member: |
+    ClassKind kind
+- brief: |
+    This member is true, if the object class is in unlimited mode.
+  description: null
+  member: |
+    bool unlimited
+- brief: |
+    This member specifies the free part of the object index range.
+  description: null
+  member: |
+    IndexKind index
+- brief: |
+    This member is true, if the object class has a released allocation block.
+  description: null
+  member: |
+    bool released
+- brief: |
+    This member specifies which inactive object the object class has.
+  description: null
+  member: |
+    InactiveKind inactive
+- brief: |
+    This member specifies the allocation from the RTEMS Workspace which fails. The
+    value zero lets every allocation succeed.
+  description: null
+  member: |
+    uint32_t fail_when
+- brief: |
+    This member contains the objects which the test allocated.
+  description: null
+  member: |
+    TxObjects objects
+- brief: |
+    This member contains a readable memory area for the local table of the class of
+    the test in the representative Exact.
+  description: null
+  member: |
+    const void *exact_source
+- brief: |
+    This member contains the object which the action allocated.
+  description: null
+  member: |
+    Objects_Control *object
+- brief: |
+    This member contains the maximum object index before the action.
+  description: null
+  member: |
+    Objects_Maximum maximum_before
+- brief: |
+    This member contains the count of inactive objects before the action.
+  description: null
+  member: |
+    size_t inactive_before
+- brief: |
+    This member contains the size which the heaps allocated before the action.
+  description: null
+  member: |
+    uint64_t allocated_before
+- brief: |
+    This member contains the count of free thread queue heads of the class of the
+    tasks before the action.
+  description: null
+  member: |
+    size_t heads_count_before
+- brief: |
+    This member contains the first free thread queue heads of the class of the
+    tasks before the action.
+  description: null
+  member: |
+    const void *heads_first_before
+- brief: |
+    This member contains the count of blocks before the action.
+  description: null
+  member: |
+    size_t block_count_before
+- brief: |
+    This member is true for a block which had no objects before the action.
+  description: null
+  member: |
+    bool block_absent[ BLOCK_COUNT ]
+- brief: |
+    This member contains the object block table which the test constructs.
+  description: null
+  member: |
+    Objects_Control *fake_blocks[ BLOCK_COUNT ]
+- brief: |
+    This member contains the inactive count table which the test constructs.
+  description: null
+  member: |
+    Objects_Maximum fake_inactive[ BLOCK_COUNT ]
+- brief: |
+    This member provides the address of the blocks which a constructed block table
+    names.
+  description: null
+  member: |
+    Objects_Control dummy
+test-context-support: |
+  #define BLOCK_COUNT 256
+
+  typedef enum { CLASS_TASK, CLASS_TIMER, CLASS_MINIMAL } ClassKind;
+
+  typedef enum { INDEX_AMPLE, INDEX_EXACT, INDEX_EXHAUSTED } IndexKind;
+
+  typedef enum {
+    INACTIVE_NO,
+    INACTIVE_INITIAL,
+    INACTIVE_EXTENSION
+  } InactiveKind;
+test-description: null
+test-header: null
+test-includes:
+- rtems.h
+- rtems/rtems/tasksdata.h
+- rtems/rtems/timerdata.h
+- rtems/score/chainimpl.h
+- rtems/score/objectimpl.h
+- rtems/score/wkspace.h
+- stdlib.h
+test-local-includes:
+- tx-objects.h
+- tx-support.h
+test-prepare: |
+  ctx->index = INDEX_AMPLE;
+  ctx->released = false;
+  ctx->inactive = INACTIVE_NO;
+  ctx->fail_when = 0;
+  ctx->object = NULL;
+  ctx->objects.count = 0;
+test-setup:
+  brief: null
+  code: |
+    _Objects_Allocator_lock();
+    TxObjectsInitializeMinimal( &TxMinimalLimited_Information, NULL, NULL );
+    TxObjectsInitializeMinimal( &TxMinimalUnlimited_Information, NULL, NULL );
+    _Objects_Allocator_unlock();
+  description: null
+test-stop: null
+test-support: |
+  typedef ScoreObjectReqAllocate_Context Context;
+
+  #define MINIMAL_FULL_BLOCKS ( OBJECTS_ID_FINAL_INDEX / TX_MINIMAL_PER_BLOCK )
+
+  /*
+   * The timer manager initializes the object class of the timers, if the
+   * application references rtems_timer_create().
+   */
+  RTEMS_USED static rtems_status_code ( *const timer_create_reference )(
+    rtems_name,
+    rtems_id *
+  ) = rtems_timer_create;
+
+  static void TakeBlockSnapshot( Context *ctx )
+  {
+    size_t count;
+    size_t block;
+
+    count = TxObjectsGetBlockCount( ctx->info );
+    T_quiet_le_sz( count, BLOCK_COUNT );
+    ctx->block_count_before = count;
+
+    for ( block = 0; block < count; ++block ) {
+      ctx->block_absent[ block ] = block > 0 &&
+                                   ctx->info->object_blocks[ block ] == NULL;
+    }
+  }
+
+  static bool IsInNewBlock( const Context *ctx, const Objects_Control *object )
+  {
+    size_t block;
+
+    block = TxObjectsGetBlock( ctx->info, object->id );
+
+    return block >= ctx->block_count_before || ctx->block_absent[ block ];
+  }
+
+  static bool NeedsHeads( const Context *ctx )
+  {
+    return ctx->kind == CLASS_TASK && !ctx->released;
+  }
+
+  static bool ProbeExactSource( Context *ctx )
+  {
+    size_t size;
+    void  *area;
+
+    /*
+     * The extension allocates the objects of a block and block tables which
+     * hold an entry for each object index.
+     */
+    size = TX_MINIMAL_PER_BLOCK * sizeof( Objects_Control ) +
+           ( OBJECTS_ID_FINAL_INDEX + 1 ) * sizeof( Objects_Control * ) +
+           2 * BLOCK_COUNT * sizeof( Objects_Control * ) + 4096;
+    area = malloc( size );
+
+    if ( area == NULL ) {
+      return false;
+    }
+
+    /*
+     * The extension copies the old local table from this area.  The local
+     * table of the class of the test holds no object, so any readable memory
+     * of this size serves as its content.
+     */
+    ctx->exact_source = area;
+    free( area );
+
+    return true;
+  }
+
+  static void Release( Context *ctx )
+  {
+    size_t n;
+    size_t first;
+    size_t i;
+
+    /*
+     * Add two blocks and free more than half of the objects of the second
+     * block.  The two blocks reuse released blocks first.  The free of the
+     * last object of the first block then exceeds the threshold of 1.5
+     * blocks of inactive objects.  The shrink releases the first block,
+     * which is the only block with no active object.
+     */
+    n = ctx->info->objects_per_block;
+    first = ctx->objects.count;
+    TxObjectsAddBlocks( &ctx->objects, 2 );
+
+    for ( i = 0; i < n / 2 + 1; ++i ) {
+      TxObjectsFreeAt( &ctx->objects, first + n + i );
+    }
+
+    for ( i = 0; i < n; ++i ) {
+      TxObjectsFreeAt( &ctx->objects, first + i );
+    }
+
+    T_quiet_true( TxObjectsHasReleasedBlock( ctx->info ) );
+
+    while ( !_Chain_Is_empty( &ctx->info->Inactive ) ) {
+      TxObjectsAdd( &ctx->objects );
+    }
+  }
+
+  static void FreeOneObject( Context *ctx, bool in_extension_block )
+  {
+    size_t i;
+
+    for ( i = 0; i < ctx->objects.count; ++i ) {
+      Objects_Control *object;
+      bool             in_initial_block;
+
+      object = ctx->objects.objects[ i ];
+
+      if ( object == NULL ) {
+        continue;
+      }
+
+      in_initial_block = TxObjectsGetBlock( ctx->info, object->id ) == 0;
+
+      if ( in_initial_block != in_extension_block ) {
+        TxObjectsFreeAt( &ctx->objects, i );
+        return;
+      }
+    }
+
+    T_unreachable();
+  }
+
+  static void Construct( Context *ctx )
+  {
+    Objects_Information *info;
+    size_t               count;
+    size_t               block;
+
+    info = ctx->info;
+
+    if ( ctx->index == INDEX_EXACT ) {
+      count = MINIMAL_FULL_BLOCKS - 1;
+    } else {
+      count = MINIMAL_FULL_BLOCKS;
+    }
+
+    if ( ctx->index == INDEX_EXACT && !ctx->released ) {
+      void *tables;
+
+      /* The extension frees the tables which it replaces */
+      tables = _Workspace_Allocate(
+        count *
+        ( sizeof( *info->object_blocks ) + sizeof( *info->inactive_per_block ) )
+      );
+      T_assert_not_null( tables );
+      info->object_blocks = tables;
+      info->inactive_per_block = (Objects_Maximum
+                                    *) &info->object_blocks[ count ];
+    } else {
+      info->object_blocks = ctx->fake_blocks;
+      info->inactive_per_block = ctx->fake_inactive;
+    }
+
+    info->object_blocks[ 0 ] = NULL;
+    info->inactive_per_block[ 0 ] = 0;
+
+    for ( block = 1; block < count; ++block ) {
+      info->object_blocks[ block ] = &ctx->dummy;
+      info->inactive_per_block[ block ] = 0;
+    }
+
+    if ( ctx->released ) {
+      info->object_blocks[ 1 ] = NULL;
+    }
+
+    if ( ctx->index == INDEX_EXACT ) {
+      info->local_table = RTEMS_DECONST( void *, ctx->exact_source );
+    }
+
+    info->maximum_id = ( info->maximum_id & ~OBJECTS_INDEX_MASK ) |
+                       ( (Objects_Id) ( count * TX_MINIMAL_PER_BLOCK )
+                         << OBJECTS_INDEX_START_BIT );
+    info->inactive = 0;
+    _Chain_Initialize_empty( &info->Inactive );
+
+    if ( ctx->inactive == INACTIVE_INITIAL ) {
+      _Chain_Initialize_node( &info->initial_objects->Node );
+      _Chain_Append_unprotected( &info->Inactive, &info->initial_objects->Node );
+      info->inactive = 1;
+    }
+  }
+
+  static void Arrange( Context *ctx )
+  {
+    _Objects_Allocator_lock();
+    TxObjectsStart( &ctx->objects, ctx->info );
+
+    if ( ctx->kind == CLASS_MINIMAL ) {
+      TxObjectsInitializeMinimal( ctx->info, &ctx->dummy, ctx->fake_blocks );
+    }
+
+    if ( ctx->kind == CLASS_MINIMAL && ctx->index != INDEX_AMPLE ) {
+      Construct( ctx );
+    } else {
+      if ( ctx->released ) {
+        TxObjectsFillInactive( &ctx->objects );
+        Release( ctx );
+      } else {
+        TxObjectsFill( &ctx->objects );
+      }
+
+      if ( ctx->inactive == INACTIVE_INITIAL ) {
+        FreeOneObject( ctx, false );
+      } else if ( ctx->inactive == INACTIVE_EXTENSION ) {
+        if ( !ctx->released ) {
+          TxObjectsAddBlocks( &ctx->objects, 1 );
+        }
+
+        FreeOneObject( ctx, true );
+      }
+    }
+
+    _Objects_Allocator_unlock();
+  }
+
+  static void Cleanup( Context *ctx )
+  {
+    _Objects_Allocator_lock();
+
+    if ( ctx->kind == CLASS_MINIMAL ) {
+      TxObjectsInitializeMinimal( ctx->info, &ctx->dummy, ctx->fake_blocks );
+      ctx->objects.count = 0;
+    } else {
+      if ( ctx->object != NULL ) {
+        if ( ctx->kind == CLASS_TASK ) {
+          ( (Thread_Control *) ctx->object )->Wait.spare_heads = NULL;
+        }
+
+        TxObjectsFree( &ctx->objects, ctx->object );
+      }
+
+      TxObjectsFreeAll( &ctx->objects );
+    }
+
+    _Objects_Allocator_unlock();
+  }
+test-target: testsuites/validation/tc-score-object-allocate.c
+test-teardown:
+  brief: null
+  code: |
+    WorkspaceAllocationFailWhen( 0 );
+    _Objects_Allocator_lock();
+    TxObjectsFreeAll( &ctx->objects );
+    TxObjectsInitializeMinimal( &TxMinimalLimited_Information, NULL, NULL );
+    TxObjectsInitializeMinimal( &TxMinimalUnlimited_Information, NULL, NULL );
+    _Objects_Allocator_unlock();
+  description: null
+text: |
+  When the system allocates an object of an ${../glossary/object-class:/term}.
+transition-map:
+- enabled-by: true
+  post-conditions:
+    Object: Inactive
+    Maximum: Nop
+    Inactive: MinusOne
+    Memory: Nop
+    Heads: Unchanged
+  pre-conditions:
+    Unlimited:
+    - 'Yes'
+    Class: all
+    Index: all
+    Released: all
+    Inactive:
+    - 'Yes'
+    Memory: all
+- enabled-by: true
+  post-conditions:
+    Object: Inactive
+    Maximum: Nop
+    Inactive: MinusOne
+    Memory: Nop
+    Heads: Unchanged
+  pre-conditions:
+    Unlimited:
+    - 'No'
+    Class: all
+    Index: N/A
+    Released: N/A
+    Inactive:
+    - 'Yes'
+    Memory: N/A
+- enabled-by: true
+  post-conditions:
+    Object: None
+    Maximum: Nop
+    Inactive: Nop
+    Memory: Nop
+    Heads: Unchanged
+  pre-conditions:
+    Unlimited:
+    - 'No'
+    Class: all
+    Index: N/A
+    Released: N/A
+    Inactive:
+    - 'No'
+    Memory: N/A
+- enabled-by: true
+  post-conditions:
+    Object: New
+    Maximum: Nop
+    Inactive: BlockMinusOne
+    Memory: Block
+    Heads: Unchanged
+  pre-conditions:
+    Unlimited:
+    - 'Yes'
+    Class: all
+    Index: all
+    Released:
+    - 'Yes'
+    Inactive:
+    - 'No'
+    Memory:
+    - Enough
+- enabled-by: true
+  post-conditions:
+    Object: None
+    Maximum: Nop
+    Inactive: Nop
+    Memory: Nop
+    Heads: Unchanged
+  pre-conditions:
+    Unlimited:
+    - 'Yes'
+    Class: all
+    Index: all
+    Released:
+    - 'Yes'
+    Inactive:
+    - 'No'
+    Memory:
+    - Exhausted
+- enabled-by: true
+  post-conditions:
+    Object: None
+    Maximum: Nop
+    Inactive: Nop
+    Memory: Nop
+    Heads: Unchanged
+  pre-conditions:
+    Unlimited:
+    - 'Yes'
+    Class: all
+    Index:
+    - Exhausted
+    Released:
+    - 'No'
+    Inactive:
+    - 'No'
+    Memory: all
+- enabled-by: true
+  post-conditions:
+    Object: New
+    Maximum: Extended
+    Inactive: BlockMinusOne
+    Memory: Block
+    Heads: Allocated
+  pre-conditions:
+    Unlimited:
+    - 'Yes'
+    Class:
+    - Task
+    Index:
+    - Enough
+    Released:
+    - 'No'
+    Inactive:
+    - 'No'
+    Memory:
+    - Enough
+- enabled-by: true
+  post-conditions:
+    Object: New
+    Maximum: Extended
+    Inactive: BlockMinusOne
+    Memory: Block
+    Heads: Unchanged
+  pre-conditions:
+    Unlimited:
+    - 'Yes'
+    Class:
+    - Other
+    Index:
+    - Enough
+    Released:
+    - 'No'
+    Inactive:
+    - 'No'
+    Memory:
+    - Enough
+- enabled-by: true
+  post-conditions:
+    Object: None
+    Maximum: Nop
+    Inactive: Nop
+    Memory: Nop
+    Heads: Unchanged
+  pre-conditions:
+    Unlimited:
+    - 'Yes'
+    Class: all
+    Index:
+    - Enough
+    Released:
+    - 'No'
+    Inactive:
+    - 'No'
+    Memory:
+    - Exhausted
+type: requirement

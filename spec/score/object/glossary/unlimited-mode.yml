@@ -1,0 +1,15 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+glossary-type: term
+links:
+- role: glossary-member
+  uid: /glossary/group
+term: unlimited mode
+text: |
+  An ${object-class:/term} is in unlimited mode, if the application defines its
+  maximum number of objects through ${/rtems/config/if/resource-unlimited:/name}.
+  In unlimited mode, the system extends the object class by an
+  ${allocation-block:/term} when it has no ${inactive-object:/term}.
+type: glossary

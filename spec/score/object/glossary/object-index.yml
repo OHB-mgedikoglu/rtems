@@ -1,0 +1,14 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+glossary-type: term
+links:
+- role: glossary-member
+  uid: /glossary/group
+term: object index
+text: |
+  The object index is the part of an ${/glossary/id:/term} which selects an
+  object of its ${object-class:/term}. It ranges from 1 to 65535, so an object
+  class contains at most 65535 objects.
+type: glossary
