@@ -14,6 +14,7 @@ source:
 - testsuites/validation/tc-acfg-posix-threads.c
 - testsuites/validation/tc-pthread-create-return.c
 - testsuites/validation/tc-pthread-create.c
+- testsuites/validation/tc-pthread-getschedparam.c
 - testsuites/validation/ts-validation-posix-threads-0.c
 stlib: []
 target: testsuites/validation/ts-validation-posix-threads-0.exe
