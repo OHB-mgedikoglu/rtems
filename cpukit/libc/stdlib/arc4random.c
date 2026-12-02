@@ -92,11 +92,22 @@ static inline void _rs_forkdetect(void);
 
 static inline void _rs_rekey(u_char *dat, size_t datlen);
 
+#ifndef __rtems__
 static inline void
 _rs_init(u_char *buf, size_t n)
 {
 	if (n < KEYSZ + IVSZ)
 		return;
+#else /* __rtems__ */
+#define _rs_init(buf, n) do { \
+	_Static_assert((n) >= KEYSZ + IVSZ, "_rs_init"); \
+	_rs_do_init(buf); \
+} while (0)
+
+static inline void
+_rs_do_init(u_char *buf)
+{
+#endif /* __rtems__ */
 
 	if (rs == NULL) {
 #ifndef __rtems__
