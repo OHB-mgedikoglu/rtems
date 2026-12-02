@@ -3,7 +3,7 @@
 /**
  * @file
  *
- * @ingroup CReqFreeInvalid
+ * @ingroup CStdlibReqFreeInvalid
  */
 
 /*
@@ -49,7 +49,7 @@
 #include <rtems/test.h>
 
 /**
- * @defgroup CReqFreeInvalid spec:/c/req/free-invalid
+ * @defgroup CStdlibReqFreeInvalid spec:/c/stdlib/req/free-invalid
  *
  * @ingroup RTEMSTestSuitesValidation
  *
@@ -95,12 +95,12 @@ static rtems_fatal_source fatal_error_test_source;
 
 static rtems_fatal_code fatal_error_test_code;
 
-T_TEST_CASE( CReqFreeInvalid )
+T_TEST_CASE( CStdlibReqFreeInvalid )
 {
   FatalErrorTestCase( fatal_error_test_source, fatal_error_test_code );
 }
 
-const char rtems_test_name[] = "CReqFreeInvalid";
+const char rtems_test_name[] = "CStdlibReqFreeInvalid";
 
 static char fatal_error_test_buffer[ 512 ];
 

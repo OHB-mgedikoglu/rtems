@@ -3,7 +3,7 @@
 /**
  * @file
  *
- * @ingroup CReqCalloc
+ * @ingroup CStdlibReqCalloc
  */
 
 /*
@@ -45,7 +45,7 @@
 #include <rtems/test.h>
 
 /**
- * @defgroup CReqCalloc spec:/c/req/calloc
+ * @defgroup CStdlibReqCalloc spec:/c/stdlib/req/calloc
  *
  * @ingroup TestsuitesValidation0
  *
@@ -55,65 +55,65 @@
  */
 
 typedef enum {
-  CReqCalloc_Pre_Nmemb_Zero,
-  CReqCalloc_Pre_Nmemb_NonZero,
-  CReqCalloc_Pre_Nmemb_NA
-} CReqCalloc_Pre_Nmemb;
+  CStdlibReqCalloc_Pre_Nmemb_Zero,
+  CStdlibReqCalloc_Pre_Nmemb_NonZero,
+  CStdlibReqCalloc_Pre_Nmemb_NA
+} CStdlibReqCalloc_Pre_Nmemb;
 
 typedef enum {
-  CReqCalloc_Pre_Size_Zero,
-  CReqCalloc_Pre_Size_NonZero,
-  CReqCalloc_Pre_Size_NA
-} CReqCalloc_Pre_Size;
+  CStdlibReqCalloc_Pre_Size_Zero,
+  CStdlibReqCalloc_Pre_Size_NonZero,
+  CStdlibReqCalloc_Pre_Size_NA
+} CStdlibReqCalloc_Pre_Size;
 
 typedef enum {
-  CReqCalloc_Pre_Product_Valid,
-  CReqCalloc_Pre_Product_Overflow,
-  CReqCalloc_Pre_Product_NA
-} CReqCalloc_Pre_Product;
+  CStdlibReqCalloc_Pre_Product_Valid,
+  CStdlibReqCalloc_Pre_Product_Overflow,
+  CStdlibReqCalloc_Pre_Product_NA
+} CStdlibReqCalloc_Pre_Product;
 
 typedef enum {
-  CReqCalloc_Pre_Fit_Yes,
-  CReqCalloc_Pre_Fit_No,
-  CReqCalloc_Pre_Fit_NA
-} CReqCalloc_Pre_Fit;
+  CStdlibReqCalloc_Pre_Fit_Yes,
+  CStdlibReqCalloc_Pre_Fit_No,
+  CStdlibReqCalloc_Pre_Fit_NA
+} CStdlibReqCalloc_Pre_Fit;
 
 typedef enum {
-  CReqCalloc_Pre_Context_Static,
-  CReqCalloc_Pre_Context_SysInit,
-  CReqCalloc_Pre_Context_Task,
-  CReqCalloc_Pre_Context_Isr,
-  CReqCalloc_Pre_Context_Fatal,
-  CReqCalloc_Pre_Context_NA
-} CReqCalloc_Pre_Context;
+  CStdlibReqCalloc_Pre_Context_Static,
+  CStdlibReqCalloc_Pre_Context_SysInit,
+  CStdlibReqCalloc_Pre_Context_Task,
+  CStdlibReqCalloc_Pre_Context_Isr,
+  CStdlibReqCalloc_Pre_Context_Fatal,
+  CStdlibReqCalloc_Pre_Context_NA
+} CStdlibReqCalloc_Pre_Context;
 
 typedef enum {
-  CReqCalloc_Post_Status_Block,
-  CReqCalloc_Post_Status_Null,
-  CReqCalloc_Post_Status_NA
-} CReqCalloc_Post_Status;
+  CStdlibReqCalloc_Post_Status_Block,
+  CStdlibReqCalloc_Post_Status_Null,
+  CStdlibReqCalloc_Post_Status_NA
+} CStdlibReqCalloc_Post_Status;
 
 typedef enum {
-  CReqCalloc_Post_Errno_Nop,
-  CReqCalloc_Post_Errno_ENOMEM,
-  CReqCalloc_Post_Errno_NA
-} CReqCalloc_Post_Errno;
+  CStdlibReqCalloc_Post_Errno_Nop,
+  CStdlibReqCalloc_Post_Errno_ENOMEM,
+  CStdlibReqCalloc_Post_Errno_NA
+} CStdlibReqCalloc_Post_Errno;
 
 typedef enum {
-  CReqCalloc_Post_Alignment_Heap,
-  CReqCalloc_Post_Alignment_NA
-} CReqCalloc_Post_Alignment;
+  CStdlibReqCalloc_Post_Alignment_Heap,
+  CStdlibReqCalloc_Post_Alignment_NA
+} CStdlibReqCalloc_Post_Alignment;
 
 typedef enum {
-  CReqCalloc_Post_Content_Zero,
-  CReqCalloc_Post_Content_NA
-} CReqCalloc_Post_Content;
+  CStdlibReqCalloc_Post_Content_Zero,
+  CStdlibReqCalloc_Post_Content_NA
+} CStdlibReqCalloc_Post_Content;
 
 typedef enum {
-  CReqCalloc_Post_Heap_Allocated,
-  CReqCalloc_Post_Heap_Nop,
-  CReqCalloc_Post_Heap_NA
-} CReqCalloc_Post_Heap;
+  CStdlibReqCalloc_Post_Heap_Allocated,
+  CStdlibReqCalloc_Post_Heap_Nop,
+  CStdlibReqCalloc_Post_Heap_NA
+} CStdlibReqCalloc_Post_Heap;
 
 typedef struct {
   uint16_t Skip : 1;
@@ -127,12 +127,12 @@ typedef struct {
   uint16_t Post_Alignment : 1;
   uint16_t Post_Content : 1;
   uint16_t Post_Heap : 2;
-} CReqCalloc_Entry;
+} CStdlibReqCalloc_Entry;
 
 #define ERRNO_SENTINEL -1
 
 /**
- * @brief Test context for spec:/c/req/calloc test case.
+ * @brief Test context for spec:/c/stdlib/req/calloc test case.
  */
 typedef struct {
   /**
@@ -210,7 +210,7 @@ typedef struct {
     /**
      * @brief This member contains the current transition map entry.
      */
-    CReqCalloc_Entry entry;
+    CStdlibReqCalloc_Entry entry;
 
     /**
      * @brief If this member is true, then the current transition variant
@@ -218,11 +218,11 @@ typedef struct {
      */
     bool skip;
   } Map;
-} CReqCalloc_Context;
+} CStdlibReqCalloc_Context;
 
-static CReqCalloc_Context CReqCalloc_Instance;
+static CStdlibReqCalloc_Context CStdlibReqCalloc_Instance;
 
-static const char *const CReqCalloc_PreDesc_Nmemb[] = {
+static const char *const CStdlibReqCalloc_PreDesc_Nmemb[] = {
   "Zero",
   "NonZeroTwo",
   "NonZeroOne",
@@ -231,7 +231,7 @@ static const char *const CReqCalloc_PreDesc_Nmemb[] = {
   "NA"
 };
 
-static const char *const CReqCalloc_PreDesc_Size[] = {
+static const char *const CStdlibReqCalloc_PreDesc_Size[] = {
   "Zero",
   "NonZeroOne",
   "NonZeroMinMinusOne",
@@ -242,101 +242,101 @@ static const char *const CReqCalloc_PreDesc_Size[] = {
   "NA"
 };
 
-static const char *const CReqCalloc_PreDesc_Product[] =
+static const char *const CStdlibReqCalloc_PreDesc_Product[] =
   { "ValidGiven", "ValidLimit", "OverflowJustAbove", "OverflowMax", "NA" };
 
-static const char *const CReqCalloc_PreDesc_Fit[] =
+static const char *const CStdlibReqCalloc_PreDesc_Fit[] =
   { "YesEmpty", "YesExact", "NoExhausted", "NoShort", "NA" };
 
-static const char *const CReqCalloc_PreDesc_Context[] =
+static const char *const CStdlibReqCalloc_PreDesc_Context[] =
   { "Static", "SysInit", "Task", "Isr", "Fatal", "NA" };
 
-static const char *const *const CReqCalloc_PreDesc[] = {
-  CReqCalloc_PreDesc_Nmemb,
-  CReqCalloc_PreDesc_Size,
-  CReqCalloc_PreDesc_Product,
-  CReqCalloc_PreDesc_Fit,
-  CReqCalloc_PreDesc_Context,
+static const char *const *const CStdlibReqCalloc_PreDesc[] = {
+  CStdlibReqCalloc_PreDesc_Nmemb,
+  CStdlibReqCalloc_PreDesc_Size,
+  CStdlibReqCalloc_PreDesc_Product,
+  CStdlibReqCalloc_PreDesc_Fit,
+  CStdlibReqCalloc_PreDesc_Context,
   NULL
 };
 
 typedef enum {
-  CReqCalloc_Pre_Nmemb_NonZero_Two,
-  CReqCalloc_Pre_Nmemb_NonZero_One,
-  CReqCalloc_Pre_Nmemb_NonZero_Large,
-  CReqCalloc_Pre_Nmemb_NonZero_SizeMax
-} CReqCalloc_Pre_Nmemb_NonZero_Rep;
+  CStdlibReqCalloc_Pre_Nmemb_NonZero_Two,
+  CStdlibReqCalloc_Pre_Nmemb_NonZero_One,
+  CStdlibReqCalloc_Pre_Nmemb_NonZero_Large,
+  CStdlibReqCalloc_Pre_Nmemb_NonZero_SizeMax
+} CStdlibReqCalloc_Pre_Nmemb_NonZero_Rep;
 
 typedef enum {
-  CReqCalloc_Pre_Size_NonZero_One,
-  CReqCalloc_Pre_Size_NonZero_MinMinusOne,
-  CReqCalloc_Pre_Size_NonZero_Min,
-  CReqCalloc_Pre_Size_NonZero_MinPlusOne,
-  CReqCalloc_Pre_Size_NonZero_Slab,
-  CReqCalloc_Pre_Size_NonZero_SizeMax
-} CReqCalloc_Pre_Size_NonZero_Rep;
+  CStdlibReqCalloc_Pre_Size_NonZero_One,
+  CStdlibReqCalloc_Pre_Size_NonZero_MinMinusOne,
+  CStdlibReqCalloc_Pre_Size_NonZero_Min,
+  CStdlibReqCalloc_Pre_Size_NonZero_MinPlusOne,
+  CStdlibReqCalloc_Pre_Size_NonZero_Slab,
+  CStdlibReqCalloc_Pre_Size_NonZero_SizeMax
+} CStdlibReqCalloc_Pre_Size_NonZero_Rep;
 
 typedef enum {
-  CReqCalloc_Pre_Product_Valid_Given,
-  CReqCalloc_Pre_Product_Valid_Limit
-} CReqCalloc_Pre_Product_Valid_Rep;
+  CStdlibReqCalloc_Pre_Product_Valid_Given,
+  CStdlibReqCalloc_Pre_Product_Valid_Limit
+} CStdlibReqCalloc_Pre_Product_Valid_Rep;
 
 typedef enum {
-  CReqCalloc_Pre_Product_Overflow_JustAbove,
-  CReqCalloc_Pre_Product_Overflow_Max
-} CReqCalloc_Pre_Product_Overflow_Rep;
+  CStdlibReqCalloc_Pre_Product_Overflow_JustAbove,
+  CStdlibReqCalloc_Pre_Product_Overflow_Max
+} CStdlibReqCalloc_Pre_Product_Overflow_Rep;
 
 typedef enum {
-  CReqCalloc_Pre_Fit_Yes_Empty,
-  CReqCalloc_Pre_Fit_Yes_Exact
-} CReqCalloc_Pre_Fit_Yes_Rep;
+  CStdlibReqCalloc_Pre_Fit_Yes_Empty,
+  CStdlibReqCalloc_Pre_Fit_Yes_Exact
+} CStdlibReqCalloc_Pre_Fit_Yes_Rep;
 
 typedef enum {
-  CReqCalloc_Pre_Fit_No_Exhausted,
-  CReqCalloc_Pre_Fit_No_Short
-} CReqCalloc_Pre_Fit_No_Rep;
+  CStdlibReqCalloc_Pre_Fit_No_Exhausted,
+  CStdlibReqCalloc_Pre_Fit_No_Short
+} CStdlibReqCalloc_Pre_Fit_No_Rep;
 
-static const uint8_t CReqCalloc_PreRepOffset_Nmemb[] = { 0, 1, 5, 6 };
+static const uint8_t CStdlibReqCalloc_PreRepOffset_Nmemb[] = { 0, 1, 5, 6 };
 
-static const uint8_t CReqCalloc_PreRepOffset_Size[] = { 0, 1, 7, 8 };
+static const uint8_t CStdlibReqCalloc_PreRepOffset_Size[] = { 0, 1, 7, 8 };
 
-static const uint8_t CReqCalloc_PreRepOffset_Product[] = { 0, 2, 4, 5 };
+static const uint8_t CStdlibReqCalloc_PreRepOffset_Product[] = { 0, 2, 4, 5 };
 
-static const uint8_t CReqCalloc_PreRepOffset_Fit[] = { 0, 2, 4, 5 };
+static const uint8_t CStdlibReqCalloc_PreRepOffset_Fit[] = { 0, 2, 4, 5 };
 
-static const uint8_t CReqCalloc_PreRepOffset_Context[] =
+static const uint8_t CStdlibReqCalloc_PreRepOffset_Context[] =
   { 0, 1, 2, 3, 4, 5, 6 };
 
-static const uint8_t *const CReqCalloc_PreRepOffset[] = {
-  CReqCalloc_PreRepOffset_Nmemb,
-  CReqCalloc_PreRepOffset_Size,
-  CReqCalloc_PreRepOffset_Product,
-  CReqCalloc_PreRepOffset_Fit,
-  CReqCalloc_PreRepOffset_Context
+static const uint8_t *const CStdlibReqCalloc_PreRepOffset[] = {
+  CStdlibReqCalloc_PreRepOffset_Nmemb,
+  CStdlibReqCalloc_PreRepOffset_Size,
+  CStdlibReqCalloc_PreRepOffset_Product,
+  CStdlibReqCalloc_PreRepOffset_Fit,
+  CStdlibReqCalloc_PreRepOffset_Context
 };
 
-static size_t CReqCalloc_GetRepresentativeCountOf(
-  const CReqCalloc_Context *ctx,
-  size_t                    index
+static size_t CStdlibReqCalloc_GetRepresentativeCountOf(
+  const CStdlibReqCalloc_Context *ctx,
+  size_t                          index
 )
 {
   const uint8_t *offsets;
   size_t         state;
 
-  offsets = CReqCalloc_PreRepOffset[ index ];
+  offsets = CStdlibReqCalloc_PreRepOffset[ index ];
   state = ctx->Map.pcs[ index ];
 
   return offsets[ state + 1 ] - offsets[ state ];
 }
 
-static size_t CReqCalloc_GetRepresentative(
-  const CReqCalloc_Context *ctx,
-  size_t                    index
+static size_t CStdlibReqCalloc_GetRepresentative(
+  const CStdlibReqCalloc_Context *ctx,
+  size_t                          index
 )
 {
   size_t count;
 
-  count = CReqCalloc_GetRepresentativeCountOf( ctx, index );
+  count = CStdlibReqCalloc_GetRepresentativeCountOf( ctx, index );
 
   if ( ctx->Map.rep < count ) {
     return ctx->Map.rep;
@@ -345,8 +345,8 @@ static size_t CReqCalloc_GetRepresentative(
   return count - 1;
 }
 
-static size_t CReqCalloc_GetRepresentativeCount(
-  const CReqCalloc_Context *ctx
+static size_t CStdlibReqCalloc_GetRepresentativeCount(
+  const CStdlibReqCalloc_Context *ctx
 )
 {
   size_t count;
@@ -357,7 +357,7 @@ static size_t CReqCalloc_GetRepresentativeCount(
   for ( i = 0; i < 5; ++i ) {
     size_t count_of_condition;
 
-    count_of_condition = CReqCalloc_GetRepresentativeCountOf( ctx, i );
+    count_of_condition = CStdlibReqCalloc_GetRepresentativeCountOf( ctx, i );
 
     if ( count_of_condition > count ) {
       count = count_of_condition;
@@ -367,59 +367,73 @@ static size_t CReqCalloc_GetRepresentativeCount(
   return count;
 }
 
-static CReqCalloc_Pre_Nmemb_NonZero_Rep
-CReqCalloc_Pre_Nmemb_NonZero_GetRepresentative( const CReqCalloc_Context *ctx )
-{
-  return (
-    CReqCalloc_Pre_Nmemb_NonZero_Rep
-  ) CReqCalloc_GetRepresentative( ctx, 0 );
-}
-
-static CReqCalloc_Pre_Size_NonZero_Rep
-CReqCalloc_Pre_Size_NonZero_GetRepresentative( const CReqCalloc_Context *ctx )
-{
-  return (
-    CReqCalloc_Pre_Size_NonZero_Rep
-  ) CReqCalloc_GetRepresentative( ctx, 1 );
-}
-
-static CReqCalloc_Pre_Product_Valid_Rep
-CReqCalloc_Pre_Product_Valid_GetRepresentative( const CReqCalloc_Context *ctx )
-{
-  return (
-    CReqCalloc_Pre_Product_Valid_Rep
-  ) CReqCalloc_GetRepresentative( ctx, 2 );
-}
-
-static CReqCalloc_Pre_Product_Overflow_Rep
-CReqCalloc_Pre_Product_Overflow_GetRepresentative(
-  const CReqCalloc_Context *ctx
+static CStdlibReqCalloc_Pre_Nmemb_NonZero_Rep
+CStdlibReqCalloc_Pre_Nmemb_NonZero_GetRepresentative(
+  const CStdlibReqCalloc_Context *ctx
 )
 {
   return (
-    CReqCalloc_Pre_Product_Overflow_Rep
-  ) CReqCalloc_GetRepresentative( ctx, 2 );
+    CStdlibReqCalloc_Pre_Nmemb_NonZero_Rep
+  ) CStdlibReqCalloc_GetRepresentative( ctx, 0 );
 }
 
-static CReqCalloc_Pre_Fit_Yes_Rep CReqCalloc_Pre_Fit_Yes_GetRepresentative(
-  const CReqCalloc_Context *ctx
+static CStdlibReqCalloc_Pre_Size_NonZero_Rep
+CStdlibReqCalloc_Pre_Size_NonZero_GetRepresentative(
+  const CStdlibReqCalloc_Context *ctx
 )
 {
-  return (CReqCalloc_Pre_Fit_Yes_Rep) CReqCalloc_GetRepresentative( ctx, 3 );
+  return (
+    CStdlibReqCalloc_Pre_Size_NonZero_Rep
+  ) CStdlibReqCalloc_GetRepresentative( ctx, 1 );
 }
 
-static CReqCalloc_Pre_Fit_No_Rep CReqCalloc_Pre_Fit_No_GetRepresentative(
-  const CReqCalloc_Context *ctx
+static CStdlibReqCalloc_Pre_Product_Valid_Rep
+CStdlibReqCalloc_Pre_Product_Valid_GetRepresentative(
+  const CStdlibReqCalloc_Context *ctx
 )
 {
-  return (CReqCalloc_Pre_Fit_No_Rep) CReqCalloc_GetRepresentative( ctx, 3 );
+  return (
+    CStdlibReqCalloc_Pre_Product_Valid_Rep
+  ) CStdlibReqCalloc_GetRepresentative( ctx, 2 );
 }
 
-static const uint8_t CReqCalloc_PreRepBase[] = { 0, 6, 14, 19, 24 };
+static CStdlibReqCalloc_Pre_Product_Overflow_Rep
+CStdlibReqCalloc_Pre_Product_Overflow_GetRepresentative(
+  const CStdlibReqCalloc_Context *ctx
+)
+{
+  return (
+    CStdlibReqCalloc_Pre_Product_Overflow_Rep
+  ) CStdlibReqCalloc_GetRepresentative( ctx, 2 );
+}
 
-static const uint8_t CReqCalloc_PreRepStates[] = { 2, 2, 2, 2, 5 };
+static CStdlibReqCalloc_Pre_Fit_Yes_Rep
+CStdlibReqCalloc_Pre_Fit_Yes_GetRepresentative(
+  const CStdlibReqCalloc_Context *ctx
+)
+{
+  return (
+    CStdlibReqCalloc_Pre_Fit_Yes_Rep
+  ) CStdlibReqCalloc_GetRepresentative( ctx, 3 );
+}
 
-static void CReqCalloc_ResetRepresentatives( CReqCalloc_Context *ctx )
+static CStdlibReqCalloc_Pre_Fit_No_Rep
+CStdlibReqCalloc_Pre_Fit_No_GetRepresentative(
+  const CStdlibReqCalloc_Context *ctx
+)
+{
+  return (
+    CStdlibReqCalloc_Pre_Fit_No_Rep
+  ) CStdlibReqCalloc_GetRepresentative( ctx, 3 );
+}
+
+static const uint8_t CStdlibReqCalloc_PreRepBase[] = { 0, 6, 14, 19, 24 };
+
+static const uint8_t CStdlibReqCalloc_PreRepStates[] = { 2, 2, 2, 2, 5 };
+
+static void CStdlibReqCalloc_ResetRepresentatives(
+  CStdlibReqCalloc_Context *ctx
+)
 {
   size_t i;
 
@@ -428,7 +442,9 @@ static void CReqCalloc_ResetRepresentatives( CReqCalloc_Context *ctx )
   }
 }
 
-static void CReqCalloc_MarkRepresentatives( CReqCalloc_Context *ctx )
+static void CStdlibReqCalloc_MarkRepresentatives(
+  CStdlibReqCalloc_Context *ctx
+)
 {
   size_t i;
 
@@ -439,14 +455,16 @@ static void CReqCalloc_MarkRepresentatives( CReqCalloc_Context *ctx )
   for ( i = 0; i < 5; ++i ) {
     size_t rep;
 
-    rep = CReqCalloc_PreRepBase[ i ] +
-          CReqCalloc_PreRepOffset[ i ][ ctx->Map.pcs[ i ] ] +
-          CReqCalloc_GetRepresentative( ctx, i );
+    rep = CStdlibReqCalloc_PreRepBase[ i ] +
+          CStdlibReqCalloc_PreRepOffset[ i ][ ctx->Map.pcs[ i ] ] +
+          CStdlibReqCalloc_GetRepresentative( ctx, i );
     ctx->Map.rep_ran[ rep ] = true;
   }
 }
 
-static void CReqCalloc_CheckRepresentatives( const CReqCalloc_Context *ctx )
+static void CStdlibReqCalloc_CheckRepresentatives(
+  const CStdlibReqCalloc_Context *ctx
+)
 {
   size_t i;
 
@@ -455,10 +473,10 @@ static void CReqCalloc_CheckRepresentatives( const CReqCalloc_Context *ctx )
     const bool    *ran;
     size_t         state;
 
-    offsets = CReqCalloc_PreRepOffset[ i ];
-    ran = &ctx->Map.rep_ran[ CReqCalloc_PreRepBase[ i ] ];
+    offsets = CStdlibReqCalloc_PreRepOffset[ i ];
+    ran = &ctx->Map.rep_ran[ CStdlibReqCalloc_PreRepBase[ i ] ];
 
-    for ( state = 0; state < CReqCalloc_PreRepStates[ i ]; ++state ) {
+    for ( state = 0; state < CStdlibReqCalloc_PreRepStates[ i ]; ++state ) {
       size_t k;
       bool   any;
 
@@ -473,7 +491,7 @@ static void CReqCalloc_CheckRepresentatives( const CReqCalloc_Context *ctx )
           T_quiet_true(
             ran[ k ],
             "representative %s did not run",
-            CReqCalloc_PreDesc[ i ][ k ]
+            CStdlibReqCalloc_PreDesc[ i ][ k ]
           );
         }
       }
@@ -499,7 +517,7 @@ static bool IsZero( const void *ptr, size_t size )
 
 static void CallAction( void *arg )
 {
-  CReqCalloc_Context *ctx;
+  CStdlibReqCalloc_Context *ctx;
 
   ctx = arg;
   HeapTakeSnapshot( &_Malloc_Heap, &ctx->before );
@@ -509,13 +527,13 @@ static void CallAction( void *arg )
   HeapTakeSnapshot( &_Malloc_Heap, &ctx->after );
 }
 
-static void CReqCalloc_Pre_Nmemb_Prepare(
-  CReqCalloc_Context  *ctx,
-  CReqCalloc_Pre_Nmemb state
+static void CStdlibReqCalloc_Pre_Nmemb_Prepare(
+  CStdlibReqCalloc_Context  *ctx,
+  CStdlibReqCalloc_Pre_Nmemb state
 )
 {
   switch ( state ) {
-    case CReqCalloc_Pre_Nmemb_Zero: {
+    case CStdlibReqCalloc_Pre_Nmemb_Zero: {
       /*
        * While the `nmemb` parameter is equal to zero.
        */
@@ -523,27 +541,27 @@ static void CReqCalloc_Pre_Nmemb_Prepare(
       break;
     }
 
-    case CReqCalloc_Pre_Nmemb_NonZero: {
+    case CStdlibReqCalloc_Pre_Nmemb_NonZero: {
       /*
        * While the `nmemb` parameter is not equal to zero.
        */
-      switch ( CReqCalloc_Pre_Nmemb_NonZero_GetRepresentative( ctx ) ) {
-        case CReqCalloc_Pre_Nmemb_NonZero_Two: {
+      switch ( CStdlibReqCalloc_Pre_Nmemb_NonZero_GetRepresentative( ctx ) ) {
+        case CStdlibReqCalloc_Pre_Nmemb_NonZero_Two: {
           ctx->nmemb = 2;
           break;
         }
 
-        case CReqCalloc_Pre_Nmemb_NonZero_One: {
+        case CStdlibReqCalloc_Pre_Nmemb_NonZero_One: {
           ctx->nmemb = 1;
           break;
         }
 
-        case CReqCalloc_Pre_Nmemb_NonZero_Large: {
+        case CStdlibReqCalloc_Pre_Nmemb_NonZero_Large: {
           ctx->nmemb = 65536;
           break;
         }
 
-        case CReqCalloc_Pre_Nmemb_NonZero_SizeMax: {
+        case CStdlibReqCalloc_Pre_Nmemb_NonZero_SizeMax: {
           ctx->nmemb = SIZE_MAX;
           break;
         }
@@ -551,18 +569,18 @@ static void CReqCalloc_Pre_Nmemb_Prepare(
       break;
     }
 
-    case CReqCalloc_Pre_Nmemb_NA:
+    case CStdlibReqCalloc_Pre_Nmemb_NA:
       break;
   }
 }
 
-static void CReqCalloc_Pre_Size_Prepare(
-  CReqCalloc_Context *ctx,
-  CReqCalloc_Pre_Size state
+static void CStdlibReqCalloc_Pre_Size_Prepare(
+  CStdlibReqCalloc_Context *ctx,
+  CStdlibReqCalloc_Pre_Size state
 )
 {
   switch ( state ) {
-    case CReqCalloc_Pre_Size_Zero: {
+    case CStdlibReqCalloc_Pre_Size_Zero: {
       /*
        * While the `size` parameter is equal to zero.
        */
@@ -570,37 +588,37 @@ static void CReqCalloc_Pre_Size_Prepare(
       break;
     }
 
-    case CReqCalloc_Pre_Size_NonZero: {
+    case CStdlibReqCalloc_Pre_Size_NonZero: {
       /*
        * While the `size` parameter is not equal to zero.
        */
-      switch ( CReqCalloc_Pre_Size_NonZero_GetRepresentative( ctx ) ) {
-        case CReqCalloc_Pre_Size_NonZero_One: {
+      switch ( CStdlibReqCalloc_Pre_Size_NonZero_GetRepresentative( ctx ) ) {
+        case CStdlibReqCalloc_Pre_Size_NonZero_One: {
           ctx->size = 1;
           break;
         }
 
-        case CReqCalloc_Pre_Size_NonZero_MinMinusOne: {
+        case CStdlibReqCalloc_Pre_Size_NonZero_MinMinusOne: {
           ctx->size = RBHEAP_MIN_SIZE - 1;
           break;
         }
 
-        case CReqCalloc_Pre_Size_NonZero_Min: {
+        case CStdlibReqCalloc_Pre_Size_NonZero_Min: {
           ctx->size = RBHEAP_MIN_SIZE;
           break;
         }
 
-        case CReqCalloc_Pre_Size_NonZero_MinPlusOne: {
+        case CStdlibReqCalloc_Pre_Size_NonZero_MinPlusOne: {
           ctx->size = RBHEAP_MIN_SIZE + 1;
           break;
         }
 
-        case CReqCalloc_Pre_Size_NonZero_Slab: {
+        case CStdlibReqCalloc_Pre_Size_NonZero_Slab: {
           ctx->size = RBHEAP_SLAB_SIZE;
           break;
         }
 
-        case CReqCalloc_Pre_Size_NonZero_SizeMax: {
+        case CStdlibReqCalloc_Pre_Size_NonZero_SizeMax: {
           ctx->size = SIZE_MAX;
           break;
         }
@@ -608,31 +626,31 @@ static void CReqCalloc_Pre_Size_Prepare(
       break;
     }
 
-    case CReqCalloc_Pre_Size_NA:
+    case CStdlibReqCalloc_Pre_Size_NA:
       break;
   }
 }
 
-static void CReqCalloc_Pre_Product_Prepare(
-  CReqCalloc_Context    *ctx,
-  CReqCalloc_Pre_Product state
+static void CStdlibReqCalloc_Pre_Product_Prepare(
+  CStdlibReqCalloc_Context    *ctx,
+  CStdlibReqCalloc_Pre_Product state
 )
 {
   switch ( state ) {
-    case CReqCalloc_Pre_Product_Valid: {
+    case CStdlibReqCalloc_Pre_Product_Valid: {
       /*
        * While the product of the `nmemb` and the `size` parameters is less
        * than or equal to SIZE_MAX.
        */
-      switch ( CReqCalloc_Pre_Product_Valid_GetRepresentative( ctx ) ) {
-        case CReqCalloc_Pre_Product_Valid_Given: {
+      switch ( CStdlibReqCalloc_Pre_Product_Valid_GetRepresentative( ctx ) ) {
+        case CStdlibReqCalloc_Pre_Product_Valid_Given: {
           if ( ctx->nmemb != 0 && ctx->size > SIZE_MAX / ctx->nmemb ) {
             ctx->Map.skip_rep = true;
           }
           break;
         }
 
-        case CReqCalloc_Pre_Product_Valid_Limit: {
+        case CStdlibReqCalloc_Pre_Product_Valid_Limit: {
           if ( ctx->nmemb == 0 || ctx->size == 0 ) {
             ctx->Map.skip_rep = true;
           } else {
@@ -644,13 +662,15 @@ static void CReqCalloc_Pre_Product_Prepare(
       break;
     }
 
-    case CReqCalloc_Pre_Product_Overflow: {
+    case CStdlibReqCalloc_Pre_Product_Overflow: {
       /*
        * While the product of the `nmemb` and the `size` parameters is greater
        * than SIZE_MAX.
        */
-      switch ( CReqCalloc_Pre_Product_Overflow_GetRepresentative( ctx ) ) {
-        case CReqCalloc_Pre_Product_Overflow_JustAbove: {
+      switch (
+        CStdlibReqCalloc_Pre_Product_Overflow_GetRepresentative( ctx )
+      ) {
+        case CStdlibReqCalloc_Pre_Product_Overflow_JustAbove: {
           if ( ctx->nmemb < 2 ) {
             ctx->Map.skip_rep = true;
           } else {
@@ -659,7 +679,7 @@ static void CReqCalloc_Pre_Product_Prepare(
           break;
         }
 
-        case CReqCalloc_Pre_Product_Overflow_Max: {
+        case CStdlibReqCalloc_Pre_Product_Overflow_Max: {
           if ( ctx->nmemb < 2 ) {
             ctx->Map.skip_rep = true;
           } else {
@@ -671,23 +691,23 @@ static void CReqCalloc_Pre_Product_Prepare(
       break;
     }
 
-    case CReqCalloc_Pre_Product_NA:
+    case CStdlibReqCalloc_Pre_Product_NA:
       break;
   }
 }
 
-static void CReqCalloc_Pre_Fit_Prepare(
-  CReqCalloc_Context *ctx,
-  CReqCalloc_Pre_Fit  state
+static void CStdlibReqCalloc_Pre_Fit_Prepare(
+  CStdlibReqCalloc_Context *ctx,
+  CStdlibReqCalloc_Pre_Fit  state
 )
 {
   switch ( state ) {
-    case CReqCalloc_Pre_Fit_Yes: {
+    case CStdlibReqCalloc_Pre_Fit_Yes: {
       /*
        * While the C Program Heap has a free block which satisfies the request.
        */
-      switch ( CReqCalloc_Pre_Fit_Yes_GetRepresentative( ctx ) ) {
-        case CReqCalloc_Pre_Fit_Yes_Empty: {
+      switch ( CStdlibReqCalloc_Pre_Fit_Yes_GetRepresentative( ctx ) ) {
+        case CStdlibReqCalloc_Pre_Fit_Yes_Empty: {
           if (
             ctx->nmemb * ctx->size >
             HeapGetLargestAllocatableSize( &_Malloc_Heap )
@@ -697,7 +717,7 @@ static void CReqCalloc_Pre_Fit_Prepare(
           break;
         }
 
-        case CReqCalloc_Pre_Fit_Yes_Exact: {
+        case CStdlibReqCalloc_Pre_Fit_Yes_Exact: {
           if (
             ctx->nmemb * ctx->size >
             HeapGetLargestAllocatableSize( &_Malloc_Heap )
@@ -716,18 +736,18 @@ static void CReqCalloc_Pre_Fit_Prepare(
       break;
     }
 
-    case CReqCalloc_Pre_Fit_No: {
+    case CStdlibReqCalloc_Pre_Fit_No: {
       /*
        * While the C Program Heap has no free block which satisfies the
        * request.
        */
-      switch ( CReqCalloc_Pre_Fit_No_GetRepresentative( ctx ) ) {
-        case CReqCalloc_Pre_Fit_No_Exhausted: {
+      switch ( CStdlibReqCalloc_Pre_Fit_No_GetRepresentative( ctx ) ) {
+        case CStdlibReqCalloc_Pre_Fit_No_Exhausted: {
           HeapExhaust( &_Malloc_Heap );
           break;
         }
 
-        case CReqCalloc_Pre_Fit_No_Short: {
+        case CStdlibReqCalloc_Pre_Fit_No_Short: {
           if (
             ctx->nmemb * ctx->size >= RBHEAP_MIN_SIZE + RBHEAP_ALIGNMENT &&
             ctx->nmemb * ctx->size <=
@@ -747,18 +767,18 @@ static void CReqCalloc_Pre_Fit_Prepare(
       break;
     }
 
-    case CReqCalloc_Pre_Fit_NA:
+    case CStdlibReqCalloc_Pre_Fit_NA:
       break;
   }
 }
 
-static void CReqCalloc_Pre_Context_Prepare(
-  CReqCalloc_Context    *ctx,
-  CReqCalloc_Pre_Context state
+static void CStdlibReqCalloc_Pre_Context_Prepare(
+  CStdlibReqCalloc_Context    *ctx,
+  CStdlibReqCalloc_Pre_Context state
 )
 {
   switch ( state ) {
-    case CReqCalloc_Pre_Context_Static: {
+    case CStdlibReqCalloc_Pre_Context_Static: {
       /*
        * While the function is called from within system initialization
        * context, while the system initialization did not initialize the C
@@ -768,7 +788,7 @@ static void CReqCalloc_Pre_Context_Prepare(
       break;
     }
 
-    case CReqCalloc_Pre_Context_SysInit: {
+    case CStdlibReqCalloc_Pre_Context_SysInit: {
       /*
        * While the function is called from within system initialization
        * context, while the system initialization initialized the C Program
@@ -778,7 +798,7 @@ static void CReqCalloc_Pre_Context_Prepare(
       break;
     }
 
-    case CReqCalloc_Pre_Context_Task: {
+    case CStdlibReqCalloc_Pre_Context_Task: {
       /*
        * While the function is called from within task context.
        */
@@ -786,7 +806,7 @@ static void CReqCalloc_Pre_Context_Prepare(
       break;
     }
 
-    case CReqCalloc_Pre_Context_Isr: {
+    case CStdlibReqCalloc_Pre_Context_Isr: {
       /*
        * While the function is called from within interrupt context.
        */
@@ -794,7 +814,7 @@ static void CReqCalloc_Pre_Context_Prepare(
       break;
     }
 
-    case CReqCalloc_Pre_Context_Fatal: {
+    case CStdlibReqCalloc_Pre_Context_Fatal: {
       /*
        * While the function is called from within fatal context.
        */
@@ -802,18 +822,18 @@ static void CReqCalloc_Pre_Context_Prepare(
       break;
     }
 
-    case CReqCalloc_Pre_Context_NA:
+    case CStdlibReqCalloc_Pre_Context_NA:
       break;
   }
 }
 
-static void CReqCalloc_Post_Status_Check(
-  CReqCalloc_Context    *ctx,
-  CReqCalloc_Post_Status state
+static void CStdlibReqCalloc_Post_Status_Check(
+  CStdlibReqCalloc_Context    *ctx,
+  CStdlibReqCalloc_Post_Status state
 )
 {
   switch ( state ) {
-    case CReqCalloc_Post_Status_Block: {
+    case CStdlibReqCalloc_Post_Status_Block: {
       /*
        * The return value of calloc() shall be the begin address of a used
        * block of the C Program Heap.
@@ -822,7 +842,7 @@ static void CReqCalloc_Post_Status_Check(
       break;
     }
 
-    case CReqCalloc_Post_Status_Null: {
+    case CStdlibReqCalloc_Post_Status_Null: {
       /*
        * The return value of calloc() shall be equal to NULL.
        */
@@ -830,18 +850,18 @@ static void CReqCalloc_Post_Status_Check(
       break;
     }
 
-    case CReqCalloc_Post_Status_NA:
+    case CStdlibReqCalloc_Post_Status_NA:
       break;
   }
 }
 
-static void CReqCalloc_Post_Errno_Check(
-  CReqCalloc_Context   *ctx,
-  CReqCalloc_Post_Errno state
+static void CStdlibReqCalloc_Post_Errno_Check(
+  CStdlibReqCalloc_Context   *ctx,
+  CStdlibReqCalloc_Post_Errno state
 )
 {
   switch ( state ) {
-    case CReqCalloc_Post_Errno_Nop: {
+    case CStdlibReqCalloc_Post_Errno_Nop: {
       /*
        * The value of errno shall not be changed by the calloc() call.
        */
@@ -849,7 +869,7 @@ static void CReqCalloc_Post_Errno_Check(
       break;
     }
 
-    case CReqCalloc_Post_Errno_ENOMEM: {
+    case CStdlibReqCalloc_Post_Errno_ENOMEM: {
       /*
        * The value of errno shall be equal to ENOMEM.
        */
@@ -857,18 +877,18 @@ static void CReqCalloc_Post_Errno_Check(
       break;
     }
 
-    case CReqCalloc_Post_Errno_NA:
+    case CStdlibReqCalloc_Post_Errno_NA:
       break;
   }
 }
 
-static void CReqCalloc_Post_Alignment_Check(
-  CReqCalloc_Context       *ctx,
-  CReqCalloc_Post_Alignment state
+static void CStdlibReqCalloc_Post_Alignment_Check(
+  CStdlibReqCalloc_Context       *ctx,
+  CStdlibReqCalloc_Post_Alignment state
 )
 {
   switch ( state ) {
-    case CReqCalloc_Post_Alignment_Heap: {
+    case CStdlibReqCalloc_Post_Alignment_Heap: {
       /*
        * The begin address of the used block shall be an integral multiple of
        * the heap alignment of the target architecture.
@@ -877,20 +897,20 @@ static void CReqCalloc_Post_Alignment_Check(
       break;
     }
 
-    case CReqCalloc_Post_Alignment_NA:
+    case CStdlibReqCalloc_Post_Alignment_NA:
       break;
   }
 }
 
-static void CReqCalloc_Post_Content_Check(
-  CReqCalloc_Context     *ctx,
-  CReqCalloc_Post_Content state
+static void CStdlibReqCalloc_Post_Content_Check(
+  CStdlibReqCalloc_Context     *ctx,
+  CStdlibReqCalloc_Post_Content state
 )
 {
   uintptr_t size;
 
   switch ( state ) {
-    case CReqCalloc_Post_Content_Zero: {
+    case CStdlibReqCalloc_Post_Content_Zero: {
       /*
        * The used block shall begin with `nmemb` times `size` bytes of zero.
        */
@@ -900,18 +920,18 @@ static void CReqCalloc_Post_Content_Check(
       break;
     }
 
-    case CReqCalloc_Post_Content_NA:
+    case CStdlibReqCalloc_Post_Content_NA:
       break;
   }
 }
 
-static void CReqCalloc_Post_Heap_Check(
-  CReqCalloc_Context  *ctx,
-  CReqCalloc_Post_Heap state
+static void CStdlibReqCalloc_Post_Heap_Check(
+  CStdlibReqCalloc_Context  *ctx,
+  CStdlibReqCalloc_Post_Heap state
 )
 {
   switch ( state ) {
-    case CReqCalloc_Post_Heap_Allocated: {
+    case CStdlibReqCalloc_Post_Heap_Allocated: {
       /*
        * The C Program Heap shall have one more used block.
        */
@@ -919,7 +939,7 @@ static void CReqCalloc_Post_Heap_Check(
       break;
     }
 
-    case CReqCalloc_Post_Heap_Nop: {
+    case CStdlibReqCalloc_Post_Heap_Nop: {
       /*
        * The used blocks and the free blocks of the C Program Heap shall not be
        * changed by the calloc() call.
@@ -930,70 +950,70 @@ static void CReqCalloc_Post_Heap_Check(
       break;
     }
 
-    case CReqCalloc_Post_Heap_NA:
+    case CStdlibReqCalloc_Post_Heap_NA:
       break;
   }
 }
 
-static void CReqCalloc_Setup( CReqCalloc_Context *ctx )
+static void CStdlibReqCalloc_Setup( CStdlibReqCalloc_Context *ctx )
 {
   HeapInstall( &ctx->heap );
 }
 
-static void CReqCalloc_Setup_Wrap( void *arg )
+static void CStdlibReqCalloc_Setup_Wrap( void *arg )
 {
-  CReqCalloc_Context *ctx;
+  CStdlibReqCalloc_Context *ctx;
 
   ctx = arg;
   ctx->Map.in_action_loop = false;
-  CReqCalloc_Setup( ctx );
+  CStdlibReqCalloc_Setup( ctx );
 }
 
-static void CReqCalloc_Teardown( CReqCalloc_Context *ctx )
+static void CStdlibReqCalloc_Teardown( CStdlibReqCalloc_Context *ctx )
 {
   HeapRestore( &ctx->heap );
 }
 
-static void CReqCalloc_Teardown_Wrap( void *arg )
+static void CStdlibReqCalloc_Teardown_Wrap( void *arg )
 {
-  CReqCalloc_Context *ctx;
+  CStdlibReqCalloc_Context *ctx;
 
   ctx = arg;
   ctx->Map.in_action_loop = false;
-  CReqCalloc_Teardown( ctx );
+  CStdlibReqCalloc_Teardown( ctx );
 }
 
-static void CReqCalloc_Prepare( CReqCalloc_Context *ctx )
+static void CStdlibReqCalloc_Prepare( CStdlibReqCalloc_Context *ctx )
 {
   memset( HeapGetArea(), 0xff, HEAP_AREA_SIZE );
   HeapReset( &ctx->heap );
 }
 
-static void CReqCalloc_Action( CReqCalloc_Context *ctx )
+static void CStdlibReqCalloc_Action( CStdlibReqCalloc_Context *ctx )
 {
   HeapCallInContext( ctx->call_context, CallAction, ctx );
 }
 
 /* clang-format off */
 
-static const CReqCalloc_Entry
-CReqCalloc_Entries[] = {
-  { 0, 0, 0, 0, 0, 0, CReqCalloc_Post_Status_Null, CReqCalloc_Post_Errno_Nop,
-    CReqCalloc_Post_Alignment_NA, CReqCalloc_Post_Content_NA,
-    CReqCalloc_Post_Heap_Nop },
-  { 1, 0, 0, 0, 0, 0, CReqCalloc_Post_Status_NA, CReqCalloc_Post_Errno_NA,
-    CReqCalloc_Post_Alignment_NA, CReqCalloc_Post_Content_NA,
-    CReqCalloc_Post_Heap_NA },
-  { 0, 0, 0, 0, 0, 0, CReqCalloc_Post_Status_Null,
-    CReqCalloc_Post_Errno_ENOMEM, CReqCalloc_Post_Alignment_NA,
-    CReqCalloc_Post_Content_NA, CReqCalloc_Post_Heap_Nop },
-  { 0, 0, 0, 0, 0, 0, CReqCalloc_Post_Status_Block, CReqCalloc_Post_Errno_Nop,
-    CReqCalloc_Post_Alignment_Heap, CReqCalloc_Post_Content_Zero,
-    CReqCalloc_Post_Heap_Allocated }
+static const CStdlibReqCalloc_Entry
+CStdlibReqCalloc_Entries[] = {
+  { 0, 0, 0, 0, 0, 0, CStdlibReqCalloc_Post_Status_Null,
+    CStdlibReqCalloc_Post_Errno_Nop, CStdlibReqCalloc_Post_Alignment_NA,
+    CStdlibReqCalloc_Post_Content_NA, CStdlibReqCalloc_Post_Heap_Nop },
+  { 1, 0, 0, 0, 0, 0, CStdlibReqCalloc_Post_Status_NA,
+    CStdlibReqCalloc_Post_Errno_NA, CStdlibReqCalloc_Post_Alignment_NA,
+    CStdlibReqCalloc_Post_Content_NA, CStdlibReqCalloc_Post_Heap_NA },
+  { 0, 0, 0, 0, 0, 0, CStdlibReqCalloc_Post_Status_Null,
+    CStdlibReqCalloc_Post_Errno_ENOMEM, CStdlibReqCalloc_Post_Alignment_NA,
+    CStdlibReqCalloc_Post_Content_NA, CStdlibReqCalloc_Post_Heap_Nop },
+  { 0, 0, 0, 0, 0, 0, CStdlibReqCalloc_Post_Status_Block,
+    CStdlibReqCalloc_Post_Errno_Nop, CStdlibReqCalloc_Post_Alignment_Heap,
+    CStdlibReqCalloc_Post_Content_Zero, CStdlibReqCalloc_Post_Heap_Allocated }
 };
 
 static const uint8_t
-CReqCalloc_Map[] = {
+CStdlibReqCalloc_Map[] = {
   0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0,
   0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1,
   1, 1, 1, 1, 1, 1, 1, 1, 2, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
@@ -1002,9 +1022,9 @@ CReqCalloc_Map[] = {
 
 /* clang-format on */
 
-static size_t CReqCalloc_Scope( void *arg, char *buf, size_t n )
+static size_t CStdlibReqCalloc_Scope( void *arg, char *buf, size_t n )
 {
-  CReqCalloc_Context *ctx;
+  CStdlibReqCalloc_Context *ctx;
 
   ctx = arg;
 
@@ -1013,91 +1033,93 @@ static size_t CReqCalloc_Scope( void *arg, char *buf, size_t n )
     size_t i;
 
     for ( i = 0; i < 5; ++i ) {
-      pcd[ i ] = CReqCalloc_PreRepOffset[ i ][ ctx->Map.pcs[ i ] ] +
-                 CReqCalloc_GetRepresentative( ctx, i );
+      pcd[ i ] = CStdlibReqCalloc_PreRepOffset[ i ][ ctx->Map.pcs[ i ] ] +
+                 CStdlibReqCalloc_GetRepresentative( ctx, i );
     }
 
-    return T_get_scope( CReqCalloc_PreDesc, buf, n, pcd );
+    return T_get_scope( CStdlibReqCalloc_PreDesc, buf, n, pcd );
   }
 
   return 0;
 }
 
-static T_fixture CReqCalloc_Fixture = {
-  .setup = CReqCalloc_Setup_Wrap,
+static T_fixture CStdlibReqCalloc_Fixture = {
+  .setup = CStdlibReqCalloc_Setup_Wrap,
   .stop = NULL,
-  .teardown = CReqCalloc_Teardown_Wrap,
-  .scope = CReqCalloc_Scope,
-  .initial_context = &CReqCalloc_Instance
+  .teardown = CStdlibReqCalloc_Teardown_Wrap,
+  .scope = CStdlibReqCalloc_Scope,
+  .initial_context = &CStdlibReqCalloc_Instance
 };
 
-static inline CReqCalloc_Entry CReqCalloc_PopEntry( CReqCalloc_Context *ctx )
+static inline CStdlibReqCalloc_Entry CStdlibReqCalloc_PopEntry(
+  CStdlibReqCalloc_Context *ctx
+)
 {
   size_t index;
 
   index = ctx->Map.index;
   ctx->Map.index = index + 1;
-  return CReqCalloc_Entries[ CReqCalloc_Map[ index ] ];
+  return CStdlibReqCalloc_Entries[ CStdlibReqCalloc_Map[ index ] ];
 }
 
-static void CReqCalloc_TestVariant( CReqCalloc_Context *ctx )
+static void CStdlibReqCalloc_TestVariant( CStdlibReqCalloc_Context *ctx )
 {
-  CReqCalloc_Pre_Nmemb_Prepare( ctx, ctx->Map.pcs[ 0 ] );
-  CReqCalloc_Pre_Size_Prepare( ctx, ctx->Map.pcs[ 1 ] );
-  CReqCalloc_Pre_Product_Prepare( ctx, ctx->Map.pcs[ 2 ] );
-  CReqCalloc_Pre_Fit_Prepare( ctx, ctx->Map.pcs[ 3 ] );
-  CReqCalloc_Pre_Context_Prepare( ctx, ctx->Map.pcs[ 4 ] );
+  CStdlibReqCalloc_Pre_Nmemb_Prepare( ctx, ctx->Map.pcs[ 0 ] );
+  CStdlibReqCalloc_Pre_Size_Prepare( ctx, ctx->Map.pcs[ 1 ] );
+  CStdlibReqCalloc_Pre_Product_Prepare( ctx, ctx->Map.pcs[ 2 ] );
+  CStdlibReqCalloc_Pre_Fit_Prepare( ctx, ctx->Map.pcs[ 3 ] );
+  CStdlibReqCalloc_Pre_Context_Prepare( ctx, ctx->Map.pcs[ 4 ] );
 
   if ( ctx->Map.skip_rep ) {
     return;
   }
 
-  CReqCalloc_Action( ctx );
-  CReqCalloc_Post_Status_Check( ctx, ctx->Map.entry.Post_Status );
-  CReqCalloc_Post_Errno_Check( ctx, ctx->Map.entry.Post_Errno );
-  CReqCalloc_Post_Alignment_Check( ctx, ctx->Map.entry.Post_Alignment );
-  CReqCalloc_Post_Content_Check( ctx, ctx->Map.entry.Post_Content );
-  CReqCalloc_Post_Heap_Check( ctx, ctx->Map.entry.Post_Heap );
+  CStdlibReqCalloc_Action( ctx );
+  CStdlibReqCalloc_Post_Status_Check( ctx, ctx->Map.entry.Post_Status );
+  CStdlibReqCalloc_Post_Errno_Check( ctx, ctx->Map.entry.Post_Errno );
+  CStdlibReqCalloc_Post_Alignment_Check( ctx, ctx->Map.entry.Post_Alignment );
+  CStdlibReqCalloc_Post_Content_Check( ctx, ctx->Map.entry.Post_Content );
+  CStdlibReqCalloc_Post_Heap_Check( ctx, ctx->Map.entry.Post_Heap );
 }
 
 /**
- * @fn void T_case_body_CReqCalloc( void )
+ * @fn void T_case_body_CStdlibReqCalloc( void )
  */
-T_TEST_CASE_FIXTURE( CReqCalloc, &CReqCalloc_Fixture )
+T_TEST_CASE_FIXTURE( CStdlibReqCalloc, &CStdlibReqCalloc_Fixture )
 {
-  CReqCalloc_Context *ctx;
+  CStdlibReqCalloc_Context *ctx;
 
   ctx = T_fixture_context();
   ctx->Map.in_action_loop = true;
   ctx->Map.index = 0;
-  CReqCalloc_ResetRepresentatives( ctx );
+  CStdlibReqCalloc_ResetRepresentatives( ctx );
 
   for (
-    ctx->Map.pcs[ 0 ] = CReqCalloc_Pre_Nmemb_Zero;
-    ctx->Map.pcs[ 0 ] < CReqCalloc_Pre_Nmemb_NA;
+    ctx->Map.pcs[ 0 ] = CStdlibReqCalloc_Pre_Nmemb_Zero;
+    ctx->Map.pcs[ 0 ] < CStdlibReqCalloc_Pre_Nmemb_NA;
     ++ctx->Map.pcs[ 0 ]
   ) {
     for (
-      ctx->Map.pcs[ 1 ] = CReqCalloc_Pre_Size_Zero;
-      ctx->Map.pcs[ 1 ] < CReqCalloc_Pre_Size_NA;
+      ctx->Map.pcs[ 1 ] = CStdlibReqCalloc_Pre_Size_Zero;
+      ctx->Map.pcs[ 1 ] < CStdlibReqCalloc_Pre_Size_NA;
       ++ctx->Map.pcs[ 1 ]
     ) {
       for (
-        ctx->Map.pcs[ 2 ] = CReqCalloc_Pre_Product_Valid;
-        ctx->Map.pcs[ 2 ] < CReqCalloc_Pre_Product_NA;
+        ctx->Map.pcs[ 2 ] = CStdlibReqCalloc_Pre_Product_Valid;
+        ctx->Map.pcs[ 2 ] < CStdlibReqCalloc_Pre_Product_NA;
         ++ctx->Map.pcs[ 2 ]
       ) {
         for (
-          ctx->Map.pcs[ 3 ] = CReqCalloc_Pre_Fit_Yes;
-          ctx->Map.pcs[ 3 ] < CReqCalloc_Pre_Fit_NA;
+          ctx->Map.pcs[ 3 ] = CStdlibReqCalloc_Pre_Fit_Yes;
+          ctx->Map.pcs[ 3 ] < CStdlibReqCalloc_Pre_Fit_NA;
           ++ctx->Map.pcs[ 3 ]
         ) {
           for (
-            ctx->Map.pcs[ 4 ] = CReqCalloc_Pre_Context_Static;
-            ctx->Map.pcs[ 4 ] < CReqCalloc_Pre_Context_NA;
+            ctx->Map.pcs[ 4 ] = CStdlibReqCalloc_Pre_Context_Static;
+            ctx->Map.pcs[ 4 ] < CStdlibReqCalloc_Pre_Context_NA;
             ++ctx->Map.pcs[ 4 ]
           ) {
-            ctx->Map.entry = CReqCalloc_PopEntry( ctx );
+            ctx->Map.entry = CStdlibReqCalloc_PopEntry( ctx );
 
             if ( ctx->Map.entry.Skip ) {
               continue;
@@ -1105,14 +1127,14 @@ T_TEST_CASE_FIXTURE( CReqCalloc, &CReqCalloc_Fixture )
 
             for (
               ctx->Map.rep = 0;
-              ctx->Map.rep < CReqCalloc_GetRepresentativeCount( ctx );
+              ctx->Map.rep < CStdlibReqCalloc_GetRepresentativeCount( ctx );
               ++ctx->Map.rep
             ) {
               ctx->Map.skip_rep = false;
-              CReqCalloc_Prepare( ctx );
-              CReqCalloc_TestVariant( ctx );
+              CStdlibReqCalloc_Prepare( ctx );
+              CStdlibReqCalloc_TestVariant( ctx );
 
-              CReqCalloc_MarkRepresentatives( ctx );
+              CStdlibReqCalloc_MarkRepresentatives( ctx );
             }
           }
         }
@@ -1120,7 +1142,7 @@ T_TEST_CASE_FIXTURE( CReqCalloc, &CReqCalloc_Fixture )
     }
   }
 
-  CReqCalloc_CheckRepresentatives( ctx );
+  CStdlibReqCalloc_CheckRepresentatives( ctx );
 }
 
 /** @} */

@@ -3,7 +3,7 @@
 /**
  * @file
  *
- * @ingroup CReqAlignedAlloc
+ * @ingroup CStdlibReqAlignedAlloc
  */
 
 /*
@@ -44,7 +44,7 @@
 #include <rtems/test.h>
 
 /**
- * @defgroup CReqAlignedAlloc spec:/c/req/aligned-alloc
+ * @defgroup CStdlibReqAlignedAlloc spec:/c/stdlib/req/aligned-alloc
  *
  * @ingroup TestsuitesValidation0
  *
@@ -54,61 +54,61 @@
  */
 
 typedef enum {
-  CReqAlignedAlloc_Pre_Alignment_Zero,
-  CReqAlignedAlloc_Pre_Alignment_NotPower2,
-  CReqAlignedAlloc_Pre_Alignment_Power2,
-  CReqAlignedAlloc_Pre_Alignment_NA
-} CReqAlignedAlloc_Pre_Alignment;
+  CStdlibReqAlignedAlloc_Pre_Alignment_Zero,
+  CStdlibReqAlignedAlloc_Pre_Alignment_NotPower2,
+  CStdlibReqAlignedAlloc_Pre_Alignment_Power2,
+  CStdlibReqAlignedAlloc_Pre_Alignment_NA
+} CStdlibReqAlignedAlloc_Pre_Alignment;
 
 typedef enum {
-  CReqAlignedAlloc_Pre_Size_Zero,
-  CReqAlignedAlloc_Pre_Size_NonZero,
-  CReqAlignedAlloc_Pre_Size_NA
-} CReqAlignedAlloc_Pre_Size;
+  CStdlibReqAlignedAlloc_Pre_Size_Zero,
+  CStdlibReqAlignedAlloc_Pre_Size_NonZero,
+  CStdlibReqAlignedAlloc_Pre_Size_NA
+} CStdlibReqAlignedAlloc_Pre_Size;
 
 typedef enum {
-  CReqAlignedAlloc_Pre_Fit_Yes,
-  CReqAlignedAlloc_Pre_Fit_No,
-  CReqAlignedAlloc_Pre_Fit_NA
-} CReqAlignedAlloc_Pre_Fit;
+  CStdlibReqAlignedAlloc_Pre_Fit_Yes,
+  CStdlibReqAlignedAlloc_Pre_Fit_No,
+  CStdlibReqAlignedAlloc_Pre_Fit_NA
+} CStdlibReqAlignedAlloc_Pre_Fit;
 
 typedef enum {
-  CReqAlignedAlloc_Pre_Context_Static,
-  CReqAlignedAlloc_Pre_Context_SysInit,
-  CReqAlignedAlloc_Pre_Context_Task,
-  CReqAlignedAlloc_Pre_Context_Isr,
-  CReqAlignedAlloc_Pre_Context_Fatal,
-  CReqAlignedAlloc_Pre_Context_NA
-} CReqAlignedAlloc_Pre_Context;
+  CStdlibReqAlignedAlloc_Pre_Context_Static,
+  CStdlibReqAlignedAlloc_Pre_Context_SysInit,
+  CStdlibReqAlignedAlloc_Pre_Context_Task,
+  CStdlibReqAlignedAlloc_Pre_Context_Isr,
+  CStdlibReqAlignedAlloc_Pre_Context_Fatal,
+  CStdlibReqAlignedAlloc_Pre_Context_NA
+} CStdlibReqAlignedAlloc_Pre_Context;
 
 typedef enum {
-  CReqAlignedAlloc_Post_Status_Block,
-  CReqAlignedAlloc_Post_Status_Null,
-  CReqAlignedAlloc_Post_Status_NA
-} CReqAlignedAlloc_Post_Status;
+  CStdlibReqAlignedAlloc_Post_Status_Block,
+  CStdlibReqAlignedAlloc_Post_Status_Null,
+  CStdlibReqAlignedAlloc_Post_Status_NA
+} CStdlibReqAlignedAlloc_Post_Status;
 
 typedef enum {
-  CReqAlignedAlloc_Post_Errno_Nop,
-  CReqAlignedAlloc_Post_Errno_EINVAL,
-  CReqAlignedAlloc_Post_Errno_ENOMEM,
-  CReqAlignedAlloc_Post_Errno_NA
-} CReqAlignedAlloc_Post_Errno;
+  CStdlibReqAlignedAlloc_Post_Errno_Nop,
+  CStdlibReqAlignedAlloc_Post_Errno_EINVAL,
+  CStdlibReqAlignedAlloc_Post_Errno_ENOMEM,
+  CStdlibReqAlignedAlloc_Post_Errno_NA
+} CStdlibReqAlignedAlloc_Post_Errno;
 
 typedef enum {
-  CReqAlignedAlloc_Post_Alignment_Valid,
-  CReqAlignedAlloc_Post_Alignment_NA
-} CReqAlignedAlloc_Post_Alignment;
+  CStdlibReqAlignedAlloc_Post_Alignment_Valid,
+  CStdlibReqAlignedAlloc_Post_Alignment_NA
+} CStdlibReqAlignedAlloc_Post_Alignment;
 
 typedef enum {
-  CReqAlignedAlloc_Post_Size_Valid,
-  CReqAlignedAlloc_Post_Size_NA
-} CReqAlignedAlloc_Post_Size;
+  CStdlibReqAlignedAlloc_Post_Size_Valid,
+  CStdlibReqAlignedAlloc_Post_Size_NA
+} CStdlibReqAlignedAlloc_Post_Size;
 
 typedef enum {
-  CReqAlignedAlloc_Post_Heap_Allocated,
-  CReqAlignedAlloc_Post_Heap_Nop,
-  CReqAlignedAlloc_Post_Heap_NA
-} CReqAlignedAlloc_Post_Heap;
+  CStdlibReqAlignedAlloc_Post_Heap_Allocated,
+  CStdlibReqAlignedAlloc_Post_Heap_Nop,
+  CStdlibReqAlignedAlloc_Post_Heap_NA
+} CStdlibReqAlignedAlloc_Post_Heap;
 
 typedef struct {
   uint16_t Skip : 1;
@@ -121,12 +121,12 @@ typedef struct {
   uint16_t Post_Alignment : 1;
   uint16_t Post_Size : 1;
   uint16_t Post_Heap : 2;
-} CReqAlignedAlloc_Entry;
+} CStdlibReqAlignedAlloc_Entry;
 
 #define ERRNO_SENTINEL -1
 
 /**
- * @brief Test context for spec:/c/req/aligned-alloc test case.
+ * @brief Test context for spec:/c/stdlib/req/aligned-alloc test case.
  */
 typedef struct {
   /**
@@ -205,7 +205,7 @@ typedef struct {
     /**
      * @brief This member contains the current transition map entry.
      */
-    CReqAlignedAlloc_Entry entry;
+    CStdlibReqAlignedAlloc_Entry entry;
 
     /**
      * @brief If this member is true, then the current transition variant
@@ -213,11 +213,11 @@ typedef struct {
      */
     bool skip;
   } Map;
-} CReqAlignedAlloc_Context;
+} CStdlibReqAlignedAlloc_Context;
 
-static CReqAlignedAlloc_Context CReqAlignedAlloc_Instance;
+static CStdlibReqAlignedAlloc_Context CStdlibReqAlignedAlloc_Instance;
 
-static const char *const CReqAlignedAlloc_PreDesc_Alignment[] = {
+static const char *const CStdlibReqAlignedAlloc_PreDesc_Alignment[] = {
   "Zero",
   "NotPower2Three",
   "NotPower2PointerPlusOne",
@@ -233,7 +233,7 @@ static const char *const CReqAlignedAlloc_PreDesc_Alignment[] = {
   "NA"
 };
 
-static const char *const CReqAlignedAlloc_PreDesc_Size[] = {
+static const char *const CStdlibReqAlignedAlloc_PreDesc_Size[] = {
   "Zero",
   "NonZeroOne",
   "NonZeroMinMinusOne",
@@ -249,100 +249,102 @@ static const char *const CReqAlignedAlloc_PreDesc_Size[] = {
   "NA"
 };
 
-static const char *const CReqAlignedAlloc_PreDesc_Fit[] =
+static const char *const CStdlibReqAlignedAlloc_PreDesc_Fit[] =
   { "YesEmpty", "YesExact", "NoExhausted", "NoShort", "NA" };
 
-static const char *const CReqAlignedAlloc_PreDesc_Context[] =
+static const char *const CStdlibReqAlignedAlloc_PreDesc_Context[] =
   { "Static", "SysInit", "Task", "Isr", "Fatal", "NA" };
 
-static const char *const *const CReqAlignedAlloc_PreDesc[] = {
-  CReqAlignedAlloc_PreDesc_Alignment,
-  CReqAlignedAlloc_PreDesc_Size,
-  CReqAlignedAlloc_PreDesc_Fit,
-  CReqAlignedAlloc_PreDesc_Context,
+static const char *const *const CStdlibReqAlignedAlloc_PreDesc[] = {
+  CStdlibReqAlignedAlloc_PreDesc_Alignment,
+  CStdlibReqAlignedAlloc_PreDesc_Size,
+  CStdlibReqAlignedAlloc_PreDesc_Fit,
+  CStdlibReqAlignedAlloc_PreDesc_Context,
   NULL
 };
 
 typedef enum {
-  CReqAlignedAlloc_Pre_Alignment_NotPower2_Three,
-  CReqAlignedAlloc_Pre_Alignment_NotPower2_PointerPlusOne,
-  CReqAlignedAlloc_Pre_Alignment_NotPower2_HeapPlusOne,
-  CReqAlignedAlloc_Pre_Alignment_NotPower2_TwiceHeapMinusOne,
-  CReqAlignedAlloc_Pre_Alignment_NotPower2_SizeMax
-} CReqAlignedAlloc_Pre_Alignment_NotPower2_Rep;
+  CStdlibReqAlignedAlloc_Pre_Alignment_NotPower2_Three,
+  CStdlibReqAlignedAlloc_Pre_Alignment_NotPower2_PointerPlusOne,
+  CStdlibReqAlignedAlloc_Pre_Alignment_NotPower2_HeapPlusOne,
+  CStdlibReqAlignedAlloc_Pre_Alignment_NotPower2_TwiceHeapMinusOne,
+  CStdlibReqAlignedAlloc_Pre_Alignment_NotPower2_SizeMax
+} CStdlibReqAlignedAlloc_Pre_Alignment_NotPower2_Rep;
 
 typedef enum {
-  CReqAlignedAlloc_Pre_Alignment_Power2_One,
-  CReqAlignedAlloc_Pre_Alignment_Power2_Two,
-  CReqAlignedAlloc_Pre_Alignment_Power2_Pointer,
-  CReqAlignedAlloc_Pre_Alignment_Power2_Heap,
-  CReqAlignedAlloc_Pre_Alignment_Power2_TwiceHeap,
-  CReqAlignedAlloc_Pre_Alignment_Power2_Slab
-} CReqAlignedAlloc_Pre_Alignment_Power2_Rep;
+  CStdlibReqAlignedAlloc_Pre_Alignment_Power2_One,
+  CStdlibReqAlignedAlloc_Pre_Alignment_Power2_Two,
+  CStdlibReqAlignedAlloc_Pre_Alignment_Power2_Pointer,
+  CStdlibReqAlignedAlloc_Pre_Alignment_Power2_Heap,
+  CStdlibReqAlignedAlloc_Pre_Alignment_Power2_TwiceHeap,
+  CStdlibReqAlignedAlloc_Pre_Alignment_Power2_Slab
+} CStdlibReqAlignedAlloc_Pre_Alignment_Power2_Rep;
 
 typedef enum {
-  CReqAlignedAlloc_Pre_Size_NonZero_One,
-  CReqAlignedAlloc_Pre_Size_NonZero_MinMinusOne,
-  CReqAlignedAlloc_Pre_Size_NonZero_Min,
-  CReqAlignedAlloc_Pre_Size_NonZero_MinPlusOne,
-  CReqAlignedAlloc_Pre_Size_NonZero_UnitMinusOne,
-  CReqAlignedAlloc_Pre_Size_NonZero_Unit,
-  CReqAlignedAlloc_Pre_Size_NonZero_UnitPlusOne,
-  CReqAlignedAlloc_Pre_Size_NonZero_Slab,
-  CReqAlignedAlloc_Pre_Size_NonZero_Max,
-  CReqAlignedAlloc_Pre_Size_NonZero_AboveMax,
-  CReqAlignedAlloc_Pre_Size_NonZero_SizeMax
-} CReqAlignedAlloc_Pre_Size_NonZero_Rep;
+  CStdlibReqAlignedAlloc_Pre_Size_NonZero_One,
+  CStdlibReqAlignedAlloc_Pre_Size_NonZero_MinMinusOne,
+  CStdlibReqAlignedAlloc_Pre_Size_NonZero_Min,
+  CStdlibReqAlignedAlloc_Pre_Size_NonZero_MinPlusOne,
+  CStdlibReqAlignedAlloc_Pre_Size_NonZero_UnitMinusOne,
+  CStdlibReqAlignedAlloc_Pre_Size_NonZero_Unit,
+  CStdlibReqAlignedAlloc_Pre_Size_NonZero_UnitPlusOne,
+  CStdlibReqAlignedAlloc_Pre_Size_NonZero_Slab,
+  CStdlibReqAlignedAlloc_Pre_Size_NonZero_Max,
+  CStdlibReqAlignedAlloc_Pre_Size_NonZero_AboveMax,
+  CStdlibReqAlignedAlloc_Pre_Size_NonZero_SizeMax
+} CStdlibReqAlignedAlloc_Pre_Size_NonZero_Rep;
 
 typedef enum {
-  CReqAlignedAlloc_Pre_Fit_Yes_Empty,
-  CReqAlignedAlloc_Pre_Fit_Yes_Exact
-} CReqAlignedAlloc_Pre_Fit_Yes_Rep;
+  CStdlibReqAlignedAlloc_Pre_Fit_Yes_Empty,
+  CStdlibReqAlignedAlloc_Pre_Fit_Yes_Exact
+} CStdlibReqAlignedAlloc_Pre_Fit_Yes_Rep;
 
 typedef enum {
-  CReqAlignedAlloc_Pre_Fit_No_Exhausted,
-  CReqAlignedAlloc_Pre_Fit_No_Short
-} CReqAlignedAlloc_Pre_Fit_No_Rep;
+  CStdlibReqAlignedAlloc_Pre_Fit_No_Exhausted,
+  CStdlibReqAlignedAlloc_Pre_Fit_No_Short
+} CStdlibReqAlignedAlloc_Pre_Fit_No_Rep;
 
-static const uint8_t CReqAlignedAlloc_PreRepOffset_Alignment[] =
+static const uint8_t CStdlibReqAlignedAlloc_PreRepOffset_Alignment[] =
   { 0, 1, 6, 12, 13 };
 
-static const uint8_t CReqAlignedAlloc_PreRepOffset_Size[] = { 0, 1, 12, 13 };
+static const uint8_t CStdlibReqAlignedAlloc_PreRepOffset_Size[] =
+  { 0, 1, 12, 13 };
 
-static const uint8_t CReqAlignedAlloc_PreRepOffset_Fit[] = { 0, 2, 4, 5 };
+static const uint8_t CStdlibReqAlignedAlloc_PreRepOffset_Fit[] =
+  { 0, 2, 4, 5 };
 
-static const uint8_t CReqAlignedAlloc_PreRepOffset_Context[] =
+static const uint8_t CStdlibReqAlignedAlloc_PreRepOffset_Context[] =
   { 0, 1, 2, 3, 4, 5, 6 };
 
-static const uint8_t *const CReqAlignedAlloc_PreRepOffset[] = {
-  CReqAlignedAlloc_PreRepOffset_Alignment,
-  CReqAlignedAlloc_PreRepOffset_Size,
-  CReqAlignedAlloc_PreRepOffset_Fit,
-  CReqAlignedAlloc_PreRepOffset_Context
+static const uint8_t *const CStdlibReqAlignedAlloc_PreRepOffset[] = {
+  CStdlibReqAlignedAlloc_PreRepOffset_Alignment,
+  CStdlibReqAlignedAlloc_PreRepOffset_Size,
+  CStdlibReqAlignedAlloc_PreRepOffset_Fit,
+  CStdlibReqAlignedAlloc_PreRepOffset_Context
 };
 
-static size_t CReqAlignedAlloc_GetRepresentativeCountOf(
-  const CReqAlignedAlloc_Context *ctx,
-  size_t                          index
+static size_t CStdlibReqAlignedAlloc_GetRepresentativeCountOf(
+  const CStdlibReqAlignedAlloc_Context *ctx,
+  size_t                                index
 )
 {
   const uint8_t *offsets;
   size_t         state;
 
-  offsets = CReqAlignedAlloc_PreRepOffset[ index ];
+  offsets = CStdlibReqAlignedAlloc_PreRepOffset[ index ];
   state = ctx->Map.pcs[ index ];
 
   return offsets[ state + 1 ] - offsets[ state ];
 }
 
-static size_t CReqAlignedAlloc_GetRepresentative(
-  const CReqAlignedAlloc_Context *ctx,
-  size_t                          index
+static size_t CStdlibReqAlignedAlloc_GetRepresentative(
+  const CStdlibReqAlignedAlloc_Context *ctx,
+  size_t                                index
 )
 {
   size_t count;
 
-  count = CReqAlignedAlloc_GetRepresentativeCountOf( ctx, index );
+  count = CStdlibReqAlignedAlloc_GetRepresentativeCountOf( ctx, index );
 
   if ( ctx->Map.rep < count ) {
     return ctx->Map.rep;
@@ -351,8 +353,8 @@ static size_t CReqAlignedAlloc_GetRepresentative(
   return count - 1;
 }
 
-static size_t CReqAlignedAlloc_GetRepresentativeCount(
-  const CReqAlignedAlloc_Context *ctx
+static size_t CStdlibReqAlignedAlloc_GetRepresentativeCount(
+  const CStdlibReqAlignedAlloc_Context *ctx
 )
 {
   size_t count;
@@ -363,7 +365,10 @@ static size_t CReqAlignedAlloc_GetRepresentativeCount(
   for ( i = 0; i < 4; ++i ) {
     size_t count_of_condition;
 
-    count_of_condition = CReqAlignedAlloc_GetRepresentativeCountOf( ctx, i );
+    count_of_condition = CStdlibReqAlignedAlloc_GetRepresentativeCountOf(
+      ctx,
+      i
+    );
 
     if ( count_of_condition > count ) {
       count = count_of_condition;
@@ -373,62 +378,62 @@ static size_t CReqAlignedAlloc_GetRepresentativeCount(
   return count;
 }
 
-static CReqAlignedAlloc_Pre_Alignment_NotPower2_Rep
-CReqAlignedAlloc_Pre_Alignment_NotPower2_GetRepresentative(
-  const CReqAlignedAlloc_Context *ctx
+static CStdlibReqAlignedAlloc_Pre_Alignment_NotPower2_Rep
+CStdlibReqAlignedAlloc_Pre_Alignment_NotPower2_GetRepresentative(
+  const CStdlibReqAlignedAlloc_Context *ctx
 )
 {
   return (
-    CReqAlignedAlloc_Pre_Alignment_NotPower2_Rep
-  ) CReqAlignedAlloc_GetRepresentative( ctx, 0 );
+    CStdlibReqAlignedAlloc_Pre_Alignment_NotPower2_Rep
+  ) CStdlibReqAlignedAlloc_GetRepresentative( ctx, 0 );
 }
 
-static CReqAlignedAlloc_Pre_Alignment_Power2_Rep
-CReqAlignedAlloc_Pre_Alignment_Power2_GetRepresentative(
-  const CReqAlignedAlloc_Context *ctx
+static CStdlibReqAlignedAlloc_Pre_Alignment_Power2_Rep
+CStdlibReqAlignedAlloc_Pre_Alignment_Power2_GetRepresentative(
+  const CStdlibReqAlignedAlloc_Context *ctx
 )
 {
   return (
-    CReqAlignedAlloc_Pre_Alignment_Power2_Rep
-  ) CReqAlignedAlloc_GetRepresentative( ctx, 0 );
+    CStdlibReqAlignedAlloc_Pre_Alignment_Power2_Rep
+  ) CStdlibReqAlignedAlloc_GetRepresentative( ctx, 0 );
 }
 
-static CReqAlignedAlloc_Pre_Size_NonZero_Rep
-CReqAlignedAlloc_Pre_Size_NonZero_GetRepresentative(
-  const CReqAlignedAlloc_Context *ctx
+static CStdlibReqAlignedAlloc_Pre_Size_NonZero_Rep
+CStdlibReqAlignedAlloc_Pre_Size_NonZero_GetRepresentative(
+  const CStdlibReqAlignedAlloc_Context *ctx
 )
 {
   return (
-    CReqAlignedAlloc_Pre_Size_NonZero_Rep
-  ) CReqAlignedAlloc_GetRepresentative( ctx, 1 );
+    CStdlibReqAlignedAlloc_Pre_Size_NonZero_Rep
+  ) CStdlibReqAlignedAlloc_GetRepresentative( ctx, 1 );
 }
 
-static CReqAlignedAlloc_Pre_Fit_Yes_Rep
-CReqAlignedAlloc_Pre_Fit_Yes_GetRepresentative(
-  const CReqAlignedAlloc_Context *ctx
+static CStdlibReqAlignedAlloc_Pre_Fit_Yes_Rep
+CStdlibReqAlignedAlloc_Pre_Fit_Yes_GetRepresentative(
+  const CStdlibReqAlignedAlloc_Context *ctx
 )
 {
   return (
-    CReqAlignedAlloc_Pre_Fit_Yes_Rep
-  ) CReqAlignedAlloc_GetRepresentative( ctx, 2 );
+    CStdlibReqAlignedAlloc_Pre_Fit_Yes_Rep
+  ) CStdlibReqAlignedAlloc_GetRepresentative( ctx, 2 );
 }
 
-static CReqAlignedAlloc_Pre_Fit_No_Rep
-CReqAlignedAlloc_Pre_Fit_No_GetRepresentative(
-  const CReqAlignedAlloc_Context *ctx
+static CStdlibReqAlignedAlloc_Pre_Fit_No_Rep
+CStdlibReqAlignedAlloc_Pre_Fit_No_GetRepresentative(
+  const CStdlibReqAlignedAlloc_Context *ctx
 )
 {
   return (
-    CReqAlignedAlloc_Pre_Fit_No_Rep
-  ) CReqAlignedAlloc_GetRepresentative( ctx, 2 );
+    CStdlibReqAlignedAlloc_Pre_Fit_No_Rep
+  ) CStdlibReqAlignedAlloc_GetRepresentative( ctx, 2 );
 }
 
-static const uint8_t CReqAlignedAlloc_PreRepBase[] = { 0, 13, 26, 31 };
+static const uint8_t CStdlibReqAlignedAlloc_PreRepBase[] = { 0, 13, 26, 31 };
 
-static const uint8_t CReqAlignedAlloc_PreRepStates[] = { 3, 2, 2, 5 };
+static const uint8_t CStdlibReqAlignedAlloc_PreRepStates[] = { 3, 2, 2, 5 };
 
-static void CReqAlignedAlloc_ResetRepresentatives(
-  CReqAlignedAlloc_Context *ctx
+static void CStdlibReqAlignedAlloc_ResetRepresentatives(
+  CStdlibReqAlignedAlloc_Context *ctx
 )
 {
   size_t i;
@@ -438,8 +443,8 @@ static void CReqAlignedAlloc_ResetRepresentatives(
   }
 }
 
-static void CReqAlignedAlloc_MarkRepresentatives(
-  CReqAlignedAlloc_Context *ctx
+static void CStdlibReqAlignedAlloc_MarkRepresentatives(
+  CStdlibReqAlignedAlloc_Context *ctx
 )
 {
   size_t i;
@@ -451,15 +456,15 @@ static void CReqAlignedAlloc_MarkRepresentatives(
   for ( i = 0; i < 4; ++i ) {
     size_t rep;
 
-    rep = CReqAlignedAlloc_PreRepBase[ i ] +
-          CReqAlignedAlloc_PreRepOffset[ i ][ ctx->Map.pcs[ i ] ] +
-          CReqAlignedAlloc_GetRepresentative( ctx, i );
+    rep = CStdlibReqAlignedAlloc_PreRepBase[ i ] +
+          CStdlibReqAlignedAlloc_PreRepOffset[ i ][ ctx->Map.pcs[ i ] ] +
+          CStdlibReqAlignedAlloc_GetRepresentative( ctx, i );
     ctx->Map.rep_ran[ rep ] = true;
   }
 }
 
-static void CReqAlignedAlloc_CheckRepresentatives(
-  const CReqAlignedAlloc_Context *ctx
+static void CStdlibReqAlignedAlloc_CheckRepresentatives(
+  const CStdlibReqAlignedAlloc_Context *ctx
 )
 {
   size_t i;
@@ -469,10 +474,12 @@ static void CReqAlignedAlloc_CheckRepresentatives(
     const bool    *ran;
     size_t         state;
 
-    offsets = CReqAlignedAlloc_PreRepOffset[ i ];
-    ran = &ctx->Map.rep_ran[ CReqAlignedAlloc_PreRepBase[ i ] ];
+    offsets = CStdlibReqAlignedAlloc_PreRepOffset[ i ];
+    ran = &ctx->Map.rep_ran[ CStdlibReqAlignedAlloc_PreRepBase[ i ] ];
 
-    for ( state = 0; state < CReqAlignedAlloc_PreRepStates[ i ]; ++state ) {
+    for (
+      state = 0; state < CStdlibReqAlignedAlloc_PreRepStates[ i ]; ++state
+    ) {
       size_t k;
       bool   any;
 
@@ -487,7 +494,7 @@ static void CReqAlignedAlloc_CheckRepresentatives(
           T_quiet_true(
             ran[ k ],
             "representative %s did not run",
-            CReqAlignedAlloc_PreDesc[ i ][ k ]
+            CStdlibReqAlignedAlloc_PreDesc[ i ][ k ]
           );
         }
       }
@@ -497,7 +504,7 @@ static void CReqAlignedAlloc_CheckRepresentatives(
 
 static void CallAction( void *arg )
 {
-  CReqAlignedAlloc_Context *ctx;
+  CStdlibReqAlignedAlloc_Context *ctx;
 
   ctx = arg;
   HeapTakeSnapshot( &_Malloc_Heap, &ctx->before );
@@ -507,13 +514,13 @@ static void CallAction( void *arg )
   HeapTakeSnapshot( &_Malloc_Heap, &ctx->after );
 }
 
-static void CReqAlignedAlloc_Pre_Alignment_Prepare(
-  CReqAlignedAlloc_Context      *ctx,
-  CReqAlignedAlloc_Pre_Alignment state
+static void CStdlibReqAlignedAlloc_Pre_Alignment_Prepare(
+  CStdlibReqAlignedAlloc_Context      *ctx,
+  CStdlibReqAlignedAlloc_Pre_Alignment state
 )
 {
   switch ( state ) {
-    case CReqAlignedAlloc_Pre_Alignment_Zero: {
+    case CStdlibReqAlignedAlloc_Pre_Alignment_Zero: {
       /*
        * While the `alignment` parameter is equal to zero.
        */
@@ -521,35 +528,35 @@ static void CReqAlignedAlloc_Pre_Alignment_Prepare(
       break;
     }
 
-    case CReqAlignedAlloc_Pre_Alignment_NotPower2: {
+    case CStdlibReqAlignedAlloc_Pre_Alignment_NotPower2: {
       /*
        * While the `alignment` parameter is not equal to zero, while the
        * `alignment` parameter is not a power of two.
        */
       switch (
-        CReqAlignedAlloc_Pre_Alignment_NotPower2_GetRepresentative( ctx )
+        CStdlibReqAlignedAlloc_Pre_Alignment_NotPower2_GetRepresentative( ctx )
       ) {
-        case CReqAlignedAlloc_Pre_Alignment_NotPower2_Three: {
+        case CStdlibReqAlignedAlloc_Pre_Alignment_NotPower2_Three: {
           ctx->alignment = 3;
           break;
         }
 
-        case CReqAlignedAlloc_Pre_Alignment_NotPower2_PointerPlusOne: {
+        case CStdlibReqAlignedAlloc_Pre_Alignment_NotPower2_PointerPlusOne: {
           ctx->alignment = sizeof( void * ) + 1;
           break;
         }
 
-        case CReqAlignedAlloc_Pre_Alignment_NotPower2_HeapPlusOne: {
+        case CStdlibReqAlignedAlloc_Pre_Alignment_NotPower2_HeapPlusOne: {
           ctx->alignment = RBHEAP_ALIGNMENT + 1;
           break;
         }
 
-        case CReqAlignedAlloc_Pre_Alignment_NotPower2_TwiceHeapMinusOne: {
+        case CStdlibReqAlignedAlloc_Pre_Alignment_NotPower2_TwiceHeapMinusOne: {
           ctx->alignment = 2 * RBHEAP_ALIGNMENT - 1;
           break;
         }
 
-        case CReqAlignedAlloc_Pre_Alignment_NotPower2_SizeMax: {
+        case CStdlibReqAlignedAlloc_Pre_Alignment_NotPower2_SizeMax: {
           ctx->alignment = SIZE_MAX;
           break;
         }
@@ -557,39 +564,39 @@ static void CReqAlignedAlloc_Pre_Alignment_Prepare(
       break;
     }
 
-    case CReqAlignedAlloc_Pre_Alignment_Power2: {
+    case CStdlibReqAlignedAlloc_Pre_Alignment_Power2: {
       /*
        * While the `alignment` parameter is a power of two.
        */
       switch (
-        CReqAlignedAlloc_Pre_Alignment_Power2_GetRepresentative( ctx )
+        CStdlibReqAlignedAlloc_Pre_Alignment_Power2_GetRepresentative( ctx )
       ) {
-        case CReqAlignedAlloc_Pre_Alignment_Power2_One: {
+        case CStdlibReqAlignedAlloc_Pre_Alignment_Power2_One: {
           ctx->alignment = 1;
           break;
         }
 
-        case CReqAlignedAlloc_Pre_Alignment_Power2_Two: {
+        case CStdlibReqAlignedAlloc_Pre_Alignment_Power2_Two: {
           ctx->alignment = 2;
           break;
         }
 
-        case CReqAlignedAlloc_Pre_Alignment_Power2_Pointer: {
+        case CStdlibReqAlignedAlloc_Pre_Alignment_Power2_Pointer: {
           ctx->alignment = sizeof( void * );
           break;
         }
 
-        case CReqAlignedAlloc_Pre_Alignment_Power2_Heap: {
+        case CStdlibReqAlignedAlloc_Pre_Alignment_Power2_Heap: {
           ctx->alignment = RBHEAP_ALIGNMENT;
           break;
         }
 
-        case CReqAlignedAlloc_Pre_Alignment_Power2_TwiceHeap: {
+        case CStdlibReqAlignedAlloc_Pre_Alignment_Power2_TwiceHeap: {
           ctx->alignment = 2 * RBHEAP_ALIGNMENT;
           break;
         }
 
-        case CReqAlignedAlloc_Pre_Alignment_Power2_Slab: {
+        case CStdlibReqAlignedAlloc_Pre_Alignment_Power2_Slab: {
           ctx->alignment = RBHEAP_SLAB_SIZE;
           break;
         }
@@ -597,18 +604,18 @@ static void CReqAlignedAlloc_Pre_Alignment_Prepare(
       break;
     }
 
-    case CReqAlignedAlloc_Pre_Alignment_NA:
+    case CStdlibReqAlignedAlloc_Pre_Alignment_NA:
       break;
   }
 }
 
-static void CReqAlignedAlloc_Pre_Size_Prepare(
-  CReqAlignedAlloc_Context *ctx,
-  CReqAlignedAlloc_Pre_Size state
+static void CStdlibReqAlignedAlloc_Pre_Size_Prepare(
+  CStdlibReqAlignedAlloc_Context *ctx,
+  CStdlibReqAlignedAlloc_Pre_Size state
 )
 {
   switch ( state ) {
-    case CReqAlignedAlloc_Pre_Size_Zero: {
+    case CStdlibReqAlignedAlloc_Pre_Size_Zero: {
       /*
        * While the `size` parameter is equal to zero.
        */
@@ -616,62 +623,64 @@ static void CReqAlignedAlloc_Pre_Size_Prepare(
       break;
     }
 
-    case CReqAlignedAlloc_Pre_Size_NonZero: {
+    case CStdlibReqAlignedAlloc_Pre_Size_NonZero: {
       /*
        * While the `size` parameter is not equal to zero.
        */
-      switch ( CReqAlignedAlloc_Pre_Size_NonZero_GetRepresentative( ctx ) ) {
-        case CReqAlignedAlloc_Pre_Size_NonZero_One: {
+      switch (
+        CStdlibReqAlignedAlloc_Pre_Size_NonZero_GetRepresentative( ctx )
+      ) {
+        case CStdlibReqAlignedAlloc_Pre_Size_NonZero_One: {
           ctx->size = 1;
           break;
         }
 
-        case CReqAlignedAlloc_Pre_Size_NonZero_MinMinusOne: {
+        case CStdlibReqAlignedAlloc_Pre_Size_NonZero_MinMinusOne: {
           ctx->size = RBHEAP_MIN_SIZE - 1;
           break;
         }
 
-        case CReqAlignedAlloc_Pre_Size_NonZero_Min: {
+        case CStdlibReqAlignedAlloc_Pre_Size_NonZero_Min: {
           ctx->size = RBHEAP_MIN_SIZE;
           break;
         }
 
-        case CReqAlignedAlloc_Pre_Size_NonZero_MinPlusOne: {
+        case CStdlibReqAlignedAlloc_Pre_Size_NonZero_MinPlusOne: {
           ctx->size = RBHEAP_MIN_SIZE + 1;
           break;
         }
 
-        case CReqAlignedAlloc_Pre_Size_NonZero_UnitMinusOne: {
+        case CStdlibReqAlignedAlloc_Pre_Size_NonZero_UnitMinusOne: {
           ctx->size = RBHEAP_MIN_SIZE + RBHEAP_ALIGNMENT - 1;
           break;
         }
 
-        case CReqAlignedAlloc_Pre_Size_NonZero_Unit: {
+        case CStdlibReqAlignedAlloc_Pre_Size_NonZero_Unit: {
           ctx->size = RBHEAP_MIN_SIZE + RBHEAP_ALIGNMENT;
           break;
         }
 
-        case CReqAlignedAlloc_Pre_Size_NonZero_UnitPlusOne: {
+        case CStdlibReqAlignedAlloc_Pre_Size_NonZero_UnitPlusOne: {
           ctx->size = RBHEAP_MIN_SIZE + RBHEAP_ALIGNMENT + 1;
           break;
         }
 
-        case CReqAlignedAlloc_Pre_Size_NonZero_Slab: {
+        case CStdlibReqAlignedAlloc_Pre_Size_NonZero_Slab: {
           ctx->size = RBHEAP_SLAB_SIZE;
           break;
         }
 
-        case CReqAlignedAlloc_Pre_Size_NonZero_Max: {
+        case CStdlibReqAlignedAlloc_Pre_Size_NonZero_Max: {
           ctx->size = RBHEAP_MAX_SIZE;
           break;
         }
 
-        case CReqAlignedAlloc_Pre_Size_NonZero_AboveMax: {
+        case CStdlibReqAlignedAlloc_Pre_Size_NonZero_AboveMax: {
           ctx->size = RBHEAP_MAX_SIZE + 1;
           break;
         }
 
-        case CReqAlignedAlloc_Pre_Size_NonZero_SizeMax: {
+        case CStdlibReqAlignedAlloc_Pre_Size_NonZero_SizeMax: {
           ctx->size = SIZE_MAX;
           break;
         }
@@ -679,30 +688,30 @@ static void CReqAlignedAlloc_Pre_Size_Prepare(
       break;
     }
 
-    case CReqAlignedAlloc_Pre_Size_NA:
+    case CStdlibReqAlignedAlloc_Pre_Size_NA:
       break;
   }
 }
 
-static void CReqAlignedAlloc_Pre_Fit_Prepare(
-  CReqAlignedAlloc_Context *ctx,
-  CReqAlignedAlloc_Pre_Fit  state
+static void CStdlibReqAlignedAlloc_Pre_Fit_Prepare(
+  CStdlibReqAlignedAlloc_Context *ctx,
+  CStdlibReqAlignedAlloc_Pre_Fit  state
 )
 {
   switch ( state ) {
-    case CReqAlignedAlloc_Pre_Fit_Yes: {
+    case CStdlibReqAlignedAlloc_Pre_Fit_Yes: {
       /*
        * While the C Program Heap has a free block which satisfies the request.
        */
-      switch ( CReqAlignedAlloc_Pre_Fit_Yes_GetRepresentative( ctx ) ) {
-        case CReqAlignedAlloc_Pre_Fit_Yes_Empty: {
+      switch ( CStdlibReqAlignedAlloc_Pre_Fit_Yes_GetRepresentative( ctx ) ) {
+        case CStdlibReqAlignedAlloc_Pre_Fit_Yes_Empty: {
           if ( ctx->size > HeapGetLargestAllocatableSize( &_Malloc_Heap ) ) {
             ctx->Map.skip_rep = true;
           }
           break;
         }
 
-        case CReqAlignedAlloc_Pre_Fit_Yes_Exact: {
+        case CStdlibReqAlignedAlloc_Pre_Fit_Yes_Exact: {
           if ( ctx->size > HeapGetLargestAllocatableSize( &_Malloc_Heap ) ) {
             ctx->Map.skip_rep = true;
           } else {
@@ -718,18 +727,18 @@ static void CReqAlignedAlloc_Pre_Fit_Prepare(
       break;
     }
 
-    case CReqAlignedAlloc_Pre_Fit_No: {
+    case CStdlibReqAlignedAlloc_Pre_Fit_No: {
       /*
        * While the C Program Heap has no free block which satisfies the
        * request.
        */
-      switch ( CReqAlignedAlloc_Pre_Fit_No_GetRepresentative( ctx ) ) {
-        case CReqAlignedAlloc_Pre_Fit_No_Exhausted: {
+      switch ( CStdlibReqAlignedAlloc_Pre_Fit_No_GetRepresentative( ctx ) ) {
+        case CStdlibReqAlignedAlloc_Pre_Fit_No_Exhausted: {
           HeapExhaust( &_Malloc_Heap );
           break;
         }
 
-        case CReqAlignedAlloc_Pre_Fit_No_Short: {
+        case CStdlibReqAlignedAlloc_Pre_Fit_No_Short: {
           if (
             ctx->size >= RBHEAP_MIN_SIZE + RBHEAP_ALIGNMENT &&
             ctx->size <= HeapGetLargestAllocatableSize( &_Malloc_Heap )
@@ -748,18 +757,18 @@ static void CReqAlignedAlloc_Pre_Fit_Prepare(
       break;
     }
 
-    case CReqAlignedAlloc_Pre_Fit_NA:
+    case CStdlibReqAlignedAlloc_Pre_Fit_NA:
       break;
   }
 }
 
-static void CReqAlignedAlloc_Pre_Context_Prepare(
-  CReqAlignedAlloc_Context    *ctx,
-  CReqAlignedAlloc_Pre_Context state
+static void CStdlibReqAlignedAlloc_Pre_Context_Prepare(
+  CStdlibReqAlignedAlloc_Context    *ctx,
+  CStdlibReqAlignedAlloc_Pre_Context state
 )
 {
   switch ( state ) {
-    case CReqAlignedAlloc_Pre_Context_Static: {
+    case CStdlibReqAlignedAlloc_Pre_Context_Static: {
       /*
        * While the function is called from within system initialization
        * context, while the system initialization did not initialize the C
@@ -769,7 +778,7 @@ static void CReqAlignedAlloc_Pre_Context_Prepare(
       break;
     }
 
-    case CReqAlignedAlloc_Pre_Context_SysInit: {
+    case CStdlibReqAlignedAlloc_Pre_Context_SysInit: {
       /*
        * While the function is called from within system initialization
        * context, while the system initialization initialized the C Program
@@ -779,7 +788,7 @@ static void CReqAlignedAlloc_Pre_Context_Prepare(
       break;
     }
 
-    case CReqAlignedAlloc_Pre_Context_Task: {
+    case CStdlibReqAlignedAlloc_Pre_Context_Task: {
       /*
        * While the function is called from within task context.
        */
@@ -787,7 +796,7 @@ static void CReqAlignedAlloc_Pre_Context_Prepare(
       break;
     }
 
-    case CReqAlignedAlloc_Pre_Context_Isr: {
+    case CStdlibReqAlignedAlloc_Pre_Context_Isr: {
       /*
        * While the function is called from within interrupt context.
        */
@@ -795,7 +804,7 @@ static void CReqAlignedAlloc_Pre_Context_Prepare(
       break;
     }
 
-    case CReqAlignedAlloc_Pre_Context_Fatal: {
+    case CStdlibReqAlignedAlloc_Pre_Context_Fatal: {
       /*
        * While the function is called from within fatal context.
        */
@@ -803,18 +812,18 @@ static void CReqAlignedAlloc_Pre_Context_Prepare(
       break;
     }
 
-    case CReqAlignedAlloc_Pre_Context_NA:
+    case CStdlibReqAlignedAlloc_Pre_Context_NA:
       break;
   }
 }
 
-static void CReqAlignedAlloc_Post_Status_Check(
-  CReqAlignedAlloc_Context    *ctx,
-  CReqAlignedAlloc_Post_Status state
+static void CStdlibReqAlignedAlloc_Post_Status_Check(
+  CStdlibReqAlignedAlloc_Context    *ctx,
+  CStdlibReqAlignedAlloc_Post_Status state
 )
 {
   switch ( state ) {
-    case CReqAlignedAlloc_Post_Status_Block: {
+    case CStdlibReqAlignedAlloc_Post_Status_Block: {
       /*
        * The return value of aligned_alloc() shall be the begin address of a
        * used block of the C Program Heap.
@@ -823,7 +832,7 @@ static void CReqAlignedAlloc_Post_Status_Check(
       break;
     }
 
-    case CReqAlignedAlloc_Post_Status_Null: {
+    case CStdlibReqAlignedAlloc_Post_Status_Null: {
       /*
        * The return value of aligned_alloc() shall be equal to NULL.
        */
@@ -831,18 +840,18 @@ static void CReqAlignedAlloc_Post_Status_Check(
       break;
     }
 
-    case CReqAlignedAlloc_Post_Status_NA:
+    case CStdlibReqAlignedAlloc_Post_Status_NA:
       break;
   }
 }
 
-static void CReqAlignedAlloc_Post_Errno_Check(
-  CReqAlignedAlloc_Context   *ctx,
-  CReqAlignedAlloc_Post_Errno state
+static void CStdlibReqAlignedAlloc_Post_Errno_Check(
+  CStdlibReqAlignedAlloc_Context   *ctx,
+  CStdlibReqAlignedAlloc_Post_Errno state
 )
 {
   switch ( state ) {
-    case CReqAlignedAlloc_Post_Errno_Nop: {
+    case CStdlibReqAlignedAlloc_Post_Errno_Nop: {
       /*
        * The value of errno shall not be changed by the aligned_alloc() call.
        */
@@ -850,7 +859,7 @@ static void CReqAlignedAlloc_Post_Errno_Check(
       break;
     }
 
-    case CReqAlignedAlloc_Post_Errno_EINVAL: {
+    case CStdlibReqAlignedAlloc_Post_Errno_EINVAL: {
       /*
        * The value of errno shall be equal to EINVAL.
        */
@@ -858,7 +867,7 @@ static void CReqAlignedAlloc_Post_Errno_Check(
       break;
     }
 
-    case CReqAlignedAlloc_Post_Errno_ENOMEM: {
+    case CStdlibReqAlignedAlloc_Post_Errno_ENOMEM: {
       /*
        * The value of errno shall be equal to ENOMEM.
        */
@@ -866,18 +875,18 @@ static void CReqAlignedAlloc_Post_Errno_Check(
       break;
     }
 
-    case CReqAlignedAlloc_Post_Errno_NA:
+    case CStdlibReqAlignedAlloc_Post_Errno_NA:
       break;
   }
 }
 
-static void CReqAlignedAlloc_Post_Alignment_Check(
-  CReqAlignedAlloc_Context       *ctx,
-  CReqAlignedAlloc_Post_Alignment state
+static void CStdlibReqAlignedAlloc_Post_Alignment_Check(
+  CStdlibReqAlignedAlloc_Context       *ctx,
+  CStdlibReqAlignedAlloc_Post_Alignment state
 )
 {
   switch ( state ) {
-    case CReqAlignedAlloc_Post_Alignment_Valid: {
+    case CStdlibReqAlignedAlloc_Post_Alignment_Valid: {
       /*
        * The begin address of the used block shall be an integral multiple of
        * the `alignment` parameter.
@@ -886,20 +895,20 @@ static void CReqAlignedAlloc_Post_Alignment_Check(
       break;
     }
 
-    case CReqAlignedAlloc_Post_Alignment_NA:
+    case CStdlibReqAlignedAlloc_Post_Alignment_NA:
       break;
   }
 }
 
-static void CReqAlignedAlloc_Post_Size_Check(
-  CReqAlignedAlloc_Context  *ctx,
-  CReqAlignedAlloc_Post_Size state
+static void CStdlibReqAlignedAlloc_Post_Size_Check(
+  CStdlibReqAlignedAlloc_Context  *ctx,
+  CStdlibReqAlignedAlloc_Post_Size state
 )
 {
   uintptr_t size;
 
   switch ( state ) {
-    case CReqAlignedAlloc_Post_Size_Valid: {
+    case CStdlibReqAlignedAlloc_Post_Size_Valid: {
       /*
        * The size of the used block shall be greater than or equal to the
        * `size` parameter.
@@ -909,18 +918,18 @@ static void CReqAlignedAlloc_Post_Size_Check(
       break;
     }
 
-    case CReqAlignedAlloc_Post_Size_NA:
+    case CStdlibReqAlignedAlloc_Post_Size_NA:
       break;
   }
 }
 
-static void CReqAlignedAlloc_Post_Heap_Check(
-  CReqAlignedAlloc_Context  *ctx,
-  CReqAlignedAlloc_Post_Heap state
+static void CStdlibReqAlignedAlloc_Post_Heap_Check(
+  CStdlibReqAlignedAlloc_Context  *ctx,
+  CStdlibReqAlignedAlloc_Post_Heap state
 )
 {
   switch ( state ) {
-    case CReqAlignedAlloc_Post_Heap_Allocated: {
+    case CStdlibReqAlignedAlloc_Post_Heap_Allocated: {
       /*
        * The C Program Heap shall have one more used block.
        */
@@ -928,7 +937,7 @@ static void CReqAlignedAlloc_Post_Heap_Check(
       break;
     }
 
-    case CReqAlignedAlloc_Post_Heap_Nop: {
+    case CStdlibReqAlignedAlloc_Post_Heap_Nop: {
       /*
        * The used blocks and the free blocks of the C Program Heap shall not be
        * changed by the aligned_alloc() call.
@@ -939,69 +948,80 @@ static void CReqAlignedAlloc_Post_Heap_Check(
       break;
     }
 
-    case CReqAlignedAlloc_Post_Heap_NA:
+    case CStdlibReqAlignedAlloc_Post_Heap_NA:
       break;
   }
 }
 
-static void CReqAlignedAlloc_Setup( CReqAlignedAlloc_Context *ctx )
+static void CStdlibReqAlignedAlloc_Setup( CStdlibReqAlignedAlloc_Context *ctx )
 {
   HeapInstall( &ctx->heap );
 }
 
-static void CReqAlignedAlloc_Setup_Wrap( void *arg )
+static void CStdlibReqAlignedAlloc_Setup_Wrap( void *arg )
 {
-  CReqAlignedAlloc_Context *ctx;
+  CStdlibReqAlignedAlloc_Context *ctx;
 
   ctx = arg;
   ctx->Map.in_action_loop = false;
-  CReqAlignedAlloc_Setup( ctx );
+  CStdlibReqAlignedAlloc_Setup( ctx );
 }
 
-static void CReqAlignedAlloc_Teardown( CReqAlignedAlloc_Context *ctx )
+static void CStdlibReqAlignedAlloc_Teardown(
+  CStdlibReqAlignedAlloc_Context *ctx
+)
 {
   HeapRestore( &ctx->heap );
 }
 
-static void CReqAlignedAlloc_Teardown_Wrap( void *arg )
+static void CStdlibReqAlignedAlloc_Teardown_Wrap( void *arg )
 {
-  CReqAlignedAlloc_Context *ctx;
+  CStdlibReqAlignedAlloc_Context *ctx;
 
   ctx = arg;
   ctx->Map.in_action_loop = false;
-  CReqAlignedAlloc_Teardown( ctx );
+  CStdlibReqAlignedAlloc_Teardown( ctx );
 }
 
-static void CReqAlignedAlloc_Prepare( CReqAlignedAlloc_Context *ctx )
+static void CStdlibReqAlignedAlloc_Prepare(
+  CStdlibReqAlignedAlloc_Context *ctx
+)
 {
   HeapReset( &ctx->heap );
 }
 
-static void CReqAlignedAlloc_Action( CReqAlignedAlloc_Context *ctx )
+static void CStdlibReqAlignedAlloc_Action(
+  CStdlibReqAlignedAlloc_Context *ctx
+)
 {
   HeapCallInContext( ctx->call_context, CallAction, ctx );
 }
 
 /* clang-format off */
 
-static const CReqAlignedAlloc_Entry
-CReqAlignedAlloc_Entries[] = {
-  { 0, 0, 0, 0, 0, CReqAlignedAlloc_Post_Status_Null,
-    CReqAlignedAlloc_Post_Errno_EINVAL, CReqAlignedAlloc_Post_Alignment_NA,
-    CReqAlignedAlloc_Post_Size_NA, CReqAlignedAlloc_Post_Heap_Nop },
-  { 0, 0, 0, 0, 0, CReqAlignedAlloc_Post_Status_Null,
-    CReqAlignedAlloc_Post_Errno_Nop, CReqAlignedAlloc_Post_Alignment_NA,
-    CReqAlignedAlloc_Post_Size_NA, CReqAlignedAlloc_Post_Heap_Nop },
-  { 0, 0, 0, 0, 0, CReqAlignedAlloc_Post_Status_Null,
-    CReqAlignedAlloc_Post_Errno_ENOMEM, CReqAlignedAlloc_Post_Alignment_NA,
-    CReqAlignedAlloc_Post_Size_NA, CReqAlignedAlloc_Post_Heap_Nop },
-  { 0, 0, 0, 0, 0, CReqAlignedAlloc_Post_Status_Block,
-    CReqAlignedAlloc_Post_Errno_Nop, CReqAlignedAlloc_Post_Alignment_Valid,
-    CReqAlignedAlloc_Post_Size_Valid, CReqAlignedAlloc_Post_Heap_Allocated }
+static const CStdlibReqAlignedAlloc_Entry
+CStdlibReqAlignedAlloc_Entries[] = {
+  { 0, 0, 0, 0, 0, CStdlibReqAlignedAlloc_Post_Status_Null,
+    CStdlibReqAlignedAlloc_Post_Errno_EINVAL,
+    CStdlibReqAlignedAlloc_Post_Alignment_NA,
+    CStdlibReqAlignedAlloc_Post_Size_NA, CStdlibReqAlignedAlloc_Post_Heap_Nop },
+  { 0, 0, 0, 0, 0, CStdlibReqAlignedAlloc_Post_Status_Null,
+    CStdlibReqAlignedAlloc_Post_Errno_Nop,
+    CStdlibReqAlignedAlloc_Post_Alignment_NA,
+    CStdlibReqAlignedAlloc_Post_Size_NA, CStdlibReqAlignedAlloc_Post_Heap_Nop },
+  { 0, 0, 0, 0, 0, CStdlibReqAlignedAlloc_Post_Status_Null,
+    CStdlibReqAlignedAlloc_Post_Errno_ENOMEM,
+    CStdlibReqAlignedAlloc_Post_Alignment_NA,
+    CStdlibReqAlignedAlloc_Post_Size_NA, CStdlibReqAlignedAlloc_Post_Heap_Nop },
+  { 0, 0, 0, 0, 0, CStdlibReqAlignedAlloc_Post_Status_Block,
+    CStdlibReqAlignedAlloc_Post_Errno_Nop,
+    CStdlibReqAlignedAlloc_Post_Alignment_Valid,
+    CStdlibReqAlignedAlloc_Post_Size_Valid,
+    CStdlibReqAlignedAlloc_Post_Heap_Allocated }
 };
 
 static const uint8_t
-CReqAlignedAlloc_Map[] = {
+CStdlibReqAlignedAlloc_Map[] = {
   0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
   0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 3,
   3, 3, 3, 2, 2, 2, 2, 2
@@ -1009,9 +1029,9 @@ CReqAlignedAlloc_Map[] = {
 
 /* clang-format on */
 
-static size_t CReqAlignedAlloc_Scope( void *arg, char *buf, size_t n )
+static size_t CStdlibReqAlignedAlloc_Scope( void *arg, char *buf, size_t n )
 {
-  CReqAlignedAlloc_Context *ctx;
+  CStdlibReqAlignedAlloc_Context *ctx;
 
   ctx = arg;
 
@@ -1020,105 +1040,112 @@ static size_t CReqAlignedAlloc_Scope( void *arg, char *buf, size_t n )
     size_t i;
 
     for ( i = 0; i < 4; ++i ) {
-      pcd[ i ] = CReqAlignedAlloc_PreRepOffset[ i ][ ctx->Map.pcs[ i ] ] +
-                 CReqAlignedAlloc_GetRepresentative( ctx, i );
+      pcd[ i ] = CStdlibReqAlignedAlloc_PreRepOffset[ i ]
+                                                    [ ctx->Map.pcs[ i ] ] +
+                 CStdlibReqAlignedAlloc_GetRepresentative( ctx, i );
     }
 
-    return T_get_scope( CReqAlignedAlloc_PreDesc, buf, n, pcd );
+    return T_get_scope( CStdlibReqAlignedAlloc_PreDesc, buf, n, pcd );
   }
 
   return 0;
 }
 
-static T_fixture CReqAlignedAlloc_Fixture = {
-  .setup = CReqAlignedAlloc_Setup_Wrap,
+static T_fixture CStdlibReqAlignedAlloc_Fixture = {
+  .setup = CStdlibReqAlignedAlloc_Setup_Wrap,
   .stop = NULL,
-  .teardown = CReqAlignedAlloc_Teardown_Wrap,
-  .scope = CReqAlignedAlloc_Scope,
-  .initial_context = &CReqAlignedAlloc_Instance
+  .teardown = CStdlibReqAlignedAlloc_Teardown_Wrap,
+  .scope = CStdlibReqAlignedAlloc_Scope,
+  .initial_context = &CStdlibReqAlignedAlloc_Instance
 };
 
-static inline CReqAlignedAlloc_Entry CReqAlignedAlloc_PopEntry(
-  CReqAlignedAlloc_Context *ctx
+static inline CStdlibReqAlignedAlloc_Entry CStdlibReqAlignedAlloc_PopEntry(
+  CStdlibReqAlignedAlloc_Context *ctx
 )
 {
   size_t index;
 
   index = ctx->Map.index;
   ctx->Map.index = index + 1;
-  return CReqAlignedAlloc_Entries[ CReqAlignedAlloc_Map[ index ] ];
+  return CStdlibReqAlignedAlloc_Entries[ CStdlibReqAlignedAlloc_Map[ index ] ];
 }
 
-static void CReqAlignedAlloc_TestVariant( CReqAlignedAlloc_Context *ctx )
+static void CStdlibReqAlignedAlloc_TestVariant(
+  CStdlibReqAlignedAlloc_Context *ctx
+)
 {
-  CReqAlignedAlloc_Pre_Alignment_Prepare( ctx, ctx->Map.pcs[ 0 ] );
-  CReqAlignedAlloc_Pre_Size_Prepare( ctx, ctx->Map.pcs[ 1 ] );
-  CReqAlignedAlloc_Pre_Fit_Prepare( ctx, ctx->Map.pcs[ 2 ] );
-  CReqAlignedAlloc_Pre_Context_Prepare( ctx, ctx->Map.pcs[ 3 ] );
+  CStdlibReqAlignedAlloc_Pre_Alignment_Prepare( ctx, ctx->Map.pcs[ 0 ] );
+  CStdlibReqAlignedAlloc_Pre_Size_Prepare( ctx, ctx->Map.pcs[ 1 ] );
+  CStdlibReqAlignedAlloc_Pre_Fit_Prepare( ctx, ctx->Map.pcs[ 2 ] );
+  CStdlibReqAlignedAlloc_Pre_Context_Prepare( ctx, ctx->Map.pcs[ 3 ] );
 
   if ( ctx->Map.skip_rep ) {
     return;
   }
 
-  CReqAlignedAlloc_Action( ctx );
-  CReqAlignedAlloc_Post_Status_Check( ctx, ctx->Map.entry.Post_Status );
-  CReqAlignedAlloc_Post_Errno_Check( ctx, ctx->Map.entry.Post_Errno );
-  CReqAlignedAlloc_Post_Alignment_Check( ctx, ctx->Map.entry.Post_Alignment );
-  CReqAlignedAlloc_Post_Size_Check( ctx, ctx->Map.entry.Post_Size );
-  CReqAlignedAlloc_Post_Heap_Check( ctx, ctx->Map.entry.Post_Heap );
+  CStdlibReqAlignedAlloc_Action( ctx );
+  CStdlibReqAlignedAlloc_Post_Status_Check( ctx, ctx->Map.entry.Post_Status );
+  CStdlibReqAlignedAlloc_Post_Errno_Check( ctx, ctx->Map.entry.Post_Errno );
+  CStdlibReqAlignedAlloc_Post_Alignment_Check(
+    ctx,
+    ctx->Map.entry.Post_Alignment
+  );
+  CStdlibReqAlignedAlloc_Post_Size_Check( ctx, ctx->Map.entry.Post_Size );
+  CStdlibReqAlignedAlloc_Post_Heap_Check( ctx, ctx->Map.entry.Post_Heap );
 }
 
 /**
- * @fn void T_case_body_CReqAlignedAlloc( void )
+ * @fn void T_case_body_CStdlibReqAlignedAlloc( void )
  */
-T_TEST_CASE_FIXTURE( CReqAlignedAlloc, &CReqAlignedAlloc_Fixture )
+T_TEST_CASE_FIXTURE( CStdlibReqAlignedAlloc, &CStdlibReqAlignedAlloc_Fixture )
 {
-  CReqAlignedAlloc_Context *ctx;
+  CStdlibReqAlignedAlloc_Context *ctx;
 
   ctx = T_fixture_context();
   ctx->Map.in_action_loop = true;
   ctx->Map.index = 0;
-  CReqAlignedAlloc_ResetRepresentatives( ctx );
+  CStdlibReqAlignedAlloc_ResetRepresentatives( ctx );
 
   for (
-    ctx->Map.pcs[ 0 ] = CReqAlignedAlloc_Pre_Alignment_Zero;
-    ctx->Map.pcs[ 0 ] < CReqAlignedAlloc_Pre_Alignment_NA;
+    ctx->Map.pcs[ 0 ] = CStdlibReqAlignedAlloc_Pre_Alignment_Zero;
+    ctx->Map.pcs[ 0 ] < CStdlibReqAlignedAlloc_Pre_Alignment_NA;
     ++ctx->Map.pcs[ 0 ]
   ) {
     for (
-      ctx->Map.pcs[ 1 ] = CReqAlignedAlloc_Pre_Size_Zero;
-      ctx->Map.pcs[ 1 ] < CReqAlignedAlloc_Pre_Size_NA;
+      ctx->Map.pcs[ 1 ] = CStdlibReqAlignedAlloc_Pre_Size_Zero;
+      ctx->Map.pcs[ 1 ] < CStdlibReqAlignedAlloc_Pre_Size_NA;
       ++ctx->Map.pcs[ 1 ]
     ) {
       for (
-        ctx->Map.pcs[ 2 ] = CReqAlignedAlloc_Pre_Fit_Yes;
-        ctx->Map.pcs[ 2 ] < CReqAlignedAlloc_Pre_Fit_NA;
+        ctx->Map.pcs[ 2 ] = CStdlibReqAlignedAlloc_Pre_Fit_Yes;
+        ctx->Map.pcs[ 2 ] < CStdlibReqAlignedAlloc_Pre_Fit_NA;
         ++ctx->Map.pcs[ 2 ]
       ) {
         for (
-          ctx->Map.pcs[ 3 ] = CReqAlignedAlloc_Pre_Context_Static;
-          ctx->Map.pcs[ 3 ] < CReqAlignedAlloc_Pre_Context_NA;
+          ctx->Map.pcs[ 3 ] = CStdlibReqAlignedAlloc_Pre_Context_Static;
+          ctx->Map.pcs[ 3 ] < CStdlibReqAlignedAlloc_Pre_Context_NA;
           ++ctx->Map.pcs[ 3 ]
         ) {
-          ctx->Map.entry = CReqAlignedAlloc_PopEntry( ctx );
+          ctx->Map.entry = CStdlibReqAlignedAlloc_PopEntry( ctx );
 
           for (
             ctx->Map.rep = 0;
-            ctx->Map.rep < CReqAlignedAlloc_GetRepresentativeCount( ctx );
+            ctx->Map.rep <
+            CStdlibReqAlignedAlloc_GetRepresentativeCount( ctx );
             ++ctx->Map.rep
           ) {
             ctx->Map.skip_rep = false;
-            CReqAlignedAlloc_Prepare( ctx );
-            CReqAlignedAlloc_TestVariant( ctx );
+            CStdlibReqAlignedAlloc_Prepare( ctx );
+            CStdlibReqAlignedAlloc_TestVariant( ctx );
 
-            CReqAlignedAlloc_MarkRepresentatives( ctx );
+            CStdlibReqAlignedAlloc_MarkRepresentatives( ctx );
           }
         }
       }
     }
   }
 
-  CReqAlignedAlloc_CheckRepresentatives( ctx );
+  CStdlibReqAlignedAlloc_CheckRepresentatives( ctx );
 }
 
 /** @} */

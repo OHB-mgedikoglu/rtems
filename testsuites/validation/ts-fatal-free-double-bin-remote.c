@@ -94,7 +94,7 @@ static void Init( rtems_task_argument arg )
   rtems_fatal( RTEMS_FATAL_SOURCE_EXIT, 1 );
 }
 
-#define FATAL_SYSINIT_RUN CValFreeDouble_Run
+#define FATAL_SYSINIT_RUN CStdlibValFreeDouble_Run
 
 #define CONFIGURE_APPLICATION_DOES_NOT_NEED_CLOCK_DRIVER
 

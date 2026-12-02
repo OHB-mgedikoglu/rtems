@@ -3,7 +3,7 @@
 /**
  * @file
  *
- * @ingroup CValFreeDouble
+ * @ingroup CStdlibValFreeDouble
  */
 
 /*
@@ -41,7 +41,7 @@ extern "C" {
 #endif
 
 /**
- * @addtogroup CValFreeDouble
+ * @addtogroup CStdlibValFreeDouble
  *
  * @{
  */
@@ -59,7 +59,10 @@ extern void *FreeDoubleBlock;
  *
  * @param code is fatal code.
  */
-void CValFreeDouble_Run( rtems_fatal_source source, rtems_fatal_code code );
+void CStdlibValFreeDouble_Run(
+  rtems_fatal_source source,
+  rtems_fatal_code   code
+);
 
 /** @} */
 

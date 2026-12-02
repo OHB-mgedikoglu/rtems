@@ -3,7 +3,7 @@
 /**
  * @file
  *
- * @ingroup CValFreeDouble
+ * @ingroup CStdlibValFreeDouble
  */
 
 /*
@@ -42,7 +42,7 @@
 #include <rtems/test.h>
 
 /**
- * @defgroup CValFreeDouble spec:/c/val/free-double
+ * @defgroup CStdlibValFreeDouble spec:/c/stdlib/val/free-double
  *
  * @ingroup TestsuitesFatalFreeDoubleBin
  * @ingroup TestsuitesFatalFreeDoubleBinPop
@@ -64,36 +64,36 @@
  */
 
 /**
- * @brief Test context for spec:/c/val/free-double test case.
+ * @brief Test context for spec:/c/stdlib/val/free-double test case.
  */
 typedef struct {
   /**
    * @brief This member contains a copy of the corresponding
-   *   CValFreeDouble_Run() parameter.
+   *   CStdlibValFreeDouble_Run() parameter.
    */
   rtems_fatal_source source;
 
   /**
    * @brief This member contains a copy of the corresponding
-   *   CValFreeDouble_Run() parameter.
+   *   CStdlibValFreeDouble_Run() parameter.
    */
   rtems_fatal_code code;
-} CValFreeDouble_Context;
+} CStdlibValFreeDouble_Context;
 
-static CValFreeDouble_Context CValFreeDouble_Instance;
+static CStdlibValFreeDouble_Context CStdlibValFreeDouble_Instance;
 
-static T_fixture CValFreeDouble_Fixture = {
+static T_fixture CStdlibValFreeDouble_Fixture = {
   .setup = NULL,
   .stop = NULL,
   .teardown = NULL,
   .scope = NULL,
-  .initial_context = &CValFreeDouble_Instance
+  .initial_context = &CStdlibValFreeDouble_Instance
 };
 
 /**
  * @brief The test suite frees a block twice.
  */
-static void CValFreeDouble_Action_0( CValFreeDouble_Context *ctx )
+static void CStdlibValFreeDouble_Action_0( CStdlibValFreeDouble_Context *ctx )
 {
   /* Nothing to do */
 
@@ -108,19 +108,22 @@ static void CValFreeDouble_Action_0( CValFreeDouble_Context *ctx )
   T_step_eq_ulong( 1, ctx->code, (rtems_fatal_code) FreeDoubleBlock );
 }
 
-void CValFreeDouble_Run( rtems_fatal_source source, rtems_fatal_code code )
+void CStdlibValFreeDouble_Run(
+  rtems_fatal_source source,
+  rtems_fatal_code   code
+)
 {
-  CValFreeDouble_Context *ctx;
+  CStdlibValFreeDouble_Context *ctx;
 
-  ctx = &CValFreeDouble_Instance;
+  ctx = &CStdlibValFreeDouble_Instance;
   ctx->source = source;
   ctx->code = code;
 
-  ctx = T_case_begin( "CValFreeDouble", &CValFreeDouble_Fixture );
+  ctx = T_case_begin( "CStdlibValFreeDouble", &CStdlibValFreeDouble_Fixture );
 
   T_plan( 2 );
 
-  CValFreeDouble_Action_0( ctx );
+  CStdlibValFreeDouble_Action_0( ctx );
 
   T_case_end();
 }

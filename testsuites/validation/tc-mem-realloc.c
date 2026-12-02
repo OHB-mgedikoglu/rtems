@@ -3,7 +3,7 @@
 /**
  * @file
  *
- * @ingroup CReqRealloc
+ * @ingroup CStdlibReqRealloc
  */
 
 /*
@@ -45,7 +45,7 @@
 #include <rtems/test.h>
 
 /**
- * @defgroup CReqRealloc spec:/c/req/realloc
+ * @defgroup CStdlibReqRealloc spec:/c/stdlib/req/realloc
  *
  * @ingroup TestsuitesValidation0
  *
@@ -55,69 +55,69 @@
  */
 
 typedef enum {
-  CReqRealloc_Pre_Ptr_Null,
-  CReqRealloc_Pre_Ptr_Used,
-  CReqRealloc_Pre_Ptr_Invalid,
-  CReqRealloc_Pre_Ptr_NA
-} CReqRealloc_Pre_Ptr;
+  CStdlibReqRealloc_Pre_Ptr_Null,
+  CStdlibReqRealloc_Pre_Ptr_Used,
+  CStdlibReqRealloc_Pre_Ptr_Invalid,
+  CStdlibReqRealloc_Pre_Ptr_NA
+} CStdlibReqRealloc_Pre_Ptr;
 
 typedef enum {
-  CReqRealloc_Pre_Size_Zero,
-  CReqRealloc_Pre_Size_Smaller,
-  CReqRealloc_Pre_Size_Larger,
-  CReqRealloc_Pre_Size_NA
-} CReqRealloc_Pre_Size;
+  CStdlibReqRealloc_Pre_Size_Zero,
+  CStdlibReqRealloc_Pre_Size_Smaller,
+  CStdlibReqRealloc_Pre_Size_Larger,
+  CStdlibReqRealloc_Pre_Size_NA
+} CStdlibReqRealloc_Pre_Size;
 
 typedef enum {
-  CReqRealloc_Pre_Neighbour_Suffices,
-  CReqRealloc_Pre_Neighbour_Insufficient,
-  CReqRealloc_Pre_Neighbour_NA
-} CReqRealloc_Pre_Neighbour;
+  CStdlibReqRealloc_Pre_Neighbour_Suffices,
+  CStdlibReqRealloc_Pre_Neighbour_Insufficient,
+  CStdlibReqRealloc_Pre_Neighbour_NA
+} CStdlibReqRealloc_Pre_Neighbour;
 
 typedef enum {
-  CReqRealloc_Pre_Fit_Yes,
-  CReqRealloc_Pre_Fit_No,
-  CReqRealloc_Pre_Fit_NA
-} CReqRealloc_Pre_Fit;
+  CStdlibReqRealloc_Pre_Fit_Yes,
+  CStdlibReqRealloc_Pre_Fit_No,
+  CStdlibReqRealloc_Pre_Fit_NA
+} CStdlibReqRealloc_Pre_Fit;
 
 typedef enum {
-  CReqRealloc_Pre_Context_Static,
-  CReqRealloc_Pre_Context_SysInit,
-  CReqRealloc_Pre_Context_Task,
-  CReqRealloc_Pre_Context_Isr,
-  CReqRealloc_Pre_Context_Fatal,
-  CReqRealloc_Pre_Context_NA
-} CReqRealloc_Pre_Context;
+  CStdlibReqRealloc_Pre_Context_Static,
+  CStdlibReqRealloc_Pre_Context_SysInit,
+  CStdlibReqRealloc_Pre_Context_Task,
+  CStdlibReqRealloc_Pre_Context_Isr,
+  CStdlibReqRealloc_Pre_Context_Fatal,
+  CStdlibReqRealloc_Pre_Context_NA
+} CStdlibReqRealloc_Pre_Context;
 
 typedef enum {
-  CReqRealloc_Post_Status_Same,
-  CReqRealloc_Post_Status_Other,
-  CReqRealloc_Post_Status_Null,
-  CReqRealloc_Post_Status_NA
-} CReqRealloc_Post_Status;
+  CStdlibReqRealloc_Post_Status_Same,
+  CStdlibReqRealloc_Post_Status_Other,
+  CStdlibReqRealloc_Post_Status_Null,
+  CStdlibReqRealloc_Post_Status_NA
+} CStdlibReqRealloc_Post_Status;
 
 typedef enum {
-  CReqRealloc_Post_Errno_Nop,
-  CReqRealloc_Post_Errno_ENOMEM,
-  CReqRealloc_Post_Errno_EINVAL,
-  CReqRealloc_Post_Errno_NA
-} CReqRealloc_Post_Errno;
+  CStdlibReqRealloc_Post_Errno_Nop,
+  CStdlibReqRealloc_Post_Errno_ENOMEM,
+  CStdlibReqRealloc_Post_Errno_EINVAL,
+  CStdlibReqRealloc_Post_Errno_NA
+} CStdlibReqRealloc_Post_Errno;
 
 typedef enum {
-  CReqRealloc_Post_Content_Kept,
-  CReqRealloc_Post_Content_NA
-} CReqRealloc_Post_Content;
+  CStdlibReqRealloc_Post_Content_Kept,
+  CStdlibReqRealloc_Post_Content_NA
+} CStdlibReqRealloc_Post_Content;
 
 typedef enum {
-  CReqRealloc_Post_Size_Valid,
-  CReqRealloc_Post_Size_NA
-} CReqRealloc_Post_Size;
+  CStdlibReqRealloc_Post_Size_Valid,
+  CStdlibReqRealloc_Post_Size_NA
+} CStdlibReqRealloc_Post_Size;
 
 typedef enum {
-  CReqRealloc_Post_Old_Kept,
-  CReqRealloc_Post_Old_Freed,
-  CReqRealloc_Post_Old_NA
-} CReqRealloc_Post_Old;
+  CStdlibReqRealloc_Post_Old_Kept,
+  CStdlibReqRealloc_Post_Old_Freed,
+  CStdlibReqRealloc_Post_Old_NA
+} CStdlibReqRealloc_Post_Old;
 
 typedef struct {
   uint16_t Skip : 1;
@@ -131,7 +131,7 @@ typedef struct {
   uint16_t Post_Content : 1;
   uint16_t Post_Size : 1;
   uint16_t Post_Old : 2;
-} CReqRealloc_Entry;
+} CStdlibReqRealloc_Entry;
 
 #define ERRNO_SENTINEL -1
 
@@ -140,7 +140,7 @@ typedef struct {
 #define PATTERN 0x5a
 
 /**
- * @brief Test context for spec:/c/req/realloc test case.
+ * @brief Test context for spec:/c/stdlib/req/realloc test case.
  */
 typedef struct {
   /**
@@ -220,7 +220,7 @@ typedef struct {
     /**
      * @brief This member contains the current transition map entry.
      */
-    CReqRealloc_Entry entry;
+    CStdlibReqRealloc_Entry entry;
 
     /**
      * @brief If this member is true, then the current transition variant
@@ -228,14 +228,14 @@ typedef struct {
      */
     bool skip;
   } Map;
-} CReqRealloc_Context;
+} CStdlibReqRealloc_Context;
 
-static CReqRealloc_Context CReqRealloc_Instance;
+static CStdlibReqRealloc_Context CStdlibReqRealloc_Instance;
 
-static const char *const CReqRealloc_PreDesc_Ptr[] =
+static const char *const CStdlibReqRealloc_PreDesc_Ptr[] =
   { "Null", "Used", "Invalid", "NA" };
 
-static const char *const CReqRealloc_PreDesc_Size[] = {
+static const char *const CStdlibReqRealloc_PreDesc_Size[] = {
   "Zero",
   "SmallerOne",
   "SmallerHalf",
@@ -247,88 +247,89 @@ static const char *const CReqRealloc_PreDesc_Size[] = {
   "NA"
 };
 
-static const char *const CReqRealloc_PreDesc_Neighbour[] =
+static const char *const CStdlibReqRealloc_PreDesc_Neighbour[] =
   { "Suffices", "Insufficient", "NA" };
 
-static const char *const CReqRealloc_PreDesc_Fit[] =
+static const char *const CStdlibReqRealloc_PreDesc_Fit[] =
   { "YesFree", "YesExact", "NoExhausted", "NoShort", "NA" };
 
-static const char *const CReqRealloc_PreDesc_Context[] =
+static const char *const CStdlibReqRealloc_PreDesc_Context[] =
   { "Static", "SysInit", "Task", "Isr", "Fatal", "NA" };
 
-static const char *const *const CReqRealloc_PreDesc[] = {
-  CReqRealloc_PreDesc_Ptr,
-  CReqRealloc_PreDesc_Size,
-  CReqRealloc_PreDesc_Neighbour,
-  CReqRealloc_PreDesc_Fit,
-  CReqRealloc_PreDesc_Context,
+static const char *const *const CStdlibReqRealloc_PreDesc[] = {
+  CStdlibReqRealloc_PreDesc_Ptr,
+  CStdlibReqRealloc_PreDesc_Size,
+  CStdlibReqRealloc_PreDesc_Neighbour,
+  CStdlibReqRealloc_PreDesc_Fit,
+  CStdlibReqRealloc_PreDesc_Context,
   NULL
 };
 
 typedef enum {
-  CReqRealloc_Pre_Size_Smaller_One,
-  CReqRealloc_Pre_Size_Smaller_Half,
-  CReqRealloc_Pre_Size_Smaller_Usable
-} CReqRealloc_Pre_Size_Smaller_Rep;
+  CStdlibReqRealloc_Pre_Size_Smaller_One,
+  CStdlibReqRealloc_Pre_Size_Smaller_Half,
+  CStdlibReqRealloc_Pre_Size_Smaller_Usable
+} CStdlibReqRealloc_Pre_Size_Smaller_Rep;
 
 typedef enum {
-  CReqRealloc_Pre_Size_Larger_UsablePlusOne,
-  CReqRealloc_Pre_Size_Larger_TwiceOld,
-  CReqRealloc_Pre_Size_Larger_Slab,
-  CReqRealloc_Pre_Size_Larger_SizeMax
-} CReqRealloc_Pre_Size_Larger_Rep;
+  CStdlibReqRealloc_Pre_Size_Larger_UsablePlusOne,
+  CStdlibReqRealloc_Pre_Size_Larger_TwiceOld,
+  CStdlibReqRealloc_Pre_Size_Larger_Slab,
+  CStdlibReqRealloc_Pre_Size_Larger_SizeMax
+} CStdlibReqRealloc_Pre_Size_Larger_Rep;
 
 typedef enum {
-  CReqRealloc_Pre_Fit_Yes_Free,
-  CReqRealloc_Pre_Fit_Yes_Exact
-} CReqRealloc_Pre_Fit_Yes_Rep;
+  CStdlibReqRealloc_Pre_Fit_Yes_Free,
+  CStdlibReqRealloc_Pre_Fit_Yes_Exact
+} CStdlibReqRealloc_Pre_Fit_Yes_Rep;
 
 typedef enum {
-  CReqRealloc_Pre_Fit_No_Exhausted,
-  CReqRealloc_Pre_Fit_No_Short
-} CReqRealloc_Pre_Fit_No_Rep;
+  CStdlibReqRealloc_Pre_Fit_No_Exhausted,
+  CStdlibReqRealloc_Pre_Fit_No_Short
+} CStdlibReqRealloc_Pre_Fit_No_Rep;
 
-static const uint8_t CReqRealloc_PreRepOffset_Ptr[] = { 0, 1, 2, 3, 4 };
+static const uint8_t CStdlibReqRealloc_PreRepOffset_Ptr[] = { 0, 1, 2, 3, 4 };
 
-static const uint8_t CReqRealloc_PreRepOffset_Size[] = { 0, 1, 4, 8, 9 };
+static const uint8_t CStdlibReqRealloc_PreRepOffset_Size[] = { 0, 1, 4, 8, 9 };
 
-static const uint8_t CReqRealloc_PreRepOffset_Neighbour[] = { 0, 1, 2, 3 };
+static const uint8_t CStdlibReqRealloc_PreRepOffset_Neighbour[] =
+  { 0, 1, 2, 3 };
 
-static const uint8_t CReqRealloc_PreRepOffset_Fit[] = { 0, 2, 4, 5 };
+static const uint8_t CStdlibReqRealloc_PreRepOffset_Fit[] = { 0, 2, 4, 5 };
 
-static const uint8_t CReqRealloc_PreRepOffset_Context[] =
+static const uint8_t CStdlibReqRealloc_PreRepOffset_Context[] =
   { 0, 1, 2, 3, 4, 5, 6 };
 
-static const uint8_t *const CReqRealloc_PreRepOffset[] = {
-  CReqRealloc_PreRepOffset_Ptr,
-  CReqRealloc_PreRepOffset_Size,
-  CReqRealloc_PreRepOffset_Neighbour,
-  CReqRealloc_PreRepOffset_Fit,
-  CReqRealloc_PreRepOffset_Context
+static const uint8_t *const CStdlibReqRealloc_PreRepOffset[] = {
+  CStdlibReqRealloc_PreRepOffset_Ptr,
+  CStdlibReqRealloc_PreRepOffset_Size,
+  CStdlibReqRealloc_PreRepOffset_Neighbour,
+  CStdlibReqRealloc_PreRepOffset_Fit,
+  CStdlibReqRealloc_PreRepOffset_Context
 };
 
-static size_t CReqRealloc_GetRepresentativeCountOf(
-  const CReqRealloc_Context *ctx,
-  size_t                     index
+static size_t CStdlibReqRealloc_GetRepresentativeCountOf(
+  const CStdlibReqRealloc_Context *ctx,
+  size_t                           index
 )
 {
   const uint8_t *offsets;
   size_t         state;
 
-  offsets = CReqRealloc_PreRepOffset[ index ];
+  offsets = CStdlibReqRealloc_PreRepOffset[ index ];
   state = ctx->Map.pcs[ index ];
 
   return offsets[ state + 1 ] - offsets[ state ];
 }
 
-static size_t CReqRealloc_GetRepresentative(
-  const CReqRealloc_Context *ctx,
-  size_t                     index
+static size_t CStdlibReqRealloc_GetRepresentative(
+  const CStdlibReqRealloc_Context *ctx,
+  size_t                           index
 )
 {
   size_t count;
 
-  count = CReqRealloc_GetRepresentativeCountOf( ctx, index );
+  count = CStdlibReqRealloc_GetRepresentativeCountOf( ctx, index );
 
   if ( ctx->Map.rep < count ) {
     return ctx->Map.rep;
@@ -337,8 +338,8 @@ static size_t CReqRealloc_GetRepresentative(
   return count - 1;
 }
 
-static size_t CReqRealloc_GetRepresentativeCount(
-  const CReqRealloc_Context *ctx
+static size_t CStdlibReqRealloc_GetRepresentativeCount(
+  const CStdlibReqRealloc_Context *ctx
 )
 {
   size_t count;
@@ -349,7 +350,7 @@ static size_t CReqRealloc_GetRepresentativeCount(
   for ( i = 0; i < 5; ++i ) {
     size_t count_of_condition;
 
-    count_of_condition = CReqRealloc_GetRepresentativeCountOf( ctx, i );
+    count_of_condition = CStdlibReqRealloc_GetRepresentativeCountOf( ctx, i );
 
     if ( count_of_condition > count ) {
       count = count_of_condition;
@@ -359,43 +360,53 @@ static size_t CReqRealloc_GetRepresentativeCount(
   return count;
 }
 
-static CReqRealloc_Pre_Size_Smaller_Rep
-CReqRealloc_Pre_Size_Smaller_GetRepresentative(
-  const CReqRealloc_Context *ctx
+static CStdlibReqRealloc_Pre_Size_Smaller_Rep
+CStdlibReqRealloc_Pre_Size_Smaller_GetRepresentative(
+  const CStdlibReqRealloc_Context *ctx
 )
 {
   return (
-    CReqRealloc_Pre_Size_Smaller_Rep
-  ) CReqRealloc_GetRepresentative( ctx, 1 );
+    CStdlibReqRealloc_Pre_Size_Smaller_Rep
+  ) CStdlibReqRealloc_GetRepresentative( ctx, 1 );
 }
 
-static CReqRealloc_Pre_Size_Larger_Rep
-CReqRealloc_Pre_Size_Larger_GetRepresentative( const CReqRealloc_Context *ctx )
+static CStdlibReqRealloc_Pre_Size_Larger_Rep
+CStdlibReqRealloc_Pre_Size_Larger_GetRepresentative(
+  const CStdlibReqRealloc_Context *ctx
+)
 {
   return (
-    CReqRealloc_Pre_Size_Larger_Rep
-  ) CReqRealloc_GetRepresentative( ctx, 1 );
+    CStdlibReqRealloc_Pre_Size_Larger_Rep
+  ) CStdlibReqRealloc_GetRepresentative( ctx, 1 );
 }
 
-static CReqRealloc_Pre_Fit_Yes_Rep CReqRealloc_Pre_Fit_Yes_GetRepresentative(
-  const CReqRealloc_Context *ctx
+static CStdlibReqRealloc_Pre_Fit_Yes_Rep
+CStdlibReqRealloc_Pre_Fit_Yes_GetRepresentative(
+  const CStdlibReqRealloc_Context *ctx
 )
 {
-  return (CReqRealloc_Pre_Fit_Yes_Rep) CReqRealloc_GetRepresentative( ctx, 3 );
+  return (
+    CStdlibReqRealloc_Pre_Fit_Yes_Rep
+  ) CStdlibReqRealloc_GetRepresentative( ctx, 3 );
 }
 
-static CReqRealloc_Pre_Fit_No_Rep CReqRealloc_Pre_Fit_No_GetRepresentative(
-  const CReqRealloc_Context *ctx
+static CStdlibReqRealloc_Pre_Fit_No_Rep
+CStdlibReqRealloc_Pre_Fit_No_GetRepresentative(
+  const CStdlibReqRealloc_Context *ctx
 )
 {
-  return (CReqRealloc_Pre_Fit_No_Rep) CReqRealloc_GetRepresentative( ctx, 3 );
+  return (
+    CStdlibReqRealloc_Pre_Fit_No_Rep
+  ) CStdlibReqRealloc_GetRepresentative( ctx, 3 );
 }
 
-static const uint8_t CReqRealloc_PreRepBase[] = { 0, 4, 13, 16, 21 };
+static const uint8_t CStdlibReqRealloc_PreRepBase[] = { 0, 4, 13, 16, 21 };
 
-static const uint8_t CReqRealloc_PreRepStates[] = { 3, 3, 2, 2, 5 };
+static const uint8_t CStdlibReqRealloc_PreRepStates[] = { 3, 3, 2, 2, 5 };
 
-static void CReqRealloc_ResetRepresentatives( CReqRealloc_Context *ctx )
+static void CStdlibReqRealloc_ResetRepresentatives(
+  CStdlibReqRealloc_Context *ctx
+)
 {
   size_t i;
 
@@ -404,7 +415,9 @@ static void CReqRealloc_ResetRepresentatives( CReqRealloc_Context *ctx )
   }
 }
 
-static void CReqRealloc_MarkRepresentatives( CReqRealloc_Context *ctx )
+static void CStdlibReqRealloc_MarkRepresentatives(
+  CStdlibReqRealloc_Context *ctx
+)
 {
   size_t i;
 
@@ -415,14 +428,16 @@ static void CReqRealloc_MarkRepresentatives( CReqRealloc_Context *ctx )
   for ( i = 0; i < 5; ++i ) {
     size_t rep;
 
-    rep = CReqRealloc_PreRepBase[ i ] +
-          CReqRealloc_PreRepOffset[ i ][ ctx->Map.pcs[ i ] ] +
-          CReqRealloc_GetRepresentative( ctx, i );
+    rep = CStdlibReqRealloc_PreRepBase[ i ] +
+          CStdlibReqRealloc_PreRepOffset[ i ][ ctx->Map.pcs[ i ] ] +
+          CStdlibReqRealloc_GetRepresentative( ctx, i );
     ctx->Map.rep_ran[ rep ] = true;
   }
 }
 
-static void CReqRealloc_CheckRepresentatives( const CReqRealloc_Context *ctx )
+static void CStdlibReqRealloc_CheckRepresentatives(
+  const CStdlibReqRealloc_Context *ctx
+)
 {
   size_t i;
 
@@ -431,10 +446,10 @@ static void CReqRealloc_CheckRepresentatives( const CReqRealloc_Context *ctx )
     const bool    *ran;
     size_t         state;
 
-    offsets = CReqRealloc_PreRepOffset[ i ];
-    ran = &ctx->Map.rep_ran[ CReqRealloc_PreRepBase[ i ] ];
+    offsets = CStdlibReqRealloc_PreRepOffset[ i ];
+    ran = &ctx->Map.rep_ran[ CStdlibReqRealloc_PreRepBase[ i ] ];
 
-    for ( state = 0; state < CReqRealloc_PreRepStates[ i ]; ++state ) {
+    for ( state = 0; state < CStdlibReqRealloc_PreRepStates[ i ]; ++state ) {
       size_t k;
       bool   any;
 
@@ -449,7 +464,7 @@ static void CReqRealloc_CheckRepresentatives( const CReqRealloc_Context *ctx )
           T_quiet_true(
             ran[ k ],
             "representative %s did not run",
-            CReqRealloc_PreDesc[ i ][ k ]
+            CStdlibReqRealloc_PreDesc[ i ][ k ]
           );
         }
       }
@@ -475,7 +490,7 @@ static bool HasPattern( const void *ptr, size_t size )
 
 static void CallAction( void *arg )
 {
-  CReqRealloc_Context *ctx;
+  CStdlibReqRealloc_Context *ctx;
 
   ctx = arg;
   errno = ERRNO_SENTINEL;
@@ -483,13 +498,13 @@ static void CallAction( void *arg )
   ctx->errno_value = errno;
 }
 
-static void CReqRealloc_Pre_Ptr_Prepare(
-  CReqRealloc_Context *ctx,
-  CReqRealloc_Pre_Ptr  state
+static void CStdlibReqRealloc_Pre_Ptr_Prepare(
+  CStdlibReqRealloc_Context *ctx,
+  CStdlibReqRealloc_Pre_Ptr  state
 )
 {
   switch ( state ) {
-    case CReqRealloc_Pre_Ptr_Null: {
+    case CStdlibReqRealloc_Pre_Ptr_Null: {
       /*
        * While the `ptr` parameter is equal to NULL.
        */
@@ -497,7 +512,7 @@ static void CReqRealloc_Pre_Ptr_Prepare(
       break;
     }
 
-    case CReqRealloc_Pre_Ptr_Used: {
+    case CStdlibReqRealloc_Pre_Ptr_Used: {
       /*
        * While the `ptr` parameter is the begin address of a used block of the
        * C Program Heap.
@@ -511,7 +526,7 @@ static void CReqRealloc_Pre_Ptr_Prepare(
       break;
     }
 
-    case CReqRealloc_Pre_Ptr_Invalid: {
+    case CStdlibReqRealloc_Pre_Ptr_Invalid: {
       /*
        * While the `ptr` parameter is not equal to NULL, while the `ptr`
        * parameter is not the begin address of a used block of the C Program
@@ -521,18 +536,18 @@ static void CReqRealloc_Pre_Ptr_Prepare(
       break;
     }
 
-    case CReqRealloc_Pre_Ptr_NA:
+    case CStdlibReqRealloc_Pre_Ptr_NA:
       break;
   }
 }
 
-static void CReqRealloc_Pre_Size_Prepare(
-  CReqRealloc_Context *ctx,
-  CReqRealloc_Pre_Size state
+static void CStdlibReqRealloc_Pre_Size_Prepare(
+  CStdlibReqRealloc_Context *ctx,
+  CStdlibReqRealloc_Pre_Size state
 )
 {
   switch ( state ) {
-    case CReqRealloc_Pre_Size_Zero: {
+    case CStdlibReqRealloc_Pre_Size_Zero: {
       /*
        * While the `size` parameter is equal to zero.
        */
@@ -540,24 +555,24 @@ static void CReqRealloc_Pre_Size_Prepare(
       break;
     }
 
-    case CReqRealloc_Pre_Size_Smaller: {
+    case CStdlibReqRealloc_Pre_Size_Smaller: {
       /*
        * While the `size` parameter is not equal to zero, while the `size`
        * parameter is less than or equal to the size of the memory area
        * referenced by the `ptr` parameter.
        */
-      switch ( CReqRealloc_Pre_Size_Smaller_GetRepresentative( ctx ) ) {
-        case CReqRealloc_Pre_Size_Smaller_One: {
+      switch ( CStdlibReqRealloc_Pre_Size_Smaller_GetRepresentative( ctx ) ) {
+        case CStdlibReqRealloc_Pre_Size_Smaller_One: {
           ctx->size = 1;
           break;
         }
 
-        case CReqRealloc_Pre_Size_Smaller_Half: {
+        case CStdlibReqRealloc_Pre_Size_Smaller_Half: {
           ctx->size = OLD_SIZE / 2;
           break;
         }
 
-        case CReqRealloc_Pre_Size_Smaller_Usable: {
+        case CStdlibReqRealloc_Pre_Size_Smaller_Usable: {
           ctx->size = ( ctx->old_size != 0 ? ctx->old_size : OLD_SIZE );
           break;
         }
@@ -565,28 +580,28 @@ static void CReqRealloc_Pre_Size_Prepare(
       break;
     }
 
-    case CReqRealloc_Pre_Size_Larger: {
+    case CStdlibReqRealloc_Pre_Size_Larger: {
       /*
        * While the `size` parameter is greater than the size of the memory area
        * referenced by the `ptr` parameter.
        */
-      switch ( CReqRealloc_Pre_Size_Larger_GetRepresentative( ctx ) ) {
-        case CReqRealloc_Pre_Size_Larger_UsablePlusOne: {
+      switch ( CStdlibReqRealloc_Pre_Size_Larger_GetRepresentative( ctx ) ) {
+        case CStdlibReqRealloc_Pre_Size_Larger_UsablePlusOne: {
           ctx->size = ( ctx->old_size != 0 ? ctx->old_size : OLD_SIZE ) + 1;
           break;
         }
 
-        case CReqRealloc_Pre_Size_Larger_TwiceOld: {
+        case CStdlibReqRealloc_Pre_Size_Larger_TwiceOld: {
           ctx->size = 2 * OLD_SIZE;
           break;
         }
 
-        case CReqRealloc_Pre_Size_Larger_Slab: {
+        case CStdlibReqRealloc_Pre_Size_Larger_Slab: {
           ctx->size = RBHEAP_SLAB_SIZE;
           break;
         }
 
-        case CReqRealloc_Pre_Size_Larger_SizeMax: {
+        case CStdlibReqRealloc_Pre_Size_Larger_SizeMax: {
           ctx->size = SIZE_MAX;
           break;
         }
@@ -594,18 +609,18 @@ static void CReqRealloc_Pre_Size_Prepare(
       break;
     }
 
-    case CReqRealloc_Pre_Size_NA:
+    case CStdlibReqRealloc_Pre_Size_NA:
       break;
   }
 }
 
-static void CReqRealloc_Pre_Neighbour_Prepare(
-  CReqRealloc_Context      *ctx,
-  CReqRealloc_Pre_Neighbour state
+static void CStdlibReqRealloc_Pre_Neighbour_Prepare(
+  CStdlibReqRealloc_Context      *ctx,
+  CStdlibReqRealloc_Pre_Neighbour state
 )
 {
   switch ( state ) {
-    case CReqRealloc_Pre_Neighbour_Suffices: {
+    case CStdlibReqRealloc_Pre_Neighbour_Suffices: {
       /*
        * While the C Program Heap has a free block which begins at the end of
        * the memory area referenced by the `ptr` parameter and which holds the
@@ -615,7 +630,7 @@ static void CReqRealloc_Pre_Neighbour_Prepare(
       break;
     }
 
-    case CReqRealloc_Pre_Neighbour_Insufficient: {
+    case CStdlibReqRealloc_Pre_Neighbour_Insufficient: {
       /*
        * While the C Program Heap has no free block which begins at the end of
        * the memory area referenced by the `ptr` parameter and which holds the
@@ -626,31 +641,31 @@ static void CReqRealloc_Pre_Neighbour_Prepare(
       break;
     }
 
-    case CReqRealloc_Pre_Neighbour_NA:
+    case CStdlibReqRealloc_Pre_Neighbour_NA:
       break;
   }
 }
 
-static void CReqRealloc_Pre_Fit_Prepare(
-  CReqRealloc_Context *ctx,
-  CReqRealloc_Pre_Fit  state
+static void CStdlibReqRealloc_Pre_Fit_Prepare(
+  CStdlibReqRealloc_Context *ctx,
+  CStdlibReqRealloc_Pre_Fit  state
 )
 {
   switch ( state ) {
-    case CReqRealloc_Pre_Fit_Yes: {
+    case CStdlibReqRealloc_Pre_Fit_Yes: {
       /*
        * While the C Program Heap has a free block which satisfies a request of
        * the size specified by the `size` parameter.
        */
-      switch ( CReqRealloc_Pre_Fit_Yes_GetRepresentative( ctx ) ) {
-        case CReqRealloc_Pre_Fit_Yes_Free: {
+      switch ( CStdlibReqRealloc_Pre_Fit_Yes_GetRepresentative( ctx ) ) {
+        case CStdlibReqRealloc_Pre_Fit_Yes_Free: {
           if ( ctx->size > HeapGetLargestAllocatableSize( &_Malloc_Heap ) ) {
             ctx->Map.skip_rep = true;
           }
           break;
         }
 
-        case CReqRealloc_Pre_Fit_Yes_Exact: {
+        case CStdlibReqRealloc_Pre_Fit_Yes_Exact: {
           if (
             ctx->neighbour == NULL ||
             ctx->size > HeapGetLargestAllocatableSize( &_Malloc_Heap )
@@ -665,18 +680,18 @@ static void CReqRealloc_Pre_Fit_Prepare(
       break;
     }
 
-    case CReqRealloc_Pre_Fit_No: {
+    case CStdlibReqRealloc_Pre_Fit_No: {
       /*
        * While the C Program Heap has no free block which satisfies a request
        * of the size specified by the `size` parameter.
        */
-      switch ( CReqRealloc_Pre_Fit_No_GetRepresentative( ctx ) ) {
-        case CReqRealloc_Pre_Fit_No_Exhausted: {
+      switch ( CStdlibReqRealloc_Pre_Fit_No_GetRepresentative( ctx ) ) {
+        case CStdlibReqRealloc_Pre_Fit_No_Exhausted: {
           HeapExhaust( &_Malloc_Heap );
           break;
         }
 
-        case CReqRealloc_Pre_Fit_No_Short: {
+        case CStdlibReqRealloc_Pre_Fit_No_Short: {
           if (
             ctx->size >= RBHEAP_MIN_SIZE + RBHEAP_ALIGNMENT &&
             ctx->size <= HeapGetLargestAllocatableSize( &_Malloc_Heap )
@@ -695,18 +710,18 @@ static void CReqRealloc_Pre_Fit_Prepare(
       break;
     }
 
-    case CReqRealloc_Pre_Fit_NA:
+    case CStdlibReqRealloc_Pre_Fit_NA:
       break;
   }
 }
 
-static void CReqRealloc_Pre_Context_Prepare(
-  CReqRealloc_Context    *ctx,
-  CReqRealloc_Pre_Context state
+static void CStdlibReqRealloc_Pre_Context_Prepare(
+  CStdlibReqRealloc_Context    *ctx,
+  CStdlibReqRealloc_Pre_Context state
 )
 {
   switch ( state ) {
-    case CReqRealloc_Pre_Context_Static: {
+    case CStdlibReqRealloc_Pre_Context_Static: {
       /*
        * While the function is called from within system initialization
        * context, while the system initialization did not initialize the C
@@ -716,7 +731,7 @@ static void CReqRealloc_Pre_Context_Prepare(
       break;
     }
 
-    case CReqRealloc_Pre_Context_SysInit: {
+    case CStdlibReqRealloc_Pre_Context_SysInit: {
       /*
        * While the function is called from within system initialization
        * context, while the system initialization initialized the C Program
@@ -726,7 +741,7 @@ static void CReqRealloc_Pre_Context_Prepare(
       break;
     }
 
-    case CReqRealloc_Pre_Context_Task: {
+    case CStdlibReqRealloc_Pre_Context_Task: {
       /*
        * While the function is called from within task context.
        */
@@ -734,7 +749,7 @@ static void CReqRealloc_Pre_Context_Prepare(
       break;
     }
 
-    case CReqRealloc_Pre_Context_Isr: {
+    case CStdlibReqRealloc_Pre_Context_Isr: {
       /*
        * While the function is called from within interrupt context.
        */
@@ -742,7 +757,7 @@ static void CReqRealloc_Pre_Context_Prepare(
       break;
     }
 
-    case CReqRealloc_Pre_Context_Fatal: {
+    case CStdlibReqRealloc_Pre_Context_Fatal: {
       /*
        * While the function is called from within fatal context.
        */
@@ -750,18 +765,18 @@ static void CReqRealloc_Pre_Context_Prepare(
       break;
     }
 
-    case CReqRealloc_Pre_Context_NA:
+    case CStdlibReqRealloc_Pre_Context_NA:
       break;
   }
 }
 
-static void CReqRealloc_Post_Status_Check(
-  CReqRealloc_Context    *ctx,
-  CReqRealloc_Post_Status state
+static void CStdlibReqRealloc_Post_Status_Check(
+  CStdlibReqRealloc_Context    *ctx,
+  CStdlibReqRealloc_Post_Status state
 )
 {
   switch ( state ) {
-    case CReqRealloc_Post_Status_Same: {
+    case CStdlibReqRealloc_Post_Status_Same: {
       /*
        * The return value of realloc() shall be equal to the `ptr` parameter.
        */
@@ -769,7 +784,7 @@ static void CReqRealloc_Post_Status_Check(
       break;
     }
 
-    case CReqRealloc_Post_Status_Other: {
+    case CStdlibReqRealloc_Post_Status_Other: {
       /*
        * The return value of realloc() shall be the begin address of a used
        * block of the C Program Heap other than the memory area referenced by
@@ -780,7 +795,7 @@ static void CReqRealloc_Post_Status_Check(
       break;
     }
 
-    case CReqRealloc_Post_Status_Null: {
+    case CStdlibReqRealloc_Post_Status_Null: {
       /*
        * The return value of realloc() shall be equal to NULL.
        */
@@ -788,18 +803,18 @@ static void CReqRealloc_Post_Status_Check(
       break;
     }
 
-    case CReqRealloc_Post_Status_NA:
+    case CStdlibReqRealloc_Post_Status_NA:
       break;
   }
 }
 
-static void CReqRealloc_Post_Errno_Check(
-  CReqRealloc_Context   *ctx,
-  CReqRealloc_Post_Errno state
+static void CStdlibReqRealloc_Post_Errno_Check(
+  CStdlibReqRealloc_Context   *ctx,
+  CStdlibReqRealloc_Post_Errno state
 )
 {
   switch ( state ) {
-    case CReqRealloc_Post_Errno_Nop: {
+    case CStdlibReqRealloc_Post_Errno_Nop: {
       /*
        * The value of errno shall not be changed by the realloc() call.
        */
@@ -807,7 +822,7 @@ static void CReqRealloc_Post_Errno_Check(
       break;
     }
 
-    case CReqRealloc_Post_Errno_ENOMEM: {
+    case CStdlibReqRealloc_Post_Errno_ENOMEM: {
       /*
        * The value of errno shall be equal to ENOMEM.
        */
@@ -815,7 +830,7 @@ static void CReqRealloc_Post_Errno_Check(
       break;
     }
 
-    case CReqRealloc_Post_Errno_EINVAL: {
+    case CStdlibReqRealloc_Post_Errno_EINVAL: {
       /*
        * The value of errno shall be equal to EINVAL.
        */
@@ -823,18 +838,18 @@ static void CReqRealloc_Post_Errno_Check(
       break;
     }
 
-    case CReqRealloc_Post_Errno_NA:
+    case CStdlibReqRealloc_Post_Errno_NA:
       break;
   }
 }
 
-static void CReqRealloc_Post_Content_Check(
-  CReqRealloc_Context     *ctx,
-  CReqRealloc_Post_Content state
+static void CStdlibReqRealloc_Post_Content_Check(
+  CStdlibReqRealloc_Context     *ctx,
+  CStdlibReqRealloc_Post_Content state
 )
 {
   switch ( state ) {
-    case CReqRealloc_Post_Content_Kept: {
+    case CStdlibReqRealloc_Post_Content_Kept: {
       /*
        * The memory area referenced by the return value shall begin with the
        * content of the memory area referenced by the `ptr` parameter up to the
@@ -846,20 +861,20 @@ static void CReqRealloc_Post_Content_Check(
       break;
     }
 
-    case CReqRealloc_Post_Content_NA:
+    case CStdlibReqRealloc_Post_Content_NA:
       break;
   }
 }
 
-static void CReqRealloc_Post_Size_Check(
-  CReqRealloc_Context  *ctx,
-  CReqRealloc_Post_Size state
+static void CStdlibReqRealloc_Post_Size_Check(
+  CStdlibReqRealloc_Context  *ctx,
+  CStdlibReqRealloc_Post_Size state
 )
 {
   uintptr_t size;
 
   switch ( state ) {
-    case CReqRealloc_Post_Size_Valid: {
+    case CStdlibReqRealloc_Post_Size_Valid: {
       /*
        * The size of the used block referenced by the return value shall be
        * greater than or equal to the `size` parameter.
@@ -869,20 +884,20 @@ static void CReqRealloc_Post_Size_Check(
       break;
     }
 
-    case CReqRealloc_Post_Size_NA:
+    case CStdlibReqRealloc_Post_Size_NA:
       break;
   }
 }
 
-static void CReqRealloc_Post_Old_Check(
-  CReqRealloc_Context *ctx,
-  CReqRealloc_Post_Old state
+static void CStdlibReqRealloc_Post_Old_Check(
+  CStdlibReqRealloc_Context *ctx,
+  CStdlibReqRealloc_Post_Old state
 )
 {
   uintptr_t size;
 
   switch ( state ) {
-    case CReqRealloc_Post_Old_Kept: {
+    case CStdlibReqRealloc_Post_Old_Kept: {
       /*
        * The memory area referenced by the `ptr` parameter shall be a used
        * block of unchanged size and content.
@@ -893,7 +908,7 @@ static void CReqRealloc_Post_Old_Check(
       break;
     }
 
-    case CReqRealloc_Post_Old_Freed: {
+    case CStdlibReqRealloc_Post_Old_Freed: {
       /*
        * The memory area referenced by the `ptr` parameter shall not be a used
        * block.
@@ -902,92 +917,92 @@ static void CReqRealloc_Post_Old_Check(
       break;
     }
 
-    case CReqRealloc_Post_Old_NA:
+    case CStdlibReqRealloc_Post_Old_NA:
       break;
   }
 }
 
-static void CReqRealloc_Setup( CReqRealloc_Context *ctx )
+static void CStdlibReqRealloc_Setup( CStdlibReqRealloc_Context *ctx )
 {
   HeapInstall( &ctx->heap );
 }
 
-static void CReqRealloc_Setup_Wrap( void *arg )
+static void CStdlibReqRealloc_Setup_Wrap( void *arg )
 {
-  CReqRealloc_Context *ctx;
+  CStdlibReqRealloc_Context *ctx;
 
   ctx = arg;
   ctx->Map.in_action_loop = false;
-  CReqRealloc_Setup( ctx );
+  CStdlibReqRealloc_Setup( ctx );
 }
 
-static void CReqRealloc_Teardown( CReqRealloc_Context *ctx )
+static void CStdlibReqRealloc_Teardown( CStdlibReqRealloc_Context *ctx )
 {
   HeapRestore( &ctx->heap );
 }
 
-static void CReqRealloc_Teardown_Wrap( void *arg )
+static void CStdlibReqRealloc_Teardown_Wrap( void *arg )
 {
-  CReqRealloc_Context *ctx;
+  CStdlibReqRealloc_Context *ctx;
 
   ctx = arg;
   ctx->Map.in_action_loop = false;
-  CReqRealloc_Teardown( ctx );
+  CStdlibReqRealloc_Teardown( ctx );
 }
 
-static void CReqRealloc_Prepare( CReqRealloc_Context *ctx )
+static void CStdlibReqRealloc_Prepare( CStdlibReqRealloc_Context *ctx )
 {
   HeapReset( &ctx->heap );
   ctx->neighbour = NULL;
   ctx->old_size = 0;
 }
 
-static void CReqRealloc_Action( CReqRealloc_Context *ctx )
+static void CStdlibReqRealloc_Action( CStdlibReqRealloc_Context *ctx )
 {
   HeapCallInContext( ctx->call_context, CallAction, ctx );
 }
 
 /* clang-format off */
 
-static const CReqRealloc_Entry
-CReqRealloc_Entries[] = {
-  { 0, 0, 0, 0, 0, 0, CReqRealloc_Post_Status_Null,
-    CReqRealloc_Post_Errno_EINVAL, CReqRealloc_Post_Content_NA,
-    CReqRealloc_Post_Size_NA, CReqRealloc_Post_Old_NA },
-  { 0, 0, 0, 0, 0, 0, CReqRealloc_Post_Status_Null,
-    CReqRealloc_Post_Errno_ENOMEM, CReqRealloc_Post_Content_NA,
-    CReqRealloc_Post_Size_NA, CReqRealloc_Post_Old_NA },
-  { 0, 0, 0, 0, 0, 0, CReqRealloc_Post_Status_Null, CReqRealloc_Post_Errno_Nop,
-    CReqRealloc_Post_Content_NA, CReqRealloc_Post_Size_NA,
-    CReqRealloc_Post_Old_NA },
-  { 1, 0, 0, 0, 0, 0, CReqRealloc_Post_Status_NA, CReqRealloc_Post_Errno_NA,
-    CReqRealloc_Post_Content_NA, CReqRealloc_Post_Size_NA,
-    CReqRealloc_Post_Old_NA },
-  { 0, 0, 0, 0, 0, 0, CReqRealloc_Post_Status_Other,
-    CReqRealloc_Post_Errno_Nop, CReqRealloc_Post_Content_NA,
-    CReqRealloc_Post_Size_Valid, CReqRealloc_Post_Old_NA },
-  { 0, 0, 0, 0, 0, 0, CReqRealloc_Post_Status_Same, CReqRealloc_Post_Errno_Nop,
-    CReqRealloc_Post_Content_Kept, CReqRealloc_Post_Size_Valid,
-    CReqRealloc_Post_Old_NA },
-  { 1, 0, 0, 0, 0, 0, CReqRealloc_Post_Status_NA, CReqRealloc_Post_Errno_NA,
-    CReqRealloc_Post_Content_NA, CReqRealloc_Post_Size_NA,
-    CReqRealloc_Post_Old_NA },
-  { 0, 0, 0, 0, 0, 0, CReqRealloc_Post_Status_Null, CReqRealloc_Post_Errno_Nop,
-    CReqRealloc_Post_Content_NA, CReqRealloc_Post_Size_NA,
-    CReqRealloc_Post_Old_Freed },
-  { 1, 0, 0, 0, 0, 0, CReqRealloc_Post_Status_NA, CReqRealloc_Post_Errno_NA,
-    CReqRealloc_Post_Content_NA, CReqRealloc_Post_Size_NA,
-    CReqRealloc_Post_Old_NA },
-  { 0, 0, 0, 0, 0, 0, CReqRealloc_Post_Status_Other,
-    CReqRealloc_Post_Errno_Nop, CReqRealloc_Post_Content_Kept,
-    CReqRealloc_Post_Size_Valid, CReqRealloc_Post_Old_Freed },
-  { 0, 0, 0, 0, 0, 0, CReqRealloc_Post_Status_Null,
-    CReqRealloc_Post_Errno_ENOMEM, CReqRealloc_Post_Content_NA,
-    CReqRealloc_Post_Size_NA, CReqRealloc_Post_Old_Kept }
+static const CStdlibReqRealloc_Entry
+CStdlibReqRealloc_Entries[] = {
+  { 0, 0, 0, 0, 0, 0, CStdlibReqRealloc_Post_Status_Null,
+    CStdlibReqRealloc_Post_Errno_EINVAL, CStdlibReqRealloc_Post_Content_NA,
+    CStdlibReqRealloc_Post_Size_NA, CStdlibReqRealloc_Post_Old_NA },
+  { 0, 0, 0, 0, 0, 0, CStdlibReqRealloc_Post_Status_Null,
+    CStdlibReqRealloc_Post_Errno_ENOMEM, CStdlibReqRealloc_Post_Content_NA,
+    CStdlibReqRealloc_Post_Size_NA, CStdlibReqRealloc_Post_Old_NA },
+  { 0, 0, 0, 0, 0, 0, CStdlibReqRealloc_Post_Status_Null,
+    CStdlibReqRealloc_Post_Errno_Nop, CStdlibReqRealloc_Post_Content_NA,
+    CStdlibReqRealloc_Post_Size_NA, CStdlibReqRealloc_Post_Old_NA },
+  { 1, 0, 0, 0, 0, 0, CStdlibReqRealloc_Post_Status_NA,
+    CStdlibReqRealloc_Post_Errno_NA, CStdlibReqRealloc_Post_Content_NA,
+    CStdlibReqRealloc_Post_Size_NA, CStdlibReqRealloc_Post_Old_NA },
+  { 0, 0, 0, 0, 0, 0, CStdlibReqRealloc_Post_Status_Other,
+    CStdlibReqRealloc_Post_Errno_Nop, CStdlibReqRealloc_Post_Content_NA,
+    CStdlibReqRealloc_Post_Size_Valid, CStdlibReqRealloc_Post_Old_NA },
+  { 0, 0, 0, 0, 0, 0, CStdlibReqRealloc_Post_Status_Same,
+    CStdlibReqRealloc_Post_Errno_Nop, CStdlibReqRealloc_Post_Content_Kept,
+    CStdlibReqRealloc_Post_Size_Valid, CStdlibReqRealloc_Post_Old_NA },
+  { 1, 0, 0, 0, 0, 0, CStdlibReqRealloc_Post_Status_NA,
+    CStdlibReqRealloc_Post_Errno_NA, CStdlibReqRealloc_Post_Content_NA,
+    CStdlibReqRealloc_Post_Size_NA, CStdlibReqRealloc_Post_Old_NA },
+  { 0, 0, 0, 0, 0, 0, CStdlibReqRealloc_Post_Status_Null,
+    CStdlibReqRealloc_Post_Errno_Nop, CStdlibReqRealloc_Post_Content_NA,
+    CStdlibReqRealloc_Post_Size_NA, CStdlibReqRealloc_Post_Old_Freed },
+  { 1, 0, 0, 0, 0, 0, CStdlibReqRealloc_Post_Status_NA,
+    CStdlibReqRealloc_Post_Errno_NA, CStdlibReqRealloc_Post_Content_NA,
+    CStdlibReqRealloc_Post_Size_NA, CStdlibReqRealloc_Post_Old_NA },
+  { 0, 0, 0, 0, 0, 0, CStdlibReqRealloc_Post_Status_Other,
+    CStdlibReqRealloc_Post_Errno_Nop, CStdlibReqRealloc_Post_Content_Kept,
+    CStdlibReqRealloc_Post_Size_Valid, CStdlibReqRealloc_Post_Old_Freed },
+  { 0, 0, 0, 0, 0, 0, CStdlibReqRealloc_Post_Status_Null,
+    CStdlibReqRealloc_Post_Errno_ENOMEM, CStdlibReqRealloc_Post_Content_NA,
+    CStdlibReqRealloc_Post_Size_NA, CStdlibReqRealloc_Post_Old_Kept }
 };
 
 static const uint8_t
-CReqRealloc_Map[] = {
+CStdlibReqRealloc_Map[] = {
   2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 4, 4, 4, 4, 1,
   1, 1, 1, 1, 1, 4, 4, 4, 4, 1, 1, 1, 1, 1, 1, 4, 4, 4, 4, 1, 1, 1, 1, 1, 1, 4,
   4, 4, 4, 1, 1, 1, 1, 1, 6, 7, 7, 7, 7, 6, 8, 8, 8, 8, 6, 7, 7, 7, 7, 6, 7, 7,
@@ -999,9 +1014,9 @@ CReqRealloc_Map[] = {
 
 /* clang-format on */
 
-static size_t CReqRealloc_Scope( void *arg, char *buf, size_t n )
+static size_t CStdlibReqRealloc_Scope( void *arg, char *buf, size_t n )
 {
-  CReqRealloc_Context *ctx;
+  CStdlibReqRealloc_Context *ctx;
 
   ctx = arg;
 
@@ -1010,93 +1025,93 @@ static size_t CReqRealloc_Scope( void *arg, char *buf, size_t n )
     size_t i;
 
     for ( i = 0; i < 5; ++i ) {
-      pcd[ i ] = CReqRealloc_PreRepOffset[ i ][ ctx->Map.pcs[ i ] ] +
-                 CReqRealloc_GetRepresentative( ctx, i );
+      pcd[ i ] = CStdlibReqRealloc_PreRepOffset[ i ][ ctx->Map.pcs[ i ] ] +
+                 CStdlibReqRealloc_GetRepresentative( ctx, i );
     }
 
-    return T_get_scope( CReqRealloc_PreDesc, buf, n, pcd );
+    return T_get_scope( CStdlibReqRealloc_PreDesc, buf, n, pcd );
   }
 
   return 0;
 }
 
-static T_fixture CReqRealloc_Fixture = {
-  .setup = CReqRealloc_Setup_Wrap,
+static T_fixture CStdlibReqRealloc_Fixture = {
+  .setup = CStdlibReqRealloc_Setup_Wrap,
   .stop = NULL,
-  .teardown = CReqRealloc_Teardown_Wrap,
-  .scope = CReqRealloc_Scope,
-  .initial_context = &CReqRealloc_Instance
+  .teardown = CStdlibReqRealloc_Teardown_Wrap,
+  .scope = CStdlibReqRealloc_Scope,
+  .initial_context = &CStdlibReqRealloc_Instance
 };
 
-static inline CReqRealloc_Entry CReqRealloc_PopEntry(
-  CReqRealloc_Context *ctx
+static inline CStdlibReqRealloc_Entry CStdlibReqRealloc_PopEntry(
+  CStdlibReqRealloc_Context *ctx
 )
 {
   size_t index;
 
   index = ctx->Map.index;
   ctx->Map.index = index + 1;
-  return CReqRealloc_Entries[ CReqRealloc_Map[ index ] ];
+  return CStdlibReqRealloc_Entries[ CStdlibReqRealloc_Map[ index ] ];
 }
 
-static void CReqRealloc_TestVariant( CReqRealloc_Context *ctx )
+static void CStdlibReqRealloc_TestVariant( CStdlibReqRealloc_Context *ctx )
 {
-  CReqRealloc_Pre_Ptr_Prepare( ctx, ctx->Map.pcs[ 0 ] );
-  CReqRealloc_Pre_Size_Prepare( ctx, ctx->Map.pcs[ 1 ] );
-  CReqRealloc_Pre_Neighbour_Prepare( ctx, ctx->Map.pcs[ 2 ] );
-  CReqRealloc_Pre_Fit_Prepare( ctx, ctx->Map.pcs[ 3 ] );
-  CReqRealloc_Pre_Context_Prepare( ctx, ctx->Map.pcs[ 4 ] );
+  CStdlibReqRealloc_Pre_Ptr_Prepare( ctx, ctx->Map.pcs[ 0 ] );
+  CStdlibReqRealloc_Pre_Size_Prepare( ctx, ctx->Map.pcs[ 1 ] );
+  CStdlibReqRealloc_Pre_Neighbour_Prepare( ctx, ctx->Map.pcs[ 2 ] );
+  CStdlibReqRealloc_Pre_Fit_Prepare( ctx, ctx->Map.pcs[ 3 ] );
+  CStdlibReqRealloc_Pre_Context_Prepare( ctx, ctx->Map.pcs[ 4 ] );
 
   if ( ctx->Map.skip_rep ) {
     return;
   }
 
-  CReqRealloc_Action( ctx );
-  CReqRealloc_Post_Status_Check( ctx, ctx->Map.entry.Post_Status );
-  CReqRealloc_Post_Errno_Check( ctx, ctx->Map.entry.Post_Errno );
-  CReqRealloc_Post_Content_Check( ctx, ctx->Map.entry.Post_Content );
-  CReqRealloc_Post_Size_Check( ctx, ctx->Map.entry.Post_Size );
-  CReqRealloc_Post_Old_Check( ctx, ctx->Map.entry.Post_Old );
+  CStdlibReqRealloc_Action( ctx );
+  CStdlibReqRealloc_Post_Status_Check( ctx, ctx->Map.entry.Post_Status );
+  CStdlibReqRealloc_Post_Errno_Check( ctx, ctx->Map.entry.Post_Errno );
+  CStdlibReqRealloc_Post_Content_Check( ctx, ctx->Map.entry.Post_Content );
+  CStdlibReqRealloc_Post_Size_Check( ctx, ctx->Map.entry.Post_Size );
+  CStdlibReqRealloc_Post_Old_Check( ctx, ctx->Map.entry.Post_Old );
 }
 
 /**
- * @fn void T_case_body_CReqRealloc( void )
+ * @fn void T_case_body_CStdlibReqRealloc( void )
  */
-T_TEST_CASE_FIXTURE( CReqRealloc, &CReqRealloc_Fixture )
+T_TEST_CASE_FIXTURE( CStdlibReqRealloc, &CStdlibReqRealloc_Fixture )
 {
-  CReqRealloc_Context *ctx;
+  CStdlibReqRealloc_Context *ctx;
 
   ctx = T_fixture_context();
   ctx->Map.in_action_loop = true;
   ctx->Map.index = 0;
-  CReqRealloc_ResetRepresentatives( ctx );
+  CStdlibReqRealloc_ResetRepresentatives( ctx );
 
   for (
-    ctx->Map.pcs[ 0 ] = CReqRealloc_Pre_Ptr_Null;
-    ctx->Map.pcs[ 0 ] < CReqRealloc_Pre_Ptr_NA;
+    ctx->Map.pcs[ 0 ] = CStdlibReqRealloc_Pre_Ptr_Null;
+    ctx->Map.pcs[ 0 ] < CStdlibReqRealloc_Pre_Ptr_NA;
     ++ctx->Map.pcs[ 0 ]
   ) {
     for (
-      ctx->Map.pcs[ 1 ] = CReqRealloc_Pre_Size_Zero;
-      ctx->Map.pcs[ 1 ] < CReqRealloc_Pre_Size_NA;
+      ctx->Map.pcs[ 1 ] = CStdlibReqRealloc_Pre_Size_Zero;
+      ctx->Map.pcs[ 1 ] < CStdlibReqRealloc_Pre_Size_NA;
       ++ctx->Map.pcs[ 1 ]
     ) {
       for (
-        ctx->Map.pcs[ 2 ] = CReqRealloc_Pre_Neighbour_Suffices;
-        ctx->Map.pcs[ 2 ] < CReqRealloc_Pre_Neighbour_NA;
+        ctx->Map.pcs[ 2 ] = CStdlibReqRealloc_Pre_Neighbour_Suffices;
+        ctx->Map.pcs[ 2 ] < CStdlibReqRealloc_Pre_Neighbour_NA;
         ++ctx->Map.pcs[ 2 ]
       ) {
         for (
-          ctx->Map.pcs[ 3 ] = CReqRealloc_Pre_Fit_Yes;
-          ctx->Map.pcs[ 3 ] < CReqRealloc_Pre_Fit_NA;
+          ctx->Map.pcs[ 3 ] = CStdlibReqRealloc_Pre_Fit_Yes;
+          ctx->Map.pcs[ 3 ] < CStdlibReqRealloc_Pre_Fit_NA;
           ++ctx->Map.pcs[ 3 ]
         ) {
           for (
-            ctx->Map.pcs[ 4 ] = CReqRealloc_Pre_Context_Static;
-            ctx->Map.pcs[ 4 ] < CReqRealloc_Pre_Context_NA;
+            ctx->Map.pcs[ 4 ] = CStdlibReqRealloc_Pre_Context_Static;
+            ctx->Map.pcs[ 4 ] < CStdlibReqRealloc_Pre_Context_NA;
             ++ctx->Map.pcs[ 4 ]
           ) {
-            ctx->Map.entry = CReqRealloc_PopEntry( ctx );
+            ctx->Map.entry = CStdlibReqRealloc_PopEntry( ctx );
 
             if ( ctx->Map.entry.Skip ) {
               continue;
@@ -1104,14 +1119,14 @@ T_TEST_CASE_FIXTURE( CReqRealloc, &CReqRealloc_Fixture )
 
             for (
               ctx->Map.rep = 0;
-              ctx->Map.rep < CReqRealloc_GetRepresentativeCount( ctx );
+              ctx->Map.rep < CStdlibReqRealloc_GetRepresentativeCount( ctx );
               ++ctx->Map.rep
             ) {
               ctx->Map.skip_rep = false;
-              CReqRealloc_Prepare( ctx );
-              CReqRealloc_TestVariant( ctx );
+              CStdlibReqRealloc_Prepare( ctx );
+              CStdlibReqRealloc_TestVariant( ctx );
 
-              CReqRealloc_MarkRepresentatives( ctx );
+              CStdlibReqRealloc_MarkRepresentatives( ctx );
             }
           }
         }
@@ -1119,7 +1134,7 @@ T_TEST_CASE_FIXTURE( CReqRealloc, &CReqRealloc_Fixture )
     }
   }
 
-  CReqRealloc_CheckRepresentatives( ctx );
+  CStdlibReqRealloc_CheckRepresentatives( ctx );
 }
 
 /** @} */

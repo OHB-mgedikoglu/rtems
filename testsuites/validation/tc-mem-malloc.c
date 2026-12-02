@@ -3,7 +3,7 @@
 /**
  * @file
  *
- * @ingroup CReqMalloc
+ * @ingroup CStdlibReqMalloc
  */
 
 /*
@@ -44,7 +44,7 @@
 #include <rtems/test.h>
 
 /**
- * @defgroup CReqMalloc spec:/c/req/malloc
+ * @defgroup CStdlibReqMalloc spec:/c/stdlib/req/malloc
  *
  * @ingroup TestsuitesValidation0
  *
@@ -54,53 +54,53 @@
  */
 
 typedef enum {
-  CReqMalloc_Pre_Size_Zero,
-  CReqMalloc_Pre_Size_NonZero,
-  CReqMalloc_Pre_Size_NA
-} CReqMalloc_Pre_Size;
+  CStdlibReqMalloc_Pre_Size_Zero,
+  CStdlibReqMalloc_Pre_Size_NonZero,
+  CStdlibReqMalloc_Pre_Size_NA
+} CStdlibReqMalloc_Pre_Size;
 
 typedef enum {
-  CReqMalloc_Pre_Fit_Yes,
-  CReqMalloc_Pre_Fit_No,
-  CReqMalloc_Pre_Fit_NA
-} CReqMalloc_Pre_Fit;
+  CStdlibReqMalloc_Pre_Fit_Yes,
+  CStdlibReqMalloc_Pre_Fit_No,
+  CStdlibReqMalloc_Pre_Fit_NA
+} CStdlibReqMalloc_Pre_Fit;
 
 typedef enum {
-  CReqMalloc_Pre_Context_Static,
-  CReqMalloc_Pre_Context_SysInit,
-  CReqMalloc_Pre_Context_Task,
-  CReqMalloc_Pre_Context_Isr,
-  CReqMalloc_Pre_Context_Fatal,
-  CReqMalloc_Pre_Context_NA
-} CReqMalloc_Pre_Context;
+  CStdlibReqMalloc_Pre_Context_Static,
+  CStdlibReqMalloc_Pre_Context_SysInit,
+  CStdlibReqMalloc_Pre_Context_Task,
+  CStdlibReqMalloc_Pre_Context_Isr,
+  CStdlibReqMalloc_Pre_Context_Fatal,
+  CStdlibReqMalloc_Pre_Context_NA
+} CStdlibReqMalloc_Pre_Context;
 
 typedef enum {
-  CReqMalloc_Post_Status_Block,
-  CReqMalloc_Post_Status_Null,
-  CReqMalloc_Post_Status_NA
-} CReqMalloc_Post_Status;
+  CStdlibReqMalloc_Post_Status_Block,
+  CStdlibReqMalloc_Post_Status_Null,
+  CStdlibReqMalloc_Post_Status_NA
+} CStdlibReqMalloc_Post_Status;
 
 typedef enum {
-  CReqMalloc_Post_Errno_Nop,
-  CReqMalloc_Post_Errno_ENOMEM,
-  CReqMalloc_Post_Errno_NA
-} CReqMalloc_Post_Errno;
+  CStdlibReqMalloc_Post_Errno_Nop,
+  CStdlibReqMalloc_Post_Errno_ENOMEM,
+  CStdlibReqMalloc_Post_Errno_NA
+} CStdlibReqMalloc_Post_Errno;
 
 typedef enum {
-  CReqMalloc_Post_Alignment_Heap,
-  CReqMalloc_Post_Alignment_NA
-} CReqMalloc_Post_Alignment;
+  CStdlibReqMalloc_Post_Alignment_Heap,
+  CStdlibReqMalloc_Post_Alignment_NA
+} CStdlibReqMalloc_Post_Alignment;
 
 typedef enum {
-  CReqMalloc_Post_Size_Valid,
-  CReqMalloc_Post_Size_NA
-} CReqMalloc_Post_Size;
+  CStdlibReqMalloc_Post_Size_Valid,
+  CStdlibReqMalloc_Post_Size_NA
+} CStdlibReqMalloc_Post_Size;
 
 typedef enum {
-  CReqMalloc_Post_Heap_Allocated,
-  CReqMalloc_Post_Heap_Nop,
-  CReqMalloc_Post_Heap_NA
-} CReqMalloc_Post_Heap;
+  CStdlibReqMalloc_Post_Heap_Allocated,
+  CStdlibReqMalloc_Post_Heap_Nop,
+  CStdlibReqMalloc_Post_Heap_NA
+} CStdlibReqMalloc_Post_Heap;
 
 typedef struct {
   uint16_t Skip : 1;
@@ -112,12 +112,12 @@ typedef struct {
   uint16_t Post_Alignment : 1;
   uint16_t Post_Size : 1;
   uint16_t Post_Heap : 2;
-} CReqMalloc_Entry;
+} CStdlibReqMalloc_Entry;
 
 #define ERRNO_SENTINEL -1
 
 /**
- * @brief Test context for spec:/c/req/malloc test case.
+ * @brief Test context for spec:/c/stdlib/req/malloc test case.
  */
 typedef struct {
   /**
@@ -190,7 +190,7 @@ typedef struct {
     /**
      * @brief This member contains the current transition map entry.
      */
-    CReqMalloc_Entry entry;
+    CStdlibReqMalloc_Entry entry;
 
     /**
      * @brief If this member is true, then the current transition variant
@@ -198,11 +198,11 @@ typedef struct {
      */
     bool skip;
   } Map;
-} CReqMalloc_Context;
+} CStdlibReqMalloc_Context;
 
-static CReqMalloc_Context CReqMalloc_Instance;
+static CStdlibReqMalloc_Context CStdlibReqMalloc_Instance;
 
-static const char *const CReqMalloc_PreDesc_Size[] = {
+static const char *const CStdlibReqMalloc_PreDesc_Size[] = {
   "Zero",
   "NonZeroOne",
   "NonZeroMinMinusOne",
@@ -218,78 +218,78 @@ static const char *const CReqMalloc_PreDesc_Size[] = {
   "NA"
 };
 
-static const char *const CReqMalloc_PreDesc_Fit[] =
+static const char *const CStdlibReqMalloc_PreDesc_Fit[] =
   { "YesEmpty", "YesExact", "NoExhausted", "NoShort", "NA" };
 
-static const char *const CReqMalloc_PreDesc_Context[] =
+static const char *const CStdlibReqMalloc_PreDesc_Context[] =
   { "Static", "SysInit", "Task", "Isr", "Fatal", "NA" };
 
-static const char *const *const CReqMalloc_PreDesc[] = {
-  CReqMalloc_PreDesc_Size,
-  CReqMalloc_PreDesc_Fit,
-  CReqMalloc_PreDesc_Context,
+static const char *const *const CStdlibReqMalloc_PreDesc[] = {
+  CStdlibReqMalloc_PreDesc_Size,
+  CStdlibReqMalloc_PreDesc_Fit,
+  CStdlibReqMalloc_PreDesc_Context,
   NULL
 };
 
 typedef enum {
-  CReqMalloc_Pre_Size_NonZero_One,
-  CReqMalloc_Pre_Size_NonZero_MinMinusOne,
-  CReqMalloc_Pre_Size_NonZero_Min,
-  CReqMalloc_Pre_Size_NonZero_MinPlusOne,
-  CReqMalloc_Pre_Size_NonZero_UnitMinusOne,
-  CReqMalloc_Pre_Size_NonZero_Unit,
-  CReqMalloc_Pre_Size_NonZero_UnitPlusOne,
-  CReqMalloc_Pre_Size_NonZero_Slab,
-  CReqMalloc_Pre_Size_NonZero_Max,
-  CReqMalloc_Pre_Size_NonZero_AboveMax,
-  CReqMalloc_Pre_Size_NonZero_SizeMax
-} CReqMalloc_Pre_Size_NonZero_Rep;
+  CStdlibReqMalloc_Pre_Size_NonZero_One,
+  CStdlibReqMalloc_Pre_Size_NonZero_MinMinusOne,
+  CStdlibReqMalloc_Pre_Size_NonZero_Min,
+  CStdlibReqMalloc_Pre_Size_NonZero_MinPlusOne,
+  CStdlibReqMalloc_Pre_Size_NonZero_UnitMinusOne,
+  CStdlibReqMalloc_Pre_Size_NonZero_Unit,
+  CStdlibReqMalloc_Pre_Size_NonZero_UnitPlusOne,
+  CStdlibReqMalloc_Pre_Size_NonZero_Slab,
+  CStdlibReqMalloc_Pre_Size_NonZero_Max,
+  CStdlibReqMalloc_Pre_Size_NonZero_AboveMax,
+  CStdlibReqMalloc_Pre_Size_NonZero_SizeMax
+} CStdlibReqMalloc_Pre_Size_NonZero_Rep;
 
 typedef enum {
-  CReqMalloc_Pre_Fit_Yes_Empty,
-  CReqMalloc_Pre_Fit_Yes_Exact
-} CReqMalloc_Pre_Fit_Yes_Rep;
+  CStdlibReqMalloc_Pre_Fit_Yes_Empty,
+  CStdlibReqMalloc_Pre_Fit_Yes_Exact
+} CStdlibReqMalloc_Pre_Fit_Yes_Rep;
 
 typedef enum {
-  CReqMalloc_Pre_Fit_No_Exhausted,
-  CReqMalloc_Pre_Fit_No_Short
-} CReqMalloc_Pre_Fit_No_Rep;
+  CStdlibReqMalloc_Pre_Fit_No_Exhausted,
+  CStdlibReqMalloc_Pre_Fit_No_Short
+} CStdlibReqMalloc_Pre_Fit_No_Rep;
 
-static const uint8_t CReqMalloc_PreRepOffset_Size[] = { 0, 1, 12, 13 };
+static const uint8_t CStdlibReqMalloc_PreRepOffset_Size[] = { 0, 1, 12, 13 };
 
-static const uint8_t CReqMalloc_PreRepOffset_Fit[] = { 0, 2, 4, 5 };
+static const uint8_t CStdlibReqMalloc_PreRepOffset_Fit[] = { 0, 2, 4, 5 };
 
-static const uint8_t CReqMalloc_PreRepOffset_Context[] =
+static const uint8_t CStdlibReqMalloc_PreRepOffset_Context[] =
   { 0, 1, 2, 3, 4, 5, 6 };
 
-static const uint8_t *const CReqMalloc_PreRepOffset[] = {
-  CReqMalloc_PreRepOffset_Size,
-  CReqMalloc_PreRepOffset_Fit,
-  CReqMalloc_PreRepOffset_Context
+static const uint8_t *const CStdlibReqMalloc_PreRepOffset[] = {
+  CStdlibReqMalloc_PreRepOffset_Size,
+  CStdlibReqMalloc_PreRepOffset_Fit,
+  CStdlibReqMalloc_PreRepOffset_Context
 };
 
-static size_t CReqMalloc_GetRepresentativeCountOf(
-  const CReqMalloc_Context *ctx,
-  size_t                    index
+static size_t CStdlibReqMalloc_GetRepresentativeCountOf(
+  const CStdlibReqMalloc_Context *ctx,
+  size_t                          index
 )
 {
   const uint8_t *offsets;
   size_t         state;
 
-  offsets = CReqMalloc_PreRepOffset[ index ];
+  offsets = CStdlibReqMalloc_PreRepOffset[ index ];
   state = ctx->Map.pcs[ index ];
 
   return offsets[ state + 1 ] - offsets[ state ];
 }
 
-static size_t CReqMalloc_GetRepresentative(
-  const CReqMalloc_Context *ctx,
-  size_t                    index
+static size_t CStdlibReqMalloc_GetRepresentative(
+  const CStdlibReqMalloc_Context *ctx,
+  size_t                          index
 )
 {
   size_t count;
 
-  count = CReqMalloc_GetRepresentativeCountOf( ctx, index );
+  count = CStdlibReqMalloc_GetRepresentativeCountOf( ctx, index );
 
   if ( ctx->Map.rep < count ) {
     return ctx->Map.rep;
@@ -298,8 +298,8 @@ static size_t CReqMalloc_GetRepresentative(
   return count - 1;
 }
 
-static size_t CReqMalloc_GetRepresentativeCount(
-  const CReqMalloc_Context *ctx
+static size_t CStdlibReqMalloc_GetRepresentativeCount(
+  const CStdlibReqMalloc_Context *ctx
 )
 {
   size_t count;
@@ -310,7 +310,7 @@ static size_t CReqMalloc_GetRepresentativeCount(
   for ( i = 0; i < 3; ++i ) {
     size_t count_of_condition;
 
-    count_of_condition = CReqMalloc_GetRepresentativeCountOf( ctx, i );
+    count_of_condition = CStdlibReqMalloc_GetRepresentativeCountOf( ctx, i );
 
     if ( count_of_condition > count ) {
       count = count_of_condition;
@@ -320,33 +320,43 @@ static size_t CReqMalloc_GetRepresentativeCount(
   return count;
 }
 
-static CReqMalloc_Pre_Size_NonZero_Rep
-CReqMalloc_Pre_Size_NonZero_GetRepresentative( const CReqMalloc_Context *ctx )
+static CStdlibReqMalloc_Pre_Size_NonZero_Rep
+CStdlibReqMalloc_Pre_Size_NonZero_GetRepresentative(
+  const CStdlibReqMalloc_Context *ctx
+)
 {
   return (
-    CReqMalloc_Pre_Size_NonZero_Rep
-  ) CReqMalloc_GetRepresentative( ctx, 0 );
+    CStdlibReqMalloc_Pre_Size_NonZero_Rep
+  ) CStdlibReqMalloc_GetRepresentative( ctx, 0 );
 }
 
-static CReqMalloc_Pre_Fit_Yes_Rep CReqMalloc_Pre_Fit_Yes_GetRepresentative(
-  const CReqMalloc_Context *ctx
+static CStdlibReqMalloc_Pre_Fit_Yes_Rep
+CStdlibReqMalloc_Pre_Fit_Yes_GetRepresentative(
+  const CStdlibReqMalloc_Context *ctx
 )
 {
-  return (CReqMalloc_Pre_Fit_Yes_Rep) CReqMalloc_GetRepresentative( ctx, 1 );
+  return (
+    CStdlibReqMalloc_Pre_Fit_Yes_Rep
+  ) CStdlibReqMalloc_GetRepresentative( ctx, 1 );
 }
 
-static CReqMalloc_Pre_Fit_No_Rep CReqMalloc_Pre_Fit_No_GetRepresentative(
-  const CReqMalloc_Context *ctx
+static CStdlibReqMalloc_Pre_Fit_No_Rep
+CStdlibReqMalloc_Pre_Fit_No_GetRepresentative(
+  const CStdlibReqMalloc_Context *ctx
 )
 {
-  return (CReqMalloc_Pre_Fit_No_Rep) CReqMalloc_GetRepresentative( ctx, 1 );
+  return (
+    CStdlibReqMalloc_Pre_Fit_No_Rep
+  ) CStdlibReqMalloc_GetRepresentative( ctx, 1 );
 }
 
-static const uint8_t CReqMalloc_PreRepBase[] = { 0, 13, 18 };
+static const uint8_t CStdlibReqMalloc_PreRepBase[] = { 0, 13, 18 };
 
-static const uint8_t CReqMalloc_PreRepStates[] = { 2, 2, 5 };
+static const uint8_t CStdlibReqMalloc_PreRepStates[] = { 2, 2, 5 };
 
-static void CReqMalloc_ResetRepresentatives( CReqMalloc_Context *ctx )
+static void CStdlibReqMalloc_ResetRepresentatives(
+  CStdlibReqMalloc_Context *ctx
+)
 {
   size_t i;
 
@@ -355,7 +365,9 @@ static void CReqMalloc_ResetRepresentatives( CReqMalloc_Context *ctx )
   }
 }
 
-static void CReqMalloc_MarkRepresentatives( CReqMalloc_Context *ctx )
+static void CStdlibReqMalloc_MarkRepresentatives(
+  CStdlibReqMalloc_Context *ctx
+)
 {
   size_t i;
 
@@ -366,14 +378,16 @@ static void CReqMalloc_MarkRepresentatives( CReqMalloc_Context *ctx )
   for ( i = 0; i < 3; ++i ) {
     size_t rep;
 
-    rep = CReqMalloc_PreRepBase[ i ] +
-          CReqMalloc_PreRepOffset[ i ][ ctx->Map.pcs[ i ] ] +
-          CReqMalloc_GetRepresentative( ctx, i );
+    rep = CStdlibReqMalloc_PreRepBase[ i ] +
+          CStdlibReqMalloc_PreRepOffset[ i ][ ctx->Map.pcs[ i ] ] +
+          CStdlibReqMalloc_GetRepresentative( ctx, i );
     ctx->Map.rep_ran[ rep ] = true;
   }
 }
 
-static void CReqMalloc_CheckRepresentatives( const CReqMalloc_Context *ctx )
+static void CStdlibReqMalloc_CheckRepresentatives(
+  const CStdlibReqMalloc_Context *ctx
+)
 {
   size_t i;
 
@@ -382,10 +396,10 @@ static void CReqMalloc_CheckRepresentatives( const CReqMalloc_Context *ctx )
     const bool    *ran;
     size_t         state;
 
-    offsets = CReqMalloc_PreRepOffset[ i ];
-    ran = &ctx->Map.rep_ran[ CReqMalloc_PreRepBase[ i ] ];
+    offsets = CStdlibReqMalloc_PreRepOffset[ i ];
+    ran = &ctx->Map.rep_ran[ CStdlibReqMalloc_PreRepBase[ i ] ];
 
-    for ( state = 0; state < CReqMalloc_PreRepStates[ i ]; ++state ) {
+    for ( state = 0; state < CStdlibReqMalloc_PreRepStates[ i ]; ++state ) {
       size_t k;
       bool   any;
 
@@ -400,7 +414,7 @@ static void CReqMalloc_CheckRepresentatives( const CReqMalloc_Context *ctx )
           T_quiet_true(
             ran[ k ],
             "representative %s did not run",
-            CReqMalloc_PreDesc[ i ][ k ]
+            CStdlibReqMalloc_PreDesc[ i ][ k ]
           );
         }
       }
@@ -410,7 +424,7 @@ static void CReqMalloc_CheckRepresentatives( const CReqMalloc_Context *ctx )
 
 static void CallAction( void *arg )
 {
-  CReqMalloc_Context *ctx;
+  CStdlibReqMalloc_Context *ctx;
 
   ctx = arg;
   HeapTakeSnapshot( &_Malloc_Heap, &ctx->before );
@@ -420,13 +434,13 @@ static void CallAction( void *arg )
   HeapTakeSnapshot( &_Malloc_Heap, &ctx->after );
 }
 
-static void CReqMalloc_Pre_Size_Prepare(
-  CReqMalloc_Context *ctx,
-  CReqMalloc_Pre_Size state
+static void CStdlibReqMalloc_Pre_Size_Prepare(
+  CStdlibReqMalloc_Context *ctx,
+  CStdlibReqMalloc_Pre_Size state
 )
 {
   switch ( state ) {
-    case CReqMalloc_Pre_Size_Zero: {
+    case CStdlibReqMalloc_Pre_Size_Zero: {
       /*
        * While the `size` parameter is equal to zero.
        */
@@ -434,62 +448,62 @@ static void CReqMalloc_Pre_Size_Prepare(
       break;
     }
 
-    case CReqMalloc_Pre_Size_NonZero: {
+    case CStdlibReqMalloc_Pre_Size_NonZero: {
       /*
        * While the `size` parameter is not equal to zero.
        */
-      switch ( CReqMalloc_Pre_Size_NonZero_GetRepresentative( ctx ) ) {
-        case CReqMalloc_Pre_Size_NonZero_One: {
+      switch ( CStdlibReqMalloc_Pre_Size_NonZero_GetRepresentative( ctx ) ) {
+        case CStdlibReqMalloc_Pre_Size_NonZero_One: {
           ctx->size = 1;
           break;
         }
 
-        case CReqMalloc_Pre_Size_NonZero_MinMinusOne: {
+        case CStdlibReqMalloc_Pre_Size_NonZero_MinMinusOne: {
           ctx->size = RBHEAP_MIN_SIZE - 1;
           break;
         }
 
-        case CReqMalloc_Pre_Size_NonZero_Min: {
+        case CStdlibReqMalloc_Pre_Size_NonZero_Min: {
           ctx->size = RBHEAP_MIN_SIZE;
           break;
         }
 
-        case CReqMalloc_Pre_Size_NonZero_MinPlusOne: {
+        case CStdlibReqMalloc_Pre_Size_NonZero_MinPlusOne: {
           ctx->size = RBHEAP_MIN_SIZE + 1;
           break;
         }
 
-        case CReqMalloc_Pre_Size_NonZero_UnitMinusOne: {
+        case CStdlibReqMalloc_Pre_Size_NonZero_UnitMinusOne: {
           ctx->size = RBHEAP_MIN_SIZE + RBHEAP_ALIGNMENT - 1;
           break;
         }
 
-        case CReqMalloc_Pre_Size_NonZero_Unit: {
+        case CStdlibReqMalloc_Pre_Size_NonZero_Unit: {
           ctx->size = RBHEAP_MIN_SIZE + RBHEAP_ALIGNMENT;
           break;
         }
 
-        case CReqMalloc_Pre_Size_NonZero_UnitPlusOne: {
+        case CStdlibReqMalloc_Pre_Size_NonZero_UnitPlusOne: {
           ctx->size = RBHEAP_MIN_SIZE + RBHEAP_ALIGNMENT + 1;
           break;
         }
 
-        case CReqMalloc_Pre_Size_NonZero_Slab: {
+        case CStdlibReqMalloc_Pre_Size_NonZero_Slab: {
           ctx->size = RBHEAP_SLAB_SIZE;
           break;
         }
 
-        case CReqMalloc_Pre_Size_NonZero_Max: {
+        case CStdlibReqMalloc_Pre_Size_NonZero_Max: {
           ctx->size = RBHEAP_MAX_SIZE;
           break;
         }
 
-        case CReqMalloc_Pre_Size_NonZero_AboveMax: {
+        case CStdlibReqMalloc_Pre_Size_NonZero_AboveMax: {
           ctx->size = RBHEAP_MAX_SIZE + 1;
           break;
         }
 
-        case CReqMalloc_Pre_Size_NonZero_SizeMax: {
+        case CStdlibReqMalloc_Pre_Size_NonZero_SizeMax: {
           ctx->size = SIZE_MAX;
           break;
         }
@@ -497,30 +511,30 @@ static void CReqMalloc_Pre_Size_Prepare(
       break;
     }
 
-    case CReqMalloc_Pre_Size_NA:
+    case CStdlibReqMalloc_Pre_Size_NA:
       break;
   }
 }
 
-static void CReqMalloc_Pre_Fit_Prepare(
-  CReqMalloc_Context *ctx,
-  CReqMalloc_Pre_Fit  state
+static void CStdlibReqMalloc_Pre_Fit_Prepare(
+  CStdlibReqMalloc_Context *ctx,
+  CStdlibReqMalloc_Pre_Fit  state
 )
 {
   switch ( state ) {
-    case CReqMalloc_Pre_Fit_Yes: {
+    case CStdlibReqMalloc_Pre_Fit_Yes: {
       /*
        * While the C Program Heap has a free block which satisfies the request.
        */
-      switch ( CReqMalloc_Pre_Fit_Yes_GetRepresentative( ctx ) ) {
-        case CReqMalloc_Pre_Fit_Yes_Empty: {
+      switch ( CStdlibReqMalloc_Pre_Fit_Yes_GetRepresentative( ctx ) ) {
+        case CStdlibReqMalloc_Pre_Fit_Yes_Empty: {
           if ( ctx->size > HeapGetLargestAllocatableSize( &_Malloc_Heap ) ) {
             ctx->Map.skip_rep = true;
           }
           break;
         }
 
-        case CReqMalloc_Pre_Fit_Yes_Exact: {
+        case CStdlibReqMalloc_Pre_Fit_Yes_Exact: {
           if ( ctx->size > HeapGetLargestAllocatableSize( &_Malloc_Heap ) ) {
             ctx->Map.skip_rep = true;
           } else {
@@ -532,18 +546,18 @@ static void CReqMalloc_Pre_Fit_Prepare(
       break;
     }
 
-    case CReqMalloc_Pre_Fit_No: {
+    case CStdlibReqMalloc_Pre_Fit_No: {
       /*
        * While the C Program Heap has no free block which satisfies the
        * request.
        */
-      switch ( CReqMalloc_Pre_Fit_No_GetRepresentative( ctx ) ) {
-        case CReqMalloc_Pre_Fit_No_Exhausted: {
+      switch ( CStdlibReqMalloc_Pre_Fit_No_GetRepresentative( ctx ) ) {
+        case CStdlibReqMalloc_Pre_Fit_No_Exhausted: {
           HeapExhaust( &_Malloc_Heap );
           break;
         }
 
-        case CReqMalloc_Pre_Fit_No_Short: {
+        case CStdlibReqMalloc_Pre_Fit_No_Short: {
           if (
             ctx->size >= RBHEAP_MIN_SIZE + RBHEAP_ALIGNMENT &&
             ctx->size <= HeapGetLargestAllocatableSize( &_Malloc_Heap )
@@ -562,18 +576,18 @@ static void CReqMalloc_Pre_Fit_Prepare(
       break;
     }
 
-    case CReqMalloc_Pre_Fit_NA:
+    case CStdlibReqMalloc_Pre_Fit_NA:
       break;
   }
 }
 
-static void CReqMalloc_Pre_Context_Prepare(
-  CReqMalloc_Context    *ctx,
-  CReqMalloc_Pre_Context state
+static void CStdlibReqMalloc_Pre_Context_Prepare(
+  CStdlibReqMalloc_Context    *ctx,
+  CStdlibReqMalloc_Pre_Context state
 )
 {
   switch ( state ) {
-    case CReqMalloc_Pre_Context_Static: {
+    case CStdlibReqMalloc_Pre_Context_Static: {
       /*
        * While the function is called from within system initialization
        * context, while the system initialization did not initialize the C
@@ -583,7 +597,7 @@ static void CReqMalloc_Pre_Context_Prepare(
       break;
     }
 
-    case CReqMalloc_Pre_Context_SysInit: {
+    case CStdlibReqMalloc_Pre_Context_SysInit: {
       /*
        * While the function is called from within system initialization
        * context, while the system initialization initialized the C Program
@@ -593,7 +607,7 @@ static void CReqMalloc_Pre_Context_Prepare(
       break;
     }
 
-    case CReqMalloc_Pre_Context_Task: {
+    case CStdlibReqMalloc_Pre_Context_Task: {
       /*
        * While the function is called from within task context.
        */
@@ -601,7 +615,7 @@ static void CReqMalloc_Pre_Context_Prepare(
       break;
     }
 
-    case CReqMalloc_Pre_Context_Isr: {
+    case CStdlibReqMalloc_Pre_Context_Isr: {
       /*
        * While the function is called from within interrupt context.
        */
@@ -609,7 +623,7 @@ static void CReqMalloc_Pre_Context_Prepare(
       break;
     }
 
-    case CReqMalloc_Pre_Context_Fatal: {
+    case CStdlibReqMalloc_Pre_Context_Fatal: {
       /*
        * While the function is called from within fatal context.
        */
@@ -617,18 +631,18 @@ static void CReqMalloc_Pre_Context_Prepare(
       break;
     }
 
-    case CReqMalloc_Pre_Context_NA:
+    case CStdlibReqMalloc_Pre_Context_NA:
       break;
   }
 }
 
-static void CReqMalloc_Post_Status_Check(
-  CReqMalloc_Context    *ctx,
-  CReqMalloc_Post_Status state
+static void CStdlibReqMalloc_Post_Status_Check(
+  CStdlibReqMalloc_Context    *ctx,
+  CStdlibReqMalloc_Post_Status state
 )
 {
   switch ( state ) {
-    case CReqMalloc_Post_Status_Block: {
+    case CStdlibReqMalloc_Post_Status_Block: {
       /*
        * The return value of malloc() shall be the begin address of a used
        * block of the C Program Heap.
@@ -637,7 +651,7 @@ static void CReqMalloc_Post_Status_Check(
       break;
     }
 
-    case CReqMalloc_Post_Status_Null: {
+    case CStdlibReqMalloc_Post_Status_Null: {
       /*
        * The return value of malloc() shall be equal to NULL.
        */
@@ -645,18 +659,18 @@ static void CReqMalloc_Post_Status_Check(
       break;
     }
 
-    case CReqMalloc_Post_Status_NA:
+    case CStdlibReqMalloc_Post_Status_NA:
       break;
   }
 }
 
-static void CReqMalloc_Post_Errno_Check(
-  CReqMalloc_Context   *ctx,
-  CReqMalloc_Post_Errno state
+static void CStdlibReqMalloc_Post_Errno_Check(
+  CStdlibReqMalloc_Context   *ctx,
+  CStdlibReqMalloc_Post_Errno state
 )
 {
   switch ( state ) {
-    case CReqMalloc_Post_Errno_Nop: {
+    case CStdlibReqMalloc_Post_Errno_Nop: {
       /*
        * The value of errno shall not be changed by the malloc() call.
        */
@@ -664,7 +678,7 @@ static void CReqMalloc_Post_Errno_Check(
       break;
     }
 
-    case CReqMalloc_Post_Errno_ENOMEM: {
+    case CStdlibReqMalloc_Post_Errno_ENOMEM: {
       /*
        * The value of errno shall be equal to ENOMEM.
        */
@@ -672,18 +686,18 @@ static void CReqMalloc_Post_Errno_Check(
       break;
     }
 
-    case CReqMalloc_Post_Errno_NA:
+    case CStdlibReqMalloc_Post_Errno_NA:
       break;
   }
 }
 
-static void CReqMalloc_Post_Alignment_Check(
-  CReqMalloc_Context       *ctx,
-  CReqMalloc_Post_Alignment state
+static void CStdlibReqMalloc_Post_Alignment_Check(
+  CStdlibReqMalloc_Context       *ctx,
+  CStdlibReqMalloc_Post_Alignment state
 )
 {
   switch ( state ) {
-    case CReqMalloc_Post_Alignment_Heap: {
+    case CStdlibReqMalloc_Post_Alignment_Heap: {
       /*
        * The begin address of the used block shall be an integral multiple of
        * the heap alignment of the target architecture.
@@ -692,20 +706,20 @@ static void CReqMalloc_Post_Alignment_Check(
       break;
     }
 
-    case CReqMalloc_Post_Alignment_NA:
+    case CStdlibReqMalloc_Post_Alignment_NA:
       break;
   }
 }
 
-static void CReqMalloc_Post_Size_Check(
-  CReqMalloc_Context  *ctx,
-  CReqMalloc_Post_Size state
+static void CStdlibReqMalloc_Post_Size_Check(
+  CStdlibReqMalloc_Context  *ctx,
+  CStdlibReqMalloc_Post_Size state
 )
 {
   uintptr_t size;
 
   switch ( state ) {
-    case CReqMalloc_Post_Size_Valid: {
+    case CStdlibReqMalloc_Post_Size_Valid: {
       /*
        * The size of the used block shall be greater than or equal to the
        * `size` parameter.
@@ -715,18 +729,18 @@ static void CReqMalloc_Post_Size_Check(
       break;
     }
 
-    case CReqMalloc_Post_Size_NA:
+    case CStdlibReqMalloc_Post_Size_NA:
       break;
   }
 }
 
-static void CReqMalloc_Post_Heap_Check(
-  CReqMalloc_Context  *ctx,
-  CReqMalloc_Post_Heap state
+static void CStdlibReqMalloc_Post_Heap_Check(
+  CStdlibReqMalloc_Context  *ctx,
+  CStdlibReqMalloc_Post_Heap state
 )
 {
   switch ( state ) {
-    case CReqMalloc_Post_Heap_Allocated: {
+    case CStdlibReqMalloc_Post_Heap_Allocated: {
       /*
        * The C Program Heap shall have one more used block.
        */
@@ -734,7 +748,7 @@ static void CReqMalloc_Post_Heap_Check(
       break;
     }
 
-    case CReqMalloc_Post_Heap_Nop: {
+    case CStdlibReqMalloc_Post_Heap_Nop: {
       /*
        * The used blocks and the free blocks of the C Program Heap shall not be
        * changed by the malloc() call.
@@ -745,74 +759,74 @@ static void CReqMalloc_Post_Heap_Check(
       break;
     }
 
-    case CReqMalloc_Post_Heap_NA:
+    case CStdlibReqMalloc_Post_Heap_NA:
       break;
   }
 }
 
-static void CReqMalloc_Setup( CReqMalloc_Context *ctx )
+static void CStdlibReqMalloc_Setup( CStdlibReqMalloc_Context *ctx )
 {
   HeapInstall( &ctx->heap );
 }
 
-static void CReqMalloc_Setup_Wrap( void *arg )
+static void CStdlibReqMalloc_Setup_Wrap( void *arg )
 {
-  CReqMalloc_Context *ctx;
+  CStdlibReqMalloc_Context *ctx;
 
   ctx = arg;
   ctx->Map.in_action_loop = false;
-  CReqMalloc_Setup( ctx );
+  CStdlibReqMalloc_Setup( ctx );
 }
 
-static void CReqMalloc_Teardown( CReqMalloc_Context *ctx )
+static void CStdlibReqMalloc_Teardown( CStdlibReqMalloc_Context *ctx )
 {
   HeapRestore( &ctx->heap );
 }
 
-static void CReqMalloc_Teardown_Wrap( void *arg )
+static void CStdlibReqMalloc_Teardown_Wrap( void *arg )
 {
-  CReqMalloc_Context *ctx;
+  CStdlibReqMalloc_Context *ctx;
 
   ctx = arg;
   ctx->Map.in_action_loop = false;
-  CReqMalloc_Teardown( ctx );
+  CStdlibReqMalloc_Teardown( ctx );
 }
 
-static void CReqMalloc_Prepare( CReqMalloc_Context *ctx )
+static void CStdlibReqMalloc_Prepare( CStdlibReqMalloc_Context *ctx )
 {
   HeapReset( &ctx->heap );
 }
 
-static void CReqMalloc_Action( CReqMalloc_Context *ctx )
+static void CStdlibReqMalloc_Action( CStdlibReqMalloc_Context *ctx )
 {
   HeapCallInContext( ctx->call_context, CallAction, ctx );
 }
 
 /* clang-format off */
 
-static const CReqMalloc_Entry
-CReqMalloc_Entries[] = {
-  { 0, 0, 0, 0, CReqMalloc_Post_Status_Null, CReqMalloc_Post_Errno_Nop,
-    CReqMalloc_Post_Alignment_NA, CReqMalloc_Post_Size_NA,
-    CReqMalloc_Post_Heap_Nop },
-  { 0, 0, 0, 0, CReqMalloc_Post_Status_Null, CReqMalloc_Post_Errno_ENOMEM,
-    CReqMalloc_Post_Alignment_NA, CReqMalloc_Post_Size_NA,
-    CReqMalloc_Post_Heap_Nop },
-  { 0, 0, 0, 0, CReqMalloc_Post_Status_Block, CReqMalloc_Post_Errno_Nop,
-    CReqMalloc_Post_Alignment_Heap, CReqMalloc_Post_Size_Valid,
-    CReqMalloc_Post_Heap_Allocated }
+static const CStdlibReqMalloc_Entry
+CStdlibReqMalloc_Entries[] = {
+  { 0, 0, 0, 0, CStdlibReqMalloc_Post_Status_Null,
+    CStdlibReqMalloc_Post_Errno_Nop, CStdlibReqMalloc_Post_Alignment_NA,
+    CStdlibReqMalloc_Post_Size_NA, CStdlibReqMalloc_Post_Heap_Nop },
+  { 0, 0, 0, 0, CStdlibReqMalloc_Post_Status_Null,
+    CStdlibReqMalloc_Post_Errno_ENOMEM, CStdlibReqMalloc_Post_Alignment_NA,
+    CStdlibReqMalloc_Post_Size_NA, CStdlibReqMalloc_Post_Heap_Nop },
+  { 0, 0, 0, 0, CStdlibReqMalloc_Post_Status_Block,
+    CStdlibReqMalloc_Post_Errno_Nop, CStdlibReqMalloc_Post_Alignment_Heap,
+    CStdlibReqMalloc_Post_Size_Valid, CStdlibReqMalloc_Post_Heap_Allocated }
 };
 
 static const uint8_t
-CReqMalloc_Map[] = {
+CStdlibReqMalloc_Map[] = {
   0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 2, 1, 1, 1, 1, 1
 };
 
 /* clang-format on */
 
-static size_t CReqMalloc_Scope( void *arg, char *buf, size_t n )
+static size_t CStdlibReqMalloc_Scope( void *arg, char *buf, size_t n )
 {
-  CReqMalloc_Context *ctx;
+  CStdlibReqMalloc_Context *ctx;
 
   ctx = arg;
 
@@ -821,96 +835,98 @@ static size_t CReqMalloc_Scope( void *arg, char *buf, size_t n )
     size_t i;
 
     for ( i = 0; i < 3; ++i ) {
-      pcd[ i ] = CReqMalloc_PreRepOffset[ i ][ ctx->Map.pcs[ i ] ] +
-                 CReqMalloc_GetRepresentative( ctx, i );
+      pcd[ i ] = CStdlibReqMalloc_PreRepOffset[ i ][ ctx->Map.pcs[ i ] ] +
+                 CStdlibReqMalloc_GetRepresentative( ctx, i );
     }
 
-    return T_get_scope( CReqMalloc_PreDesc, buf, n, pcd );
+    return T_get_scope( CStdlibReqMalloc_PreDesc, buf, n, pcd );
   }
 
   return 0;
 }
 
-static T_fixture CReqMalloc_Fixture = {
-  .setup = CReqMalloc_Setup_Wrap,
+static T_fixture CStdlibReqMalloc_Fixture = {
+  .setup = CStdlibReqMalloc_Setup_Wrap,
   .stop = NULL,
-  .teardown = CReqMalloc_Teardown_Wrap,
-  .scope = CReqMalloc_Scope,
-  .initial_context = &CReqMalloc_Instance
+  .teardown = CStdlibReqMalloc_Teardown_Wrap,
+  .scope = CStdlibReqMalloc_Scope,
+  .initial_context = &CStdlibReqMalloc_Instance
 };
 
-static inline CReqMalloc_Entry CReqMalloc_PopEntry( CReqMalloc_Context *ctx )
+static inline CStdlibReqMalloc_Entry CStdlibReqMalloc_PopEntry(
+  CStdlibReqMalloc_Context *ctx
+)
 {
   size_t index;
 
   index = ctx->Map.index;
   ctx->Map.index = index + 1;
-  return CReqMalloc_Entries[ CReqMalloc_Map[ index ] ];
+  return CStdlibReqMalloc_Entries[ CStdlibReqMalloc_Map[ index ] ];
 }
 
-static void CReqMalloc_TestVariant( CReqMalloc_Context *ctx )
+static void CStdlibReqMalloc_TestVariant( CStdlibReqMalloc_Context *ctx )
 {
-  CReqMalloc_Pre_Size_Prepare( ctx, ctx->Map.pcs[ 0 ] );
-  CReqMalloc_Pre_Fit_Prepare( ctx, ctx->Map.pcs[ 1 ] );
-  CReqMalloc_Pre_Context_Prepare( ctx, ctx->Map.pcs[ 2 ] );
+  CStdlibReqMalloc_Pre_Size_Prepare( ctx, ctx->Map.pcs[ 0 ] );
+  CStdlibReqMalloc_Pre_Fit_Prepare( ctx, ctx->Map.pcs[ 1 ] );
+  CStdlibReqMalloc_Pre_Context_Prepare( ctx, ctx->Map.pcs[ 2 ] );
 
   if ( ctx->Map.skip_rep ) {
     return;
   }
 
-  CReqMalloc_Action( ctx );
-  CReqMalloc_Post_Status_Check( ctx, ctx->Map.entry.Post_Status );
-  CReqMalloc_Post_Errno_Check( ctx, ctx->Map.entry.Post_Errno );
-  CReqMalloc_Post_Alignment_Check( ctx, ctx->Map.entry.Post_Alignment );
-  CReqMalloc_Post_Size_Check( ctx, ctx->Map.entry.Post_Size );
-  CReqMalloc_Post_Heap_Check( ctx, ctx->Map.entry.Post_Heap );
+  CStdlibReqMalloc_Action( ctx );
+  CStdlibReqMalloc_Post_Status_Check( ctx, ctx->Map.entry.Post_Status );
+  CStdlibReqMalloc_Post_Errno_Check( ctx, ctx->Map.entry.Post_Errno );
+  CStdlibReqMalloc_Post_Alignment_Check( ctx, ctx->Map.entry.Post_Alignment );
+  CStdlibReqMalloc_Post_Size_Check( ctx, ctx->Map.entry.Post_Size );
+  CStdlibReqMalloc_Post_Heap_Check( ctx, ctx->Map.entry.Post_Heap );
 }
 
 /**
- * @fn void T_case_body_CReqMalloc( void )
+ * @fn void T_case_body_CStdlibReqMalloc( void )
  */
-T_TEST_CASE_FIXTURE( CReqMalloc, &CReqMalloc_Fixture )
+T_TEST_CASE_FIXTURE( CStdlibReqMalloc, &CStdlibReqMalloc_Fixture )
 {
-  CReqMalloc_Context *ctx;
+  CStdlibReqMalloc_Context *ctx;
 
   ctx = T_fixture_context();
   ctx->Map.in_action_loop = true;
   ctx->Map.index = 0;
-  CReqMalloc_ResetRepresentatives( ctx );
+  CStdlibReqMalloc_ResetRepresentatives( ctx );
 
   for (
-    ctx->Map.pcs[ 0 ] = CReqMalloc_Pre_Size_Zero;
-    ctx->Map.pcs[ 0 ] < CReqMalloc_Pre_Size_NA;
+    ctx->Map.pcs[ 0 ] = CStdlibReqMalloc_Pre_Size_Zero;
+    ctx->Map.pcs[ 0 ] < CStdlibReqMalloc_Pre_Size_NA;
     ++ctx->Map.pcs[ 0 ]
   ) {
     for (
-      ctx->Map.pcs[ 1 ] = CReqMalloc_Pre_Fit_Yes;
-      ctx->Map.pcs[ 1 ] < CReqMalloc_Pre_Fit_NA;
+      ctx->Map.pcs[ 1 ] = CStdlibReqMalloc_Pre_Fit_Yes;
+      ctx->Map.pcs[ 1 ] < CStdlibReqMalloc_Pre_Fit_NA;
       ++ctx->Map.pcs[ 1 ]
     ) {
       for (
-        ctx->Map.pcs[ 2 ] = CReqMalloc_Pre_Context_Static;
-        ctx->Map.pcs[ 2 ] < CReqMalloc_Pre_Context_NA;
+        ctx->Map.pcs[ 2 ] = CStdlibReqMalloc_Pre_Context_Static;
+        ctx->Map.pcs[ 2 ] < CStdlibReqMalloc_Pre_Context_NA;
         ++ctx->Map.pcs[ 2 ]
       ) {
-        ctx->Map.entry = CReqMalloc_PopEntry( ctx );
+        ctx->Map.entry = CStdlibReqMalloc_PopEntry( ctx );
 
         for (
           ctx->Map.rep = 0;
-          ctx->Map.rep < CReqMalloc_GetRepresentativeCount( ctx );
+          ctx->Map.rep < CStdlibReqMalloc_GetRepresentativeCount( ctx );
           ++ctx->Map.rep
         ) {
           ctx->Map.skip_rep = false;
-          CReqMalloc_Prepare( ctx );
-          CReqMalloc_TestVariant( ctx );
+          CStdlibReqMalloc_Prepare( ctx );
+          CStdlibReqMalloc_TestVariant( ctx );
 
-          CReqMalloc_MarkRepresentatives( ctx );
+          CStdlibReqMalloc_MarkRepresentatives( ctx );
         }
       }
     }
   }
 
-  CReqMalloc_CheckRepresentatives( ctx );
+  CStdlibReqMalloc_CheckRepresentatives( ctx );
 }
 
 /** @} */
