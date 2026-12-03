@@ -1,0 +1,417 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 OHB System AG
+enabled-by: true
+functional-type: action
+links:
+- role: interface-function
+  uid: ../if/strdup
+- role: requirement-refinement
+  uid: /score/heap/req/disjoint
+- role: reference
+  uid: /ref/std/c23/strdup
+- role: reference
+  uid: /ref/std/posix-2024/strdup
+post-conditions:
+- name: Result
+  states:
+  - name: Block
+    test-code: |
+      T_not_null( ctx->ptr );
+    text: |
+      The ${/glossary/returnvalue:/term} of ${../if/strdup:/name} shall be the begin
+      address of a ${/score/heap/glossary/used-block:/term} of the
+      ${/score/heap/glossary/c-program-heap:/term}.
+  - name: 'Null'
+    test-code: |
+      T_null( ctx->ptr );
+    text: |
+      The ${/glossary/returnvalue:/term} of ${../if/strdup:/name} shall be equal to
+      ${/c/if/null:/name}.
+  test-epilogue: null
+  test-prologue: null
+- name: Errno
+  states:
+  - name: Nop
+    test-code: |
+      T_eq_int( ctx->errno_value, ERRNO_SENTINEL );
+    text: |
+      The value of ${/c/errno/if/errno:/name} shall not be modified.
+  - name: ENOMEM
+    test-code: |
+      T_eq_int( ctx->errno_value, ENOMEM );
+    text: |
+      The value of ${/c/errno/if/errno:/name} shall be equal to
+      ${/c/errno/if/enomem:/name}.
+  test-epilogue: null
+  test-prologue: null
+- name: Alignment
+  states:
+  - name: Heap
+    test-code: |
+      T_eq_uptr( (uintptr_t) ctx->ptr % CPU_HEAP_ALIGNMENT, 0 );
+    text: |
+      The begin address of the ${/score/heap/glossary/used-block:/term} shall be an
+      integral multiple of the heap alignment of the ${/glossary/target-arch:/term}.
+  test-epilogue: null
+  test-prologue: null
+- name: Content
+  states:
+  - name: Copy
+    test-code: |
+      T_eq_nstr( ctx->ptr, ctx->src_buf, ctx->length + 1 );
+      T_true( _RBHeap_Size_of_block( &_Malloc_Heap, ctx->ptr, &size ) );
+
+      for ( i = ctx->length + 1; i < size; ++i ) {
+        T_quiet_eq_u8( (unsigned char) ctx->ptr[ i ], 0xaa );
+      }
+    text: |
+      Only the string referenced by the ${../if/strdup:/params[0]/name} parameter,
+      including its terminating null character, shall be copied to the begin of the
+      ${/score/heap/glossary/used-block:/term}.
+  test-epilogue: null
+  test-prologue: |
+    uintptr_t size;
+    uintptr_t i;
+- name: Size
+  states:
+  - name: Valid
+    test-code: |
+      T_true( _RBHeap_Size_of_block( &_Malloc_Heap, ctx->ptr, &size ) );
+      T_gt_uptr( size, ctx->length );
+    text: |
+      The size of the ${/score/heap/glossary/used-block:/term} shall be greater than
+      the length of the string referenced by the ${../if/strdup:/params[0]/name}
+      parameter.
+  test-epilogue: null
+  test-prologue: |
+    uintptr_t size;
+- name: Src
+  states:
+  - name: Nop
+    test-code: |
+      T_eq_mem( ctx->src_buf, ctx->src_before, sizeof( ctx->src_buf ) );
+    text: |
+      The bytes of the string referenced by the ${../if/strdup:/params[0]/name}
+      parameter shall not be modified.
+  test-epilogue: null
+  test-prologue: null
+- name: Heap
+  states:
+  - name: Allocated
+    test-code: |
+      T_eq_u32( ctx->after.used_blocks, ctx->before.used_blocks + 1 );
+    text: |
+      The ${/score/heap/glossary/c-program-heap:/term} shall have one more
+      ${/score/heap/glossary/used-block:/term}.
+  - name: Nop
+    test-code: |
+      T_eq_u32( ctx->after.used_blocks, ctx->before.used_blocks );
+      T_eq_u32( ctx->after.free_blocks, ctx->before.free_blocks );
+      T_eq_uptr( ctx->after.free_size, ctx->before.free_size );
+    text: |
+      The ${/score/heap/glossary/used-block:/plural} and the
+      ${/score/heap/glossary/free-block:/plural} of the
+      ${/score/heap/glossary/c-program-heap:/term} shall not be changed by the
+      ${../if/strdup:/name} call.
+  test-epilogue: null
+  test-prologue: null
+pre-conditions:
+- name: Length
+  states:
+  - name: Empty
+    test-code: |
+      ctx->length = 0;
+    text: |
+      While the string referenced by the ${../if/strdup:/params[0]/name} parameter is
+      the empty string.
+  - name: NonEmpty
+    representatives:
+    - name: One
+      test-code: |
+        ctx->length = 1;
+    - name: Unit
+      test-code: |
+        ctx->length = RBHEAP_MIN_SIZE + RBHEAP_ALIGNMENT - 1;
+    - name: AboveUnit
+      test-code: |
+        ctx->length = RBHEAP_MIN_SIZE + RBHEAP_ALIGNMENT;
+    test-code: null
+    text: |
+      While the string referenced by the ${../if/strdup:/params[0]/name} parameter is
+      not the empty string.
+  test-epilogue: null
+  test-prologue: null
+- name: Fit
+  states:
+  - name: 'Yes'
+    representatives:
+    - name: Fresh
+      test-code: |
+        /* The heap is in its initial state */
+    - name: Exact
+      test-code: |
+        HeapLeaveFreeBlock( &_Malloc_Heap, ctx->length + 1, RBHEAP_ALIGNMENT );
+    test-code: null
+    text: |
+      While the ${/score/heap/glossary/c-program-heap:/term} has a
+      ${/score/heap/glossary/free-block:/term} which satisfies a request of the
+      length of the string referenced by the ${../if/strdup:/params[0]/name}
+      parameter plus one.
+  - name: 'No'
+    representatives:
+    - name: Exhausted
+      test-code: |
+        HeapExhaust( &_Malloc_Heap );
+    - name: Short
+      test-code: |
+        if ( ctx->length + 1 >= RBHEAP_MIN_SIZE + RBHEAP_ALIGNMENT ) {
+          HeapLeaveFreeBlock(
+            &_Malloc_Heap,
+            ctx->length + 1 - RBHEAP_ALIGNMENT,
+            RBHEAP_ALIGNMENT
+          );
+        } else {
+          HeapExhaust( &_Malloc_Heap );
+        }
+    test-code: null
+    text: |
+      While the ${/score/heap/glossary/c-program-heap:/term} has no
+      ${/score/heap/glossary/free-block:/term} which satisfies a request of the
+      length of the string referenced by the ${../if/strdup:/params[0]/name}
+      parameter plus one.
+  test-epilogue: null
+  test-prologue: null
+- name: Context
+  states:
+  - name: Static
+    test-code: |
+      ctx->call_context = HEAP_CALL_STATIC;
+    text: |
+      While the function is called from within system initialization context, while
+      the system initialization did not initialize the
+      ${/score/heap/glossary/c-program-heap:/term}.
+  - name: SysInit
+    test-code: |
+      ctx->call_context = HEAP_CALL_SYSINIT;
+    text: |
+      While the function is called from within system initialization context, while
+      the system initialization initialized the
+      ${/score/heap/glossary/c-program-heap:/term}.
+  - name: Task
+    test-code: |
+      ctx->call_context = HEAP_CALL_TASK;
+    text: |
+      While the function is called from within task context.
+  - name: Isr
+    test-code: |
+      ctx->call_context = HEAP_CALL_ISR;
+    text: |
+      While the function is called from within interrupt context.
+  - name: Fatal
+    test-code: |
+      ctx->call_context = HEAP_CALL_FATAL;
+    text: |
+      While the function is called from within fatal context.
+  test-epilogue: null
+  test-prologue: null
+rationale: |
+  ${/ref/std/c23/strdup:/name} defines that the function creates a copy of the
+  string referenced by the ${../if/strdup:/params[0]/name} parameter in a space
+  allocated as if by a call to ${/c/if/malloc:/name}, and that it returns a null
+  pointer if no space can be allocated. It leaves the behaviour undefined where
+  the parameter references no string, so the item states no such case.
+  ${/ref/std/posix-2024/strdup:/name} defines that the function fails with
+  ${/c/errno/if/enomem:/name} if the storage space available is insufficient.
+
+  The implementation of the pre-qualified library requests a block of the length
+  of the string plus one byte from ${/c/if/malloc:/name}. The representative Unit
+  of state NonEmpty makes this request equal to the size of the smallest block
+  which is larger than the minimum block size. The representative AboveUnit makes
+  the request one byte larger, so that a request of the length of the string
+  alone gets a block which cannot hold the terminating null character. Together
+  with the representative Exact of state Yes, which leaves a free block of
+  exactly the request, the representative Unit detects a request larger than the
+  length of the string plus one. For the state Empty, the request is one byte.
+
+  Dimension Length covers the length of the string referenced by the
+  ${../if/strdup:/params[0]/name} parameter, 2 states.
+
+  Dimension Fit covers the free blocks of the
+  ${/score/heap/glossary/c-program-heap:/term}, 2 states.
+
+  Dimension Context covers the calling contexts of the constraints of the
+  interface, 5 states.
+references: []
+representative-products:
+- - Length
+  - Fit
+requirement-type: functional
+skip-reasons: {}
+test-action: |
+  Arrange( ctx );
+  HeapCallInContext( ctx->call_context, CallAction, ctx );
+test-brief: null
+test-cleanup: null
+test-context:
+- brief: |
+    This member contains the heap of the test.
+  description: null
+  member: |
+    HeapContext heap
+- brief: |
+    This member contains the snapshot of the heap before the call.
+  description: null
+  member: |
+    HeapSnapshot before
+- brief: |
+    This member contains the snapshot of the heap after the call.
+  description: null
+  member: |
+    HeapSnapshot after
+- brief: |
+    This member specifies the length of the string referenced by the
+    ${../if/strdup:/params[0]/name} parameter.
+  description: null
+  member: |
+    size_t length
+- brief: |
+    This member provides the source buffer.
+  description: null
+  member: |
+    char src_buf[ RBHEAP_MIN_SIZE + RBHEAP_ALIGNMENT + 2 ]
+- brief: |
+    This member contains the content of the source buffer before the
+    ${../if/strdup:/name} call.
+  description: null
+  member: |
+    char src_before[ RBHEAP_MIN_SIZE + RBHEAP_ALIGNMENT + 2 ]
+- brief: |
+    This member contains the ${/glossary/returnvalue:/term} of the
+    ${../if/strdup:/name} call.
+  description: null
+  member: |
+    char *ptr
+- brief: |
+    This member contains the value of ${/c/errno/if/errno:/name} after the
+    ${../if/strdup:/name} call.
+  description: null
+  member: |
+    int errno_value
+- brief: |
+    This member specifies the calling context of the call.
+  description: null
+  member: |
+    HeapCallContext call_context
+test-context-support: |
+  #define ERRNO_SENTINEL -1
+test-description: |
+  The string holds the letters of the alphabet in turn. A character which is not
+  a null character follows its terminating null character. The bytes of the
+  memory area of the heap hold the value 0xaa before the call.
+test-header: null
+test-includes:
+- errno.h
+- stdint.h
+- string.h
+test-local-includes:
+- tx-heap.h
+test-prepare: |
+  memset( HeapGetArea(), 0xaa, HEAP_AREA_SIZE );
+  HeapReset( &ctx->heap );
+  memset( ctx->src_buf, 0, sizeof( ctx->src_buf ) );
+  ctx->length = 0;
+  ctx->ptr = NULL;
+test-setup:
+  brief: null
+  code: |
+    HeapInstall( &ctx->heap );
+  description: null
+test-stop: null
+test-support: |
+  typedef ${.:/test-context-type} Context;
+
+  static void Arrange( Context *ctx )
+  {
+    size_t i;
+
+    for ( i = 0; i < ctx->length; ++i ) {
+      ctx->src_buf[ i ] = (char) ( 'A' + i % 26 );
+    }
+
+    ctx->src_buf[ ctx->length ] = '\0';
+    ctx->src_buf[ ctx->length + 1 ] = 'Z';
+    memcpy( ctx->src_before, ctx->src_buf, sizeof( ctx->src_buf ) );
+  }
+
+  static void CallAction( void *arg )
+  {
+    Context *ctx;
+
+    ctx = arg;
+    HeapTakeSnapshot( &_Malloc_Heap, &ctx->before );
+    errno = ERRNO_SENTINEL;
+    ctx->ptr = strdup( ctx->src_buf );
+    ctx->errno_value = errno;
+    HeapTakeSnapshot( &_Malloc_Heap, &ctx->after );
+  }
+test-target: testsuites/validation/tc-string-strdup.c
+test-teardown:
+  brief: null
+  code: |
+    HeapRestore( &ctx->heap );
+  description: null
+text: |
+  ${.:text-template}
+transition-map:
+- enabled-by: true
+  post-conditions:
+    Result: Block
+    Errno: Nop
+    Alignment: Heap
+    Content: Copy
+    Size: Valid
+    Src: Nop
+    Heap: Allocated
+  pre-conditions:
+    Length: all
+    Fit:
+    - 'Yes'
+    Context:
+    - SysInit
+    - Task
+    - Isr
+    - Fatal
+- enabled-by: true
+  post-conditions:
+    Result: 'Null'
+    Errno: ENOMEM
+    Alignment: N/A
+    Content: N/A
+    Size: N/A
+    Src: Nop
+    Heap: Nop
+  pre-conditions:
+    Length: all
+    Fit:
+    - 'No'
+    Context:
+    - SysInit
+    - Task
+    - Isr
+    - Fatal
+- enabled-by: true
+  post-conditions:
+    Result: 'Null'
+    Errno: ENOMEM
+    Alignment: N/A
+    Content: N/A
+    Size: N/A
+    Src: Nop
+    Heap: Nop
+  pre-conditions:
+    Length: all
+    Fit: all
+    Context:
+    - Static
+type: requirement

@@ -1,0 +1,54 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+brief: |
+  Duplicate the string referenced by ${.:/params[0]/name} in a memory area
+  allocated from the ${/score/heap/glossary/c-program-heap:/term}.
+copyrights:
+- Copyright (C) 2026 OHB System AG
+definition:
+  default:
+    attributes: null
+    body: null
+    params:
+    - const char *${.:/params[0]/name}
+    return: char *
+  variants: []
+description: null
+enabled-by: true
+index-entries: []
+interface-type: function
+links:
+- role: interface-placement
+  uid: header
+- role: interface-ingroup
+  uid: group
+- role: reference
+  uid: /ref/std/c23/strdup
+- role: reference
+  uid: /ref/std/posix-2024/strdup
+- description: |
+    No memory area for the duplicate can be allocated.
+  role: errno
+  uid: /c/errno/if/enomem
+- role: constraint
+  uid: /constraint/directive-ctx-static
+- role: constraint
+  uid: /constraint/directive-ctx-sysinit
+- role: constraint
+  uid: /constraint/directive-ctx-task
+- role: constraint
+  uid: /constraint/directive-ctx-isr
+- role: constraint
+  uid: /constraint/directive-ctx-fatal
+name: strdup
+notes: |
+  See ${/ref/std/c23/strdup:/name}.
+params:
+- description: |
+    is the pointer to the string to duplicate.
+  dir: in
+  name: s
+return:
+  return: |
+    Returns the begin address of the duplicate, otherwise ${/c/if/null:/name}.
+  return-values: []
+type: interface
