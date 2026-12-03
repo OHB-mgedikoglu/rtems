@@ -128,6 +128,8 @@ TARGETS: dict[str, Target] = {
             # runner has 4 GiB.
             "BSP_A53_RAM_LENGTH": "0x10000000",
         }),
+    "arm/realview_pbx_a9_qemu":
+    Target(),
     "arm/xilinx_zynq_a9_qemu":
     Target(),
     # The pc686 variant is built without SSE.  The C library selects the SSE
@@ -225,6 +227,12 @@ CONFIGURATIONS: dict[str, Configuration] = {
     }),
     "gr765-smp-posix":
     Configuration("sparc/gr765", {
+        "RTEMS_POSIX_API": "True",
+        "RTEMS_SMP": "True"
+    }),
+    "pbx-a9-smp-posix-debug":
+    Configuration("arm/realview_pbx_a9_qemu", {
+        "RTEMS_DEBUG": "True",
         "RTEMS_POSIX_API": "True",
         "RTEMS_SMP": "True"
     }),

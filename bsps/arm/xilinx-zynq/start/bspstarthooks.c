@@ -40,20 +40,27 @@
 #include <bsp/start.h>
 #include <bsp/arm-a9mpcore-start.h>
 
+#ifdef RTEMS_SMP
+#include <rtems/score/smpimpl.h>
+#endif
+
 BSP_START_TEXT_SECTION void bsp_start_hook_0(void)
 {
-  /* CLOCK_DRIVER_USE_ONLY_BOOT_PROCESSOR is an indicator for QEMU BSPs */
-#if defined(CLOCK_DRIVER_USE_ONLY_BOOT_PROCESSOR) && defined(RTEMS_SMP)
-  uint32_t cpu_id = arm_cortex_a9_get_multiprocessor_cpu_id();
+#ifdef RTEMS_SMP
+  uint32_t cpu_index_self = _SMP_Get_current_processor();
 
-  /* QEMU starts both cores, so wait until this core is intended to start. */
-  if (cpu_id != 0) {
-    volatile uint32_t *kick_address = (uint32_t *)0xfffffff0;
-    while (*kick_address == 0) {
+  /*
+   * QEMU jumps to the entry point of the ELF file on all processors.  Prevent
+   * the fatal errors SMP_FATAL_MULTITASKING_START_ON_INVALID_PROCESSOR and
+   * SMP_FATAL_MULTITASKING_START_ON_UNASSIGNED_PROCESSOR this way.
+   */
+  if (cpu_index_self != 0 && !_SMP_Should_start_processor(cpu_index_self)) {
+    while (true) {
       _ARM_Wait_for_event();
     }
   }
 #endif
+
   arm_a9mpcore_start_hook_0();
 }
 
