@@ -6,8 +6,6 @@ copyrights:
 cppflags: []
 cxxflags: []
 enabled-by: true
-extra-files:
-- cpukit/include/rtems/tod.h
 includes: []
 install:
 - destination: ${BSP_INCLUDEDIR}/bsp
