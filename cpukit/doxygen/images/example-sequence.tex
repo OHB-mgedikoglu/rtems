@@ -1,0 +1,83 @@
+% SPDX-License-Identifier: BSD-2-Clause
+%
+% Copyright (C) 2026 embedded brains GmbH & Co. KG
+%
+% Redistribution and use in source and binary forms, with or without
+% modification, are permitted provided that the following conditions
+% are met:
+% 1. Redistributions of source code must retain the above copyright
+%    notice, this list of conditions and the following disclaimer.
+% 2. Redistributions in binary form must reproduce the above copyright
+%    notice, this list of conditions and the following disclaimer in the
+%    documentation and/or other materials provided with the distribution.
+%
+% THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+% AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+% IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+% ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE
+% LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+% CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+% SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+% INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+% CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+% ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+% POSSIBILITY OF SUCH DAMAGE.
+
+
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage[T1]{fontenc}
+\makeatletter
+\def\Inter@@scale{}
+\makeatother
+\renewcommand{\sfdefault}{Inter-TLF}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[varqu]{zi4}
+\usetikzlibrary{arrows.meta}
+\definecolor{ebblue}{HTML}{1F4E79}
+\definecolor{boxfill}{HTML}{EAF1F8}
+\definecolor{codefill}{HTML}{FFF4E0}
+\definecolor{codeline}{HTML}{9C6500}
+\definecolor{flow}{HTML}{404040}
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    head/.style={draw=ebblue, fill=boxfill, rounded corners=2pt,
+      minimum width=36mm, minimum height=11mm, align=center},
+    obj/.style={head, draw=codeline, fill=codefill},
+    msg/.style={-{Stealth[length=2.5mm]}, thick, draw=flow},
+    wake/.style={-{Stealth[length=2.5mm]}, thick, dashed, draw=codeline},
+    lbl/.style={font=\scriptsize, fill=white, inner sep=1pt},
+    run/.style={fill=ebblue, draw=ebblue},
+    note/.style={font=\scriptsize, text=gray!70!black, align=left,
+      anchor=west}]
+  \node[head] (init) at (0,0) {Initialization Task\\\texttt{main()}, Priority 1};
+  \node[obj] (queue) at (4.5,0) {Message Queue\\Up to 4 Messages};
+  \node[head] (cons) at (9,0) {Consumer Task\\\texttt{msg\_task()}, Priority 2};
+  \node[obj] (sema) at (13.5,0) {Counting Semaphore\\Initial Count 0};
+  \foreach \n in {init, queue, cons, sema}
+    \draw[gray, dashed] (\n.south) -- ++(0,-10.2);
+  % main() fills the queue without blocking.
+  \fill[run] (-0.08,-0.8) rectangle (0.08,-3.4);
+  \foreach \y/\c in {-1.1/H, -1.6/e, -2.1/l, -2.6/l}
+    \draw[msg] (0.08,\y) -- (4.5,\y) node[lbl, midway, above] {send `\c'};
+  \draw[msg] (0.08,-3.2) -- (13.5,-3.2)
+    node[lbl, pos=0.75, above] {obtain, the count is 0, so main() blocks};
+  % The consumer runs while main() waits.
+  \fill[run] (8.92,-3.5) rectangle (9.08,-5.3);
+  \draw[msg] (4.5,-3.8) -- (8.92,-3.8) node[lbl, midway, above] {receive `H'};
+  \node[note] at (9.15,-4.3) {\texttt{rtems\_putc('H')}};
+  \draw[msg] (9.08,-4.9) -- (13.5,-4.9) node[lbl, midway, above] {release};
+  \draw[wake] (13.5,-5.4) -- (0.08,-5.4)
+    node[lbl, pos=0.25, above] {main() has the higher priority and preempts};
+  % One character for each released character.
+  \fill[run] (-0.08,-5.6) rectangle (0.08,-6.9);
+  \draw[msg] (0.08,-6.0) -- (4.5,-6.0) node[lbl, midway, above] {send `o'};
+  \draw[msg] (0.08,-6.7) -- (13.5,-6.7) node[lbl, pos=0.75, above] {obtain, main() blocks};
+  \node[note, align=center, anchor=center] at (6.75,-7.7)
+    {\dots\ the same steps repeat for each character of the text \dots};
+  \draw[msg] (0.08,-8.7) -- (13.5,-8.7)
+    node[lbl, pos=0.75, above] {obtain until each character is printed};
+  \fill[run] (-0.08,-8.5) rectangle (0.08,-9.6);
+  \node[note] at (0.2,-9.4) {\texttt{main()} returns};
+\end{tikzpicture}
+\end{document}

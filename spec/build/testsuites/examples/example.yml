@@ -8,6 +8,7 @@ cppflags:
 cxxflags: []
 enabled-by: true
 extra-files:
+- cpukit/doxygen/images/example-sequence.svg
 - testsuites/examples/example/appl-config.h
 features: c cprogram
 includes: []
