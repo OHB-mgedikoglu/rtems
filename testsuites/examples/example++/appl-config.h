@@ -54,30 +54,22 @@ extern "C" {
 
 int main(void);
 
-#define CONFIGURE_APPLICATION_NEEDS_CLOCK_DRIVER
+/* No task of the example waits for a timeout, so it needs no clock tick. */
+#define CONFIGURE_APPLICATION_DOES_NOT_NEED_CLOCK_DRIVER
 
+/* An SMP build of RTEMS runs the example on up to four processors. */
 #define CONFIGURE_MAXIMUM_PROCESSORS 4
 
-#define CONFIGURE_MAXIMUM_BARRIERS 4
+/*
+ * The only task is the initialization task.  The std::mutex is a
+ * self-contained object and needs no configured object.
+ */
+#define CONFIGURE_MAXIMUM_TASKS 1
 
-#define CONFIGURE_MAXIMUM_MESSAGE_QUEUES 32
+/* The application provides the storage of each task. */
+#define CONFIGURE_MINIMUM_TASKS_WITH_USER_PROVIDED_STORAGE CONFIGURE_MAXIMUM_TASKS
 
-#define CONFIGURE_MAXIMUM_PARTITIONS 16
-
-#define CONFIGURE_MAXIMUM_PERIODS 32
-
-#define CONFIGURE_MAXIMUM_SEMAPHORES 64
-
-#define CONFIGURE_MAXIMUM_TASKS 32
-
-#define CONFIGURE_MINIMUM_TASKS_WITH_USER_PROVIDED_STORAGE 1
-
-#define CONFIGURE_MAXIMUM_TIMERS 64
-
-#define CONFIGURE_MAXIMUM_USER_EXTENSIONS 4
-
-#define CONFIGURE_MICROSECONDS_PER_TICK 1000
-
+/* The example opens no file. */
 #define CONFIGURE_MAXIMUM_FILE_DESCRIPTORS 0
 
 #define CONFIGURE_DISABLE_NEWLIB_REENTRANCY
@@ -90,6 +82,7 @@ int main(void);
 
 #define CONFIGURE_INIT_TASK_ATTRIBUTES RTEMS_FLOATING_POINT
 
+/* The initialization task is preemptible. */
 #define CONFIGURE_INIT_TASK_INITIAL_MODES RTEMS_DEFAULT_MODES
 
 #define CONFIGURE_INIT_TASK_CONSTRUCT_STORAGE_SIZE \
