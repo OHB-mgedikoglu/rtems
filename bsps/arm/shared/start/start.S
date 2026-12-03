@@ -496,6 +496,33 @@ _start:
 	ldr	r1, =.Lget_absolute_pc
 .Lget_absolute_pc:
 	sub	r1, r0
+
+#ifdef RTEMS_SMP
+	/*
+	 * A secondary processor may start at this entry point before the boot
+	 * processor initialized the translation table in bsp_start_hook_1().
+	 * It waits until the boot processor clears the go flag.  The flag is in
+	 * the data section, so its initial value is valid only if the load
+	 * address of the data section is its run address.  The secondary
+	 * processor reads the flag with the data cache disabled.
+	 */
+	mrc	p15, 0, r3, c0, c0, 5
+	ands	r3, #0xff
+	beq	.Lsecondary_processor_go_done
+	ldr	r0, =.Lsecondary_processor_go
+	add	r0, r1
+
+.Lwait_for_go_again:
+
+	ldr	r3, [r0]
+	cmp	r3, #0
+	wfene
+	bne	.Lwait_for_go_again
+	dmb
+
+.Lsecondary_processor_go_done:
+#endif
+
 	ldr	r7, =bsp_start_hook_0
 	add	r7, r1
 	bx	r7
@@ -542,9 +569,36 @@ bsp_start_hook_0_done:
 	/* Branch to start hook 1 */
 	bl	bsp_start_hook_1
 
+#ifdef RTEMS_SMP
+	/*
+	 * Give the go to the secondary processors.  The start section is
+	 * read-only after bsp_start_hook_1(), so the flag is in the data
+	 * section.  Clean the data cache line of the flag to the point of
+	 * coherency with DCCMVAC.
+	 */
+	ldr	r0, =.Lsecondary_processor_go
+	movs	r1, #0
+	str	r1, [r0]
+	dsb
+	mcr	p15, 0, r0, c7, c10, 1
+	dsb
+	sev
+#endif
+
 	/* Branch to boot card */
 	mov	r0, #0
 	bl	boot_card
+
+#ifdef RTEMS_SMP
+	.pushsection	".data", "aw"
+	.align	2
+
+.Lsecondary_processor_go:
+
+	.word	1
+
+	.popsection
+#endif
 
 #elif defined(ARM_MULTILIB_ARCH_V7M)
 

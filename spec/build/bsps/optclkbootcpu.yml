@@ -15,9 +15,6 @@ default:
   - aarch64/versal_qemu
   - aarch64/zynqmp_qemu_ilp32
   - aarch64/zynqmp_qemu
-  - arm/lm3s6965_qemu
-  - arm/realview_pbx_a9_qemu
-  - arm/xilinx_zynq_a9_qemu
   - microblaze/kcu105_qemu
   - powerpc/qemuppc
   - powerpc/qemuprep
