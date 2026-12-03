@@ -34,6 +34,7 @@ source:
 - testsuites/validation/tc-stackchk-iterate.c
 - testsuites/validation/tc-stackchk-report-usage-with-plugin.c
 - testsuites/validation/tc-stackchk-visit.c
+- testsuites/validation/tc-string-strdup.c
 - testsuites/validation/tc-thread-idle-body-no-return.c
 - testsuites/validation/tr-event-send-receive.c
 - testsuites/validation/ts-validation-0.c
