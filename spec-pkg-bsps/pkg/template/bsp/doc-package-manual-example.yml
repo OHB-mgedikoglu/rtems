@@ -5,7 +5,10 @@ attributes:
     The package contains a basic example application.  It starts a second
     task and sends a text to it through a message queue.  The second task
     prints the text character by character.
-    The source of the example is :file:`src/example/main.c`.
+    The source of the example is :file:`src/example/main.c`.  The SDD group
+    `Basic Example <$${.:/component/documentation-directory}/ddf/sdd/group__RTEMSExamplesBase.html>`__
+    describes how the example works and why its configuration contains each
+    option.
 
     Build the example application.  A successful build proves that the
     tools of the package work on your host computer.

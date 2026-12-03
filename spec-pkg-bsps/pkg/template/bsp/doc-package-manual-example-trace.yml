@@ -7,7 +7,9 @@ attributes:
     `RTEMS User Manual - Tracing - Event Recording <$${/pkg/deployment/doc-rtems:/directory}/user/tracing/eventrecording.html>`__.
     In this example, we let an application run for three seconds and then view
     the event records on the host.  The source of the example is
-    :file:`src/example-trace/main.c`.  Firstly, we build an example application
+    :file:`src/example-trace/main.c`.  The SDD group
+    `Event Recording Example <$${.:/component/documentation-directory}/ddf/sdd/group__RTEMSExamplesTrace.html>`__
+    describes how the example works.  Firstly, we build an example application
     which has the event recording enabled in the application configuration.
 
     $${.:/subprocess:args=make RTEMS_CPU=%(.:/component/arch) RTEMS_BSP=%(.:/component/bsp)%(.:/component/config:dash)%(.:/component/bsp-qual-only:dash) clean,cwd=%(/pkg/source/example-trace:/directory),hide=1}

@@ -4,7 +4,10 @@ attributes:
   content: |
     The package contains a C++ example application.  It prints a text under
     the protection of a std::mutex.
-    The source of the example is :file:`src/example++/main.cc`.
+    The source of the example is :file:`src/example++/main.cc`.  The SDD
+    group
+    `C++ Example <$${.:/component/documentation-directory}/ddf/sdd/group__RTEMSExamplesCxx.html>`__
+    describes the example.
 
     Build the example application.  A successful build proves that the
     tools of the package work on your host computer.
