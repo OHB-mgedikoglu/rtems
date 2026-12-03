@@ -1,0 +1,16 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+actions:
+- set-value: -D__rtems__
+- env-append: CFLAGS
+- env-append: CXXFLAGS
+build-type: option
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+default: []
+description: |
+  Clang does not predefine __rtems__ for each RTEMS target, for example not
+  for riscv64-rtems.  Define it for the Clang Static Analyzer.
+enabled-by: RTEMS_CLANG_STATIC_ANALYZER
+links: []
+name: RTEMS_CLANG_STATIC_ANALYZER_RTEMS
+type: build
