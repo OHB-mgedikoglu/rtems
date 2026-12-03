@@ -226,6 +226,9 @@ do-build: |
           ("SOURCE_BROWSER", "YES"),
           ("HTML_OUTPUT", "."),
           ("GENERATE_TREEVIEW", "NO"),
+          ("HTML_DYNAMIC_SECTIONS", "YES"),
+          # An index tree unfolds the levels with at most 50 entries.
+          ("HTML_INDEX_NUM_ENTRIES", "50"),
           ("GENERATE_LATEX", "NO"),
           ("MACRO_EXPANSION", "YES"),
           ("INCLUDE_PATH", include_path + [rel(path)
