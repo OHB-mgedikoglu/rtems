@@ -41,5 +41,3 @@
 #include <rtems/libio_.h>
 
 rtems_libio_t rtems_libio_iops[ 0 ];
-
-const uint32_t rtems_libio_number_iops = 0;

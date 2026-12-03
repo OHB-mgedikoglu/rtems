@@ -18,7 +18,6 @@
 
 #include <rtems.h>
 #include <rtems/clockdrv.h>
-#include <rtems/libio.h>
 
 #include <stdlib.h>
 #include <bsp.h>

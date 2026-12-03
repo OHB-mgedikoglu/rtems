@@ -56,7 +56,6 @@
 #include <rtems/config.h>
 #include <rtems/bspIo.h>
 #include <rtems/counter.h>
-#include <rtems/libio.h>
 #include <rtems/libcsupport.h>
 #include <rtems/sysinit.h>
 

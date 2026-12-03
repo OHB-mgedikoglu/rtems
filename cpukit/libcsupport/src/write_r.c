@@ -38,7 +38,8 @@
 #include "config.h"
 #endif
 
-#include <rtems/libio_.h>
+#include <rtems/score/basedefs.h>
+#include <unistd.h>
 #include <rtems/seterr.h>
 
 /*

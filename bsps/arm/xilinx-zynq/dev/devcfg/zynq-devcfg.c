@@ -46,6 +46,7 @@
  *
  * Author: Patrick Gauvin <gauvin@hcs.ufl.edu>
  */
+#include <errno.h>
 #include <stdlib.h>
 #include <stdint.h>
 #include <stdbool.h>
@@ -53,6 +54,7 @@
 #include <rtems.h>
 #include <rtems/libio.h>
 #include <rtems/rtems/sem.h>
+#include <rtems/thread.h>
 #include <rtems/irq-extension.h>
 #include <dev/slcr/zynq-slcr.h>
 #include <dev/slcr/zynq-slcr-regs.h>

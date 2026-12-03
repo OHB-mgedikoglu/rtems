@@ -33,7 +33,6 @@
 
 #include <rtems.h>
 #include <bsp.h>
-#include <rtems/libio.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>

@@ -71,7 +71,6 @@
 
 #include <rtems.h>
 #include <rtems/clockdrv.h>
-#include <rtems/libio.h>
 
 #include <bsp/irq.h>
 #include <bsp/mpc5200.h>

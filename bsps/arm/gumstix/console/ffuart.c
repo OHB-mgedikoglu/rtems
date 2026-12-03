@@ -11,7 +11,6 @@
  */
 
 #include <bsp.h>
-#include <rtems/libio.h>
 #include <termios.h>
 
 #include <pxa255.h>

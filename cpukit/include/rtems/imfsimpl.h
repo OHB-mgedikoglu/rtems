@@ -38,6 +38,7 @@
 #define _RTEMS_IMFSIMPL_H
 
 #include <rtems/imfs.h>
+#include <rtems/libio_.h>
 #include <rtems/score/timecounter.h>
 
 #ifdef __cplusplus

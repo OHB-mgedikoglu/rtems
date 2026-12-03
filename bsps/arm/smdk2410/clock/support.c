@@ -20,7 +20,6 @@
  */
 
 #include <rtems.h>
-#include <rtems/libio.h>
 #include <rtems.h>
 #include <bsp.h>
 #include <s3c24xx.h>

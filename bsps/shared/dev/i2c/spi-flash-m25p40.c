@@ -33,7 +33,6 @@
 #include <rtems/libi2c.h>
 
 #include <libchip/spi-flash-m25p40.h>
-#include <rtems/libio.h>
 
 
 static spi_memdrv_t spi_flash_m25p40_rw_drv_t = {

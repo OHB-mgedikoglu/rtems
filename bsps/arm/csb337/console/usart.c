@@ -20,7 +20,6 @@
 */
 
 #include <bsp.h>
-#include <rtems/libio.h>
 #include <termios.h>
 
 #include <at91rm9200.h>

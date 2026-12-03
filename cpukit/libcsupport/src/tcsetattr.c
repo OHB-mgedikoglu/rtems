@@ -47,8 +47,6 @@
 #include <termios.h>
 /* #include <sys/ioctl.h> */
 
-#include <rtems/libio.h>
-#include <rtems/libio_.h>
 #include <rtems/seterr.h>
 
 /**

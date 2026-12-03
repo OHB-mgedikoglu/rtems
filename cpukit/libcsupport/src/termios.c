@@ -25,6 +25,7 @@
 #include <rtems/libio.h>
 #include <rtems/imfs.h>
 #include <rtems/score/assert.h>
+#include <rtems/seterr.h>
 #include <ctype.h>
 #include <errno.h>
 #include <stdio.h>

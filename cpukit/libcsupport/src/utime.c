@@ -37,7 +37,7 @@
 #include "config.h"
 #endif
 
-#include <rtems/libio_.h>
+#include <rtems/score/timespec.h>
 
 #include <fcntl.h>
 #include <utime.h>

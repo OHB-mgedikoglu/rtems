@@ -47,7 +47,7 @@
 #include <termios.h>
 /* #include <sys/ioctl.h> */
 
-#include <rtems/libio.h>
+#include <unistd.h>
 
 /**
  *  POSIX 1003.1b 7.2.4 - Set Foreground Process Group ID

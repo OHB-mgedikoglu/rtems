@@ -49,6 +49,7 @@
 
 #include <rtems.h>
 #include <rtems/libio.h>
+#include <rtems/libio/limits.h>
 #include <rtems/seterr.h>
 #include <rtems/score/assert.h>
 #include <rtems/score/timespec.h>
@@ -67,8 +68,6 @@ extern "C" {
  */
 /**@{**/
 
-#define RTEMS_FILESYSTEM_SYMLOOP_MAX 32
-
 /*
  * Not defined in newlib so provide here. Users should use dup2 and
  * not this non-portable fcntl command. Provided here to allow the
@@ -80,7 +79,6 @@ extern "C" {
  *  File descriptor Table Information
  */
 
-extern const uint32_t rtems_libio_number_iops;
 extern rtems_libio_t rtems_libio_iops[];
 extern void *rtems_libio_iop_free_head;
 extern void **rtems_libio_iop_free_tail;

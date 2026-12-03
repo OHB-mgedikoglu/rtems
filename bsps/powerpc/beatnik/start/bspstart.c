@@ -30,7 +30,6 @@
 #include <stdlib.h>
 #include <ctype.h>
 
-#include <rtems/libio.h>
 #include <rtems/libcsupport.h>
 #include <rtems/bspIo.h>
 #include <rtems/counter.h>

@@ -46,6 +46,7 @@
 #include <rtems/diskdevs.h>
 #include <rtems/libio.h>
 #include <rtems/seterr.h>
+#include <rtems/thread.h>
 
 #include "ff.h"
 #include "diskio.h"

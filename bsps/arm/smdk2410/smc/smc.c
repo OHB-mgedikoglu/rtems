@@ -19,7 +19,6 @@
  */
 
 #include <rtems.h>
-#include <rtems/libio.h>
 #include <errno.h>
 #include <stdlib.h>
 #include <stdio.h>
