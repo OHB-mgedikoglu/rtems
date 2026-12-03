@@ -38,14 +38,6 @@
 
 #include <rtems.h>
 
-/**
- * @defgroup RTEMSExamplesAda Ada example
- *
- * @ingroup Examples
- *
- * @brief This group contains the Ada example application.
- */
-
 #ifdef __cplusplus
 extern "C" {
 #endif /* __cplusplus */

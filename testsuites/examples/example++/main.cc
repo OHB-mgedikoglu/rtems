@@ -39,10 +39,34 @@
 
 #include "appl-config.h"
 
-/*
- * This C++ example application shows an RTEMS configuration which only uses
- * statically allocated resources.  The initialization task prints a message
- * protected by a std::mutex.
+/**
+ * @defgroup RTEMSExamplesCxx C++ Example
+ *
+ * @ingroup Examples
+ *
+ * @brief This group contains an application in C++ which prints a text while
+ *   it owns a std::mutex.
+ *
+ * The initialization task calls main(), which prints "Hello, C++ world!".  The
+ * example shows that an application in C++ uses the synchronization of the
+ * C++ standard library on RTEMS.
+ *
+ * ### Configuration
+ *
+ * The application configuration contains only what the example uses.  Each
+ * option has its documentation in @ref RTEMSApplConfig.
+ *
+ * | Option | Why the example sets it |
+ * | ------ | ----------------------- |
+ * | #CONFIGURE_APPLICATION_DOES_NOT_NEED_CLOCK_DRIVER | No task waits for a timeout, so the example needs no clock tick. |
+ * | #CONFIGURE_MAXIMUM_PROCESSORS | An SMP build of RTEMS uses up to four processors. |
+ * | #CONFIGURE_MAXIMUM_TASKS | The only task is the initialization task.  The std::mutex is a self-contained object, so it needs no option of the application configuration. |
+ * | #CONFIGURE_MINIMUM_TASKS_WITH_USER_PROVIDED_STORAGE | The application provides the storage of the task, so RTEMS allocates no task stack. |
+ * | #CONFIGURE_MAXIMUM_FILE_DESCRIPTORS, #CONFIGURE_APPLICATION_DISABLE_FILESYSTEM | The example opens no file. |
+ * | #CONFIGURE_DISABLE_NEWLIB_REENTRANCY | The task uses no state of the C library which needs a copy for each task. |
+ * | #CONFIGURE_MAXIMUM_THREAD_LOCAL_STORAGE_SIZE | The storage of a task which the application provides has to hold the thread-local storage. |
+ * | #CONFIGURE_RTEMS_INIT_TASKS_TABLE, #CONFIGURE_INIT_TASK_ATTRIBUTES, #CONFIGURE_INIT_TASK_INITIAL_MODES, #CONFIGURE_INIT_TASK_CONSTRUCT_STORAGE_SIZE | RTEMS constructs the initialization task in storage of the application.  The task is preemptible and may use the floating-point unit. |
+ * | #CONFIGURE_IDLE_TASK_STORAGE_SIZE | The storage of the idle task is a statically allocated area. |
  */
 
 static const char hello_world[] = "Hello, C++ world!\n";

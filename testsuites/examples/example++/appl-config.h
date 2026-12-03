@@ -38,14 +38,6 @@
 
 #include <rtems.h>
 
-/**
- * @defgroup RTEMSExamplesCxx C++ example
- *
- * @ingroup Examples
- *
- * @brief This group contains the C++ example application.
- */
-
 #ifdef __cplusplus
 extern "C" {
 #endif /* __cplusplus */

@@ -38,5 +38,8 @@
  *
  * @ingroup RTEMSTestSuites
  *
- * @brief This group contains examples.
+ * @brief This group contains example applications to start an application of
+ *   your own.
+ *
+ * @rtemsexamples
  */

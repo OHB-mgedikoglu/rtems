@@ -40,12 +40,59 @@
 
 #include "appl-config.h"
 
-/*
- * This example application shows an RTEMS configuration which only uses
- * statically allocated resources.  The initialization task sends messages to a
- * message consumer task which prints out the message content (one character)
- * via rtems_putc().  The configuration allows up to four processors, unless
- * CONFIGURE_MAXIMUM_PROCESSORS sets another count.
+/**
+ * @defgroup RTEMSExamplesBase Basic Example
+ *
+ * @ingroup Examples
+ *
+ * @brief This group contains an application which passes a text from one task
+ *   to another through a message queue.
+ *
+ * Start your own application from this example.
+ *
+ * ### How it works
+ *
+ * @image html example-sequence.svg "Basic example on one processor"
+ *
+ * The initialization task sends the text "Hello, world!" to the message queue,
+ * one character in each message.  The queue holds up to four messages.  The
+ * initialization task therefore waits on a counting semaphore while four
+ * characters are pending.  The consumer task msg_task() receives each
+ * character, prints it with rtems_putc() and releases the semaphore.  In an
+ * SMP configuration, the consumer task runs on another processor at the same
+ * time.
+ *
+ * The application provides the storage of the consumer task and of the message
+ * queue.  RTEMS therefore allocates no memory for them at run time.
+ *
+ * The initialization task prints a begin line before and an end line after
+ * the output of main(), because the test runner of RTEMS needs them.  Remove
+ * the two printk() calls in appl-config.c from your own application.
+ *
+ * ### Configuration
+ *
+ * The application configuration contains only what the example uses.  Each
+ * option has its documentation in @ref RTEMSApplConfig.
+ *
+ * | Option | Why the example sets it |
+ * | ------ | ----------------------- |
+ * | #CONFIGURE_APPLICATION_DOES_NOT_NEED_CLOCK_DRIVER | No task waits for a timeout, so the example needs no clock tick. |
+ * | #CONFIGURE_MAXIMUM_PROCESSORS | An SMP build of RTEMS uses up to four processors. |
+ * | #CONFIGURE_MAXIMUM_TASKS | The tasks are the initialization task and the consumer task. |
+ * | #CONFIGURE_MINIMUM_TASKS_WITH_USER_PROVIDED_STORAGE | The application provides the storage of both tasks, so RTEMS allocates no task stack. |
+ * | #CONFIGURE_MAXIMUM_MESSAGE_QUEUES | The example uses one message queue. |
+ * | #CONFIGURE_MAXIMUM_SEMAPHORES | The example uses one semaphore. |
+ * | #CONFIGURE_MAXIMUM_FILE_DESCRIPTORS, #CONFIGURE_APPLICATION_DISABLE_FILESYSTEM | The example opens no file. |
+ * | #CONFIGURE_DISABLE_NEWLIB_REENTRANCY | The tasks use no state of the C library which needs a copy for each task. |
+ * | #CONFIGURE_MAXIMUM_THREAD_LOCAL_STORAGE_SIZE | The storage of a task which the application provides has to hold the thread-local storage. |
+ * | #CONFIGURE_RTEMS_INIT_TASKS_TABLE, #CONFIGURE_INIT_TASK_ATTRIBUTES, #CONFIGURE_INIT_TASK_INITIAL_MODES, #CONFIGURE_INIT_TASK_CONSTRUCT_STORAGE_SIZE | RTEMS constructs the initialization task in storage of the application.  The task is preemptible and may use the floating-point unit. |
+ * | #CONFIGURE_IDLE_TASK_STORAGE_SIZE | The storage of the idle task is a statically allocated area. |
+ *
+ * ### Try a change
+ *
+ * Set #CONFIGURE_MAXIMUM_MESSAGE_QUEUES to 0 and run the example again.
+ * rtems_message_queue_construct() then returns ::RTEMS_TOO_MANY.  The
+ * assertion on its status in main() fails and stops the example.
  */
 
 #define MSG_MAX_PENDING 4

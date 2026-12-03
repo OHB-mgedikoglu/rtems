@@ -38,14 +38,6 @@
 
 #include <rtems.h>
 
-/**
- * @defgroup RTEMSExamplesTrace Event recording example
- *
- * @ingroup Examples
- *
- * @brief This group contains the event recording example application.
- */
-
 #ifdef __cplusplus
 extern "C" {
 #endif /* __cplusplus */
