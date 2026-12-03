@@ -64,7 +64,7 @@ static rtems_id worker_task_ids[CONFIGURE_MAXIMUM_PROCESSORS][TASK_COUNT_PER_CPU
  * This value is used to utilize the processor in the worker tasks for a
  * specific amount of time.
  */
-uint_fast32_t one_clock_tick_busy;
+static uint_fast32_t one_clock_tick_busy;
 
 /*
  * The worker tasks have an individual period.  Each worker task should utilize
@@ -92,7 +92,6 @@ static void worker_task(rtems_task_argument arg)
 		rtems_interval i;
 
 		(void)rtems_rate_monotonic_period(period_id, period_length);
-		assert(sc == RTEMS_SUCCESSFUL);
 
 		for (i = 0; i < period_length / TASK_COUNT_PER_CPU; ++i) {
 			T_busy(one_clock_tick_busy);

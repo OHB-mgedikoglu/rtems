@@ -74,7 +74,7 @@ int main(void);
 /*
  * This option enables the generation of event records for thread related
  * events.  This includes thread create, start, restart, delete, switch, begin,
- * exitted and terminate events.
+ * exited and terminate events.
  */
 #define CONFIGURE_RECORD_EXTENSIONS_ENABLED
 
@@ -92,21 +92,17 @@ int main(void);
 
 #define CONFIGURE_APPLICATION_NEEDS_CLOCK_DRIVER
 
-#define CONFIGURE_MINIMUM_TASKS_WITH_USER_PROVIDED_STORAGE 1
+/* The application provides the storage of each task. */
+#define CONFIGURE_MINIMUM_TASKS_WITH_USER_PROVIDED_STORAGE CONFIGURE_MAXIMUM_TASKS
 
-#define CONFIGURE_MAXIMUM_BARRIERS CONFIGURE_MAXIMUM_TASKS
+/* The barrier starts the worker tasks together. */
+#define CONFIGURE_MAXIMUM_BARRIERS 1
 
-#define CONFIGURE_MAXIMUM_MESSAGE_QUEUES CONFIGURE_MAXIMUM_TASKS
+/* Each worker task has a period. */
+#define CONFIGURE_MAXIMUM_PERIODS (TASK_COUNT_PER_CPU * CONFIGURE_MAXIMUM_PROCESSORS)
 
-#define CONFIGURE_MAXIMUM_PARTITIONS CONFIGURE_MAXIMUM_TASKS
-
-#define CONFIGURE_MAXIMUM_PERIODS CONFIGURE_MAXIMUM_TASKS
-
-#define CONFIGURE_MAXIMUM_SEMAPHORES CONFIGURE_MAXIMUM_TASKS
-
-#define CONFIGURE_MAXIMUM_TIMERS CONFIGURE_MAXIMUM_TASKS
-
-#define CONFIGURE_MAXIMUM_USER_EXTENSIONS 4
+/* The timer ends the example after three seconds. */
+#define CONFIGURE_MAXIMUM_TIMERS 1
 
 #define CONFIGURE_MICROSECONDS_PER_TICK 1000
 
@@ -122,6 +118,7 @@ int main(void);
 
 #define CONFIGURE_INIT_TASK_ATTRIBUTES RTEMS_FLOATING_POINT
 
+/* The initialization task is preemptible. */
 #define CONFIGURE_INIT_TASK_INITIAL_MODES RTEMS_DEFAULT_MODES
 
 #define CONFIGURE_INIT_TASK_CONSTRUCT_STORAGE_SIZE \
