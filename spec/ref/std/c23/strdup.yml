@@ -1,0 +1,10 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 OHB System AG
+enabled-by: true
+links:
+- role: reference-location
+  uid: ../c23
+location: 7.26.2.6
+name: C23, 7.26.2.6 The strdup function
+type: reference-location
