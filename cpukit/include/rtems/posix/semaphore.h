@@ -55,7 +55,7 @@ extern "C" {
  *
  * @ingroup RTEMSImplPOSIX
  *
- * This defines the internal implementation support for POSIX semaphores.
+ * @brief This group contains the POSIX semaphore implementation.
  */
 /**@{*/
 
