@@ -423,6 +423,15 @@
  */
 
 /**
+ * @file cpukit/libc/string/strdup.c
+ *
+ * @ingroup libcsupport
+ *
+ * @brief This source file contains the implementation of the strdup()
+ *   function.
+ */
+
+/**
  * @file cpukit/libc/string/strerror.c
  *
  * @ingroup libcsupport
