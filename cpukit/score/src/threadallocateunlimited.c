@@ -10,7 +10,7 @@
  */
 
 /*
- * Copyright (C) 2019, 2020 embedded brains GmbH & Co. KG
+ * Copyright (C) 2019, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -39,31 +39,82 @@
 #endif
 
 #include <rtems/score/thread.h>
-#include <rtems/score/freechainimpl.h>
+#include <rtems/score/chainimpl.h>
 #include <rtems/score/objectimpl.h>
 #include <rtems/score/wkspace.h>
+
+/*
+ * Each thread object needs one thread queue heads.  A shrink of the object
+ * information leaves the thread queue heads of the freed objects on the free
+ * chain.  Returns the number of free thread queue heads, at most the limit.
+ */
+static size_t _Thread_Count_free_heads(
+  const Thread_Information *information,
+  size_t                    limit
+)
+{
+  const Chain_Node *node;
+  const Chain_Node *tail;
+  size_t            count;
+
+  node = _Chain_Immutable_first( &information->Thread_queue_heads.Free.Free );
+  tail = _Chain_Immutable_tail( &information->Thread_queue_heads.Free.Free );
+  count = 0;
+
+  while ( node != tail && count < limit ) {
+    ++count;
+    node = _Chain_Immutable_next( node );
+  }
+
+  return count;
+}
 
 static void _Thread_Extend_information( Objects_Information *base )
 {
   Thread_Information *information;
+  size_t              extend_count;
+  size_t              new_count;
+  char               *new_heads;
   Objects_Maximum     block;
+  size_t              i;
 
   information = (Thread_Information *) base;
-  block = _Objects_Extend_information( &information->Objects );
+  extend_count = _Objects_Extend_size( &information->Objects );
+  new_count = extend_count -
+              _Thread_Count_free_heads( information, extend_count );
+  new_heads = NULL;
 
-  if ( block > 0 ) {
-    void *new_heads;
-
-    new_heads = _Freechain_Extend(
-      &information->Thread_queue_heads.Free,
-      _Workspace_Allocate,
-      _Objects_Extend_size( &information->Objects ),
-      _Thread_queue_Heads_size
-    );
+  /*
+   * Allocate the thread queue heads before the objects, so that a failed
+   * allocation leaves the object information unchanged.
+   */
+  if ( new_count > 0 ) {
+    new_heads = _Workspace_Allocate( new_count * _Thread_queue_Heads_size );
 
     if ( new_heads == NULL ) {
-      _Objects_Free_objects_block( &information->Objects, block );
+      return;
     }
+  }
+
+  block = _Objects_Extend_information( &information->Objects );
+
+  if ( block == 0 ) {
+    if ( new_heads != NULL ) {
+      _Workspace_Free( new_heads );
+    }
+
+    return;
+  }
+
+  for ( i = 0; i < new_count; ++i ) {
+    Chain_Node *node;
+
+    node = (Chain_Node *) ( new_heads + i * _Thread_queue_Heads_size );
+    _Chain_Initialize_node( node );
+    _Chain_Append_unprotected(
+      &information->Thread_queue_heads.Free.Free,
+      node
+    );
   }
 }
 
