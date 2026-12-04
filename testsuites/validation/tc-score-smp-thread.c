@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2021 embedded brains GmbH & Co. KG
+ * Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -197,18 +197,15 @@ typedef ScoreThreadValSmp_Context Context;
 
 static Context *release_worker_a_wait_default;
 
-static void TaskSwitchExtension( rtems_tcb *executing, rtems_tcb *heir )
+static void TaskSwitchInExtension( rtems_tcb *executing )
 {
   Context        *ctx;
   Thread_Control *thread;
 
-  (void) executing;
-  (void) heir;
-
   ctx = T_fixture_context();
   thread = GetThread( ctx->worker_a_id );
 
-  if ( thread == heir ) {
+  if ( thread == executing ) {
     SMP_barrier_State state;
 
     _SMP_barrier_State_initialize( &state );
@@ -274,7 +271,7 @@ static void WorkerTask( rtems_task_argument arg )
     }
 
     if ( ( events & EVENT_SET_TASK_SWITCH_EXTENSION ) != 0 ) {
-      SetTaskSwitchExtension( TaskSwitchExtension );
+      SetTaskSwitchInExtension( TaskSwitchInExtension );
     }
   }
 }
@@ -570,7 +567,7 @@ static void ScoreThreadValSmp_Action_1( ScoreThreadValSmp_Context *ctx )
   T_eq_int( event->operation, T_SCHEDULER_WITHDRAW_NODE );
   event = T_scheduler_next_any( &scheduler_log.header, &index );
   T_eq_ptr( event, &T_scheduler_event_null );
-  SetTaskSwitchExtension( NULL );
+  SetTaskSwitchInExtension( NULL );
 
   /*
    * Resume worker A. Check that worker A did reconsider help requests after

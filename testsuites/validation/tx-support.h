@@ -37,7 +37,7 @@
  *   GetTestableInterruptVector(), and RaiseSoftwareInterrupt().
  *
  * - Fatal errors and extensions: SetFatalHandler(), SetTaskSwitchExtension(),
- *   and ClearExtensionCalls().
+ *   SetTaskSwitchInExtension(), and ClearExtensionCalls().
  *
  * - SMP synchronization: WaitForExecutionStop(), WaitForIntendToBlock(),
  *   WaitForHeir(), and the ticket lock functions.
