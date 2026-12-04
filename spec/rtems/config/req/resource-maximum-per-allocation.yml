@@ -1,0 +1,123 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+functional-type: action
+links:
+- role: interface-function
+  uid: ../if/resource-maximum-per-allocation
+post-conditions:
+- name: Result
+  states:
+  - name: Count
+    test-code: |
+      T_eq_u32( ctx->result, ctx->count );
+    text: |
+      The ${/glossary/returnvalue:/term} of
+      ${../if/resource-maximum-per-allocation:/name} shall be the
+      ${/glossary/object-allocation-count:/term} which the
+      ${../if/resource-maximum-per-allocation:/params[0]/name} parameter specifies.
+  test-epilogue: null
+  test-prologue: null
+pre-conditions:
+- name: Mode
+  states:
+  - name: Unlimited
+    test-code: |
+      ctx->unlimited = true;
+    text: |
+      While the ${../if/resource-maximum-per-allocation:/params[0]/name} parameter
+      indicates an unlimited objects configuration.
+  - name: Limited
+    test-code: |
+      ctx->unlimited = false;
+    text: |
+      While the ${../if/resource-maximum-per-allocation:/params[0]/name} parameter
+      does not indicate an unlimited objects configuration.
+  test-epilogue: null
+  test-prologue: null
+- name: Count
+  states:
+  - name: Valid
+    representatives:
+    - name: Zero
+      test-code: |
+        if ( ctx->unlimited ) {
+          /* Zero is no valid object allocation count in unlimited mode */
+          ${.:skip}
+        } else {
+          ctx->count = 0;
+        }
+    - name: One
+      test-code: |
+        ctx->count = 1;
+    - name: Five
+      test-code: |
+        ctx->count = 5;
+    - name: Max
+      test-code: |
+        ctx->count = 65535;
+    test-code: null
+    text: |
+      While the ${../if/resource-maximum-per-allocation:/params[0]/name} parameter
+      specifies a valid ${/glossary/object-allocation-count:/term}.
+  test-epilogue: null
+  test-prologue: null
+rationale: null
+references: []
+requirement-type: functional
+skip-reasons: {}
+test-action: |
+  if ( ctx->unlimited ) {
+    ctx->resource = rtems_resource_unlimited( ctx->count );
+  } else {
+    ctx->resource = ctx->count;
+  }
+
+  ctx->result = rtems_resource_maximum_per_allocation( ctx->resource );
+test-brief: null
+test-cleanup: null
+test-context:
+- brief: |
+    This member is true, if the parameter indicates an unlimited objects
+    configuration.
+  description: null
+  member: |
+    bool unlimited
+- brief: |
+    This member specifies the object allocation count.
+  description: null
+  member: |
+    uint32_t count
+- brief: |
+    This member specifies the parameter of the action.
+  description: null
+  member: |
+    uint32_t resource
+- brief: |
+    This member contains the return value of the action.
+  description: null
+  member: |
+    uint32_t result
+test-context-support: null
+test-description: null
+test-header: null
+test-includes:
+- rtems.h
+test-local-includes: []
+test-prepare: null
+test-setup: null
+test-stop: null
+test-support: null
+test-target: testsuites/validation/tc-config-resource-maximum-per-allocation.c
+test-teardown: null
+text: |
+  ${.:text-template}
+transition-map:
+- enabled-by: true
+  post-conditions:
+    Result: Count
+  pre-conditions:
+    Mode: all
+    Count: all
+type: requirement

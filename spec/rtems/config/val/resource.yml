@@ -1,0 +1,56 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+links: []
+test-actions:
+- action-brief: |
+    Augment a set of valid ${/glossary/object-allocation-count:/term} values so
+    that they indicate an unlimited objects configuration.
+  action-code: |
+    static const uint32_t counts[] = { 1, 5, 0xffff };
+    size_t                i;
+  checks:
+  - brief: |
+      Check that ${../if/resource-is-unlimited:/name} indicates an unlimited objects
+      configuration for the bitwise or of each count and
+      ${../if/unlimited-objects:/name}.
+    code: |
+      for ( i = 0; i < RTEMS_ARRAY_SIZE( counts ); ++i ) {
+        T_true(
+          rtems_resource_is_unlimited( RTEMS_UNLIMITED_OBJECTS | counts[ i ] )
+        );
+      }
+    links:
+    - role: validation
+      uid: ../req/unlimited-objects
+  - brief: |
+      Check that the result of ${../if/resource-unlimited:/name} for each count
+      indicates an unlimited objects configuration with this count.
+    code: |
+      for ( i = 0; i < RTEMS_ARRAY_SIZE( counts ); ++i ) {
+        uint32_t resource;
+
+        resource = rtems_resource_unlimited( counts[ i ] );
+        T_true( rtems_resource_is_unlimited( resource ) );
+        T_eq_u32( rtems_resource_maximum_per_allocation( resource ), counts[ i ] );
+      }
+    links:
+    - role: validation
+      uid: ../req/resource-unlimited
+  links: []
+test-brief: |
+  Tests the macros which augment and evaluate resource numbers.
+test-context: []
+test-context-support: null
+test-description: null
+test-header: null
+test-includes:
+- rtems.h
+test-local-includes: []
+test-setup: null
+test-stop: null
+test-support: null
+test-target: testsuites/validation/tc-config-resource.c
+test-teardown: null
+type: test-case

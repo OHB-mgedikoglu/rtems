@@ -1,0 +1,15 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+functional-type: function
+links:
+- role: interface-function
+  uid: ../if/unlimited-objects
+rationale: null
+requirement-type: functional
+text: |
+  The bitwise or of ${../if/unlimited-objects:/name} and a valid
+  ${/glossary/object-allocation-count:/term} shall indicate an unlimited objects
+  configuration.
+type: requirement

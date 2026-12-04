@@ -1,0 +1,16 @@
+SPDX-License-Identifier: CC-BY-SA-4.0
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+functional-type: function
+links:
+- role: interface-function
+  uid: ../if/resource-unlimited
+rationale: null
+requirement-type: functional
+text: |
+  While the ${../if/resource-unlimited:/params[0]/name} parameter is a valid
+  ${/glossary/object-allocation-count:/term}, the result of
+  ${../if/resource-unlimited:/name} shall indicate an unlimited objects
+  configuration with this object allocation count.
+type: requirement
