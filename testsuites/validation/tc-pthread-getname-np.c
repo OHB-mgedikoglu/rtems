@@ -151,6 +151,11 @@ typedef struct {
   ;
 
   /**
+   * @brief This member contains the length of the thread name.
+   */
+  size_t name_length;
+
+  /**
    * @brief This member provides the `thread` parameter value.
    */
   pthread_t thread;
@@ -187,6 +192,22 @@ typedef struct {
      * @brief This member defines the pre-condition states for the next action.
      */
     size_t pcs[ 6 ];
+
+    /**
+     * @brief This member defines the representative index for the next action.
+     */
+    size_t rep;
+
+    /**
+     * @brief If this member is true, then the current run of the
+     *   representatives should be skipped.
+     */
+    bool skip_rep;
+
+    /**
+     * @brief This member records the representatives which ran.
+     */
+    bool rep_ran[ 23 ];
 
     /**
      * @brief If this member is true, then the test action loop is executed.
@@ -228,8 +249,14 @@ static const char *const CPthreadReqGetnameNp_PreDesc_Name[] =
 static const char *const CPthreadReqGetnameNp_PreDesc_Len[] =
   { "Zero", "Positive", "NA" };
 
-static const char *const CPthreadReqGetnameNp_PreDesc_ThreadNameLength[] =
-  { "Fits", "TooLong", "NA" };
+static const char *const CPthreadReqGetnameNp_PreDesc_ThreadNameLength[] = {
+  "FitsExact",
+  "FitsMax",
+  "TooLongEqual",
+  "TooLongBelow",
+  "TooLongOne",
+  "NA"
+};
 
 static const char *const *const CPthreadReqGetnameNp_PreDesc[] = {
   CPthreadReqGetnameNp_PreDesc_NameStorage,
@@ -240,6 +267,193 @@ static const char *const *const CPthreadReqGetnameNp_PreDesc[] = {
   CPthreadReqGetnameNp_PreDesc_ThreadNameLength,
   NULL
 };
+
+typedef enum {
+  CPthreadReqGetnameNp_Pre_ThreadNameLength_Fits_Exact,
+  CPthreadReqGetnameNp_Pre_ThreadNameLength_Fits_Max
+} CPthreadReqGetnameNp_Pre_ThreadNameLength_Fits_Rep;
+
+typedef enum {
+  CPthreadReqGetnameNp_Pre_ThreadNameLength_TooLong_Equal,
+  CPthreadReqGetnameNp_Pre_ThreadNameLength_TooLong_Below,
+  CPthreadReqGetnameNp_Pre_ThreadNameLength_TooLong_One
+} CPthreadReqGetnameNp_Pre_ThreadNameLength_TooLong_Rep;
+
+static const uint8_t CPthreadReqGetnameNp_PreRepOffset_NameStorage[] =
+  { 0, 1, 2, 3, 4 };
+
+static const uint8_t CPthreadReqGetnameNp_PreRepOffset_Thread[] =
+  { 0, 1, 2, 3, 4 };
+
+static const uint8_t CPthreadReqGetnameNp_PreRepOffset_ThreadName[] =
+  { 0, 1, 2, 3 };
+
+static const uint8_t CPthreadReqGetnameNp_PreRepOffset_Name[] = { 0, 1, 2, 3 };
+
+static const uint8_t CPthreadReqGetnameNp_PreRepOffset_Len[] = { 0, 1, 2, 3 };
+
+static const uint8_t CPthreadReqGetnameNp_PreRepOffset_ThreadNameLength[] =
+  { 0, 2, 5, 6 };
+
+static const uint8_t *const CPthreadReqGetnameNp_PreRepOffset[] = {
+  CPthreadReqGetnameNp_PreRepOffset_NameStorage,
+  CPthreadReqGetnameNp_PreRepOffset_Thread,
+  CPthreadReqGetnameNp_PreRepOffset_ThreadName,
+  CPthreadReqGetnameNp_PreRepOffset_Name,
+  CPthreadReqGetnameNp_PreRepOffset_Len,
+  CPthreadReqGetnameNp_PreRepOffset_ThreadNameLength
+};
+
+static size_t CPthreadReqGetnameNp_GetRepresentativeCountOf(
+  const CPthreadReqGetnameNp_Context *ctx,
+  size_t                              index
+)
+{
+  const uint8_t *offsets;
+  size_t         state;
+
+  offsets = CPthreadReqGetnameNp_PreRepOffset[ index ];
+  state = ctx->Map.pcs[ index ];
+
+  return offsets[ state + 1 ] - offsets[ state ];
+}
+
+static size_t CPthreadReqGetnameNp_GetRepresentative(
+  const CPthreadReqGetnameNp_Context *ctx,
+  size_t                              index
+)
+{
+  size_t count;
+
+  count = CPthreadReqGetnameNp_GetRepresentativeCountOf( ctx, index );
+
+  if ( ctx->Map.rep < count ) {
+    return ctx->Map.rep;
+  }
+
+  return count - 1;
+}
+
+static size_t CPthreadReqGetnameNp_GetRepresentativeCount(
+  const CPthreadReqGetnameNp_Context *ctx
+)
+{
+  size_t count;
+  size_t i;
+
+  count = 1;
+
+  for ( i = 0; i < 6; ++i ) {
+    size_t count_of_condition;
+
+    count_of_condition = CPthreadReqGetnameNp_GetRepresentativeCountOf(
+      ctx,
+      i
+    );
+
+    if ( count_of_condition > count ) {
+      count = count_of_condition;
+    }
+  }
+
+  return count;
+}
+
+static CPthreadReqGetnameNp_Pre_ThreadNameLength_Fits_Rep
+CPthreadReqGetnameNp_Pre_ThreadNameLength_Fits_GetRepresentative(
+  const CPthreadReqGetnameNp_Context *ctx
+)
+{
+  return (
+    CPthreadReqGetnameNp_Pre_ThreadNameLength_Fits_Rep
+  ) CPthreadReqGetnameNp_GetRepresentative( ctx, 5 );
+}
+
+static CPthreadReqGetnameNp_Pre_ThreadNameLength_TooLong_Rep
+CPthreadReqGetnameNp_Pre_ThreadNameLength_TooLong_GetRepresentative(
+  const CPthreadReqGetnameNp_Context *ctx
+)
+{
+  return (
+    CPthreadReqGetnameNp_Pre_ThreadNameLength_TooLong_Rep
+  ) CPthreadReqGetnameNp_GetRepresentative( ctx, 5 );
+}
+
+static const uint8_t CPthreadReqGetnameNp_PreRepBase[] =
+  { 0, 4, 8, 11, 14, 17 };
+
+static const uint8_t CPthreadReqGetnameNp_PreRepStates[] =
+  { 3, 3, 2, 2, 2, 2 };
+
+static void CPthreadReqGetnameNp_ResetRepresentatives(
+  CPthreadReqGetnameNp_Context *ctx
+)
+{
+  size_t i;
+
+  for ( i = 0; i < 23; ++i ) {
+    ctx->Map.rep_ran[ i ] = false;
+  }
+}
+
+static void CPthreadReqGetnameNp_MarkRepresentatives(
+  CPthreadReqGetnameNp_Context *ctx
+)
+{
+  size_t i;
+
+  if ( ctx->Map.skip_rep ) {
+    return;
+  }
+
+  for ( i = 0; i < 6; ++i ) {
+    size_t rep;
+
+    rep = CPthreadReqGetnameNp_PreRepBase[ i ] +
+          CPthreadReqGetnameNp_PreRepOffset[ i ][ ctx->Map.pcs[ i ] ] +
+          CPthreadReqGetnameNp_GetRepresentative( ctx, i );
+    ctx->Map.rep_ran[ rep ] = true;
+  }
+}
+
+static void CPthreadReqGetnameNp_CheckRepresentatives(
+  const CPthreadReqGetnameNp_Context *ctx
+)
+{
+  size_t i;
+
+  for ( i = 0; i < 6; ++i ) {
+    const uint8_t *offsets;
+    const bool    *ran;
+    size_t         state;
+
+    offsets = CPthreadReqGetnameNp_PreRepOffset[ i ];
+    ran = &ctx->Map.rep_ran[ CPthreadReqGetnameNp_PreRepBase[ i ] ];
+
+    for (
+      state = 0; state < CPthreadReqGetnameNp_PreRepStates[ i ]; ++state
+    ) {
+      size_t k;
+      bool   any;
+
+      any = false;
+
+      for ( k = offsets[ state ]; k < offsets[ state + 1 ]; ++k ) {
+        any = any || ran[ k ];
+      }
+
+      if ( any ) {
+        for ( k = offsets[ state ]; k < offsets[ state + 1 ]; ++k ) {
+          T_quiet_true(
+            ran[ k ],
+            "representative %s did not run",
+            CPthreadReqGetnameNp_PreDesc[ i ][ k ]
+          );
+        }
+      }
+    }
+  }
+}
 
 static void CPthreadReqGetnameNp_Pre_NameStorage_Prepare(
   CPthreadReqGetnameNp_Context        *ctx,
@@ -322,6 +536,7 @@ static void CPthreadReqGetnameNp_Pre_Thread_Prepare(
 }
 
 static void CPthreadReqGetnameNp_Pre_ThreadName_Prepare(
+  CPthreadReqGetnameNp_Context       *ctx,
   CPthreadReqGetnameNp_Pre_ThreadName state
 )
 {
@@ -344,6 +559,7 @@ static void CPthreadReqGetnameNp_Pre_ThreadName_Prepare(
       T_assert_ge_sz( _Thread_Maximum_name_size, sizeof( "string" ) );
       eno = pthread_setname_np( pthread_self(), "string" );
       T_eno_success( eno );
+      ctx->name_length = strlen( "string" );
       break;
     }
 
@@ -415,20 +631,55 @@ static void CPthreadReqGetnameNp_Pre_ThreadNameLength_Prepare(
   switch ( state ) {
     case CPthreadReqGetnameNp_Pre_ThreadNameLength_Fits: {
       /*
-       * While the thread name fits into the buffer referenced by the `name`
-       * parameter.
+       * While the length of the thread name is less than the value of the
+       * `len` parameter.
        */
-      /* Already prepared */
+      switch (
+        CPthreadReqGetnameNp_Pre_ThreadNameLength_Fits_GetRepresentative( ctx )
+      ) {
+        case CPthreadReqGetnameNp_Pre_ThreadNameLength_Fits_Exact: {
+          ctx->len = ctx->name_length + 1;
+          break;
+        }
+
+        case CPthreadReqGetnameNp_Pre_ThreadNameLength_Fits_Max: {
+          ctx->len = sizeof( ctx->name_buf );
+          break;
+        }
+      }
       break;
     }
 
     case CPthreadReqGetnameNp_Pre_ThreadNameLength_TooLong: {
       /*
-       * While the thread name does not fit into the buffer referenced by the
-       * `name` parameter.
+       * While the length of the thread name is greater than or equal to the
+       * value of the `len` parameter.
        */
-      if ( ctx->len > 0 ) {
-        ctx->len = 2;
+      switch (
+        CPthreadReqGetnameNp_Pre_ThreadNameLength_TooLong_GetRepresentative(
+          ctx
+        )
+      ) {
+        case CPthreadReqGetnameNp_Pre_ThreadNameLength_TooLong_Equal: {
+          if ( ctx->len > 0 ) {
+            ctx->len = ctx->name_length;
+          }
+          break;
+        }
+
+        case CPthreadReqGetnameNp_Pre_ThreadNameLength_TooLong_Below: {
+          if ( ctx->len > 0 ) {
+            ctx->len = ctx->name_length - 1;
+          }
+          break;
+        }
+
+        case CPthreadReqGetnameNp_Pre_ThreadNameLength_TooLong_One: {
+          if ( ctx->len > 0 ) {
+            ctx->len = 1;
+          }
+          break;
+        }
       }
       break;
     }
@@ -494,8 +745,8 @@ static void CPthreadReqGetnameNp_Post_Name_Check(
        * prefix of at most the value of the `len` parameter minus one
        * characters of the object name of the thread.
        */
-      T_eq_char( ctx->name_buf[ 0 ], ctx->expected_name[ 0 ] );
-      T_eq_char( ctx->name_buf[ 1 ], '\0' );
+      T_eq_nstr( ctx->name_buf, ctx->expected_name, ctx->len - 1 );
+      T_eq_char( ctx->name_buf[ ctx->len - 1 ], '\0' );
       break;
     }
 
@@ -514,7 +765,8 @@ static void CPthreadReqGetnameNp_Post_Name_Check(
        * prefix of at most the value of the `len` parameter minus one
        * characters of the string name of the thread.
        */
-      T_eq_str( ctx->name_buf, "s" );
+      T_eq_nstr( ctx->name_buf, "string", ctx->len - 1 );
+      T_eq_char( ctx->name_buf[ ctx->len - 1 ], '\0' );
       break;
     }
 
@@ -605,6 +857,7 @@ static void CPthreadReqGetnameNp_Teardown_Wrap( void *arg )
 static void CPthreadReqGetnameNp_Prepare( CPthreadReqGetnameNp_Context *ctx )
 {
   memset( ctx->name_buf, 0xff, sizeof( ctx->name_buf ) );
+  ctx->name_length = strlen( ctx->expected_name );
 }
 
 static void CPthreadReqGetnameNp_Action( CPthreadReqGetnameNp_Context *ctx )
@@ -697,7 +950,15 @@ static size_t CPthreadReqGetnameNp_Scope( void *arg, char *buf, size_t n )
   ctx = arg;
 
   if ( ctx->Map.in_action_loop ) {
-    return T_get_scope( CPthreadReqGetnameNp_PreDesc, buf, n, ctx->Map.pcs );
+    size_t pcd[ 6 ];
+    size_t i;
+
+    for ( i = 0; i < 6; ++i ) {
+      pcd[ i ] = CPthreadReqGetnameNp_PreRepOffset[ i ][ ctx->Map.pcs[ i ] ] +
+                 CPthreadReqGetnameNp_GetRepresentative( ctx, i );
+    }
+
+    return T_get_scope( CPthreadReqGetnameNp_PreDesc, buf, n, pcd );
   }
 
   return 0;
@@ -796,10 +1057,15 @@ static void CPthreadReqGetnameNp_TestVariant(
   }
 
   CPthreadReqGetnameNp_Pre_Thread_Prepare( ctx, ctx->Map.pcs[ 1 ] );
-  CPthreadReqGetnameNp_Pre_ThreadName_Prepare( ctx->Map.pcs[ 2 ] );
+  CPthreadReqGetnameNp_Pre_ThreadName_Prepare( ctx, ctx->Map.pcs[ 2 ] );
   CPthreadReqGetnameNp_Pre_Name_Prepare( ctx, ctx->Map.pcs[ 3 ] );
   CPthreadReqGetnameNp_Pre_Len_Prepare( ctx, ctx->Map.pcs[ 4 ] );
   CPthreadReqGetnameNp_Pre_ThreadNameLength_Prepare( ctx, ctx->Map.pcs[ 5 ] );
+
+  if ( ctx->Map.skip_rep ) {
+    return;
+  }
+
   CPthreadReqGetnameNp_Action( ctx );
   CPthreadReqGetnameNp_Post_Status_Check( ctx, ctx->Map.entry.Post_Status );
   CPthreadReqGetnameNp_Post_Name_Check( ctx, ctx->Map.entry.Post_Name );
@@ -820,6 +1086,7 @@ T_TEST_CASE_FIXTURE( CPthreadReqGetnameNp, &CPthreadReqGetnameNp_Fixture )
   ctx->Map.in_action_loop = true;
   ctx->Map.index = 0;
   ctx->Map.skip = false;
+  CPthreadReqGetnameNp_ResetRepresentatives( ctx );
 
   for (
     ctx->Map.pci[ 0 ] = CPthreadReqGetnameNp_Pre_NameStorage_None;
@@ -859,14 +1126,31 @@ T_TEST_CASE_FIXTURE( CPthreadReqGetnameNp, &CPthreadReqGetnameNp_Fixture )
               }
 
               CPthreadReqGetnameNp_SetPreConditionStates( ctx );
-              CPthreadReqGetnameNp_Prepare( ctx );
-              CPthreadReqGetnameNp_TestVariant( ctx );
+
+              for (
+                ctx->Map.rep = 0;
+                ctx->Map.rep <
+                CPthreadReqGetnameNp_GetRepresentativeCount( ctx );
+                ++ctx->Map.rep
+              ) {
+                ctx->Map.skip_rep = false;
+                CPthreadReqGetnameNp_Prepare( ctx );
+                CPthreadReqGetnameNp_TestVariant( ctx );
+
+                if ( ctx->Map.skip ) {
+                  break;
+                }
+
+                CPthreadReqGetnameNp_MarkRepresentatives( ctx );
+              }
             }
           }
         }
       }
     }
   }
+
+  CPthreadReqGetnameNp_CheckRepresentatives( ctx );
 }
 
 /** @} */
