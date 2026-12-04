@@ -162,7 +162,9 @@ typedef void ( *User_extensions_thread_restart_extension )(
  * It corresponds to _Thread_Dispatch().
  *
  * It is invoked before the context switch from the executing to the heir
- * thread.
+ * thread.  In SMP configurations, the context switch may select another thread
+ * than the heir thread, and another processor may delete the heir thread.  The
+ * extension shall not access the heir thread in these configurations.
  *
  * Thread dispatching is disabled.  The state of the allocator mutex is
  * arbitrary.  Interrupts are disabled and the per-CPU lock is acquired on SMP

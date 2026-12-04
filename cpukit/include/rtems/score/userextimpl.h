@@ -428,10 +428,15 @@ static inline void _User_extensions_Thread_switch_in(
 }
 
 /**
- * @brief Switches the thread from the executing to the heir.
+ * @brief Invokes the task switch extensions.
  *
- * @param executing The currently executing thread.
- * @param heir The thread that will switch with @a executing.
+ * The caller invokes this function before the context switch from the
+ * executing thread to the heir thread.  In SMP configurations, the context
+ * switch may select another thread than the heir thread.
+ *
+ * @param executing is the executing thread.
+ *
+ * @param heir is the heir thread.
  */
 static inline void _User_extensions_Thread_switch(
   Thread_Control *executing,
@@ -455,30 +460,18 @@ static inline void _User_extensions_Thread_switch(
 
     _ISR_lock_ISR_disable( &lock_context );
     _Per_CPU_Acquire( cpu_self, &lock_context );
-
-    executing = cpu_self->ancestor;
-    cpu_self->ancestor = heir;
     node = _Chain_Immutable_first( chain );
-
-    /*
-     * An executing thread equal to the heir thread may happen in two
-     * situations.  Firstly, in case context switch extensions are created after
-     * system initialization.  Secondly, during a thread self restart.
-     */
-    if ( executing != heir ) {
 #endif
 
-      while ( node != tail ) {
-        const User_extensions_Switch_control *extension;
+    while ( node != tail ) {
+      const User_extensions_Switch_control *extension;
 
-        extension = (const User_extensions_Switch_control *) node;
-        node = _Chain_Immutable_next( node );
-        ( *extension->thread_switch )( executing, heir );
-      }
-
-#if defined( RTEMS_SMP )
+      extension = (const User_extensions_Switch_control *) node;
+      node = _Chain_Immutable_next( node );
+      ( *extension->thread_switch )( executing, heir );
     }
 
+#if defined( RTEMS_SMP )
     _Per_CPU_Release( cpu_self, &lock_context );
     _ISR_lock_ISR_enable( &lock_context );
 #endif

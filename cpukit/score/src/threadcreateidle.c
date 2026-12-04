@@ -107,9 +107,6 @@ static void _Thread_Create_idle_for_CPU(
    */
   cpu->heir = idle;
   cpu->executing = idle;
-#if defined( RTEMS_SMP )
-  cpu->ancestor = idle;
-#endif
 
   idle->is_idle = true;
   idle->Start.Entry.adaptor = _Thread_Entry_adaptor_idle;

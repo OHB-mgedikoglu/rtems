@@ -52,11 +52,12 @@ rtems_extensions_table Extensions = {
   .thread_start = NULL,
   .thread_restart = NULL,
   .thread_delete = NULL,
-  .thread_switch = Task_switch,
+  .thread_switch = NULL,
   .thread_begin = NULL,
   .thread_exitted = NULL,
   .fatal = NULL,
-  .thread_terminate = NULL
+  .thread_terminate = NULL,
+  .thread_switch_in = Task_switch
 };
 
 rtems_task Init( rtems_task_argument argument )

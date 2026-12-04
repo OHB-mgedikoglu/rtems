@@ -43,7 +43,7 @@ rtems_task Task_2( rtems_task_argument argument );
 
 rtems_task Task_3( rtems_task_argument argument );
 
-void Task_switch( rtems_tcb *unused, rtems_tcb *heir );
+void Task_switch( rtems_tcb *executing );
 
 /* configuration information */
 

@@ -47,11 +47,9 @@
 
 const char rtems_test_name[] = "SP 19";
 
-void thread_switch_extension( Thread_Control *executing, Thread_Control *heir )
+void thread_switch_extension( Thread_Control *executing )
 {
-  (void) executing;
-
-  if ( heir->is_fp ) {
+  if ( executing->is_fp ) {
     rtems_print_printer_fprintf_putc( &rtems_test_printer );
   } else {
     rtems_print_printer_printk( &rtems_test_printer );
