@@ -142,8 +142,8 @@ static RBHeap_Descriptor *_RBHeap_Slot( RBHeap_Slab *slab, uintptr_t index )
 }
 
 /*
- * Returns true if the descriptor of the entry describes a slab.  Only the
- * first slot of a slab lies at the begin of a used block plus the size of a
+ * Returns true if the descriptor of the entry describes a slab.  Only slot 0
+ * of a slab lies at the begin of a used block plus the size of a
  * descriptor.  The block of a slab has the size of a slab.
  */
 static bool _RBHeap_Is_slab( const RBHeap_Descriptor *desc )
@@ -907,8 +907,8 @@ static bool _RBHeap_New_slab( RBHeap_Control *control )
  * Returns true if the capacity holds one more entry of the used tree.  With E
  * entries, at most E + 1 free blocks exist, so 2 * E + 1 descriptors hold each
  * block.  The heap keeps this capacity for one more entry after each
- * operation.  _RBHeap_Release_slab() keeps the slots of one more slab.  An
- * allocation and a free at this bound therefore do not carve and release a
+ * operation.  _RBHeap_Release_slab() keeps the descriptors of one more slab.
+ * An allocation and a free at this bound therefore do not carve and release a
  * slab each time.
  */
 static bool _RBHeap_Holds_entry( uintptr_t capacity, uintptr_t entries )
@@ -918,7 +918,7 @@ static bool _RBHeap_Holds_entry( uintptr_t capacity, uintptr_t entries )
 
 /*
  * Returns the draining slab to the list of its count of live descriptors.  The
- * spare slots of the slab form its list of returned descriptors again.
+ * spare descriptors of the slab form its list of returned descriptors again.
  */
 static void _RBHeap_Cancel_drain( RBHeap_Control *control )
 {
@@ -1174,9 +1174,9 @@ static bool _RBHeap_Drain( RBHeap_Control *control, RBHeap_Slab *slab )
 /*
  * Empties and frees the slabs in the areas which the heap does not need, see
  * _RBHeap_Holds_entry().  The heap needs the capacity for one more entry and
- * the slots of one more slab.  The slab with the fewest live descriptors goes
- * first.  One call moves up to RBHEAP_RELEASE_MOVES of its live descriptors to
- * other slabs.
+ * the descriptors of one more slab.  The slab with the fewest live descriptors
+ * goes first.  One call moves up to RBHEAP_RELEASE_MOVES of its live
+ * descriptors to other slabs.
  */
 static void _RBHeap_Release_slab( RBHeap_Control *control )
 {
@@ -1187,7 +1187,10 @@ static void _RBHeap_Release_slab( RBHeap_Control *control )
   if ( slab == NULL ) {
     RBHeap_Slab **list;
 
-    /* Each slab in an area is an entry, so the capacity holds its slots. */
+    /*
+     * Each slab in an area is an entry, so the capacity holds its
+     * descriptors.
+     */
     if (
       control->entries == 0 ||
       control->capacity < 2 * ( RBHEAP_SLAB_SLOTS - 1 ) ||
@@ -3148,8 +3151,9 @@ uintptr_t _RBHeap_Get_releasable_size(
   }
 
   /*
-   * Each release takes the slots of one slab from the capacity and one entry
-   * from the tree.  The capacity keeps the slots of one more slab, see
+   * Each release takes the descriptors of one slab from the capacity and one
+   * entry from the tree.  The capacity keeps the descriptors of one more slab,
+   * see
    * _RBHeap_Release_slab().
    */
   need = 2 * remaining + 3 + RBHEAP_SLAB_SLOTS - 1;

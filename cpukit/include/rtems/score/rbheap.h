@@ -279,8 +279,10 @@ typedef struct RBHeap_Descriptor {
 /**
  * @brief The header of a slab of descriptors of the red-black tree heap.
  *
- * The header takes the room of one descriptor.  The first descriptor after
- * the header describes the slab itself.
+ * A slab consists of the header and #RBHEAP_SLAB_SLOTS slots.  A slot is the
+ * place of one descriptor in the slab.  The slots have numbers from zero.  The
+ * header takes the room of one slot.  The descriptor in slot 0 describes the
+ * slab itself.
  */
 typedef struct RBHeap_Slab {
   /**
@@ -304,13 +306,13 @@ typedef struct RBHeap_Slab {
   uint32_t live;
 
   /**
-   * @brief The index of the first descriptor which was never live.
+   * @brief The first slot whose descriptor was never live.
    */
   uint32_t untouched;
 } RBHeap_Slab;
 
 /**
- * @brief The count of descriptors in a slab, the descriptor of the slab
+ * @brief The count of slots in a slab, slot 0 for the descriptor of the slab
  *   included.
  */
 #define RBHEAP_SLAB_SLOTS \

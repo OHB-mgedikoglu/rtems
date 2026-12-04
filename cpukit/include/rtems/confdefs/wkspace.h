@@ -408,7 +408,7 @@ const bool _Workspace_Is_unified = true;
   #define CONFIGURE_MALLOC_DESCRIPTOR_COUNT 0
 #endif
 
-/* Each slab of a descriptor area provides all slots except one. */
+/* Each slab of a descriptor area provides its slots except slot 0. */
 #define _Configure_Descriptor_area_size( _count )                            \
   ( ( ( ( _count ) + RBHEAP_SLAB_SLOTS - 2 ) / ( RBHEAP_SLAB_SLOTS - 1 ) ) * \
     RBHEAP_SLAB_SIZE )
