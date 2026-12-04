@@ -10,7 +10,7 @@
  */
 
 /*
- * Copyright (C) 2018, 2019 embedded brains GmbH & Co. KG
+ * Copyright (C) 2018, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -105,7 +105,9 @@ void _Record_Thread_switch(
   struct _Thread_Control *heir
 )
 {
-  rtems_record_item items[ 3 ];
+  rtems_record_item items[ 2 ];
+
+  (void) heir;
 
   items[ 0 ].event = RTEMS_RECORD_THREAD_SWITCH_OUT;
   items[ 0 ].data = executing->Object.id;
@@ -117,9 +119,12 @@ void _Record_Thread_switch(
 #else
     0;
 #endif
-  items[ 2 ].event = RTEMS_RECORD_THREAD_SWITCH_IN;
-  items[ 2 ].data = heir->Object.id;
   rtems_record_produce_n( items, RTEMS_ARRAY_SIZE( items ) );
+}
+
+void _Record_Thread_switch_in( struct _Thread_Control *executing )
+{
+  rtems_record_produce( RTEMS_RECORD_THREAD_SWITCH_IN, executing->Object.id );
 }
 
 void _Record_Thread_begin( struct _Thread_Control *executing )

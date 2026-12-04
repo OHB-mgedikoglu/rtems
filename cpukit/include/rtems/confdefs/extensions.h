@@ -144,10 +144,11 @@ const User_extensions_Table _User_extensions_Initial_extensions[] = {
         #endif
         #ifdef CONFIGURE_RECORD_EXTENSIONS_ENABLED
     _Record_Thread_terminate,
+    _Record_Thread_switch_in
         #else
     NULL,
-        #endif
     NULL
+        #endif
   },
     #endif
     #ifdef _CONFIGURE_ENABLE_NEWLIB_REENTRANCY
