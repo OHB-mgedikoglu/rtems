@@ -94,8 +94,6 @@ test-actions:
     links:
     - role: validation
       uid: ../req/max-barriers
-    - role: validation
-      uid: /rtems/config/req/get-maximum-barriers
   - brief: |
       Check the configured ${/acfg/if/max-user-extensions:/name} value.
     code: |
@@ -118,8 +116,6 @@ test-actions:
     links:
     - role: validation
       uid: ../req/max-message-queues
-    - role: validation
-      uid: /rtems/config/req/get-maximum-message-queues
   - brief: |
       Check the configured ${/acfg/if/max-partitions:/name} value.
     code: |
@@ -130,8 +126,6 @@ test-actions:
     links:
     - role: validation
       uid: ../req/max-partitions
-    - role: validation
-      uid: /rtems/config/req/get-maximum-partitions
   - brief: |
       Check the configured ${/acfg/if/max-periods:/name} value.
     code: |
@@ -139,8 +133,6 @@ test-actions:
     links:
     - role: validation
       uid: ../req/max-periods
-    - role: validation
-      uid: /rtems/config/req/get-maximum-periods
   - brief: |
       Check the default ${/acfg/if/max-ports:/name} value.
     code: |
@@ -181,8 +173,6 @@ test-actions:
     links:
     - role: validation
       uid: ../req/max-semaphores
-    - role: validation
-      uid: /rtems/config/req/get-maximum-semaphores
   - brief: |
       Check the configured ${/acfg/if/max-tasks:/name} value.
     code: |
@@ -190,8 +180,6 @@ test-actions:
     links:
     - role: validation
       uid: ../req/max-tasks
-    - role: validation
-      uid: /rtems/config/req/get-maximum-tasks
   - brief: |
       Check the configured ${/acfg/if/max-timers:/name} value.
     code: |
@@ -199,8 +187,6 @@ test-actions:
     links:
     - role: validation
       uid: ../req/max-timers
-    - role: validation
-      uid: /rtems/config/req/get-maximum-timers
   - brief: |
       Check the configured ${/acfg/if/microseconds-per-tick:/name} value in
       microseconds.

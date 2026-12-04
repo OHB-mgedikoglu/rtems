@@ -1,0 +1,18 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+glossary-type: term
+links:
+- role: glossary-member
+  uid: group
+term: object allocation count
+text: |
+  The object allocation count is the number of ${object:/plural} of one kind
+  which the application configuration specifies. In an unlimited objects
+  configuration, the system allocates the objects of this kind in units of this
+  number. Otherwise, it is the maximum number of objects of this kind. In an
+  unlimited objects configuration, a valid object allocation count is greater
+  than zero. Otherwise, it is greater than or equal to zero. In both cases, it is
+  less than or equal to 65535.
+type: glossary

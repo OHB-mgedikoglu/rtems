@@ -1,17 +1,105 @@
-SPDX-License-Identifier: CC-BY-SA-4.0
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
 copyrights:
-- Copyright (C) 2021 embedded brains GmbH & Co. KG
+- Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
 enabled-by: true
-functional-type: function
+functional-type: action
 links:
 - role: interface-function
   uid: ../if/get-maximum-message-queues
+post-conditions:
+- name: Result
+  states:
+  - name: Unlimited
+    test-code: |
+      T_true( rtems_resource_is_unlimited( ctx->result ) );
+      T_eq_u32(
+        rtems_resource_maximum_per_allocation( ctx->result ),
+        TEST_MAXIMUM_MESSAGE_QUEUES
+      );
+    text: |
+      The ${/glossary/returnvalue:/term} of ${../if/get-maximum-message-queues:/name}
+      shall indicate an unlimited objects configuration with the
+      ${/glossary/object-allocation-count:/term} which the application configuration
+      specifies for the objects managed by the ${../../message/if/group:/name}.
+  - name: Limited
+    test-code: |
+      T_false( rtems_resource_is_unlimited( ctx->result ) );
+      T_eq_u32( ctx->result, TEST_MAXIMUM_MESSAGE_QUEUES );
+    text: |
+      The ${/glossary/returnvalue:/term} of ${../if/get-maximum-message-queues:/name}
+      shall be the maximum number of objects managed by the
+      ${../../message/if/group:/name} that can be concurrently active.
+  test-epilogue: null
+  test-prologue: null
+pre-conditions:
+- name: Mode
+  states:
+  - name: Unlimited
+    test-code: |
+      if ( !_Objects_Is_auto_extend( &_Message_queue_Information ) ) {
+        ${.:skip}
+      }
+    text: |
+      While the ${/score/object/glossary/object-class:/term} of the objects managed
+      by the ${../../message/if/group:/name} is in
+      ${/score/object/glossary/unlimited-mode:/term}.
+  - name: Limited
+    test-code: |
+      if ( _Objects_Is_auto_extend( &_Message_queue_Information ) ) {
+        ${.:skip}
+      }
+    text: |
+      While the ${/score/object/glossary/object-class:/term} of the objects managed
+      by the ${../../message/if/group:/name} is not in
+      ${/score/object/glossary/unlimited-mode:/term}.
+  test-epilogue: null
+  test-prologue: null
 rationale: |
   The directive may be used to check the setting of the
   ${/acfg/if/max-message-queues:/name} application configuration option.
+references: []
 requirement-type: functional
+skip-reasons: {}
+test-action: |
+  ctx->result = rtems_configuration_get_maximum_message_queues();
+test-brief: null
+test-cleanup: null
+test-context:
+- brief: |
+    This member contains the return value of the action.
+  description: null
+  member: |
+    uint32_t result
+test-context-support: null
+test-description: |
+  The test suite configuration decides the state of the object class, so each
+  test suite reaches one state.
+test-header: null
+test-includes:
+- rtems.h
+- rtems/rtems/messagedata.h
+- rtems/score/objectimpl.h
+test-local-includes:
+- ts-config.h
+test-prepare: null
+test-setup: null
+test-stop: null
+test-support: null
+test-target: testsuites/validation/tc-config-get-maximum-message-queues.c
+test-teardown: null
 text: |
-  The ${../if/get-maximum-message-queues:/name} directive shall return the
-  maximum number of objects managed by the ${../../message/if/group:/name} that
-  can be concurrently active.
+  ${.:text-template}
+transition-map:
+- enabled-by: true
+  post-conditions:
+    Result: Unlimited
+  pre-conditions:
+    Mode:
+    - Unlimited
+- enabled-by: true
+  post-conditions:
+    Result: Limited
+  pre-conditions:
+    Mode:
+    - Limited
 type: requirement
