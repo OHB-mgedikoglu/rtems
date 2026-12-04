@@ -1,4 +1,6 @@
 *** BEGIN OF TEST PSXGETATTRNP 1 ***
+Init - pthread_create - empty affinity set - EINVAL
+Init - pthread_detach - thread of failed create - ESRCH
 Init - pthread_getattr_np - attr NULL - EINVAL
 Init - pthread_getattr_np - invalid id - ESRCH
 Init - pthread_attr_init
