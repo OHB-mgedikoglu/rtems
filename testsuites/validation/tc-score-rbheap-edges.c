@@ -1443,13 +1443,13 @@ static RBHeap_Descriptor *TopUsed( RBHeap_Control *heap, bool below )
 
     slab = SlabOf( desc );
 
-    for ( i = IndexOf( desc ) + 1; i < slab->untouched; ++i ) {
+    for ( i = IndexOf( desc ) + 1; i < slab->issued; ++i ) {
       if ( Slot( slab, i )->size != 0 ) {
         break;
       }
     }
 
-    if ( i == slab->untouched ) {
+    if ( i == slab->issued ) {
       return desc;
     }
   }
@@ -1600,8 +1600,8 @@ static void RunCorruptWalkSlabs( Context *ctx )
   T_assert_not_null( occupied );
 
   /* A slab without a live descriptor */
-  CHECK_CORRUPT( heap, added->untouched, 0 );
-  CHECK_CORRUPT( heap, added->untouched, RBHEAP_SLAB_SLOTS + 1 );
+  CHECK_CORRUPT( heap, added->issued, 0 );
+  CHECK_CORRUPT( heap, added->issued, RBHEAP_SLAB_SLOTS + 1 );
   CHECK_CORRUPT( heap, added->live, RBHEAP_SLAB_SLOTS - 1 );
   CHECK_CORRUPT( heap, added->next->prev, added->next );
   CHECK_CORRUPT( heap, heap->empty, added );
@@ -1615,7 +1615,7 @@ static void RunCorruptWalkSlabs( Context *ctx )
   CHECK_CORRUPT(
     heap,
     desc->begin,
-    (uintptr_t) Slot( occupied, occupied->untouched )
+    (uintptr_t) Slot( occupied, occupied->issued )
   );
   CHECK_CORRUPT( heap, desc->begin, (uintptr_t) other + 1 );
 
@@ -1639,7 +1639,7 @@ static void RunCorruptWalkSlabs( Context *ctx )
   /* The descriptors of the trees */
   desc = TopUsed( heap, false );
   T_assert_not_null( desc );
-  CHECK_CORRUPT( heap, SlabOf( desc )->untouched, (uint32_t) IndexOf( desc ) );
+  CHECK_CORRUPT( heap, SlabOf( desc )->issued, (uint32_t) IndexOf( desc ) );
   desc = UsedAfterEntry( heap );
   T_assert_not_null( desc );
   CHECK_CORRUPT( heap, desc->begin, desc->begin - RBHEAP_ALIGNMENT );
@@ -1657,9 +1657,9 @@ static void RunCorruptWalkSlabs( Context *ctx )
   copy->begin = desc->begin;
   copy->size = desc->size;
   _RBTree_Replace_node( &heap->Free_root, &desc->Node, &copy->Node );
-  added->untouched = 3;
+  added->issued = 3;
   T_false( _RBHeap_Walk( heap ) );
-  added->untouched = 1;
+  added->issued = 1;
   _RBTree_Replace_node( &heap->Free_root, &copy->Node, &desc->Node );
   T_true( _RBHeap_Walk( heap ) );
 
@@ -1672,11 +1672,11 @@ static void RunCorruptWalkSlabs( Context *ctx )
   _RBTree_Set_off_tree( &copy->Node );
   (void)
     _RBTree_Insert_inline( &heap->Free_root, &copy->Node, &key, FreeLess );
-  added->untouched = 2;
+  added->issued = 2;
   added->live = 1;
   T_false( _RBHeap_Walk( heap ) );
   _RBTree_Extract( &heap->Free_root, &copy->Node );
-  added->untouched = 1;
+  added->issued = 1;
   added->live = 0;
   *copy = saved;
   T_true( _RBHeap_Walk( heap ) );
@@ -1685,10 +1685,10 @@ static void RunCorruptWalkSlabs( Context *ctx )
   copy = Slot( added, 1 );
   saved = *copy;
   copy->size = 1;
-  added->untouched = 2;
+  added->issued = 2;
   added->live = 1;
   T_false( _RBHeap_Walk( heap ) );
-  added->untouched = 1;
+  added->issued = 1;
   added->live = 0;
   *copy = saved;
   T_true( _RBHeap_Walk( heap ) );
@@ -1728,8 +1728,8 @@ static void RunCorruptWalkSlabs( Context *ctx )
   T_true( _RBHeap_Walk( heap ) );
   CHECK_CORRUPT( heap, draining->live, draining->live + 1 );
   CHECK_CORRUPT( heap, heap->drain_slot, 0 );
-  CHECK_CORRUPT( heap, heap->drain_slot, draining->untouched + 1 );
-  CHECK_CORRUPT( heap, heap->drain_slot, draining->untouched );
+  CHECK_CORRUPT( heap, heap->drain_slot, draining->issued + 1 );
+  CHECK_CORRUPT( heap, heap->drain_slot, draining->issued );
   CHECK_CORRUPT( heap, heap->spare, draining->live );
   desc = Slot( draining, 0 );
   CHECK_CORRUPT( heap, desc->size, RBHEAP_ALIGNMENT );

@@ -198,7 +198,7 @@ static void _RBHeap_Slab_add_outside(
   _RBHeap_Slot( slab, 0 )->begin = 0;
   slab->returned = NULL;
   slab->live = 0;
-  slab->untouched = 1;
+  slab->issued = 1;
   _RBHeap_Slab_add( &control->partial, slab );
   control->spare += RBHEAP_SLAB_SLOTS - 1;
   control->capacity += RBHEAP_SLAB_SLOTS - 1;
@@ -212,7 +212,7 @@ static void _RBHeap_Slab_initialize(
   _RBHeap_Slot( slab, 0 )->begin = (uintptr_t) slab;
   slab->returned = NULL;
   slab->live = 0;
-  slab->untouched = 1;
+  slab->issued = 1;
 
   _RBHeap_Slab_add( &control->empty, slab );
   ++control->empty_count;
@@ -313,8 +313,8 @@ static RBHeap_Descriptor *_RBHeap_Get_descriptor( RBHeap_Control *control )
   if ( desc != NULL ) {
     slab->returned = (RBHeap_Descriptor *) (uintptr_t) desc->begin;
   } else {
-    desc = _RBHeap_Slot( slab, slab->untouched );
-    ++slab->untouched;
+    desc = _RBHeap_Slot( slab, slab->issued );
+    ++slab->issued;
   }
 
   _RBHeap_Slab_move( control, slab, slab->live + 1 );
@@ -930,7 +930,7 @@ static void _RBHeap_Cancel_drain( RBHeap_Control *control )
   control->draining = NULL;
   slab->returned = NULL;
 
-  for ( i = 1; i < slab->untouched; ++i ) {
+  for ( i = 1; i < slab->issued; ++i ) {
     RBHeap_Descriptor *desc;
 
     desc = _RBHeap_Slot( slab, i );
@@ -1142,7 +1142,7 @@ static bool _RBHeap_Drain( RBHeap_Control *control, RBHeap_Slab *slab )
     RBHeap_Descriptor *other;
     RBTree_Control    *tree;
 
-    _Assert( i < slab->untouched );
+    _Assert( i < slab->issued );
     desc = _RBHeap_Slot( slab, i );
     ++i;
 

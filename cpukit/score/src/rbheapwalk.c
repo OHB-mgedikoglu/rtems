@@ -173,7 +173,7 @@ static uintptr_t _RBHeap_Walk_index(
 /*
  * Returns true if the live descriptors of the slab match its count.  Each live
  * descriptor has a size other than zero.  A slab which is not the draining
- * slab lists each spare descriptor below its first untouched one.
+ * slab lists each spare descriptor of its issued slots.
  */
 static bool _RBHeap_Walk_slab(
   const RBHeap_Control *control,
@@ -185,13 +185,13 @@ static bool _RBHeap_Walk_slab(
   uintptr_t                returned;
   uintptr_t                i;
 
-  if ( slab->untouched == 0 || slab->untouched > RBHEAP_SLAB_SLOTS ) {
+  if ( slab->issued == 0 || slab->issued > RBHEAP_SLAB_SLOTS ) {
     return false;
   }
 
   live = 0;
 
-  for ( i = 1; i < slab->untouched; ++i ) {
+  for ( i = 1; i < slab->issued; ++i ) {
     if ( _RBHeap_Const_slot( slab, i )->size != 0 ) {
       ++live;
     }
@@ -214,10 +214,9 @@ static bool _RBHeap_Walk_slab(
     index = _RBHeap_Walk_index( slab, desc );
 
     if (
-      returned == slab->untouched - 1 - live ||
-      _RBHeap_Slab_of( desc ) != slab || index == 0 ||
-      index >= slab->untouched || _RBHeap_Const_slot( slab, index ) != desc ||
-      desc->size != 0
+      returned == slab->issued - 1 - live || _RBHeap_Slab_of( desc ) != slab ||
+      index == 0 || index >= slab->issued ||
+      _RBHeap_Const_slot( slab, index ) != desc || desc->size != 0
     ) {
       return false;
     }
@@ -226,7 +225,7 @@ static bool _RBHeap_Walk_slab(
     desc = (const RBHeap_Descriptor *) desc->begin;
   }
 
-  return returned == slab->untouched - 1 - live;
+  return returned == slab->issued - 1 - live;
 }
 
 /* Adds the slab to the counts. */
@@ -252,8 +251,8 @@ static bool _RBHeap_Walk_count_slab(
 }
 
 /*
- * Returns true if the descriptor lies below the first untouched descriptor of
- * its slab.  The first descriptor of a full slab counts the slab.
+ * Returns true if the descriptor lies in an issued slot of its slab.  The
+ * first descriptor of a full slab counts the slab.
  */
 static bool _RBHeap_Walk_slot(
   const RBHeap_Control    *control,
@@ -268,7 +267,7 @@ static bool _RBHeap_Walk_slot(
   index = _RBHeap_Walk_index( slab, desc );
 
   if (
-    index == 0 || index >= slab->untouched ||
+    index == 0 || index >= slab->issued ||
     _RBHeap_Const_slot( slab, index ) != desc
   ) {
     return false;
@@ -335,7 +334,7 @@ static bool _RBHeap_Walk_draining( const RBHeap_Control *control )
   if (
     _RBHeap_Is_added( slab ) ||
     !_RBHeap_Walk_slab( control, slab ) || control->drain_slot == 0 ||
-    control->drain_slot > slab->untouched ||
+    control->drain_slot > slab->issued ||
     control->spare < (uintptr_t) slab->live + 1
   ) {
     return false;

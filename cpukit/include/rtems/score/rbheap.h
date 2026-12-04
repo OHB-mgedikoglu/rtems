@@ -306,9 +306,13 @@ typedef struct RBHeap_Slab {
   uint32_t live;
 
   /**
-   * @brief The first slot whose descriptor was never live.
+   * @brief The count of issued slots, slot 0 included.
+   *
+   * The slots below this count are the issued slots.  Each of them holds a
+   * descriptor which was live at least once.  The other slots keep the old
+   * content of the memory.
    */
-  uint32_t untouched;
+  uint32_t issued;
 } RBHeap_Slab;
 
 /**
