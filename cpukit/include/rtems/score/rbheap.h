@@ -58,46 +58,125 @@ extern "C" {
  *
  * @brief This group contains the red-black tree heap.
  *
- * The heap keeps a descriptor for each block in slabs apart from the blocks.
- * A red-black tree orders the free blocks by the size and then by the begin.
- * A second tree orders the used blocks, the slabs and the holes by the begin.
+ * ## Purpose
+ *
+ * The red-black tree heap serves malloc() and free() of the C Program Heap.
+ * The RTEMS Workspace uses it where #CONFIGURE_WORKSPACE_ALLOCATOR selects
+ * #RTEMS_WORKSPACE_ALLOCATOR_RED_BLACK_TREE.  The heap gives three properties:
+ *
+ * - Each allocation and each free takes the heap ISR lock at most once.  An
+ *   allocation without an alignment finds its block in a balanced tree.  Its
+ *   time therefore grows with the logarithm of the count of free blocks.
+ *
+ * - The heap keeps its descriptors apart from the blocks.  No heap data lies
+ *   at the end of a block, except for a guard word with `RTEMS_DEBUG`.  A
+ *   write past the end of a block overwrites the next block.  This damages
+ *   the heap only if the next block is a slab of descriptors.
+ *
+ * - With `RTEMS_SMP`, each processor may keep the blocks which it frees.  It
+ *   takes them again without the heap ISR lock.
+ *
+ * The sections below explain the model of the heap, follow one allocation and
+ * one free, and show where the memory goes.  The section on diagnosis maps
+ * the symptoms of an application to their causes.
+ *
+ * ## Model
+ *
+ * The heap manages one or more memory areas.  _RBHeap_Initialize() sets up
+ * the heap with its first area, and _RBHeap_Extend() adds further areas.  An
+ * area holds a sequence of blocks.  A block is free or used.  The heap keeps a
+ * descriptor for each block.  A descriptor holds the begin and the size of its
+ * block and the node of the block in a tree.
+ *
+ * The descriptors lie in slabs.  A slab is a used block of #RBHEAP_SLAB_SIZE
+ * bytes.  It consists of a header and #RBHEAP_SLAB_SLOTS slots.  A slot is
+ * the place of one descriptor in the slab.  The slots have numbers from zero.
+ * The descriptor in slot 0 describes the slab itself.
  *
  * @image html rbheap-structures.svg "Data structures of the heap"
  *
- * The control of a heap holds the roots of the two trees, the slab lists and
- * the counts of the descriptors.  Each node of a tree is a descriptor in a
- * slot of a slab.  The first slot of a slab in an area describes the slab
- * itself.  The slab lists order the slabs by the count of their live
- * descriptors.
+ * Two red-black trees order the descriptors.  The free tree orders the free
+ * blocks by the size and then by the begin.  An allocation therefore finds
+ * the smallest free block which fits in one descent.  The used tree orders the
+ * used blocks, the slabs and the holes between the areas by the begin.  A free
+ * therefore finds its block by the address.
+ *
+ * A resident slab lies outside of the areas.  _RBHeap_Add_descriptors() and
+ * _RBHeap_Initialize_with_slab() add such slabs, and _RBHeap_New_slab() adds
+ * the slabs of the slab source.  An allocation or a free never drains or frees
+ * a resident slab, because its memory belongs to no area.
+ *
+ * Slab lists link the slabs through their headers.  The list `resident` holds
+ * the resident slabs which have a spare descriptor.  A new descriptor comes
+ * from this list first, see _RBHeap_Get_descriptor().  The descriptors of the
+ * resident slabs cost no memory which the heap could free later.  The other
+ * slabs with a spare descriptor lie on the list `empty` or on one of the
+ * #RBHEAP_SLAB_CLASSES lists `occupied`.  The list `occupied[k]` holds the
+ * slabs with 2^k to 2^(k+1) - 1 live descriptors.
  *
  * @image html rbheap-layout.svg "Blocks and descriptors of two areas"
  *
- * The used tree holds the used blocks, the slabs inside the areas and the
- * holes between the areas.  The free tree holds the free blocks.  Between two
- * entries of the used tree lies at most one free block, so the two trees give
- * the free neighbours of a used block.  A resident slab lies outside the
- * blocks of the heap and is in no tree.
+ * Between two entries of the used tree lies at most one free block, because
+ * the heap merges adjacent free blocks.  The two trees thus give the free
+ * neighbours of a used block.  A descriptor in a tree is live.  A descriptor
+ * which waits in a slab for its use is spare.
  *
- * @image html rbheap-alloc.svg "Allocation"
+ * ## One allocation and one free
  *
- * An allocation takes the best fit of the free tree which holds the block at a
- * multiple of the alignment.  It carves the block out of the free block.  The
- * parts before and after the block stay free.  The allocation holds the heap
- * ISR lock once.
+ * The heap rounds each size up to a multiple of #RBHEAP_ALIGNMENT.  This is
+ * the larger value of #CPU_HEAP_ALIGNMENT and #RBHEAP_UNIT.  It is 8 bytes on
+ * most 32-bit targets and 16 bytes on 64-bit targets.  With `RTEMS_DEBUG`, a
+ * guard word of #RBHEAP_GUARD_SIZE bytes ends each used block.
  *
- * @image html rbheap-free.svg "Free"
+ * @image html rbheap-alloc.svg "Allocation of 64 bytes without and with an alignment demand, each with one hold of the heap ISR lock"
  *
- * A free finds the block and the gap around it in the used tree.  It merges
- * the block with the free blocks of the gap.  It then drains a slab which the
- * reserve does not need.  The free holds the heap ISR lock once.
+ * An allocation through _RBHeap_Allocate() takes the best fit of the free
+ * tree.  It carves the block out of the begin of this free block, and the rest
+ * stays free.  With an alignment demand through _RBHeap_Allocate_aligned(),
+ * the best fit may hold no block at the alignment.  The heap then tests the
+ * successors of the best fit, see the details.  The parts before and after
+ * the aligned block stay free.  Each allocation holds the heap ISR lock once.
  *
- * @image html rbheap-slabs.svg "Life cycle of a slab"
+ * @image html rbheap-free.svg "Free of U2 with one hold of the heap ISR lock"
  *
- * The capacity of the slabs holds at least 2E + 3 descriptors for E entries of
- * the used tree.  The heap carves a slab when the reserve needs one.  It
- * drains a slab which the reserve does not need.  A drain moves a few
- * descriptors in each operation, so no operation moves all descriptors of a
- * slab.
+ * A free through _RBHeap_Free() finds the block and the gap around it in the
+ * used tree.  It merges the block with the free blocks of the gap.  It then
+ * drains a slab which the reserve does not need, see _RBHeap_Release_slab().
+ * The free holds the heap ISR lock once.
+ *
+ * The free figure starts from the left result of the allocation figure.  The
+ * table continues this example after the free of U2.  It lists the free
+ * blocks between U1 and U3.  The example has no guard word.  With an
+ * #RBHEAP_ALIGNMENT of 8 bytes, an allocation of 70 bytes then gives a block
+ * of 72 bytes.
+ *
+ * Call | Result | Free blocks between U1 and U3
+ * ---- | ------ | -----------------------------
+ * Free of U2 | U2 merges with F1 and F2 | 248 bytes at 0x58
+ * Allocation of 70 bytes | U5 of 72 bytes at 0x58 | 176 bytes at 0xa0
+ * Free of U4 | U4 has no free neighbour | 64 bytes at 0x18, 176 bytes at 0xa0
+ * Free of U5 | U5 merges with both free neighbours | 312 bytes at 0x18
+ *
+ * The free of U4 adds a free block, because U1 and U5 are used.  The free of
+ * U5 merges three blocks into one free block.
+ *
+ * ## Where the memory goes
+ *
+ * The heap needs memory for its descriptors in addition to the blocks.  The
+ * reserve of the heap holds at least 2E + 3 descriptors for E entries of the
+ * used tree.  A slab has 2048 bytes on a 32-bit target and 4096 bytes on a
+ * 64-bit target, and it begins at a multiple of its size.  A descriptor has
+ * 20 or 40 bytes, so a slab holds 100 descriptors for blocks on both.  Each
+ * entry of the used tree needs about two descriptors.  A used block thus
+ * costs about 41 bytes of slabs on a 32-bit target and about 82 bytes on a
+ * 64-bit target.
+ *
+ * @image html rbheap-slabs.svg "Life cycle of a slab in the areas of the heap"
+ *
+ * _RBHeap_New_slab() carves a slab when the reserve needs one.
+ * _RBHeap_Release_slab() drains a slab which the reserve does not need.  A
+ * drain moves a few descriptors in each operation, see _RBHeap_Drain().  No
+ * operation therefore moves all descriptors of a slab.
  *
  * The heap frees a slab inside its areas only if the other slabs hold the
  * descriptors of one more slab than the reserve needs.  After the free of the
@@ -106,35 +185,303 @@ extern "C" {
  * at most #RBHEAP_SLAB_SIZE.  The slab which the heap drains stays a used
  * block until later frees complete the drain.  Until then, the free size stays
  * below the free size before the load by at most two times #RBHEAP_SLAB_SIZE.
+ * A repeated load of the same kind does not reduce the free size further.
  *
- * @image html rbheap-processor.svg "Processor blocks"
+ * ## Processor blocks
  *
- * With `RTEMS_SMP`, each processor keeps the blocks which it frees in bins of
- * size classes, up to a maximum block size.  A hit of a bin takes no heap
- * lock.  A free on another processor puts the block into the kept list of the
- * owner.
+ * With `RTEMS_SMP`, each allocation and each free of the heap takes the heap
+ * ISR lock.  Processors which allocate at the same time wait for each other.
+ *
+ * Processor blocks avoid the lock for blocks up to
+ * #CONFIGURE_MALLOC_CPU_MAX_SIZE.  A processor keeps a block which
+ * _RBHeap_Free_to_processor() frees on it.
+ * _RBHeap_Allocate_from_processor() gives the block to a later allocation.
+ * Only the C Program Heap uses processor blocks.  The application
+ * configuration enables them with #CONFIGURE_MALLOC_CPU_DESCRIPTORS, and
+ * _RBHeap_Initialize_processor_blocks() sets them up.
+ *
+ * @image html rbheap-processor.svg "Allocation and free through the processor blocks"
+ *
+ * An allocation from a bin runs with the interrupts of the processor disabled.
+ * If no block fits, _RBHeap_Allocate_from_processor() enables the interrupts
+ * and returns NULL.  The caller then allocates a block of the class size from
+ * the heap, and the heap ISR lock disables the interrupts again.  A free which
+ * does not end in a bin takes the heap ISR lock with the interrupts still
+ * disabled.  The free may bind the block to the current processor and change
+ * its bins and spare pairs.  The processor must therefore not change between
+ * the search in its used tree and the free to the heap.
+ *
+ * A processor must find a kept block which fits a request without a search.
+ * The heap therefore sorts the kept blocks by size classes.  A size class
+ * gives a block size in units of #RBHEAP_ALIGNMENT, the guard word included.
+ * The classes of one to four units follow each other.  Above four units, each
+ * power of two has four classes in steps of a quarter of the power.
+ *
+ * @image html rbheap-classes.svg "Size classes of the processor blocks"
+ *
+ * Each processor has one bin for each size class.  A request rounds up to the
+ * smallest class which it fits.  A free block rounds down to the bin of the
+ * largest class which its size reaches.  Each request of the class of a bin
+ * therefore fits each block of the bin.  The rounding up costs memory.  A
+ * block has less than 25 percent more units than the request.
+ *
+ * In the example, the unit has 8 bytes and a block has no guard word.  So
+ * `malloc(70)` needs 9 units and gives a block of 80 bytes of the class with
+ * 10 units.  The free of the block puts it into the bin of this class.  Then
+ * `malloc(65)` and `malloc(80)` both take this block from the bin.  A call of
+ * `malloc(60)` belongs to the class with 8 units and takes another block of
+ * 64 bytes from the heap.  A call of `malloc(81)` gives a new block of 96
+ * bytes.
+ *
+ * A processor block stays a used block of the heap.  A processor descriptor
+ * and a bound descriptor of the same index form a pair, which describes one
+ * processor block.  _RBHeap_Processor_Bind() binds a block to a processor.
+ * The bound descriptor then replaces the heap descriptor of the block in the
+ * used tree.  The processor descriptor puts the block into a bin or into the
+ * used tree of the processor.  The count of pairs is half of
+ * #CONFIGURE_MALLOC_CPU_DESCRIPTORS.  The bin capacity is the count of pairs
+ * divided by the count of bins.  If the bin of a block holds the bin
+ * capacity, a free on the owner gives the block back to the heap.  A bin may
+ * hold more blocks.  A miss of a bin moves a block of the kept list into its
+ * bin.  A heap without a descriptor for the free block leaves the block in its
+ * bin.
+ *
+ * @image html rbheap-pairs.svg "Descriptors and bins of one processor"
+ *
+ * A free on another processor cannot change the bins of the owner.  It pushes
+ * the block onto the kept list of the owner instead, see
+ * _RBHeap_Processor_Release().  A miss of the bins of the owner moves one
+ * block of the kept list into its bin, see _RBHeap_Processor_Drain_kept().
+ *
+ * ## Locks and timing
  *
  * @image html rbheap-locks.svg "Lock scopes"
  *
  * The heap ISR lock protects the trees, the slabs and the counters of a heap.
  * The bins of a processor need only disabled interrupts, since only the owner
  * accesses them.  The kept lists, the kept bits and the counters of the
- * processor blocks use atomic operations.  A slab source runs with the heap
- * ISR lock held.  The slab source of the cache-coherent heap takes the heap
- * ISR lock of the C Program Heap inside it.
+ * processor blocks use atomic operations.  _RBHeap_New_slab() calls the slab
+ * source with the heap ISR lock held.  The slab source of the cache-coherent
+ * heap takes the heap ISR lock of the C Program Heap inside it.
+ *
+ * ## Diagnosis
+ *
+ * The application observes the heap through malloc_get_statistics() and
+ * rtems_workspace_get_statistics().  For the processor blocks,
+ * malloc_get_statistics() adds the blocks in the bins and kept lists through
+ * _RBHeap_Get_processor_information().  It also adds the slabs which the
+ * heap frees with them, see _RBHeap_Get_releasable_size().  The table lists
+ * what the members of ::rtems_heap_statistics show about the heap.
+ *
+ * Member | What it shows
+ * ------ | -------------
+ * `free_size` | The free bytes, the blocks in the bins and kept lists included
+ * `largest_free_size` | The largest free block, without the blocks in the bins and kept lists
+ * `free_blocks` | The count of free blocks, the blocks in the bins and kept lists included
+ * `used_blocks` | The count of used blocks, without the blocks in the bins and kept lists
+ * `min_free_size` | The least free size since the initialization, without the blocks in the bins and kept lists
+ * `allocs`, `frees` | The operations of the heap, without the hits of a bin
+ * `failed_allocs` | The allocations which found no block
+ *
+ * _RBHeap_Walk() checks the trees, the blocks and the slabs.  A fatal error of
+ * the source #RTEMS_FATAL_SOURCE_INVALID_HEAP_FREE stops the system at an
+ * invalid free.  A second free of a processor block on another processor
+ * stops the system later, see the section on this fatal error.
+ *
+ * ### malloc() returns NULL while the free size is large
+ *
+ * Compare the size of the request with `largest_free_size`.  A request above
+ * it fails, since no single free block holds it.  For example, the free of
+ * every second block of a row of blocks of equal size leaves free blocks of
+ * this size only.  An allocation of two times this size then fails, although
+ * about half of the row is free.  Through malloc(), such a failure sets
+ * `errno` to `ENOMEM` and raises `failed_allocs` by one.
+ *
+ * With processor blocks, the blocks in the bins and kept lists count in
+ * `free_size`, but not in `largest_free_size`.  The heap cannot merge them
+ * with their neighbours.  For example, adjacent blocks of one size class which
+ * a processor frees go into its bin up to the bin capacity.  These blocks stay
+ * separate used blocks of the heap.  An allocation of the size of several of
+ * them fails, if no other free block holds it.
+ *
+ * A block which another processor frees stays in the kept list of its owner
+ * until the owner misses a bin.  No allocation on another processor gets this
+ * block.  Each processor therefore holds up to half of
+ * #CONFIGURE_MALLOC_CPU_DESCRIPTORS times #CONFIGURE_MALLOC_CPU_MAX_SIZE
+ * bytes.
+ *
+ * To avoid fragmentation, allocate the long-lived blocks first and use few
+ * distinct sizes.  To reduce the memory in the bins, lower
+ * #CONFIGURE_MALLOC_CPU_DESCRIPTORS or #CONFIGURE_MALLOC_CPU_MAX_SIZE.
+ *
+ * ### The free size after a load stays below the free size before it
+ *
+ * A difference of up to one slab is expected, see the section on the memory.
+ * During a drain, the difference is up to two slabs.  Compare `used_blocks`
+ * before and after the load.  A higher count of used blocks after the load
+ * indicates a block which the application did not free.
+ *
+ * ### The system stops with RTEMS_FATAL_SOURCE_INVALID_HEAP_FREE
+ *
+ * The fatal code is the address which free() received.  The heap rejected
+ * the free of this address.  The causes are:
+ *
+ * - a second free of the same block,
+ *
+ * - an address which no allocation of this heap returned, for example an
+ *   address inside a block,
+ *
+ * - with `RTEMS_DEBUG`, an overwritten guard word, so the application wrote
+ *   past the end of this block.
+ *
+ * Find the call which allocated the block at this address.
+ *
+ * A free of a processor block on another processor puts the block into the
+ * kept list of its owner.  The owner detects a second free of this block only
+ * when it takes the block from its bin or from its kept list.  The system
+ * then stops in an unrelated allocation on the owner, see
+ * _RBHeap_Free_to_processor().  The fatal code is the address of the block.
+ *
+ * ### The data of a block changes without a write by its owner
+ *
+ * A write past the end of the block before it is the likely cause.  Without
+ * `RTEMS_DEBUG`, the heap does not detect this write, because no heap data
+ * lies at the end of a block.  _RBHeap_Walk() still returns true.  With
+ * `RTEMS_DEBUG`, the free of the block which overran stops the system.  The
+ * fatal code is then the address of this block.
+ *
+ * ### _RBHeap_Walk() returns false or the heap code traps
+ *
+ * A write into a slab damaged the descriptors.  A slab is a used block of the
+ * heap.  So the cause is a write past the end of the block before the slab,
+ * or a write through a stale or wild pointer.  A later operation of the heap
+ * follows the damaged descriptors and may trap.
+ *
+ * Call _RBHeap_Walk() at more places to find the first operation after the
+ * damage.  Use it as a debug aid only, because it visits each block and each
+ * issued slot with interrupts disabled.  _RBHeap_Walk() does not check the
+ * guard words and the parts of the processors.
+ *
+ * ## Reference
+ *
+ * Term | Meaning
+ * ---- | -------
+ * area | A memory range which the heap manages
+ * block | A part of an area, free or used
+ * descriptor | The record of the heap for one block, a slab or a hole
+ * live descriptor | A descriptor in a tree
+ * spare descriptor | A descriptor which waits in a slab for its use
+ * slab | A used block of #RBHEAP_SLAB_SIZE bytes with a header and slots
+ * slot | The numbered place of one descriptor in a slab
+ * issued slot | A slot below the member `issued` of the slab header, which holds a descriptor
+ * resident slab | A slab outside of the areas
+ * hole | The gap between two areas
+ * reserve | The descriptors which the slabs hold for the next operations
+ * size class | A block size of the processor blocks in units of #RBHEAP_ALIGNMENT
+ * bin | The free processor blocks of one size class of one processor
+ * pair | A processor descriptor and a bound descriptor of the same index
+ * kept list | The blocks which other processors freed for the owner
+ *
+ * Bound | Value
+ * ----- | -----
+ * Descriptors of the reserve for E entries of the used tree | At least 2E + 3
+ * Descriptors of a slab for blocks | 100 on 32-bit and 64-bit targets
+ * Free size after a load below the free size before it | At most one slab, two during a drain
+ * Units of a processor block above the units of the request | Less than 25 percent
+ * Blocks of a bin at which a free on the owner gives the block to the heap | The count of pairs divided by the count of bins
+ *
+ * Option | Default | Effect
+ * ------ | ------- | ------
+ * #CONFIGURE_MALLOC_CPU_DESCRIPTORS | 0 | Twice the count of pairs of each processor, zero disables the processor blocks
+ * #CONFIGURE_MALLOC_CPU_MAX_SIZE | 4096 | The maximum size of a processor block, a power of two
+ * #CONFIGURE_MALLOC_DESCRIPTOR_COUNT | 0 | The descriptors of the C Program Heap outside of its memory
+ * #CONFIGURE_WORKSPACE_ALLOCATOR | first fit | The heap of the RTEMS Workspace
+ * #CONFIGURE_WORKSPACE_DESCRIPTOR_COUNT | 2B + 3 | The descriptors of the RTEMS Workspace for B blocks
+ *
+ * ## Details
+ *
+ * This section describes the techniques which keep the operations short and
+ * the data small.  A reader needs them to change the code or to read a
+ * memory dump of the heap.
+ *
+ * ### Slabs
+ *
+ * A slab begins at a multiple of #RBHEAP_SLAB_SIZE.  The address of a
+ * descriptor with the lower bits cleared is therefore the address of the
+ * header of its slab, see _RBHeap_Slab_of().  The header takes the room of
+ * one slot.  A resident slab is in no tree, and the begin of the descriptor in
+ * its slot 0 is zero.
+ *
+ * _RBHeap_Add_descriptors() clears a heap which holds no used block besides one
+ * slab in an area, see _RBHeap_Clear().  The new resident slabs then replace
+ * this slab.  This happens during the setup, for example for
+ * #CONFIGURE_MALLOC_DESCRIPTOR_COUNT.
+ *
+ * The heap sets up a new slab in constant time.  It writes only the header
+ * and the descriptor in slot 0.  The member `issued` of the header counts the
+ * issued slots, slot 0 included.  An issued slot holds a descriptor which was
+ * live at least once.  The other slots keep the old content of the memory.
+ * The drain, the cancel of a drain and _RBHeap_Walk() therefore visit only
+ * the issued slots.
+ *
+ * A new descriptor comes from the list of returned descriptors first.
+ * Otherwise, it takes the slot `issued`, and `issued` increases by one.  The
+ * list of returned descriptors links its descriptors through their member
+ * `begin`.
+ *
+ * A new descriptor comes from a resident slab first.  Otherwise it comes from
+ * the slab with the most live descriptors, see _RBHeap_Get_descriptor().  The
+ * occupied lists sort the slabs by the binary logarithm of their count of
+ * live descriptors.  A full slab is on no list.  The live descriptors
+ * therefore gather in few slabs, and the other slabs become empty.
+ *
+ * A drain moves up to #RBHEAP_RELEASE_MOVES live descriptors in each
+ * operation.  A descriptor which returns to the draining slab joins no list.
+ * A size of zero marks it, so that the drain skips it.  A cancel of the drain
+ * links the spare descriptors of the slab to its list of returned
+ * descriptors again.
+ *
+ * ### Holes and bound descriptors
+ *
+ * A hole between two areas is an entry of the used tree.  Bit 0 of its begin
+ * marks it, so that no begin of a block matches it.  A gap therefore never
+ * reaches over the end of an area.
+ *
+ * With `RTEMS_SMP`, the bound descriptors lie in one array outside of the
+ * slabs.  One unsigned comparison of the address of a descriptor with this
+ * array identifies a bound descriptor, see _RBHeap_Is_bound().
+ *
+ * ### Allocation with an alignment
+ *
+ * The best fit of the free tree may hold no block at the alignment.  The heap
+ * then tests up to #RBHEAP_FIND_SUCCESSORS successors of the best fit.  Only
+ * after them, it searches for a free block which holds the block at each
+ * begin.
+ *
+ * ### Kept lists
+ *
+ * The kept list of a processor keeps no data in the blocks.  The kept link of a
+ * pair holds the index of the next pair of the list plus one.  A free on
+ * another processor holds the heap ISR lock and pushes the block with a
+ * compare-and-swap.  The owner takes the whole list without this lock by an
+ * atomic exchange, so the push needs the compare-and-swap.  A kept bit marks a
+ * pair whose block lies in the kept list.  A set kept bit of a block in a bin
+ * reveals a double free.
+ *
+ * ### Layout of the control
  *
  * The members of the control follow the order of their use.  The members which
  * an allocation or a free reads in most cases come first.  These are the
  * capacity, the draining slab and the roots of the trees.  The members which
- * an allocation or a free writes follow.  These are the free
- * size, the descriptor counts and the statistics.  An allocation or a free
- * therefore touches few cache lines of the control.
+ * an allocation or a free writes follow.  These are the free size, the
+ * descriptor counts and the statistics.  An allocation or a free therefore
+ * touches few cache lines of the control.
  *
  * In most operations, the owner of the heap ISR lock only reads the members
  * between the lock and the free size.  Where the lock and these members fill a
- * cache line, the owner seldom writes to the cache line on which the other
- * processors wait for the lock.  Where a cache line holds more, it holds also
- * members which each allocation and each free writes.
+ * cache line, the owner seldom writes to this cache line.  The other
+ * processors wait for the lock on this cache line.  Where a cache line holds
+ * more, it holds also members which each allocation and each free writes.
  *
  * With `RTEMS_SMP`, the members of the processor blocks begin the control, and
  * the heap ISR lock begins the next cache line.  A hit of a bin reads these

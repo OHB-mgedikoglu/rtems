@@ -1,0 +1,66 @@
+% SPDX-License-Identifier: BSD-2-Clause
+%
+% Copyright (C) 2026 embedded brains GmbH & Co. KG
+%
+% Redistribution and use in source and binary forms, with or without
+% modification, are permitted provided that the following conditions
+% are met:
+% 1. Redistributions of source code must retain the above copyright
+%    notice, this list of conditions and the following disclaimer.
+% 2. Redistributions in binary form must reproduce the above copyright
+%    notice, this list of conditions and the following disclaimer in the
+%    documentation and/or other materials provided with the distribution.
+%
+% THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+% AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+% IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+% ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE
+% LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+% CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+% SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+% INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+% CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+% ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+% POSSIBILITY OF SUCH DAMAGE.
+
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{rbheap}
+\begin{document}
+\begin{tikzpicture}[
+    cell/.style={draw=ebblue, fill=boxfill, minimum width=9mm,
+      minimum height=7mm, inner sep=0pt},
+    spare/.style={draw=ebblue, fill=white, minimum width=9mm,
+      minimum height=7mm, inner sep=0pt}]
+  % Descriptor pairs of one processor
+  \node[title, anchor=west] at (0,-8.1) {\code{CONFIGURE\_MALLOC\_CPU\_DESCRIPTORS} $= D$
+    gives $P = D / 2$ pairs};
+  \node[anchor=east] at (1.4,-9.3) {\code{descs}};
+  \node[anchor=east] at (1.4,-10.1) {\code{bound}};
+  \foreach \i/\s in {0/cell,1/cell,2/spare,3/spare} {
+    \node[\s] (d\i) at (2.0+\i*1.0,-9.3) {$\i$};
+    \node[\s] (b\i) at (2.0+\i*1.0,-10.1) {$\i$};
+  }
+  \node at (6.0,-9.3) {$\cdots$};
+  \node at (6.0,-10.1) {$\cdots$};
+  \node[spare] (dl) at (7.0,-9.3) {$P{-}1$};
+  \node[spare] (bl) at (7.0,-10.1) {$P{-}1$};
+  \node[draw=codeline, dashed, rounded corners=2pt, inner sep=2pt,
+    fit=(d0) (b0), label={[text=codeline]below:Pair 0}] {};
+  \node[anchor=west, text width=110mm] at (8.0,-9.8)
+    {A filled pair describes one processor block.  The processor descriptor
+     puts the block into a bin or into the used tree of the processor.  The
+     bound descriptor is the heap descriptor of the block.  The empty pairs
+     form the spare list.};
+  % Bins
+  \node[anchor=east] at (1.4,-11.9) {\code{bins}};
+  \foreach \c in {0,1,2,3} {
+    \node[cell] (k\c) at (2.0+\c*1.0,-11.9) {$c_{\c}$};
+  }
+  \node at (6.0,-11.9) {$\cdots$};
+  \node[cell] (kl) at (7.0,-11.9) {$c_{B-1}$};
+  \node[anchor=west, text width=110mm] at (8.0,-11.9)
+    {One bin for each class.  A free on the owner gives the block back to
+     the heap if its bin holds $\lfloor P / B \rfloor$ blocks.  With
+     $D = 256$, this count is four.  A bin may hold more blocks.};
+\end{tikzpicture}
+\end{document}

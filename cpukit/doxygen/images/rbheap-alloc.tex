@@ -24,67 +24,81 @@
 % POSSIBILITY OF SUCH DAMAGE.
 
 \documentclass[tikz,border=4pt]{standalone}
-\usepackage[T1]{fontenc}
-\usepackage[scaled]{helvet}
-\renewcommand{\familydefault}{\sfdefault}
-\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,shapes.geometric}
-\definecolor{ebblue}{HTML}{1F4E79}
-\definecolor{boxfill}{HTML}{EAF1F8}
-\definecolor{codefill}{HTML}{FFF4E0}
-\definecolor{codeline}{HTML}{9C6500}
-\definecolor{groupfill}{HTML}{F5F5F5}
-\definecolor{flow}{HTML}{404040}
-\newcommand{\code}[1]{{\ttfamily\scriptsize #1}}
+\usepackage{rbheap}
 \begin{document}
 \begin{tikzpicture}[
-    font=\small,
-    blk/.style={draw=ebblue, minimum height=8mm, align=center,
-      font=\scriptsize, inner sep=1pt, anchor=west},
+    blk/.style={draw=ebblue, minimum height=12mm, align=center,
+      inner sep=1pt, anchor=west},
     usedb/.style={blk, fill=boxfill},
     freeb/.style={blk, fill=white},
-    hit/.style={blk, fill=codefill, draw=codeline, very thick},
-    miss/.style={blk, fill=white, dashed, very thick},
-    num/.style={circle, draw=ebblue, fill=ebblue, text=white,
-      font=\footnotesize\bfseries, inner sep=1.5pt},
-    note/.style={font=\scriptsize, align=left, anchor=west, text width=80mm},
-    lockframe/.style={fill=groupfill, draw=gray, rounded corners=3pt}]
-  % 1: reserve
-  \node[num] at (-0.6,0) {1};
-  \node[usedb, minimum width=12mm] (a1) at (0,0) {U1};
-  \node[freeb, minimum width=18mm] (a2) at (a1.east) {F1\\96};
-  \node[usedb, minimum width=12mm] (a3) at (a2.east) {U2};
-  \node[freeb, minimum width=30mm] (a4) at (a3.east) {F2\\160};
-  \node[usedb, minimum width=12mm] (a5) at (a4.east) {U3};
-  \node[note] at (9.4,0) {Allocate a block of 64 bytes at a multiple of 64.
-    The capacity of the slabs must hold one more entry of the used tree, else the heap
-    carves a slab.  \code{\_RBHeap\_Reserve\_entry()}};
-  % 2: search
-  \node[num] at (-0.6,-1.6) {2};
-  \node[usedb, minimum width=12mm] (b1) at (0,-1.6) {U1};
-  \node[miss, minimum width=18mm] (b2) at (b1.east) {F1\\96};
-  \node[usedb, minimum width=12mm] (b3) at (b2.east) {U2};
-  \node[hit, minimum width=30mm] (b4) at (b3.east) {F2\\160};
-  \node[usedb, minimum width=12mm] (b5) at (b4.east) {U3};
-  \node[note] at (9.4,-1.6) {F1 is the best fit in the free tree, but no
-    multiple of 64 in F1 leaves 64 bytes.
-    The search tests up to \code{RBHEAP\_FIND\_SUCCESSORS} successors of the
-    best fit.  F2 is the next one and holds the block.
+    hitb/.style={blk, fill=codefill, draw=codeline, very thick},
+    missb/.style={blk, fill=white, dashed, very thick},
+    txt/.style={note, anchor=north west, text width=110mm}]
+  % Column titles
+  \node[title, anchor=west] at (0,1.2) {64 bytes without an alignment demand};
+  \node[title, anchor=west] at (12.5,1.2) {64 bytes at a multiple of 64};
+  % Step 1: the same state on both sides
+  \node[stepnum] at (-0.6,0) {1};
+  \foreach \x/\p in {0/a, 12.5/b} {
+    \node[usedb, minimum width=13mm] (\p1) at (\x,0) {U1};
+    \node[freeb, minimum width=20mm] (\p2) at (\p1.east) {F1\\96 bytes};
+    \node[usedb, minimum width=13mm] (\p3) at (\p2.east) {U2};
+    \node[freeb, minimum width=32mm] (\p4) at (\p3.east) {F2\\160 bytes};
+    \node[usedb, minimum width=13mm] (\p5) at (\p4.east) {U3};
+  }
+  \node[txt, text width=200mm] at (0,-1.3) {Both: make sure that the slabs
+    hold a descriptor for the new entry, see
+    \code{\_RBHeap\_Reserve\_entry()}};
+  % Step 2: the search
+  \node[stepnum] at (-0.6,-2.8) {2};
+  \node[usedb, minimum width=13mm] (c1) at (0,-2.8) {U1};
+  \node[hitb, minimum width=20mm] (c2) at (c1.east) {F1\\96 bytes};
+  \node[usedb, minimum width=13mm] (c3) at (c2.east) {U2};
+  \node[freeb, minimum width=32mm] (c4) at (c3.east) {F2\\160 bytes};
+  \node[usedb, minimum width=13mm] (c5) at (c4.east) {U3};
+  \node[txt] at (0,-3.8) {The best fit F1 holds the 64 bytes, see
     \code{\_RBHeap\_Find()}};
-  % 3: carve
-  \node[num] at (-0.6,-3.2) {3};
-  \node[usedb, minimum width=12mm] (c1) at (0,-3.2) {U1};
-  \node[freeb, minimum width=18mm] (c2) at (c1.east) {F1\\96};
-  \node[usedb, minimum width=12mm] (c3) at (c2.east) {U2};
-  \node[freeb, minimum width=6mm] (c4) at (c3.east) {F2\\16};
-  \node[hit, minimum width=12mm] (c5) at (c4.east) {U4\\64};
-  \node[freeb, minimum width=12mm] (c6) at (c5.east) {F3\\80};
-  \node[usedb, minimum width=12mm] (c7) at (c6.east) {U3};
-  \node[note] at (9.4,-3.2) {F2 keeps its descriptor with the size of the
-    part before U4.  U4 and F3 take a spare descriptor each.  U4 enters the
-    used tree and F3 the free tree.  \code{\_RBHeap\_Carve()}};
+  \node[usedb, minimum width=13mm] (d1) at (12.5,-2.8) {U1};
+  \node[missb, minimum width=20mm] (d2) at (d1.east) {F1\\96 bytes};
+  \node[usedb, minimum width=13mm] (d3) at (d2.east) {U2};
+  \node[hitb, minimum width=32mm] (d4) at (d3.east) {F2\\160 bytes};
+  \node[usedb, minimum width=13mm] (d5) at (d4.east) {U3};
+  \node[txt] at (12.5,-3.8) {The best fit F1 ends at 0x78, so it holds no 64
+    bytes at the multiple 0x40.  Its successor F2 holds them at 0xc0, see
+    \code{\_RBHeap\_Find()}};
+  % Step 3: the carve
+  \node[stepnum] at (-0.6,-6.2) {3};
+  \node[usedb, minimum width=13mm] (e1) at (0,-6.2) {U1};
+  \node[hitb, minimum width=13mm] (e2) at (e1.east) {U4\\64};
+  \node[freeb, minimum width=11mm] (e3) at (e2.east) {F1\\32};
+  \node[usedb, minimum width=13mm] (e4) at (e3.east) {U2};
+  \node[freeb, minimum width=32mm] (e5) at (e4.east) {F2\\160 bytes};
+  \node[usedb, minimum width=13mm] (e6) at (e5.east) {U3};
+  \node[txt] at (0,-7.2) {Carve U4 out of the begin of F1.  F1 keeps its
+    descriptor for the rest, and U4 takes a spare descriptor, see
+    \code{\_RBHeap\_Carve()}};
+  \node[usedb, minimum width=13mm] (f1) at (12.5,-6.2) {U1};
+  \node[freeb, minimum width=20mm] (f2) at (f1.east) {F1\\96 bytes};
+  \node[usedb, minimum width=13mm] (f3) at (f2.east) {U2};
+  \node[freeb, minimum width=11mm] (f4) at (f3.east) {F2\\16};
+  \node[hitb, minimum width=12mm] (f5) at (f4.east) {U4\\64};
+  \node[freeb, minimum width=12mm] (f6) at (f5.east) {F3\\80};
+  \node[usedb, minimum width=13mm] (f7) at (f6.east) {U3};
+  \node[txt] at (12.5,-7.2) {Carve U4 out of F2.  F2 keeps the part before
+    U4, and F3 is the part after it.  U4 and F3 take a spare descriptor each,
+    see \code{\_RBHeap\_Carve()}};
+  % Begin addresses of the blocks
+  \foreach \n/\a in {a1/0x00, a2/0x18, a3/0x78, a4/0xb0, a5/0x150,
+      b1/0x00, b2/0x18, b3/0x78, b4/0xb0, b5/0x150,
+      c1/0x00, c2/0x18, c3/0x78, c4/0xb0, c5/0x150,
+      d1/0x00, d2/0x18, d3/0x78, d4/0xb0, d5/0x150,
+      e1/0x00, e2/0x18, e3/0x58, e4/0x78, e5/0xb0, e6/0x150,
+      f1/0x00, f2/0x18, f3/0x78, f4/0xb0, f5/0xc0, f6/0x100, f7/0x150} {
+    \node[font=\ttfamily, text=flow, anchor=north west, inner sep=1pt]
+      at (\n.south west) {\a};
+  }
   \begin{scope}[on background layer]
-    \node[lockframe, fit={(-1.0,0.6) (17.6,-3.8)}] {};
+    \node[lockframe, fit={(-1.1,1.7) (24.2,-8.7)}] {};
   \end{scope}
-  \node[font=\scriptsize\bfseries, text=gray!70!black, anchor=south west] at (-1.0,0.75) {one hold of the heap ISR lock \code{Lock}};
 \end{tikzpicture}
 \end{document}

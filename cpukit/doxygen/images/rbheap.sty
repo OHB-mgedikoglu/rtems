@@ -1,0 +1,66 @@
+% SPDX-License-Identifier: BSD-2-Clause
+%
+% Copyright (C) 2026 embedded brains GmbH & Co. KG
+%
+% Redistribution and use in source and binary forms, with or without
+% modification, are permitted provided that the following conditions
+% are met:
+% 1. Redistributions of source code must retain the above copyright
+%    notice, this list of conditions and the following disclaimer.
+% 2. Redistributions in binary form must reproduce the above copyright
+%    notice, this list of conditions and the following disclaimer in the
+%    documentation and/or other materials provided with the distribution.
+%
+% THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+% AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+% IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+% ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE
+% LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+% CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+% SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+% INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+% CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+% ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+% POSSIBILITY OF SUCH DAMAGE.
+
+% Common style of the figures of the red-black tree heap.  Titles and labels
+% use sentence case like the captions of the figures.
+
+\usepackage{fix-cm}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\usepackage[varqu]{zi4}
+\usepackage{amsmath}
+\usepackage[helvet]{sfmath}
+\renewcommand{\familydefault}{\sfdefault}
+% The figures are part of HTML pages with a body text of 14px.  Doxygen shows
+% each figure at its natural size, so all text uses 10.5pt, which is 14px.
+\renewcommand{\normalsize}{\fontsize{10.5pt}{13pt}\selectfont}
+\normalsize
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,shapes.geometric,
+  decorations.pathreplacing,calc}
+\definecolor{ebblue}{HTML}{1F4E79}
+\definecolor{boxfill}{HTML}{EAF1F8}
+\definecolor{codefill}{HTML}{FFF4E0}
+\definecolor{codeline}{HTML}{9C6500}
+\definecolor{groupfill}{HTML}{F5F5F5}
+\definecolor{flow}{HTML}{404040}
+\newcommand{\code}[1]{{\ttfamily#1}}
+\tikzset{
+  box/.style={draw=ebblue, fill=boxfill, rounded corners=2pt, align=center,
+    minimum height=9mm, inner sep=3pt},
+  hot/.style={fill=codefill, draw=codeline},
+  spare/.style={fill=white},
+  title/.style={font=\bfseries, text=gray!70!black},
+  note/.style={align=left},
+  link/.style={-{Stealth[length=2.5mm]}, thick, draw=flow},
+  same/.style={dotted, very thick, draw=codeline},
+  smp/.style={dashed},
+  stepnum/.style={circle, fill=ebblue, text=white, font=\bfseries,
+    minimum size=6mm, inner sep=0pt},
+  irqframe/.style={fill=codefill, draw=codeline, rounded corners=3pt},
+  lockframe/.style={fill=groupfill, draw=gray, rounded corners=3pt},
+  brace/.style={decorate, decoration={brace, amplitude=4pt}, draw=gray}
+}
+\hyphenpenalty=10000
+\exhyphenpenalty=10000

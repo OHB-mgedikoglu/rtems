@@ -24,54 +24,42 @@
 % POSSIBILITY OF SUCH DAMAGE.
 
 \documentclass[tikz,border=4pt]{standalone}
-\usepackage[T1]{fontenc}
-\usepackage[scaled]{helvet}
-\renewcommand{\familydefault}{\sfdefault}
-\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,shapes.geometric}
-\definecolor{ebblue}{HTML}{1F4E79}
-\definecolor{boxfill}{HTML}{EAF1F8}
-\definecolor{codefill}{HTML}{FFF4E0}
-\definecolor{codeline}{HTML}{9C6500}
-\definecolor{groupfill}{HTML}{F5F5F5}
-\definecolor{flow}{HTML}{404040}
-\newcommand{\code}[1]{{\ttfamily\scriptsize #1}}
+\usepackage{rbheap}
 \begin{document}
 \begin{tikzpicture}[
-    font=\small,
-    blk/.style={draw=ebblue, minimum height=10mm, align=center,
-      font=\scriptsize, inner sep=1pt},
+    blk/.style={draw=ebblue, minimum height=11mm, align=center,
+      inner sep=1pt},
     usedb/.style={blk, fill=boxfill},
     freeb/.style={blk, fill=white},
     slabb/.style={blk, fill=codefill},
     holeb/.style={blk, fill=groupfill},
-    tag/.style={font=\scriptsize, align=center},
-    title/.style={font=\footnotesize\bfseries, text=gray!70!black},
-    arr/.style={-{Stealth[length=2mm]}, thick, draw=flow}]
-  \node[title, anchor=west] at (0,1.3) {area 1};
-  \node[title, anchor=west] at (11.0,1.3) {area 2};
-  \node[slabb, minimum width=24mm, anchor=west] (S) at (0,0) {S\\slab};
-  \node[usedb, minimum width=16mm, anchor=west] (U1) at (S.east) {U1\\used};
-  \node[freeb, minimum width=10mm, anchor=west] (F1) at (U1.east) {F1\\32};
-  \node[usedb, minimum width=18mm, anchor=west] (U2) at (F1.east) {U2\\used};
-  \node[freeb, minimum width=16mm, anchor=west] (F2) at (U2.east) {F2\\96};
-  \node[holeb, minimum width=24mm, anchor=west] (H) at (F2.east) {H\\hole};
-  \node[usedb, minimum width=14mm, anchor=west] (U3) at (H.east) {U3\\used};
-  \node[freeb, minimum width=30mm, anchor=west] (F3) at (U3.east) {F3\\512};
-  \draw[thick, draw=gray!70!black] (0,0.75) -- (F2.north east |- 0,0.75);
-  \draw[thick, draw=gray!70!black] (U3.north west |- 0,0.75) -- (F3.north east |- 0,0.75);
-  % Descriptors of the used tree and the free tree
-  \node[title, anchor=east] at (-0.3,-2.0) {used tree};
-  \node[title, anchor=east] at (-0.3,-3.4) {free tree};
-  \foreach \b in {S, U1, U2, H, U3} {
-    \node[usedb, minimum width=8mm, minimum height=7mm] (d\b) at (\b |- 0,-2.0) {\b};
-    \draw[arr] (d\b) -- (\b.south);
+    desc/.style={draw=ebblue, minimum width=9mm, minimum height=8mm}]
+  \node[slabb, minimum width=24mm, anchor=west] (S) at (0,0) {S\\Slab};
+  \node[usedb, minimum width=16mm, anchor=west] (U1) at (S.east) {U1\\Used};
+  \node[freeb, minimum width=14mm, anchor=west] (F1) at (U1.east)
+    {F1\\32 bytes};
+  \node[usedb, minimum width=18mm, anchor=west] (U2) at (F1.east) {U2\\Used};
+  \node[freeb, minimum width=18mm, anchor=west] (F2) at (U2.east)
+    {F2\\96 bytes};
+  \node[holeb, minimum width=24mm, anchor=west] (H) at (F2.east)
+    {H\\Hole};
+  \node[usedb, minimum width=16mm, anchor=west] (U3) at (H.east) {U3\\Used};
+  \node[freeb, minimum width=30mm, anchor=west] (F3) at (U3.east)
+    {F3\\512 bytes};
+  \node[slabb, minimum width=24mm, anchor=west] (O) at (F3.east) {O\\Slab};
+  \draw[brace] (S.north west) ++(0,0.15) -- node[above=5pt, title] {Area 1}
+    ($(F2.north east)+(0,0.15)$);
+  \draw[brace] ($(U3.north west)+(0,0.15)$) -- node[above=5pt, title]
+    {Area 2} ($(O.north east)+(0,0.15)$);
+  \node[title, anchor=east] at (-0.3,-2.0) {Used tree};
+  \node[title, anchor=east] at (-0.3,-3.4) {Free tree};
+  \foreach \b in {S, U1, U2, H, U3, O} {
+    \node[desc, fill=boxfill] (d\b) at (\b |- 0,-2.0) {\b};
+    \draw[link] (d\b) -- (\b.south);
   }
   \foreach \b in {F1, F2, F3} {
-    \node[freeb, minimum width=8mm, minimum height=7mm] (d\b) at (\b |- 0,-3.4) {\b};
-    \draw[arr] (d\b) -- (\b.south);
+    \node[desc, fill=white] (d\b) at (\b |- 0,-3.4) {\b};
+    \draw[link] (d\b) -- (\b.south);
   }
-  \node[tag, anchor=west] at (0,-4.4) {The figure is not to scale.};
-  \node[slabb, minimum width=24mm, dashed] (A) at (21.8,0) {resident slab\\outside the blocks};
-  \node[tag, anchor=north, text width=40mm] at (A.south) {from \code{slab\_source}, on the resident list, in no tree};
 \end{tikzpicture}
 \end{document}

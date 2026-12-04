@@ -24,69 +24,60 @@
 % POSSIBILITY OF SUCH DAMAGE.
 
 \documentclass[tikz,border=4pt]{standalone}
-\usepackage[T1]{fontenc}
-\usepackage[scaled]{helvet}
-\renewcommand{\familydefault}{\sfdefault}
-\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,shapes.geometric}
-\definecolor{ebblue}{HTML}{1F4E79}
-\definecolor{boxfill}{HTML}{EAF1F8}
-\definecolor{codefill}{HTML}{FFF4E0}
-\definecolor{codeline}{HTML}{9C6500}
-\definecolor{groupfill}{HTML}{F5F5F5}
-\definecolor{flow}{HTML}{404040}
-\newcommand{\code}[1]{{\ttfamily\scriptsize #1}}
+\usepackage{rbheap}
 \begin{document}
 \begin{tikzpicture}[
-    font=\small,
-    blk/.style={draw=ebblue, minimum height=8mm, align=center,
-      font=\scriptsize, inner sep=1pt, anchor=west},
+    blk/.style={draw=ebblue, minimum height=12mm, align=center,
+      inner sep=1pt, anchor=west},
     usedb/.style={blk, fill=boxfill},
     freeb/.style={blk, fill=white},
-    hit/.style={blk, fill=codefill, draw=codeline, very thick},
-    num/.style={circle, draw=ebblue, fill=ebblue, text=white,
-      font=\footnotesize\bfseries, inner sep=1.5pt},
-    note/.style={font=\scriptsize, align=left, anchor=west, text width=80mm},
-    lockframe/.style={fill=groupfill, draw=gray, rounded corners=3pt},
+    hitb/.style={blk, fill=codefill, draw=codeline, very thick},
+    missb/.style={blk, fill=white, dashed, very thick},
+    txt/.style={note, anchor=west, text width=130mm},
     gapline/.style={{Bar[]}-{Bar[]}, thick, draw=codeline},
-    move/.style={-{Stealth[length=2mm]}, thick, draw=codeline}]
-  % 1: used lookup
-  \node[num] at (-0.6,0) {1};
-  \node[usedb, minimum width=12mm] (a1) at (0,0) {U1};
-  \node[freeb, minimum width=12mm] (a2) at (a1.east) {F1\\32};
-  \node[hit, minimum width=18mm] (a3) at (a2.east) {U2\\48};
-  \node[freeb, minimum width=18mm] (a4) at (a3.east) {F2\\64};
-  \node[usedb, minimum width=12mm] (a5) at (a4.east) {U3};
-  \draw[gapline] ([yshift=-2mm]a2.south west) -- node[below, font=\scriptsize] {gap} ([yshift=-2mm]a4.south east);
-  \node[note] at (9.4,0) {Free U2.  The used tree gives U2 and its
-    neighbours U1 and U3.  The gap between U1 and U3 holds U2 and its free
-    neighbours.  \code{\_RBHeap\_Get\_used()}};
-  % 2: free lookup
-  \node[num] at (-0.6,-2.0) {2};
-  \node[usedb, minimum width=12mm] (b1) at (0,-2.0) {U1};
-  \node[hit, minimum width=12mm] (b2) at (b1.east) {F1\\32};
-  \node[usedb, minimum width=18mm] (b3) at (b2.east) {U2\\48};
-  \node[hit, minimum width=18mm] (b4) at (b3.east) {F2\\64};
-  \node[usedb, minimum width=12mm] (b5) at (b4.east) {U3};
-  \draw[move] (b3.north) to[bend right=35] (b2.north);
-  \draw[move] (b3.north) to[bend left=35] (b4.north);
-  \node[note] at (9.4,-2.0) {The size and the begin of each part of the gap
-    find F1 and F2 in the free tree.  \code{\_RBHeap\_Free\_lookup()}};
-  % 3: merge
-  \node[num] at (-0.6,-3.6) {3};
-  \node[usedb, minimum width=12mm] (c1) at (0,-3.6) {U1};
-  \node[hit, minimum width=48mm] (c2) at (c1.east) {F1\\32 + 48 + 64};
-  \node[usedb, minimum width=12mm] (c3) at (c2.east) {U3};
-  \node[note] at (9.4,-3.6) {F1 keeps its descriptor and takes the size of
-    the gap.  The descriptors of U2 and F2 return to their slabs.
-    \code{\_RBHeap\_Merge\_gap()}};
-  % 4: release
-  \node[num] at (-0.6,-5.0) {4};
-  \node[note, text width=150mm] at (0,-5.0) {If the reserve does not need all
-    slabs in the areas, the heap drains the slab with the fewest descriptors in
-    use, see the life cycle of a slab.  \code{\_RBHeap\_Release\_slab()}};
+    move/.style={-{Stealth[length=2.5mm]}, thick, draw=codeline}]
+
+  \node[stepnum] at (-0.6,0) {1};
+  \node[usedb, minimum width=13mm] (a1) at (0,0) {U1};
+  \node[usedb, minimum width=13mm] (a2) at (a1.east) {U4};
+  \node[freeb, minimum width=16mm] (a3) at (a2.east) {F1\\32 bytes};
+  \node[hitb, minimum width=16mm] (a4) at (a3.east) {U2\\56 bytes};
+  \node[freeb, minimum width=24mm] (a5) at (a4.east) {F2\\160 bytes};
+  \node[usedb, minimum width=13mm] (a6) at (a5.east) {U3};
+  \draw[gapline] ([yshift=-7mm]a3.south west) --
+    ([yshift=-7mm]a5.south east) node[right, note] {Gap};
+  \node[txt] at (10.5,0) {Find U2 and its used neighbours U4 and U3 in the
+    used tree\\\code{\_RBHeap\_Get\_used()}};
+  \node[stepnum] at (-0.6,-2.5) {2};
+  \node[usedb, minimum width=13mm] (b1) at (0,-2.5) {U1};
+  \node[usedb, minimum width=13mm] (b2) at (b1.east) {U4};
+  \node[hitb, minimum width=16mm] (b3) at (b2.east) {F1\\32 bytes};
+  \node[usedb, minimum width=16mm] (b4) at (b3.east) {U2\\56 bytes};
+  \node[hitb, minimum width=24mm] (b5) at (b4.east) {F2\\160 bytes};
+  \node[usedb, minimum width=13mm] (b6) at (b5.east) {U3};
+  \draw[move] (b4.north) to[bend right=35] (b3.north);
+  \draw[move] (b4.north) to[bend left=35] (b5.north);
+  \node[txt] at (10.5,-2.5) {Find the free parts F1 and F2 of the gap in the
+    free tree\\\code{\_RBHeap\_Free\_lookup()}};
+  \node[stepnum] at (-0.6,-4.4) {3};
+  \node[usedb, minimum width=13mm] (c1) at (0,-4.4) {U1};
+  \node[usedb, minimum width=13mm] (c2) at (c1.east) {U4};
+  \node[hitb, minimum width=56mm] (c3) at (c2.east) {F1\\32 + 56 + 160 bytes};
+  \node[usedb, minimum width=13mm] (c4) at (c3.east) {U3};
+  \node[txt] at (10.5,-4.4) {Merge the gap into F1.  The descriptors of U2
+    and F2 become spare.\\\code{\_RBHeap\_Merge\_gap()}};
+  \node[stepnum] at (-0.6,-6.4) {4};
+  \node[txt, text width=180mm] at (0,-6.4) {Drain a slab which the reserve does not need,
+    see the life cycle of a slab\\\code{\_RBHeap\_Release\_slab()}};
+  % Begin addresses of the blocks
+  \foreach \n/\a in {a1/0x00, a2/0x18, a3/0x58, a4/0x78, a5/0xb0, a6/0x150,
+      b1/0x00, b2/0x18, b3/0x58, b4/0x78, b5/0xb0, b6/0x150,
+      c1/0x00, c2/0x18, c3/0x58, c4/0x150} {
+    \node[font=\ttfamily, text=flow, anchor=north west,
+      inner sep=1pt] at (\n.south west) {\a};
+  }
   \begin{scope}[on background layer]
-    \node[lockframe, fit={(-1.0,0.6) (17.6,-5.5)}] {};
+    \node[lockframe, fit={(-1.1,0.8) (24.2,-7.1)}] {};
   \end{scope}
-  \node[font=\scriptsize\bfseries, text=gray!70!black, anchor=south west] at (-1.0,0.75) {one hold of the heap ISR lock \code{Lock}};
 \end{tikzpicture}
 \end{document}

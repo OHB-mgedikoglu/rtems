@@ -1,0 +1,98 @@
+% SPDX-License-Identifier: BSD-2-Clause
+%
+% Copyright (C) 2026 embedded brains GmbH & Co. KG
+%
+% Redistribution and use in source and binary forms, with or without
+% modification, are permitted provided that the following conditions
+% are met:
+% 1. Redistributions of source code must retain the above copyright
+%    notice, this list of conditions and the following disclaimer.
+% 2. Redistributions in binary form must reproduce the above copyright
+%    notice, this list of conditions and the following disclaimer in the
+%    documentation and/or other materials provided with the distribution.
+%
+% THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+% AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+% IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+% ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE
+% LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+% CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+% SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+% INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+% CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+% ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+% POSSIBILITY OF SUCH DAMAGE.
+
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{rbheap}
+\begin{document}
+\begin{tikzpicture}[
+    trans/.style={-{Stealth[length=2.5mm]}, thick, draw=codeline},
+    hint/.style={text=codeline},
+    formula/.style={draw=codeline, fill=codefill, rounded corners=3pt,
+      align=left, inner sep=6pt}]
+  % Size classes on the unit axis
+  \begin{scope}[x=12mm]
+  \node[title, anchor=west] at (0,3.4) {Unit $a = 8$ bytes and \code{CONFIGURE\_MALLOC\_CPU\_MAX\_SIZE}
+    $= 4096$};
+  \draw[thick, draw=flow, -{Stealth[length=2.5mm]}] (0.4,0) -- (17.4,0)
+    node[right] {Units};
+  \foreach \u in {1,...,16} {
+    \draw[draw=flow] (\u,-0.1) -- (\u,0.1);
+    \pgfmathtruncatemacro{\b}{8*\u}
+    \node[below] at (\u,-0.1) {\u};
+    \node[text=gray, below] at (\u,-0.45) {\b};
+  }
+  \node[text=gray, anchor=west] at (16.5,-0.75) {Bytes};
+  \foreach \u/\c in {1/0,2/1,3/2,4/3,5/4,6/5,7/6,8/7,10/8,12/9,14/10,16/11} {
+    \fill[ebblue] (\u,0) circle (1.6pt);
+    \node[text=ebblue, above] at (\u,0.12) {$c_{\c}$};
+  }
+  \node[text=ebblue, anchor=west] at (17.0,0.6)
+    {$c_{12}$ to $c_{31}$ up to 512 units};
+  % Requests
+  \foreach \x/\t/\l in {7.5/8/{malloc(60): 64 bytes},
+                         8.75/10/{malloc(70): 80 bytes},
+                         10.125/12/{malloc(81): 96 bytes}} {
+    \fill[codeline] (\x,0) circle (1.4pt);
+  }
+  \draw[trans] (7.5,0.1) .. controls (7.6,1.1) and (7.9,1.1) .. (8,0.65);
+  \node[hint, anchor=south east] at (7.75,1.0) {malloc(60): 64 bytes};
+  \draw[trans] (8.75,0.1) .. controls (8.9,1.8) and (9.8,1.8) .. (10,0.65);
+  \node[hint, anchor=south east] at (9.3,1.7) {malloc(70): 80 bytes};
+  \draw[trans] (10.125,0.1) .. controls (10.4,2.7) and (11.8,2.7) .. (12,0.65);
+  \node[hint, anchor=south] at (11.1,2.35) {malloc(81): 96 bytes};
+  % Free into a bin
+  \draw[brace, draw=codeline] (10.0,-2.15) -- node[below=5pt, hint, align=center]
+    {The free() puts the block of 80 bytes into the bin of $c_8$.\\
+     The block serves each later malloc() of 65 to 80 bytes} (8.06,-2.15);
+  \draw[brace] (4.2,-1.25) -- node[below=5pt]
+    {One class per unit} (0.8,-1.25);
+  \draw[brace] (8.2,-1.25) -- node[below=5pt, align=center]
+    {Four classes up to $2^3a$} (4.8,-1.25);
+  \draw[brace] (16.2,-1.25) -- node[below=5pt, align=center]
+    {Four classes up to $2^4a$} (8.8,-1.25);
+  \end{scope}
+  % Formulas
+  \node[formula, anchor=north west] (formula) at (0.4,-3.7) {%
+    Units of the class $c$:\quad
+    $u(c) = \begin{cases}
+      c + 1 & c < 4\\
+      2^s + (c \bmod 4 + 1)\,2^{s-2},\ s = \lfloor c / 4 \rfloor + 1
+        & c \geq 4
+    \end{cases}$\\[6pt]
+    malloc($n$) takes the smallest $c$ with
+      $u(c) \geq \lceil (n + g) / a \rceil$\\[2pt]
+    A free block of $n$ bytes goes into the bin of the largest $c$ with
+      $u(c) \leq (n + g) / a$\\[2pt]
+    Count of classes and bins:\quad
+      $B = 4\,(\log_2 m - \log_2 a - 1)$, here $B = 32$};
+  \node[anchor=north west, text width=170mm, inner sep=0pt]
+    at ([yshift=-3mm]formula.south west)
+    {$a$ is \code{RBHEAP\_ALIGNMENT}, $g$ is \code{RBHEAP\_GUARD\_SIZE},
+     $m$ is \code{CONFIGURE\_MALLOC\_CPU\_MAX\_SIZE}, a power of two of at
+     least $4a$.  Above $4a$,
+     each power of two has four classes in steps of a quarter of the power.
+     A block therefore has less than 25\,\% more units than the request.};
+\end{tikzpicture}
+\end{document}

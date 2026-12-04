@@ -32,7 +32,7 @@ TEX_SOURCES = $(wildcard *.tex)
 
 all: $(TEX_SOURCES:.tex=.svg)
 
-%.svg: %.tex
+%.svg: %.tex rbheap.sty
 	pdflatex -interaction=nonstopmode -halt-on-error $<
 	dvisvgm --pdf --no-fonts --exact-bbox -o $@.tmp $*.pdf
 	sed '1a <!-- SPDX-License-Identifier: BSD-2-Clause -->' $@.tmp > $@

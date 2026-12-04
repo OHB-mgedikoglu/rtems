@@ -24,57 +24,40 @@
 % POSSIBILITY OF SUCH DAMAGE.
 
 \documentclass[tikz,border=4pt]{standalone}
-\usepackage[T1]{fontenc}
-\usepackage[scaled]{helvet}
-\renewcommand{\familydefault}{\sfdefault}
-\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,shapes.geometric}
-\definecolor{ebblue}{HTML}{1F4E79}
-\definecolor{boxfill}{HTML}{EAF1F8}
-\definecolor{codefill}{HTML}{FFF4E0}
-\definecolor{codeline}{HTML}{9C6500}
-\definecolor{groupfill}{HTML}{F5F5F5}
-\definecolor{flow}{HTML}{404040}
-\newcommand{\code}[1]{{\ttfamily\scriptsize #1}}
+\usepackage{rbheap}
 \begin{document}
 \begin{tikzpicture}[
-    font=\small,
-    state/.style={draw=ebblue, fill=boxfill, rounded corners=2pt,
-      minimum width=44mm, minimum height=16mm, align=center, text width=42mm},
-    num/.style={circle, draw=ebblue, fill=ebblue, text=white,
-      font=\footnotesize\bfseries, inner sep=1.5pt},
-    trans/.style={-{Stealth[length=2.5mm]}, thick, draw=flow},
-    cancel/.style={-{Stealth[length=2.5mm]}, thick, dashed, draw=codeline},
-    lbl/.style={font=\scriptsize, align=center, inner sep=1pt,
-      text width=28mm},
-    lockframe/.style={fill=groupfill, draw=gray, rounded corners=3pt}]
-  \node[state] (carve) at (0,0) {carve a slab\\from a free block or\\from \code{slab\_source}\\\code{\_RBHeap\_New\_slab()}};
-  \node[state] (list) at (7.6,0) {slab on the list of its\\live descriptors\\\code{resident}, \code{occupied[]}, \code{empty}};
-  \node[state] (drain) at (15.2,0) {draining slab\\off the lists, still a used block\\\code{draining}};
-  \node[state] (freed) at (15.2,-4.2) {slab block freed\\and merged with\\its free neighbours};
-  \node[num] at (carve.north west) {1};
-  \node[num] at (list.north west) {2};
-  \node[num] at (drain.north west) {3};
-  \node[num] at (freed.north west) {4};
-  \draw[trans] (carve) -- node[lbl, above=1mm] {the reserve\\needs it} (list);
-  \draw[trans] (list) -- node[lbl, above=1mm] {fewest live,\\in an area} (drain);
-  \draw[trans] (drain) -- node[lbl, right=1mm, text width=44mm, align=left]
-    {each operation moves up to\\\code{RBHEAP\_RELEASE\_MOVES}\\live descriptors to other slabs\\\code{\_RBHeap\_Drain()}} (freed);
-  \draw[cancel] (drain.south west) to[out=225, in=315] node[lbl, below=1mm, text width=60mm]
-    {an allocation needs capacity, or an extension, a resize or, with
-     \code{RTEMS\_SMP}, the free of a bound block needs the spare descriptors of
-     the drain\\\code{\_RBHeap\_Cancel\_drain()}} (list.south east);
-  \node[font=\scriptsize, align=left, anchor=north west, text width=85mm] at (-2.2,-2.0)
-    {Reserve: with E entries in the used tree, the capacity holds at least 2E + 3
-     descriptors after each operation.  \code{\_RBHeap\_Reserve\_entry()}\\[1mm]
-     Release: a slab drains if the capacity without two slabs still holds the
-     reserve, so an allocation and a free at the bound do not carve and release
-     a slab each time.  \code{\_RBHeap\_Release\_slab()}
-    \\[1mm]
-     A drain keeps one spare descriptor for each live descriptor of the slab,
-     plus one.};
+    state/.style={box, minimum width=50mm, text width=48mm,
+      minimum height=17mm},
+    lbl/.style={note, align=center, text width=38mm},
+    cancel/.style={-{Stealth[length=2.5mm]}, thick, dashed, draw=codeline}]
+  \node[state] (carve) at (0,0)
+    {Carved from a free block\\\code{\_RBHeap\_New\_slab()}};
+  \node[state] (list) at (9.0,0)
+    {On the slab list of its count of live descriptors};
+  \node[state] (drain) at (18.0,0)
+    {Draining, the slab with the fewest live
+     descriptors\\\code{\_RBHeap\_Drain()}};
+  \node[state] (freed) at (18.0,-4.6)
+    {Freed and merged with its free neighbours};
+  \node[stepnum] at (carve.north west) {1};
+  \node[stepnum] at (list.north west) {2};
+  \node[stepnum] at (drain.north west) {3};
+  \node[stepnum] at (freed.north west) {4};
+  \draw[link] (carve) -- node[lbl, above=1mm] {The reserve needs a slab}
+    (list);
+  \draw[link] (list) -- node[lbl, above=1mm]
+    {The other slabs hold the reserve and one more slab} (drain);
+  \draw[link] (drain) -- node[lbl, right=2mm, align=left]
+    {The last live descriptor moved to another slab} (freed);
+  \draw[cancel] (drain.south west) to[out=225, in=315]
+    node[lbl, below=1mm, text width=62mm, text=codeline]
+    {The reserve needs the slab again\\\code{\_RBHeap\_Cancel\_drain()}}
+    (list.south east);
   \begin{scope}[on background layer]
-    \node[lockframe, fit={(-2.4,1.3) (19.2,-5.3)}] {};
+    \node[lockframe, fit={(-2.8,1.6) (22.5,-5.8)}] {};
   \end{scope}
-  \node[font=\scriptsize\bfseries, text=gray!70!black, anchor=south west] at (-2.4,1.3) {each step runs in an allocation, a free, an extension or a resize, with the heap ISR lock \code{Lock} held};
+  \node[note, anchor=north west] at (-2.4,-5.0)
+    {Each step runs with the heap ISR lock held.};
 \end{tikzpicture}
 \end{document}
