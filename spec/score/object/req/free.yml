@@ -1,0 +1,955 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+functional-type: action
+links:
+- role: requirement-refinement
+  uid: ../if/group
+post-conditions:
+- name: Object
+  states:
+  - name: Inactive
+    test-code: |
+      T_true( IsInactive( ctx ) );
+    text: |
+      The object shall be an ${../glossary/inactive-object:/term} of the
+      ${../glossary/object-class:/term}.
+  - name: Released
+    test-code: |
+      T_false( IsInactive( ctx ) );
+      T_null( ctx->info->object_blocks[ ctx->object_block ] );
+    text: |
+      The object shall be no object of the ${../glossary/object-class:/term}.
+  test-epilogue: null
+  test-prologue: null
+- name: Inactive
+  states:
+  - name: PlusOne
+    test-code: |
+      T_eq_sz( TxObjectsCountInactive( ctx->info ), ctx->inactive_before + 1 );
+    text: |
+      The number of ${../glossary/inactive-object:/plural} of the
+      ${../glossary/object-class:/term} shall be increased by one.
+  - name: PlusOneMinusBlock
+    test-code: |
+      T_eq_sz(
+        TxObjectsCountInactive( ctx->info ),
+        ctx->inactive_before + 1 - ctx->info->objects_per_block
+      );
+    text: |
+      The number of ${../glossary/inactive-object:/plural} of the
+      ${../glossary/object-class:/term} shall be increased by one and decreased by
+      the number of objects of an ${../glossary/allocation-block:/term}.
+  test-epilogue: null
+  test-prologue: null
+- name: Memory
+  states:
+  - name: Block
+    test-code: |
+      uint64_t block_size;
+      uint64_t freed;
+
+      /* The heap may add an overhead to the size of an allocated block */
+      block_size = (uint64_t) ctx->info->objects_per_block *
+                   ctx->info->object_size;
+      freed = ctx->allocated_before - TxObjectsGetAllocatedSize();
+      T_ge_u64( freed, block_size );
+      T_lt_u64( freed, 2 * block_size );
+    text: |
+      The memory which the ${../../heap/glossary/workspace:/term} and the
+      ${../../heap/glossary/c-program-heap:/term} allocated shall be decreased by the
+      memory of one ${../glossary/allocation-block:/term}.
+  - name: Nop
+    test-code: |
+      T_eq_u64( TxObjectsGetAllocatedSize(), ctx->allocated_before );
+    text: |
+      The memory which the ${../../heap/glossary/workspace:/term} and the
+      ${../../heap/glossary/c-program-heap:/term} allocated shall be unchanged.
+  test-epilogue: null
+  test-prologue: null
+- name: Maximum
+  states:
+  - name: Nop
+    test-code: |
+      T_eq_u32( _Objects_Get_maximum_index( ctx->info ), ctx->maximum_before );
+    text: |
+      The maximum number of objects of the ${../glossary/object-class:/term} shall be
+      unchanged.
+  test-epilogue: null
+  test-prologue: null
+pre-conditions:
+- name: Size
+  states:
+  - name: Large
+    test-code: |
+      ctx->small = false;
+    text: |
+      While the number of objects of an ${../glossary/allocation-block:/term} of the
+      ${../glossary/object-class:/term} is greater than two.
+  - name: Small
+    test-code: |
+      ctx->small = true;
+    text: |
+      While the number of objects of an ${../glossary/allocation-block:/term} of the
+      ${../glossary/object-class:/term} is less than or equal to two.
+  test-epilogue: null
+  test-prologue: null
+- name: Unlimited
+  states:
+  - name: 'Yes'
+    representatives:
+    - name: Task
+      test-code: |
+        ctx->kind = CLASS_TASK;
+        ctx->info = &_RTEMS_tasks_Information.Objects;
+
+        if ( !IsClassOfSize( ctx ) ) {
+          ${.:skip}
+        }
+    - name: Timer
+      test-code: |
+        ctx->kind = CLASS_TIMER;
+        ctx->info = &_Timer_Information;
+
+        if ( !IsClassOfSize( ctx ) ) {
+          ${.:skip}
+        }
+    - name: Minimal
+      test-code: |
+        ctx->kind = CLASS_MINIMAL;
+
+        if ( ctx->small ) {
+          ctx->info = &TxSmallUnlimited_Information;
+        } else {
+          ctx->info = &TxMinimalUnlimited_Information;
+        }
+
+        /*
+         * The application configuration provides the fallback of the RTEMS
+         * Workspace to the C Program Heap, if an object class of the
+         * configuration is in unlimited mode.
+         */
+        if ( !_Workspace_Has_fallback ) {
+          ${.:skip}
+        }
+    test-code: |
+      ctx->unlimited = true;
+    text: |
+      While the ${../glossary/object-class:/term} is in
+      ${../glossary/unlimited-mode:/term}.
+  - name: 'No'
+    test-code: |
+      ctx->unlimited = false;
+      ctx->kind = CLASS_MINIMAL;
+      ctx->info = &TxMinimalLimited_Information;
+    text: |
+      While the ${../glossary/object-class:/term} is not in
+      ${../glossary/unlimited-mode:/term}.
+  test-epilogue: null
+  test-prologue: null
+- name: Block
+  states:
+  - name: First
+    test-code: |
+      ctx->block = BLOCK_FIRST;
+    text: |
+      While the object belongs to the first ${../glossary/allocation-block:/term} of
+      the ${../glossary/object-class:/term}.
+  - name: Extension
+    test-code: |
+      ctx->block = BLOCK_EXTENSION;
+    text: |
+      While the object belongs to an ${../glossary/allocation-block:/term} of the
+      ${../glossary/object-class:/term} other than the first one.
+  test-epilogue: null
+  test-prologue: null
+- name: Exceeded
+  states:
+  - name: 'Yes'
+    representatives:
+    - name: Bound
+      test-code: |
+        ctx->exceeded = EXCEEDED_YES_BOUND;
+    test-code: null
+    text: |
+      While the number of ${../glossary/inactive-object:/plural} of the
+      ${../glossary/object-class:/term} plus one is greater than one and a half times
+      the number of objects of an ${../glossary/allocation-block:/term}.
+  - name: 'No'
+    representatives:
+    - name: Bound
+      test-code: |
+        ctx->exceeded = EXCEEDED_NO_BOUND;
+    - name: Low
+      test-code: |
+        ctx->exceeded = EXCEEDED_NO_LOW;
+    test-code: null
+    text: |
+      While the number of ${../glossary/inactive-object:/plural} of the
+      ${../glossary/object-class:/term} plus one is less than or equal to one and a
+      half times the number of objects of an ${../glossary/allocation-block:/term}.
+  test-epilogue: null
+  test-prologue: null
+- name: Rest
+  states:
+  - name: Inactive
+    test-code: |
+      ctx->rest_inactive = true;
+    text: |
+      While each object of the ${../glossary/allocation-block:/term} of the object
+      other than the object is an ${../glossary/inactive-object:/term}.
+  - name: Active
+    test-code: |
+      ctx->rest_inactive = false;
+    text: |
+      While an object of the ${../glossary/allocation-block:/term} of the object
+      other than the object is not an ${../glossary/inactive-object:/term}.
+  test-epilogue: null
+  test-prologue: null
+- name: Empty
+  states:
+  - name: None
+    test-code: |
+      ctx->empty = EMPTY_NONE;
+    text: |
+      While no ${../glossary/allocation-block:/term} other than the first one and
+      other than the one of the object contains only
+      ${../glossary/inactive-object:/plural}.
+  - name: Lower
+    test-code: |
+      ctx->empty = EMPTY_LOWER;
+    text: |
+      While an ${../glossary/allocation-block:/term} other than the first one
+      contains only ${../glossary/inactive-object:/plural}, and its
+      ${../glossary/object-index:/plural} are less than the
+      ${../glossary/object-index:/term} of the object.
+  - name: Higher
+    test-code: |
+      ctx->empty = EMPTY_HIGHER;
+    text: |
+      While an ${../glossary/allocation-block:/term} other than the first one
+      contains only ${../glossary/inactive-object:/plural}, and its
+      ${../glossary/object-index:/plural} are greater than the
+      ${../glossary/object-index:/term} of the object.
+  test-epilogue: null
+  test-prologue: null
+rationale: |
+  Dimension Size covers the number of objects of an
+  ${../glossary/allocation-block:/term}, 2 states. Let n be this number. For n
+  greater than two, a block with only inactive objects and n - 1 inactive objects
+  of a second block exceed the release threshold. For n less than or equal to
+  two, they do not. Only then can another block contain only inactive objects
+  when the system frees the last active object of a block.
+
+  Dimension Unlimited covers the two allocation modes of an
+  ${../glossary/object-class:/term}, 2 states. The state Yes takes the tasks, the
+  timers and an object class of the test as representatives. The object class of
+  the test has 257 objects in an allocation block for the state Large and two
+  objects for the state Small. The state No takes a limited object class of the
+  test. The objects of a class of the test contain only the members which all
+  objects share.
+
+  Dimension Block covers the allocation block of the object, 2 states.
+
+  Dimension Exceeded covers whether the number of inactive objects after the free
+  exceeds the release threshold, 2 states.
+
+  Dimension Rest covers the other objects of the allocation block of the object,
+  2 states. The system never releases the first allocation block, so the
+  dimension does not apply to it.
+
+  Dimension Empty covers an allocation block which contains only inactive
+  objects, 3 states. This block is neither the first allocation block nor the
+  block of the object. At most one such block exists before the free. The states
+  Lower and Higher compare its object indexes with the object index of the
+  object. The system releases the block with the lowest object indexes which
+  contains only inactive objects.
+
+  The test allocates and frees the objects through the object information. It
+  does not delete the objects through a directive. The tests of the delete
+  directives check that each directive frees its object as specified by this
+  requirement.
+references: []
+representative-products:
+- - Unlimited
+  - Exceeded
+requirement-type: functional
+skip-reasons:
+  FirstHasNoLowerBlock: |
+    No allocation block other than the first one has object indexes less than the
+    object indexes of the first allocation block.
+  LargeBlockReleasedBefore: |
+    Let n be the number of objects of an allocation block. The state needs 2n - 1
+    inactive objects, which exceed the release threshold for n greater than two.
+    The system then released an allocation block before.
+  SmallBlockExceeds: |
+    The state needs 2n - 1 inactive objects for n objects in an allocation block.
+    The free then exceeds the release threshold.
+test-action: |
+  Arrange( ctx );
+  ctx->maximum_before = _Objects_Get_maximum_index( ctx->info );
+  ctx->inactive_before = TxObjectsCountInactive( ctx->info );
+  ctx->allocated_before = TxObjectsGetAllocatedSize();
+
+  _Objects_Allocator_lock();
+  _Objects_Free( ctx->info, ctx->object );
+  _Objects_Allocator_unlock();
+test-brief: null
+test-cleanup: |
+  _Objects_Allocator_lock();
+  TxObjectsFreeAll( &ctx->objects );
+
+  if ( ctx->kind == CLASS_MINIMAL ) {
+    TxObjectsInitializeMinimal( ctx->info, NULL, NULL );
+  }
+
+  _Objects_Allocator_unlock();
+test-context:
+- brief: |
+    This member references the object information of the object class.
+  description: null
+  member: |
+    Objects_Information *info
+- brief: |
+    This member specifies the object class.
+  description: null
+  member: |
+    ClassKind kind
+- brief: |
+    This member is true, if the object class is in unlimited mode.
+  description: null
+  member: |
+    bool unlimited
+- brief: |
+    This member specifies the allocation block of the object.
+  description: null
+  member: |
+    BlockKind block
+- brief: |
+    This member is true, if an allocation block of the object class has at most two
+    objects.
+  description: null
+  member: |
+    bool small
+- brief: |
+    This member specifies the number of inactive objects before the free.
+  description: null
+  member: |
+    ExceededKind exceeded
+- brief: |
+    This member is true, if each object of the allocation block of the object other
+    than the object is inactive before the free.
+  description: null
+  member: |
+    bool rest_inactive
+- brief: |
+    This member specifies the allocation block other than the first one and other
+    than the one of the object which contains only inactive objects before the
+    free.
+  description: null
+  member: |
+    EmptyKind empty
+- brief: |
+    This member contains the objects which the test allocated.
+  description: null
+  member: |
+    TxObjects objects
+- brief: |
+    This member references the object which the action frees.
+  description: null
+  member: |
+    Objects_Control *object
+- brief: |
+    This member contains the allocation block of the object.
+  description: null
+  member: |
+    size_t object_block
+- brief: |
+    This member contains the maximum object index before the action.
+  description: null
+  member: |
+    Objects_Maximum maximum_before
+- brief: |
+    This member contains the count of inactive objects before the action.
+  description: null
+  member: |
+    size_t inactive_before
+- brief: |
+    This member contains the size which the heaps allocated before the action.
+  description: null
+  member: |
+    uint64_t allocated_before
+test-context-support: |
+  typedef enum { CLASS_TASK, CLASS_TIMER, CLASS_MINIMAL } ClassKind;
+
+  typedef enum { BLOCK_FIRST, BLOCK_EXTENSION } BlockKind;
+
+  typedef enum {
+    EXCEEDED_YES_BOUND,
+    EXCEEDED_NO_BOUND,
+    EXCEEDED_NO_LOW
+  } ExceededKind;
+
+  typedef enum { EMPTY_NONE, EMPTY_LOWER, EMPTY_HIGHER } EmptyKind;
+test-description: null
+test-header: null
+test-includes:
+- rtems.h
+- rtems/rtems/tasksdata.h
+- rtems/rtems/timerdata.h
+- rtems/score/chainimpl.h
+- rtems/score/freechainimpl.h
+- rtems/score/objectimpl.h
+- rtems/score/threadimpl.h
+- rtems/score/wkspace.h
+- stdint.h
+test-local-includes:
+- tx-objects.h
+- tx-support.h
+test-prepare: |
+  ctx->small = false;
+  ctx->block = BLOCK_FIRST;
+  ctx->rest_inactive = false;
+  ctx->exceeded = EXCEEDED_NO_LOW;
+  ctx->empty = EMPTY_NONE;
+  ctx->object = NULL;
+  ctx->objects.count = 0;
+test-setup:
+  brief: null
+  code: |
+    _Objects_Allocator_lock();
+    TxObjectsInitializeMinimal( &TxMinimalLimited_Information, NULL, NULL );
+    TxObjectsInitializeMinimal( &TxMinimalUnlimited_Information, NULL, NULL );
+    TxObjectsInitializeMinimal( &TxSmallUnlimited_Information, NULL, NULL );
+    _Objects_Allocator_unlock();
+  description: null
+test-stop: null
+test-support: |
+  typedef ScoreObjectReqFree_Context Context;
+
+  /*
+   * The timer manager initializes the object class of the timers, if the
+   * application references rtems_timer_create().
+   */
+  RTEMS_USED static rtems_status_code ( *const timer_create_reference )(
+    rtems_name,
+    rtems_id *
+  ) = rtems_timer_create;
+
+  static bool IsInactive( const Context *ctx )
+  {
+    const Chain_Node *node;
+    const Chain_Node *tail;
+    bool              found;
+
+    _Objects_Allocator_lock();
+    node = _Chain_Immutable_first( &ctx->info->Inactive );
+    tail = _Chain_Immutable_tail( &ctx->info->Inactive );
+    found = false;
+
+    while ( node != tail && !found ) {
+      found = ( node == &ctx->object->Node );
+      node = _Chain_Immutable_next( node );
+    }
+
+    _Objects_Allocator_unlock();
+
+    return found;
+  }
+
+  static size_t FindObjectInBlock( const Context *ctx, size_t block )
+  {
+    size_t i;
+
+    for ( i = 0; i < ctx->objects.count; ++i ) {
+      const Objects_Control *object;
+
+      object = ctx->objects.objects[ i ];
+
+      if (
+        object != NULL && TxObjectsGetBlock( ctx->info, object->id ) == block
+      ) {
+        return i;
+      }
+    }
+
+    T_unreachable();
+  }
+
+  static bool IsClassOfSize( const Context *ctx )
+  {
+    return _Objects_Is_auto_extend( ctx->info ) &&
+           ( ctx->info->objects_per_block <= 2 ) == ctx->small;
+  }
+
+  static size_t GetGroupBlock( const Context *ctx, size_t group )
+  {
+    return TxObjectsGetBlock( ctx->info, ctx->objects.objects[ group ]->id );
+  }
+
+  /*
+   * Each group is the index of the first object of an allocation block which
+   * the test added.  Sort the groups by the object indexes of their blocks.
+   */
+  static void GetGroups( const Context *ctx, size_t first, size_t group[ 3 ] )
+  {
+    size_t n;
+    size_t i;
+
+    n = ctx->info->objects_per_block;
+
+    for ( i = 0; i < 3; ++i ) {
+      size_t g;
+      size_t j;
+
+      g = first + i * n;
+      j = i;
+
+      while (
+        j > 0 && GetGroupBlock( ctx, group[ j - 1 ] ) > GetGroupBlock( ctx, g )
+      ) {
+        group[ j ] = group[ j - 1 ];
+        --j;
+      }
+
+      group[ j ] = g;
+    }
+  }
+
+  static void FreeSome(
+    Context *ctx,
+    size_t   first,
+    size_t   count,
+    size_t   skip,
+    size_t  *remaining
+  )
+  {
+    size_t i;
+
+    for ( i = first; i < first + count && *remaining > 0; ++i ) {
+      if ( i != skip && ctx->objects.objects[ i ] != NULL ) {
+        TxObjectsFreeAt( &ctx->objects, i );
+        --*remaining;
+      }
+    }
+  }
+
+  static void FreeInFirstBlock(
+    Context *ctx,
+    size_t   count,
+    size_t   skip,
+    size_t  *remaining
+  )
+  {
+    size_t i;
+
+    for ( i = 0; i < count && *remaining > 0; ++i ) {
+      const Objects_Control *object;
+
+      object = ctx->objects.objects[ i ];
+
+      if (
+        i != skip && object != NULL &&
+        TxObjectsGetBlock( ctx->info, object->id ) == 0
+      ) {
+        TxObjectsFreeAt( &ctx->objects, i );
+        --*remaining;
+      }
+    }
+  }
+
+  static size_t GetInactiveBefore( const Context *ctx )
+  {
+    size_t n;
+    size_t threshold;
+    size_t inactive;
+
+    n = ctx->info->objects_per_block;
+    threshold = n + n / 2;
+
+    switch ( ctx->exceeded ) {
+      case EXCEEDED_YES_BOUND:
+        return threshold;
+      case EXCEEDED_NO_BOUND:
+        return threshold - 1;
+      default:
+        break;
+    }
+
+    inactive = 0;
+
+    if ( ctx->rest_inactive ) {
+      inactive += n - 1;
+    }
+
+    if ( ctx->empty != EMPTY_NONE ) {
+      inactive += n;
+    }
+
+    return inactive;
+  }
+
+  static void ArrangeUnlimited( Context *ctx )
+  {
+    size_t n;
+    size_t first;
+    size_t group[ 3 ];
+    size_t own;
+    size_t empty;
+    size_t x;
+    size_t remaining;
+    size_t i;
+
+    /*
+     * Allocate all inactive objects and three more allocation blocks.  The
+     * object belongs to the first block or to one of the new blocks.  The
+     * new block of the state Lower or Higher receives only inactive objects.
+     * Each other new block keeps one active object.  The other inactive
+     * objects come from these blocks and from the first block.  The number of
+     * inactive objects stays at or below the threshold, so no shrink happens.
+     */
+    TxObjectsFillInactive( &ctx->objects );
+    n = ctx->info->objects_per_block;
+    first = ctx->objects.count;
+    TxObjectsAddBlocks( &ctx->objects, 3 );
+    GetGroups( ctx, first, group );
+    own = SIZE_MAX;
+    empty = SIZE_MAX;
+
+    if ( ctx->block == BLOCK_FIRST ) {
+      x = FindObjectInBlock( ctx, 0 );
+
+      if ( ctx->empty == EMPTY_HIGHER ) {
+        empty = group[ 0 ];
+      }
+    } else {
+      if ( ctx->empty == EMPTY_LOWER ) {
+        empty = group[ 0 ];
+        own = group[ 1 ];
+      } else {
+        own = group[ 0 ];
+
+        if ( ctx->empty == EMPTY_HIGHER ) {
+          empty = group[ 1 ];
+        }
+      }
+
+      x = own;
+    }
+
+    remaining = GetInactiveBefore( ctx );
+
+    if ( empty != SIZE_MAX ) {
+      FreeSome( ctx, empty, n, SIZE_MAX, &remaining );
+    }
+
+    if ( ctx->rest_inactive ) {
+      FreeSome( ctx, own, n, x, &remaining );
+    }
+
+    for ( i = 0; i < 3; ++i ) {
+      if ( group[ i ] != own && group[ i ] != empty ) {
+        FreeSome( ctx, group[ i ], n - 1, SIZE_MAX, &remaining );
+      }
+    }
+
+    FreeInFirstBlock( ctx, first, x, &remaining );
+    T_quiet_eq_sz( remaining, 0 );
+    T_quiet_eq_sz(
+      TxObjectsCountInactive( ctx->info ),
+      GetInactiveBefore( ctx )
+    );
+    ctx->object = ctx->objects.objects[ x ];
+    ctx->objects.objects[ x ] = NULL;
+  }
+
+  static void Arrange( Context *ctx )
+  {
+    _Objects_Allocator_lock();
+    TxObjectsStart( &ctx->objects, ctx->info );
+
+    if ( ctx->kind == CLASS_MINIMAL ) {
+      TxObjectsInitializeMinimal( ctx->info, NULL, NULL );
+    }
+
+    if ( ctx->unlimited ) {
+      ArrangeUnlimited( ctx );
+    } else {
+      TxObjectsFill( &ctx->objects );
+      ctx->object = ctx->objects.objects[ 0 ];
+      ctx->objects.objects[ 0 ] = NULL;
+    }
+
+    ctx->object_block = TxObjectsGetBlock( ctx->info, ctx->object->id );
+
+    if ( ctx->kind == CLASS_TASK ) {
+      Thread_Control *thread;
+
+      /* The free of a thread returns its thread queue heads */
+      thread = (Thread_Control *) ctx->object;
+
+      if ( thread->Wait.spare_heads != NULL ) {
+        _Freechain_Push(
+          &_RTEMS_tasks_Information.Thread_queue_heads.Free,
+          thread->Wait.spare_heads
+        );
+        thread->Wait.spare_heads = NULL;
+      }
+    }
+
+    _Objects_Allocator_unlock();
+  }
+test-target: testsuites/validation/tc-score-object-free.c
+test-teardown:
+  brief: null
+  code: |
+    WorkspaceAllocationFailWhen( 0 );
+    _Objects_Allocator_lock();
+    TxObjectsFreeAll( &ctx->objects );
+    TxObjectsInitializeMinimal( &TxMinimalLimited_Information, NULL, NULL );
+    TxObjectsInitializeMinimal( &TxMinimalUnlimited_Information, NULL, NULL );
+    TxObjectsInitializeMinimal( &TxSmallUnlimited_Information, NULL, NULL );
+    _Objects_Allocator_unlock();
+  description: null
+text: |
+  When the system frees an object of an ${../glossary/object-class:/term}.
+transition-map:
+- enabled-by: true
+  post-conditions:
+    Object: Inactive
+    Inactive: PlusOne
+    Memory: Nop
+    Maximum: Nop
+  pre-conditions:
+    Size: N/A
+    Unlimited:
+    - 'No'
+    Block: N/A
+    Exceeded: N/A
+    Rest: N/A
+    Empty: N/A
+- enabled-by: true
+  post-conditions:
+    Object: Inactive
+    Inactive: PlusOne
+    Memory: Nop
+    Maximum: Nop
+  pre-conditions:
+    Size: all
+    Unlimited:
+    - 'Yes'
+    Block:
+    - First
+    Exceeded:
+    - 'No'
+    Rest: N/A
+    Empty:
+    - None
+    - Higher
+- enabled-by: true
+  post-conditions:
+    Object: Inactive
+    Inactive: PlusOne
+    Memory: Nop
+    Maximum: Nop
+  pre-conditions:
+    Size: all
+    Unlimited:
+    - 'Yes'
+    Block:
+    - First
+    Exceeded:
+    - 'Yes'
+    Rest: N/A
+    Empty:
+    - None
+- enabled-by: true
+  post-conditions:
+    Object: Inactive
+    Inactive: PlusOneMinusBlock
+    Memory: Block
+    Maximum: Nop
+  pre-conditions:
+    Size: all
+    Unlimited:
+    - 'Yes'
+    Block:
+    - First
+    Exceeded:
+    - 'Yes'
+    Rest: N/A
+    Empty:
+    - Higher
+- enabled-by: true
+  post-conditions: FirstHasNoLowerBlock
+  pre-conditions:
+    Size: all
+    Unlimited:
+    - 'Yes'
+    Block:
+    - First
+    Exceeded: all
+    Rest: N/A
+    Empty:
+    - Lower
+- enabled-by: true
+  post-conditions:
+    Object: Inactive
+    Inactive: PlusOne
+    Memory: Nop
+    Maximum: Nop
+  pre-conditions:
+    Size: all
+    Unlimited:
+    - 'Yes'
+    Block:
+    - Extension
+    Exceeded:
+    - 'No'
+    Rest:
+    - Active
+    Empty: all
+- enabled-by: true
+  post-conditions:
+    Object: Inactive
+    Inactive: PlusOne
+    Memory: Nop
+    Maximum: Nop
+  pre-conditions:
+    Size: all
+    Unlimited:
+    - 'Yes'
+    Block:
+    - Extension
+    Exceeded:
+    - 'No'
+    Rest:
+    - Inactive
+    Empty:
+    - None
+- enabled-by: true
+  post-conditions: LargeBlockReleasedBefore
+  pre-conditions:
+    Size:
+    - Large
+    Unlimited:
+    - 'Yes'
+    Block:
+    - Extension
+    Exceeded: all
+    Rest:
+    - Inactive
+    Empty:
+    - Lower
+    - Higher
+- enabled-by: true
+  post-conditions: SmallBlockExceeds
+  pre-conditions:
+    Size:
+    - Small
+    Unlimited:
+    - 'Yes'
+    Block:
+    - Extension
+    Exceeded:
+    - 'No'
+    Rest:
+    - Inactive
+    Empty:
+    - Lower
+    - Higher
+- enabled-by: true
+  post-conditions:
+    Object: Inactive
+    Inactive: PlusOne
+    Memory: Nop
+    Maximum: Nop
+  pre-conditions:
+    Size: all
+    Unlimited:
+    - 'Yes'
+    Block:
+    - Extension
+    Exceeded:
+    - 'Yes'
+    Rest:
+    - Active
+    Empty:
+    - None
+- enabled-by: true
+  post-conditions:
+    Object: Released
+    Inactive: PlusOneMinusBlock
+    Memory: Block
+    Maximum: Nop
+  pre-conditions:
+    Size: all
+    Unlimited:
+    - 'Yes'
+    Block:
+    - Extension
+    Exceeded:
+    - 'Yes'
+    Rest:
+    - Inactive
+    Empty:
+    - None
+- enabled-by: true
+  post-conditions:
+    Object: Inactive
+    Inactive: PlusOneMinusBlock
+    Memory: Block
+    Maximum: Nop
+  pre-conditions:
+    Size: all
+    Unlimited:
+    - 'Yes'
+    Block:
+    - Extension
+    Exceeded:
+    - 'Yes'
+    Rest:
+    - Active
+    Empty:
+    - Lower
+    - Higher
+- enabled-by: true
+  post-conditions:
+    Object: Inactive
+    Inactive: PlusOneMinusBlock
+    Memory: Block
+    Maximum: Nop
+  pre-conditions:
+    Size:
+    - Small
+    Unlimited:
+    - 'Yes'
+    Block:
+    - Extension
+    Exceeded:
+    - 'Yes'
+    Rest:
+    - Inactive
+    Empty:
+    - Lower
+- enabled-by: true
+  post-conditions:
+    Object: Released
+    Inactive: PlusOneMinusBlock
+    Memory: Block
+    Maximum: Nop
+  pre-conditions:
+    Size:
+    - Small
+    Unlimited:
+    - 'Yes'
+    Block:
+    - Extension
+    Exceeded:
+    - 'Yes'
+    Rest:
+    - Inactive
+    Empty:
+    - Higher
+type: requirement
