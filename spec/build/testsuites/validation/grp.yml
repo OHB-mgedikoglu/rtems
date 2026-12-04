@@ -20,6 +20,7 @@ extra-files:
 - testsuites/validation/tx-getentropy.h
 - testsuites/validation/tx-heap.h
 - testsuites/validation/tx-isr-lock.h
+- testsuites/validation/tx-objects.h
 - testsuites/validation/tx-register-check.h
 - testsuites/validation/tx-support.h
 - testsuites/validation/tx-task-create.h
