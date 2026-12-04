@@ -129,7 +129,7 @@ int pthread_create(
    *        twice the minimum.
    */
   if ( the_attr->stackaddr != NULL ) {
-    if ( !_Stack_Is_enough( the_attr->stacksize, config.is_fp ) ) {
+    if ( !_Stack_Is_enough_for_fp_thread( the_attr->stacksize ) ) {
       return EINVAL;
     }
 

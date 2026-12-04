@@ -87,31 +87,24 @@ static inline uint32_t _Stack_Minimum( void )
 }
 
 /**
- * @brief Checks if the size is enough for a valid stack area on this processor.
+ * @brief Checks if the size is enough for a valid stack area of a thread with
+ *   a floating-point context on this processor.
  *
- * This function returns true if size bytes is enough memory for
- * a valid stack area on this processor, and false otherwise.
+ * The stack area of such a thread holds the floating-point context
+ * if the processor has one.
  *
  * @param size The stack size to check.
- * @param is_fp Indicates if the stack is for a floating-point thread.
  *
  * @retval true @a size is large enough.
  * @retval false @a size is not large enough.
  */
-static inline bool _Stack_Is_enough( size_t size, bool is_fp )
+static inline bool _Stack_Is_enough_for_fp_thread( size_t size )
 {
   size_t minimum;
 
   minimum = _TLS_Get_allocation_size();
   minimum += _Stack_Minimum();
-
-#if ( CPU_HARDWARE_FP == TRUE ) || ( CPU_SOFTWARE_FP == TRUE )
-  if ( is_fp ) {
-    minimum += CONTEXT_FP_SIZE;
-  }
-#else
-  (void) is_fp;
-#endif
+  minimum += CONTEXT_FP_SIZE;
 
   return ( size >= minimum );
 }
