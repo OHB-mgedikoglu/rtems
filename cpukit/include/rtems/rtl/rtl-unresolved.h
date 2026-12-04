@@ -81,10 +81,10 @@ extern "C" {
 #endif /* __cplusplus */
 
 /**
- * Hack to work around machine size. This needs to be cleaned up
- * to better support 64bit targets.
+ * This type holds a word of a relocation record or a symbol value.  It holds
+ * an address of the target.
  */
-typedef uint32_t rtems_rtl_word;
+typedef uintptr_t rtems_rtl_word;
 
 /**
  * The types of records in the blocks.

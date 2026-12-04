@@ -280,7 +280,7 @@ static bool rtems_rtl_rap_relocate(rtems_rtl_rap* rap, rtems_rtl_obj* obj) {
       const char* symname = NULL;
       uint32_t symname_size;
       Elf_Word symtype = 0;
-      Elf_Word symvalue = 0;
+      Elf_Addr symvalue = 0;
 
       if (!rtems_rtl_rap_read_uint32(rap->decomp, &info)) {
         free(symname_buffer);
