@@ -199,7 +199,7 @@ static void _RBHeap_Slab_add_outside(
   slab->returned = NULL;
   slab->live = 0;
   slab->issued = 1;
-  _RBHeap_Slab_add( &control->partial, slab );
+  _RBHeap_Slab_add( &control->resident, slab );
   control->spare += RBHEAP_SLAB_SLOTS - 1;
   control->capacity += RBHEAP_SLAB_SLOTS - 1;
 }
@@ -240,8 +240,8 @@ static RBHeap_Slab **_RBHeap_Slab_list(
     return NULL;
   }
 
-  if ( slab_class == RBHEAP_CLASS_PARTIAL ) {
-    return &control->partial;
+  if ( slab_class == RBHEAP_CLASS_RESIDENT ) {
+    return &control->resident;
   }
 
   if ( slab_class == RBHEAP_CLASS_EMPTY ) {
@@ -287,7 +287,7 @@ static void _RBHeap_Slab_move(
 }
 
 /*
- * Returns a spare descriptor.  An added slab provides it first, and then the
+ * Returns a spare descriptor.  A resident slab provides it first, and then the
  * fullest slab in an area.  The slabs with few live descriptors thus empty, so
  * that _RBHeap_Release_slab() can free them.
  */
@@ -298,7 +298,7 @@ static RBHeap_Descriptor *_RBHeap_Get_descriptor( RBHeap_Control *control )
   uint32_t           i;
 
   _Assert( control->spare > 0 );
-  slab = control->partial;
+  slab = control->resident;
 
   for ( i = RBHEAP_SLAB_CLASSES; slab == NULL && i > 0; --i ) {
     slab = control->occupied[ i - 1 ];
@@ -1385,16 +1385,16 @@ static bool _RBHeap_Do_add_descriptors(
     _RBHeap_Clear( control );
   }
 
-  if ( control->added_begin == control->added_end ) {
-    control->added_begin = slab_begin;
-    control->added_end = end;
+  if ( control->resident_begin == control->resident_end ) {
+    control->resident_begin = slab_begin;
+    control->resident_end = end;
   } else {
-    if ( slab_begin < control->added_begin ) {
-      control->added_begin = slab_begin;
+    if ( slab_begin < control->resident_begin ) {
+      control->resident_begin = slab_begin;
     }
 
-    if ( end > control->added_end ) {
-      control->added_end = end;
+    if ( end > control->resident_end ) {
+      control->resident_end = end;
     }
   }
 
@@ -1533,7 +1533,7 @@ static bool _RBHeap_Do_extend(
     return false;
   }
 
-  if ( begin < control->added_end && end > control->added_begin ) {
+  if ( begin < control->resident_end && end > control->resident_begin ) {
     return false;
   }
 

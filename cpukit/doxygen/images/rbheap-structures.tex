@@ -53,7 +53,7 @@
   \node[title] at (0,8.1) {heap control \code{RBHeap\_Control}};
   \node[field] (free) at (0,7.3) {free tree\\\code{Free\_root}};
   \node[field] (used) at (0,6.3) {used tree\\\code{Used\_root}};
-  \node[field] (lists) at (0,5.3) {slab lists\\\code{partial}, \code{occupied[]}, \code{empty}};
+  \node[field] (lists) at (0,5.3) {slab lists\\\code{resident}, \code{occupied[]}, \code{empty}};
   \node[field] (drain) at (0,4.3) {draining slab\\\code{draining}, \code{drain\_slot}};
   \node[field] (count) at (0,3.3) {descriptor counts\\\code{spare}, \code{capacity}, \code{entries}};
   \node[field] (lock) at (0,2.3) {heap ISR lock\\\code{Lock}};
@@ -95,7 +95,7 @@
   \node[lbl, text=codeline] at (13.3,4.6) {each node of a tree is a slot of a slab};
   % Slab lists
   \node[title] at (13.3,3.8) {slab lists by live descriptors};
-  \node[slot, minimum width=20mm, fill=boxfill] (pl) at (11.2,3.0) {partial\\added};
+  \node[slot, minimum width=20mm, fill=boxfill] (pl) at (11.2,3.0) {resident};
   \node[slot, minimum width=20mm, fill=boxfill] (ol) at (13.4,3.0) {occupied\\class of \code{live}};
   \node[slot, minimum width=20mm, fill=boxfill] (el) at (15.6,3.0) {empty\\\code{live} is zero};
   \draw[link, rounded corners=4pt] (lists.east) -- (9.75,5.3) |- (pl.west);

@@ -556,7 +556,7 @@ static void RunAddDescriptors( Context *ctx )
   T_true( _RBHeap_Walk( heap ) );
 
   /*
-   * The capacity of the added slabs exceeds the need, but the slabs lie
+   * The capacity of the resident slabs exceeds the need, but the slabs lie
    * outside of the areas, so the heap frees none of them.  Only the first
    * slab in the area is releasable.
    */
@@ -1495,7 +1495,7 @@ static bool HasTwoReturned( const RBHeap_Slab *slab )
 }
 
 /*
- * Returns a slab of the partial list or of the occupied lists with two
+ * Returns a slab of the resident list or of the occupied lists with two
  * returned descriptors, else NULL.
  */
 static RBHeap_Slab *ListedWithReturned( RBHeap_Control *heap )
@@ -1503,7 +1503,7 @@ static RBHeap_Slab *ListedWithReturned( RBHeap_Control *heap )
   RBHeap_Slab *slab;
   size_t       i;
 
-  for ( slab = heap->partial; slab != NULL; slab = slab->next ) {
+  for ( slab = heap->resident; slab != NULL; slab = slab->next ) {
     if ( HasTwoReturned( slab ) ) {
       return slab;
     }
@@ -1521,10 +1521,10 @@ static RBHeap_Slab *ListedWithReturned( RBHeap_Control *heap )
 }
 
 /*
- * Brings the heap into a state with two full added slabs, a listed slab with
- * two returned descriptors, and two added slabs without a live descriptor.
- * The first allocations take the descriptors of the first added slabs.  The
- * frees leave the blocks of these descriptors.
+ * Brings the heap into a state with two full resident slabs, a listed slab
+ * with two returned descriptors, and two resident slabs without a live
+ * descriptor.  The first allocations take the descriptors of the first
+ * resident slabs.  The frees leave the blocks of these descriptors.
  */
 static void PrepareCorruptSlabs( Context *ctx )
 {
@@ -1574,7 +1574,7 @@ static void RunCorruptWalkSlabs( Context *ctx )
 {
   RBHeap_Control    *heap;
   RBHeap_Slab       *full;
-  RBHeap_Slab       *added;
+  RBHeap_Slab       *resident;
   RBHeap_Slab       *occupied;
   RBHeap_Slab       *draining;
   RBHeap_Descriptor *desc;
@@ -1589,28 +1589,28 @@ static void RunCorruptWalkSlabs( Context *ctx )
   T_assert_true( _RBHeap_Walk( heap ) );
   full = (RBHeap_Slab *) ctx->slabs[ 0 ];
   T_assert_eq_u32( full->live, RBHEAP_SLAB_SLOTS - 1 );
-  added = heap->partial;
+  resident = heap->resident;
   T_assert_true(
-    added == (RBHeap_Slab *) ctx->slabs[ 2 ] ||
-    added == (RBHeap_Slab *) ctx->slabs[ 3 ]
+    resident == (RBHeap_Slab *) ctx->slabs[ 2 ] ||
+    resident == (RBHeap_Slab *) ctx->slabs[ 3 ]
   );
-  T_assert_eq_u32( added->live, 0 );
-  T_assert_not_null( added->next );
+  T_assert_eq_u32( resident->live, 0 );
+  T_assert_not_null( resident->next );
   occupied = ListedWithReturned( heap );
   T_assert_not_null( occupied );
 
   /* A slab without a live descriptor */
-  CHECK_CORRUPT( heap, added->issued, 0 );
-  CHECK_CORRUPT( heap, added->issued, RBHEAP_SLAB_SLOTS + 1 );
-  CHECK_CORRUPT( heap, added->live, RBHEAP_SLAB_SLOTS - 1 );
-  CHECK_CORRUPT( heap, added->next->prev, added->next );
-  CHECK_CORRUPT( heap, heap->empty, added );
+  CHECK_CORRUPT( heap, resident->issued, 0 );
+  CHECK_CORRUPT( heap, resident->issued, RBHEAP_SLAB_SLOTS + 1 );
+  CHECK_CORRUPT( heap, resident->live, RBHEAP_SLAB_SLOTS - 1 );
+  CHECK_CORRUPT( heap, resident->next->prev, resident->next );
+  CHECK_CORRUPT( heap, heap->empty, resident );
 
   /* The list of the returned descriptors */
   desc = occupied->returned;
   other = (RBHeap_Descriptor *) desc->begin;
   CHECK_CORRUPT( heap, occupied->returned, other );
-  CHECK_CORRUPT( heap, desc->begin, (uintptr_t) Slot( added, 1 ) );
+  CHECK_CORRUPT( heap, desc->begin, (uintptr_t) Slot( resident, 1 ) );
   CHECK_CORRUPT( heap, desc->begin, (uintptr_t) Slot( occupied, 0 ) );
   CHECK_CORRUPT(
     heap,
@@ -1652,18 +1652,18 @@ static void RunCorruptWalkSlabs( Context *ctx )
   );
 
   desc = Node( _RBTree_Minimum( &heap->Free_root ) );
-  copy = (RBHeap_Descriptor *) ( (uintptr_t) Slot( added, 1 ) +
+  copy = (RBHeap_Descriptor *) ( (uintptr_t) Slot( resident, 1 ) +
                                  sizeof( uintptr_t ) );
   copy->begin = desc->begin;
   copy->size = desc->size;
   _RBTree_Replace_node( &heap->Free_root, &desc->Node, &copy->Node );
-  added->issued = 3;
+  resident->issued = 3;
   T_false( _RBHeap_Walk( heap ) );
-  added->issued = 1;
+  resident->issued = 1;
   _RBTree_Replace_node( &heap->Free_root, &copy->Node, &desc->Node );
   T_true( _RBHeap_Walk( heap ) );
 
-  copy = Slot( added, 1 );
+  copy = Slot( resident, 1 );
   saved = *copy;
   copy->begin = desc->begin;
   copy->size = desc->size;
@@ -1672,24 +1672,24 @@ static void RunCorruptWalkSlabs( Context *ctx )
   _RBTree_Set_off_tree( &copy->Node );
   (void)
     _RBTree_Insert_inline( &heap->Free_root, &copy->Node, &key, FreeLess );
-  added->issued = 2;
-  added->live = 1;
+  resident->issued = 2;
+  resident->live = 1;
   T_false( _RBHeap_Walk( heap ) );
   _RBTree_Extract( &heap->Free_root, &copy->Node );
-  added->issued = 1;
-  added->live = 0;
+  resident->issued = 1;
+  resident->live = 0;
   *copy = saved;
   T_true( _RBHeap_Walk( heap ) );
 
   /* The counters */
-  copy = Slot( added, 1 );
+  copy = Slot( resident, 1 );
   saved = *copy;
   copy->size = 1;
-  added->issued = 2;
-  added->live = 1;
+  resident->issued = 2;
+  resident->live = 1;
   T_false( _RBHeap_Walk( heap ) );
-  added->issued = 1;
-  added->live = 0;
+  resident->issued = 1;
+  resident->live = 0;
   *copy = saved;
   T_true( _RBHeap_Walk( heap ) );
   CHECK_CORRUPT( heap, heap->entries, heap->entries + 1 );
@@ -1716,11 +1716,11 @@ static void RunCorruptWalkSlabs( Context *ctx )
   T_assert_true( _RBHeap_Walk( heap ) );
   draining = heap->draining;
   T_assert_gt_u32( heap->drain_slot, 1 );
-  added = heap->partial;
-  T_assert_eq_ptr( added, (RBHeap_Slab *) ctx->slabs[ 0 ] );
+  resident = heap->resident;
+  T_assert_eq_ptr( resident, (RBHeap_Slab *) ctx->slabs[ 0 ] );
   occupied = ListedInArea( heap );
   T_assert_not_null( occupied );
-  CHECK_CORRUPT( heap, heap->draining, added );
+  CHECK_CORRUPT( heap, heap->draining, resident );
   i = heap->drain_slot;
   heap->drain_slot = 1;
   CHECK_CORRUPT( heap, heap->draining, occupied );

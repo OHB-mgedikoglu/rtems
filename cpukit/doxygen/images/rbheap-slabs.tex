@@ -48,7 +48,7 @@
       text width=28mm},
     lockframe/.style={fill=groupfill, draw=gray, rounded corners=3pt}]
   \node[state] (carve) at (0,0) {carve a slab\\from a free block or\\from \code{slab\_source}\\\code{\_RBHeap\_New\_slab()}};
-  \node[state] (list) at (7.6,0) {slab on the list of its\\live descriptors\\\code{partial}, \code{occupied[]}, \code{empty}};
+  \node[state] (list) at (7.6,0) {slab on the list of its\\live descriptors\\\code{resident}, \code{occupied[]}, \code{empty}};
   \node[state] (drain) at (15.2,0) {draining slab\\off the lists, still a used block\\\code{draining}};
   \node[state] (freed) at (15.2,-4.2) {slab block freed\\and merged with\\its free neighbours};
   \node[num] at (carve.north west) {1};

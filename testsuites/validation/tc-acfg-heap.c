@@ -108,7 +108,10 @@ static void AcfgValHeap_Action_0( void )
       ( RBHEAP_SLAB_SLOTS - 1 ) ) *
       RBHEAP_SLAB_SIZE
   );
-  T_eq_uptr( _Malloc_Heap.added_begin, (uintptr_t) _Malloc_Descriptor_begin );
+  T_eq_uptr(
+    _Malloc_Heap.resident_begin,
+    (uintptr_t) _Malloc_Descriptor_begin
+  );
 
   /*
    * Check the configuration of the processor blocks in SMP configurations.

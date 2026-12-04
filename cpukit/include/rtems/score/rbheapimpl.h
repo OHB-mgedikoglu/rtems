@@ -191,7 +191,7 @@ static inline bool _RBHeap_Is_own( const RBHeap_Descriptor *desc )
 }
 
 /* Returns true if the slab lies outside of the blocks of the heap. */
-static inline bool _RBHeap_Is_added( const RBHeap_Slab *slab )
+static inline bool _RBHeap_Is_resident( const RBHeap_Slab *slab )
 {
   return _RBHeap_Const_slot( slab, 0 )->begin != (uintptr_t) slab;
 }
@@ -244,7 +244,7 @@ static inline uint32_t _RBHeap_Msb( uint32_t value )
  */
 #define RBHEAP_CLASS_EMPTY RBHEAP_SLAB_CLASSES
 
-#define RBHEAP_CLASS_PARTIAL ( RBHEAP_SLAB_CLASSES + 1 )
+#define RBHEAP_CLASS_RESIDENT ( RBHEAP_SLAB_CLASSES + 1 )
 
 #define RBHEAP_CLASS_FULL ( RBHEAP_SLAB_CLASSES + 2 )
 
@@ -261,8 +261,8 @@ static inline uint32_t _RBHeap_Slab_class(
     return RBHEAP_CLASS_FULL;
   }
 
-  if ( _RBHeap_Is_added( slab ) ) {
-    return RBHEAP_CLASS_PARTIAL;
+  if ( _RBHeap_Is_resident( slab ) ) {
+    return RBHEAP_CLASS_RESIDENT;
   }
 
   if ( live == 0 ) {

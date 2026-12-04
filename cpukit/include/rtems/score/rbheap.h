@@ -75,8 +75,8 @@ extern "C" {
  * The used tree holds the used blocks, the slabs inside the areas and the
  * holes between the areas.  The free tree holds the free blocks.  Between two
  * entries of the used tree lies at most one free block, so the two trees give
- * the free neighbours of a used block.  An added slab lies outside the blocks
- * of the heap and is in no tree.
+ * the free neighbours of a used block.  A resident slab lies outside the
+ * blocks of the heap and is in no tree.
  *
  * @image html rbheap-alloc.svg "Allocation"
  *
@@ -489,9 +489,12 @@ typedef struct RBHeap_Control {
   uintptr_t entries;
 
   /**
-   * @brief The slabs outside of the areas, each with a spare descriptor.
+   * @brief The resident slabs, each with a spare descriptor.
+   *
+   * The resident slabs lie outside of the areas.  An allocation or a free
+   * never drains or frees a resident slab.
    */
-  RBHeap_Slab *partial;
+  RBHeap_Slab *resident;
 
   /**
    * @brief The count of slabs in the empty list.
@@ -540,14 +543,16 @@ typedef struct RBHeap_Control {
   uint32_t drain_slot;
 
   /**
-   * @brief The begin of the range of the added slabs.
+   * @brief The begin of the range of the resident slabs of
+   *   _RBHeap_Add_descriptors().
    */
-  uintptr_t added_begin;
+  uintptr_t resident_begin;
 
   /**
-   * @brief The end of the range of the added slabs.
+   * @brief The end of the range of the resident slabs of
+   *   _RBHeap_Add_descriptors().
    */
-  uintptr_t added_end;
+  uintptr_t resident_end;
 } RBHeap_Control;
 
 /**
@@ -630,8 +635,8 @@ bool _RBHeap_Initialize_with_slab(
  * @brief Adds the descriptors of the area to the red-black tree heap.
  *
  * The heap takes each slab of #RBHEAP_SLAB_SIZE at a multiple of its
- * size in the area.  An added slab stays with the heap and never becomes a
- * block.  If the heap holds no used block, the free area moves to the added
+ * size in the area.  Such a resident slab stays with the heap and never becomes
+ * a block.  If the heap holds no used block, the free area moves to the new
  * descriptors and the slab of the initialization becomes free.
  *
  * The function checks the area only against the areas of the blocks of the
@@ -671,8 +676,8 @@ bool _RBHeap_Add_descriptors(
  * @retval true The heap manages the area.
  *
  * @retval false The area is too small, or it overlaps an area of the heap or
- *   the range of the added slabs.  Else the heap lacks a descriptor for a hole
- *   or for the area.  The heap is unchanged.
+ *   the range of the resident slabs.  Else the heap lacks a descriptor for a
+ *   hole or for the area.  The heap is unchanged.
  */
 bool _RBHeap_Extend(
   RBHeap_Control *control,
