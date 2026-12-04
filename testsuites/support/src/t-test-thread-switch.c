@@ -10,7 +10,7 @@
  */
 
 /*
- * Copyright (C) 2020 embedded brains GmbH & Co. KG
+ * Copyright (C) 2020, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -51,15 +51,21 @@ typedef struct {
   T_thread_switch_log    *active;
   User_extensions_Control ext;
   T_destructor            dtor;
+
+  /*
+   * This member contains for each processor the identifier of the thread
+   * which executes on the processor.
+   */
+  rtems_id executing[ CPU_MAXIMUM_PROCESSORS ];
 } T_thread_switch_context;
 
-static void T_thread_switch_recorder( Thread_Control *, Thread_Control * );
+static void T_thread_switch_recorder( Thread_Control * );
 
 static T_thread_switch_context T_thread_switch_instance = {
 #ifdef RTEMS_SMP
   .lock = RTEMS_INTERRUPT_LOCK_INITIALIZER( "Test Thread Switches" ),
 #endif
-  .ext = { .Callouts = { .thread_switch = T_thread_switch_recorder } }
+  .ext = { .Callouts = { .thread_switch_in = T_thread_switch_recorder } }
 };
 
 static void T_thread_switch_destroy( T_destructor *dtor )
@@ -71,16 +77,23 @@ static void T_thread_switch_destroy( T_destructor *dtor )
   _Chain_Set_off_chain( &ctx->ext.Node );
 }
 
-static void T_thread_switch_recorder(
-  Thread_Control *executing,
-  Thread_Control *heir
-)
+static void T_thread_switch_recorder( Thread_Control *heir )
 {
   rtems_interrupt_lock_context lock_context;
   T_thread_switch_context     *ctx;
   T_thread_switch_log         *log;
+  uint32_t                     cpu_index;
+  rtems_id                     executing_id;
 
   ctx = &T_thread_switch_instance;
+  cpu_index = _SMP_Get_current_processor();
+  executing_id = ctx->executing[ cpu_index ];
+  ctx->executing[ cpu_index ] = heir->Object.id;
+
+  /* A thread restart of the executing thread is no thread switch */
+  if ( executing_id == heir->Object.id ) {
+    return;
+  }
 
 #ifdef RTEMS_SMP
   if ( ctx->active == NULL ) {
@@ -99,9 +112,9 @@ static void T_thread_switch_recorder(
 
     if ( recorded < log->header.capacity ) {
       log->header.recorded = recorded + 1;
-      log->events[ recorded ].executing = executing->Object.id;
+      log->events[ recorded ].executing = executing_id;
       log->events[ recorded ].heir = heir->Object.id;
-      log->events[ recorded ].cpu = _SMP_Get_current_processor();
+      log->events[ recorded ].cpu = cpu_index;
       log->events[ recorded ].instant = T_now();
     }
   }
@@ -118,6 +131,17 @@ T_thread_switch_log *T_thread_switch_record( T_thread_switch_log *log )
   ctx = &T_thread_switch_instance;
 
   if ( _Chain_Is_node_off_chain( &ctx->ext.Node ) ) {
+    uint32_t cpu_index;
+
+    for (
+      cpu_index = 0; cpu_index < _SMP_Get_processor_maximum(); ++cpu_index
+    ) {
+      const Per_CPU_Control *cpu;
+
+      cpu = _Per_CPU_Get_by_index( cpu_index );
+      ctx->executing[ cpu_index ] = cpu->executing->Object.id;
+    }
+
     _User_extensions_Add_set( &ctx->ext );
     T_add_destructor( &ctx->dtor, T_thread_switch_destroy );
   }
