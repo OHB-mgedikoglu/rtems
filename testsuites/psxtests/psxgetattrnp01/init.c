@@ -4,6 +4,8 @@
  *  COPYRIGHT (c) 1989-2014.
  *  On-Line Applications Research Corporation (OAR).
  *
+ *  Copyright (C) 2026 embedded brains GmbH & Co. KG
+ *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
  * are met:
@@ -49,6 +51,46 @@ pthread_t      Init_id;
 pthread_t      Thread_id;
 pthread_attr_t Thread_attr;
 int            max_priority;
+
+static pthread_t created_id;
+
+static bool Create_extension(
+  Thread_Control *executing,
+  Thread_Control *created
+)
+{
+  (void) executing;
+
+  created_id = created->Object.id;
+  return true;
+}
+
+static void Validate_affinity_error( void )
+{
+  int            sc;
+  pthread_attr_t attr;
+  cpu_set_t      set;
+
+  sc = pthread_attr_init( &attr );
+  rtems_test_assert( sc == 0 );
+
+  CPU_ZERO( &set );
+  sc = pthread_attr_setaffinity_np( &attr, sizeof( set ), &set );
+  rtems_test_assert( sc == 0 );
+
+  puts( "Init - pthread_create - empty affinity set - EINVAL" );
+  created_id = 0;
+  sc = pthread_create( &Thread_id, &attr, Thread_1, NULL );
+  rtems_test_assert( sc == EINVAL );
+  rtems_test_assert( created_id != 0 );
+
+  puts( "Init - pthread_detach - thread of failed create - ESRCH" );
+  sc = pthread_detach( created_id );
+  rtems_test_assert( sc == ESRCH );
+
+  sc = pthread_attr_destroy( &attr );
+  rtems_test_assert( sc == 0 );
+}
 
 static int attribute_compare(
   const pthread_attr_t *attr1,
@@ -224,6 +266,8 @@ void *POSIX_Init( void *ignored )
   Init_id = pthread_self();
   max_priority = sched_get_priority_max( SCHED_FIFO );
 
+  Validate_affinity_error();
+
   puts( "Init - pthread_getattr_np - attr NULL - EINVAL" );
   sc = pthread_getattr_np( Init_id, NULL );
   rtems_test_assert( sc == EINVAL );
@@ -306,6 +350,8 @@ void *POSIX_Init( void *ignored )
 #define CONFIGURE_APPLICATION_DOES_NOT_NEED_CLOCK_DRIVER
 
 #define CONFIGURE_MAXIMUM_POSIX_THREADS 2
+
+#define CONFIGURE_INITIAL_EXTENSIONS { .thread_create = Create_extension }
 
 #define CONFIGURE_POSIX_INIT_THREAD_TABLE
 
