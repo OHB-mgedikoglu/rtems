@@ -56,7 +56,7 @@
   \node[num] at (drain.north west) {3};
   \node[num] at (freed.north west) {4};
   \draw[trans] (carve) -- node[lbl, above=1mm] {the reserve\\needs it} (list);
-  \draw[trans] (list) -- node[lbl, above=1mm] {fewest live,\\in an area,\\not the home slab} (drain);
+  \draw[trans] (list) -- node[lbl, above=1mm] {fewest live,\\in an area} (drain);
   \draw[trans] (drain) -- node[lbl, right=1mm, text width=44mm, align=left]
     {each operation moves up to\\\code{RBHEAP\_RELEASE\_MOVES}\\live descriptors to other slabs\\\code{\_RBHeap\_Drain()}} (freed);
   \draw[cancel] (drain.south west) to[out=225, in=315] node[lbl, below=1mm, text width=60mm]

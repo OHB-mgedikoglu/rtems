@@ -74,14 +74,10 @@
 <path d='M52.85925 60.891394H120.8916V32.544604H52.85925Z' stroke='#1f4e79' fill='none' stroke-width='.3985' stroke-miterlimit='10'/>
 <g transform='matrix(.999261 0 0 .999261 0 181.755)'>
 <use x='84.72862' y='-136.725049' xlink:href='#g1-11'/>
-<use x='71.646952' y='-128.749144' xlink:href='#g1-21'/>
-<use x='75.333236' y='-128.749144' xlink:href='#g1-27'/>
-<use x='79.019511' y='-128.749144' xlink:href='#g1-25'/>
-<use x='84.542302' y='-128.749144' xlink:href='#g1-18'/>
-<use x='90.071729' y='-128.749144' xlink:href='#g1-30'/>
-<use x='93.386729' y='-128.749144' xlink:href='#g1-24'/>
-<use x='94.858587' y='-128.749144' xlink:href='#g1-14'/>
-<use x='98.544871' y='-128.749144' xlink:href='#g1-15'/>
+<use x='80.859761' y='-128.749144' xlink:href='#g1-30'/>
+<use x='84.174771' y='-128.749144' xlink:href='#g1-24'/>
+<use x='85.646628' y='-128.749144' xlink:href='#g1-14'/>
+<use x='89.33291' y='-128.749144' xlink:href='#g1-15'/>
 </g>
 <path d='M121.2901 60.891394H166.644989V32.544604H121.2901Z' fill='#eaf1f8'/>
 <path d='M121.2901 60.891394H166.644989V32.544604H121.2901Z' stroke='#1f4e79' fill='none' stroke-width='.3985' stroke-miterlimit='10'/>

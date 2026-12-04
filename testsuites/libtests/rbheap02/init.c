@@ -46,6 +46,8 @@
 
 #define BLOCK_COUNT 1024
 
+#define DRAIN_ROWS 4
+
 static char memory[ UNIT_COUNT * UNIT ] RTEMS_ALIGNED( UNIT );
 
 static char slabs[ SLAB_COUNT ][ UNIT ] RTEMS_ALIGNED( UNIT );
@@ -336,12 +338,13 @@ T_TEST_CASE( RBHeapOutsideDescriptors )
 
 /*
  * The heap carves its slabs out of its area.  A load of small blocks fills the
- * area and needs slabs besides the home slab.  The first pass frees every
- * second block and merges no free blocks.  The second pass merges free blocks,
- * so that the live descriptors spread over the slabs and a drain needs more
- * than one release call.  An allocation which needs more capacity cancels the
- * drain and carves no new slab.  After all frees, the heap keeps the slots of
- * one slab besides the home slab for its next load.
+ * area and needs more than the first slab.  The first pass frees every second
+ * block and merges no free blocks.  The next passes free the other blocks in
+ * #DRAIN_ROWS interleaved rows and merge free blocks.  The live descriptors
+ * thus leave all slabs at the same rate, so that a drain needs more than one
+ * release call.  An allocation which needs more capacity cancels the drain and
+ * carves no new slab.  After all frees, the heap keeps one slab more than the
+ * reserve needs, see _RBHeap_Release_slab().
  */
 T_TEST_CASE( RBHeapDrain )
 {
@@ -350,11 +353,14 @@ T_TEST_CASE( RBHeapDrain )
   uintptr_t used;
   size_t    count;
   size_t    pass;
+  size_t    first;
+  size_t    step;
   size_t    i;
   size_t    j;
 
   T_true( _RBHeap_Initialize( &heap, at( 0 ), UNIT_COUNT * UNIT ) );
-  T_eq_ptr( heap.home, at( 0 ) );
+  T_eq_ptr( heap.occupied[ 0 ], at( 0 ) );
+  T_eq_uptr( heap.area_slab_count, 1 );
   free_size = heap.free_size;
   capacity = heap.capacity;
   used = used_count();
@@ -367,8 +373,11 @@ T_TEST_CASE( RBHeapDrain )
   T_true( _RBHeap_Walk( &heap ) );
 
   /* Free blocks until a drain needs another release call */
-  for ( pass = 0; pass < 2 && heap.draining == NULL; ++pass ) {
-    for ( i = 1 - pass; i < count; i += 2 ) {
+  for ( pass = 0; pass <= DRAIN_ROWS && heap.draining == NULL; ++pass ) {
+    first = pass == 0 ? 1 : 2 * ( pass - 1 );
+    step = pass == 0 ? 2 : 2 * DRAIN_ROWS;
+
+    for ( i = first; i < count; i += step ) {
       T_true( _RBHeap_Free( &heap, blocks[ i ] ) );
       blocks[ i ] = NULL;
 

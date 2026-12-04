@@ -557,11 +557,12 @@ static void RunAddDescriptors( Context *ctx )
 
   /*
    * The capacity of the added slabs exceeds the need, but the slabs lie
-   * outside of the areas, so the heap frees none of them.
+   * outside of the areas, so the heap frees none of them.  Only the first
+   * slab in the area is releasable.
    */
   T_gt_uptr( heap->capacity, 2 * heap->entries + 3 + 2 * RBHEAP_SLAB_SLOTS );
-  T_eq_uptr( heap->area_slab_count, 0 );
-  T_eq_uptr( _RBHeap_Get_releasable_size( heap, 0 ), 0 );
+  T_eq_uptr( heap->area_slab_count, 1 );
+  T_eq_uptr( _RBHeap_Get_releasable_size( heap, 0 ), RBHEAP_SLAB_SIZE );
 }
 
 static void RunExtend( Context *ctx )
@@ -614,12 +615,16 @@ static size_t AllocateMany( Context *ctx, uintptr_t size )
   return i;
 }
 
+#define DRAIN_ROWS 4
+
 static void RunDrain( Context *ctx )
 {
   RBHeap_Control *heap;
   size_t          count;
   size_t          i;
   size_t          pass;
+  size_t          first;
+  size_t          step;
   bool            cancelled;
   bool            drained;
 
@@ -632,11 +637,15 @@ static void RunDrain( Context *ctx )
 
   /*
    * The first pass leaves the descriptors of the free blocks in their slabs.
-   * The second pass merges free blocks, so that the live descriptors spread
-   * over the slabs and a drain takes several calls.
+   * The next passes free the other blocks in DRAIN_ROWS interleaved rows and
+   * merge free blocks.  The live descriptors thus leave all slabs at the same
+   * rate, so that a drain takes several calls.
    */
-  for ( pass = 0; pass < 2 && !drained; ++pass ) {
-    for ( i = 1 - pass; i < count; i += 2 ) {
+  for ( pass = 0; pass <= DRAIN_ROWS && !drained; ++pass ) {
+    first = pass == 0 ? 1 : 2 * ( pass - 1 );
+    step = pass == 0 ? 2 : 2 * DRAIN_ROWS;
+
+    for ( i = first; i < count; i += step ) {
       T_quiet_true( _RBHeap_Free( heap, ctx->blocks[ i ] ) );
       ctx->blocks[ i ] = NULL;
 
@@ -1596,7 +1605,6 @@ static void RunCorruptWalkSlabs( Context *ctx )
   CHECK_CORRUPT( heap, added->live, RBHEAP_SLAB_SLOTS - 1 );
   CHECK_CORRUPT( heap, added->next->prev, added->next );
   CHECK_CORRUPT( heap, heap->empty, added );
-  CHECK_CORRUPT( heap, heap->home, added );
 
   /* The list of the returned descriptors */
   desc = occupied->returned;
@@ -1718,7 +1726,6 @@ static void RunCorruptWalkSlabs( Context *ctx )
   CHECK_CORRUPT( heap, heap->draining, occupied );
   heap->drain_slot = (uint32_t) i;
   T_true( _RBHeap_Walk( heap ) );
-  CHECK_CORRUPT( heap, heap->home, draining );
   CHECK_CORRUPT( heap, draining->live, draining->live + 1 );
   CHECK_CORRUPT( heap, heap->drain_slot, 0 );
   CHECK_CORRUPT( heap, heap->drain_slot, draining->untouched + 1 );
@@ -1879,20 +1886,20 @@ static void RunSlabNext( Context *ctx )
   Init( ctx, 0, AREA_SIZE );
   n = CarveSlabNext( ctx, 0 );
   n = CarveSlabNext( ctx, n );
-  T_eq_uptr( heap->area_slab_count, 2 );
+  T_eq_uptr( heap->area_slab_count, 3 );
 
   for ( i = 0; i < n; ++i ) {
     T_quiet_true( _RBHeap_Free( heap, ctx->blocks[ i ] ) );
   }
 
-  T_eq_uptr( heap->area_slab_count, 1 );
+  T_eq_uptr( heap->area_slab_count, 2 );
   T_true( _RBHeap_Walk( heap ) );
 }
 
 /*
- * The slab of the heap lies outside of its area, so the slab inside the area
- * is no home slab.  After all frees, this slab is the only entry of the
- * heap, and the addition of descriptors clears the heap.
+ * The first slab of the heap lies outside of its area.  After all frees, the
+ * slab inside the area is the only entry of the heap, and the addition of
+ * descriptors clears the heap.
  */
 static void RunClearAreaSlab( Context *ctx )
 {
@@ -2091,7 +2098,7 @@ static void RunSlabMove( Context *ctx )
   T_quiet_true( _RBHeap_Size_of_block( heap, ctx->blocks[ 0 ], &size ) );
   unit = size + RBHEAP_GUARD_SIZE;
 
-  /* Find two full slabs inside the area besides the home slab */
+  /* Find two full slabs inside the area */
   full = RBHEAP_SLAB_SLOTS - 1;
   a = NULL;
   b = NULL;
@@ -2101,7 +2108,7 @@ static void RunSlabMove( Context *ctx )
 
     slab = SlabOfBlock( heap, ctx->blocks[ i ] );
 
-    if ( slab != heap->home && slab != a && slab->live == full ) {
+    if ( slab != a && slab->live == full ) {
       if ( a == NULL ) {
         a = slab;
       } else {

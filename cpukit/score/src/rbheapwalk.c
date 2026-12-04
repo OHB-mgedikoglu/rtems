@@ -298,7 +298,7 @@ static bool _RBHeap_Walk_list(
   while ( slab != NULL ) {
     if (
       slab->prev != prev || slab == control->draining ||
-      _RBHeap_Slab_class( control, slab, slab->live ) != slab_class ||
+      _RBHeap_Slab_class( slab, slab->live ) != slab_class ||
       counts->slabs >= control->capacity / ( RBHEAP_SLAB_SLOTS - 1 ) ||
       !_RBHeap_Walk_count_slab( control, slab, counts )
     ) {
@@ -333,7 +333,7 @@ static bool _RBHeap_Walk_draining( const RBHeap_Control *control )
   }
 
   if (
-    _RBHeap_Is_added( slab ) || slab == control->home ||
+    _RBHeap_Is_added( slab ) ||
     !_RBHeap_Walk_slab( control, slab ) || control->drain_slot == 0 ||
     control->drain_slot > slab->untouched ||
     control->spare < (uintptr_t) slab->live + 1
@@ -364,17 +364,6 @@ static bool _RBHeap_Walk_slabs(
   uint32_t  i;
   uintptr_t draining_live;
   uintptr_t draining;
-  uintptr_t home;
-
-  if ( control->home != NULL ) {
-    if ( _RBHeap_Is_added( control->home ) ) {
-      return false;
-    }
-
-    home = 1;
-  } else {
-    home = 0;
-  }
 
   if ( !_RBHeap_Walk_draining( control ) ) {
     return false;
@@ -411,7 +400,7 @@ static bool _RBHeap_Walk_slabs(
          counts->slabs * ( RBHEAP_SLAB_SLOTS - 1 ) == control->capacity &&
          counts->empty == control->empty_count &&
          counts->area_slabs + draining == own &&
-         control->area_slab_count + home == counts->area_slabs &&
+         control->area_slab_count == counts->area_slabs &&
          ( own == 0 || control->slab_source == NULL );
 }
 

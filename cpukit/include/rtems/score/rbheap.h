@@ -125,8 +125,8 @@ extern "C" {
  *
  * The members of the control follow the order of their use.  The members which
  * an allocation or a free reads in most cases come first.  These are the
- * capacity, the home slab, the draining slab and the roots of the trees.  The
- * members which an allocation or a free writes follow.  These are the free
+ * capacity, the draining slab and the roots of the trees.  The members which
+ * an allocation or a free writes follow.  These are the free
  * size, the descriptor counts and the statistics.  An allocation or a free
  * therefore touches few cache lines of the control.
  *
@@ -432,14 +432,6 @@ typedef struct RBHeap_Control {
   uintptr_t capacity;
 
   /**
-   * @brief The slab which _RBHeap_Initialize() places in the area, else NULL.
-   *
-   * The home slab provides a descriptor before the other slabs in the area and
-   * stays with the heap.
-   */
-  RBHeap_Slab *home;
-
-  /**
    * @brief The slab which _RBHeap_Release_slab() empties, else NULL.
    *
    * The draining slab is on no slab list.  The capacity and the spare count
@@ -491,8 +483,7 @@ typedef struct RBHeap_Control {
   uintptr_t entries;
 
   /**
-   * @brief The home slab and the slabs outside of the areas, each with a spare
-   *   descriptor.
+   * @brief The slabs outside of the areas, each with a spare descriptor.
    */
   RBHeap_Slab *partial;
 
@@ -510,8 +501,7 @@ typedef struct RBHeap_Control {
   RBHeap_Slab_source slab_source;
 
   /**
-   * @brief The count of slabs in the areas besides the home slab and the
-   *   draining slab.
+   * @brief The count of slabs in the areas besides the draining slab.
    */
   uintptr_t area_slab_count;
 

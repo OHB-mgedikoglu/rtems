@@ -214,13 +214,9 @@ static void _RBHeap_Slab_initialize(
   slab->live = 0;
   slab->untouched = 1;
 
-  if ( slab == control->home ) {
-    _RBHeap_Slab_add( &control->partial, slab );
-  } else {
-    _RBHeap_Slab_add( &control->empty, slab );
-    ++control->empty_count;
-    ++control->area_slab_count;
-  }
+  _RBHeap_Slab_add( &control->empty, slab );
+  ++control->empty_count;
+  ++control->area_slab_count;
 
   control->spare += RBHEAP_SLAB_SLOTS - 1;
   control->capacity += RBHEAP_SLAB_SLOTS - 1;
@@ -238,7 +234,7 @@ static RBHeap_Slab **_RBHeap_Slab_list(
 {
   uint32_t slab_class;
 
-  slab_class = _RBHeap_Slab_class( control, slab, live );
+  slab_class = _RBHeap_Slab_class( slab, live );
 
   if ( slab_class == RBHEAP_CLASS_FULL ) {
     return NULL;
@@ -1180,7 +1176,7 @@ static bool _RBHeap_Drain( RBHeap_Control *control, RBHeap_Slab *slab )
  * _RBHeap_Holds_entry().  The heap needs the capacity for one more entry and
  * the slots of one more slab.  The slab with the fewest live descriptors goes
  * first.  One call moves up to RBHEAP_RELEASE_MOVES of its live descriptors to
- * other slabs.  The home slab stays.
+ * other slabs.
  */
 static void _RBHeap_Release_slab( RBHeap_Control *control )
 {
@@ -1338,15 +1334,9 @@ static void _RBHeap_Clear( RBHeap_Control *control )
     if ( slab == control->draining ) {
       control->draining = NULL;
     } else {
-      if ( slab == control->home ) {
-        _RBHeap_Slab_remove( &control->partial, slab );
-        control->home = NULL;
-      } else {
-        _RBHeap_Slab_remove( &control->empty, slab );
-        --control->empty_count;
-        --control->area_slab_count;
-      }
-
+      _RBHeap_Slab_remove( &control->empty, slab );
+      --control->empty_count;
+      --control->area_slab_count;
       control->spare -= RBHEAP_SLAB_SLOTS - 1;
       control->capacity -= RBHEAP_SLAB_SLOTS - 1;
     }
@@ -1754,7 +1744,6 @@ bool _RBHeap_Initialize(
   control->free_size = end - begin;
 
   slab = (RBHeap_Slab *) slab_begin;
-  control->home = slab;
   _RBHeap_Slab_initialize( control, slab );
   desc = _RBHeap_Get_descriptor( control );
   desc->begin = begin;

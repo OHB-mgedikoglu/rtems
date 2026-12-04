@@ -253,16 +253,15 @@ static inline uint32_t _RBHeap_Msb( uint32_t value )
  * besides its own.
  */
 static inline uint32_t _RBHeap_Slab_class(
-  const RBHeap_Control *control,
-  const RBHeap_Slab    *slab,
-  uint32_t              live
+  const RBHeap_Slab *slab,
+  uint32_t           live
 )
 {
   if ( live == RBHEAP_SLAB_SLOTS - 1 ) {
     return RBHEAP_CLASS_FULL;
   }
 
-  if ( _RBHeap_Is_added( slab ) || slab == control->home ) {
+  if ( _RBHeap_Is_added( slab ) ) {
     return RBHEAP_CLASS_PARTIAL;
   }
 
