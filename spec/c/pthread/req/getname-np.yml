@@ -42,8 +42,8 @@ post-conditions:
       shall contain the empty string.
   - name: PartialObject
     test-code: |
-      T_eq_char( ctx->name_buf[ 0 ], ctx->expected_name[ 0 ] );
-      T_eq_char( ctx->name_buf[ 1 ], '\0' );
+      T_eq_nstr( ctx->name_buf, ctx->expected_name, ctx->len - 1 );
+      T_eq_char( ctx->name_buf[ ctx->len - 1 ], '\0' );
     text: |
       The string referenced by the ${../if/getname-np:/params[1]/name} parameter
       shall contain the ${/glossary/string-prefix:/term} of at most the value of the
@@ -57,7 +57,8 @@ post-conditions:
       shall contain the object name of the thread.
   - name: PartialString
     test-code: |
-      T_eq_str( ctx->name_buf, "s" );
+      T_eq_nstr( ctx->name_buf, "string", ctx->len - 1 );
+      T_eq_char( ctx->name_buf[ ctx->len - 1 ], '\0' );
     text: |
       The string referenced by the ${../if/getname-np:/params[1]/name} parameter
       shall contain the ${/glossary/string-prefix:/term} of at most the value of the
@@ -153,6 +154,7 @@ pre-conditions:
       T_assert_ge_sz( _Thread_Maximum_name_size, sizeof( "string" ) );
       eno = pthread_setname_np( pthread_self(), "string" );
       T_eno_success( eno );
+      ctx->name_length = strlen( "string" );
     text: |
       While the thread has a non-empty string name.
   test-epilogue: null
@@ -190,19 +192,38 @@ pre-conditions:
 - name: ThreadNameLength
   states:
   - name: Fits
-    test-code: |
-      /* Already prepared */
+    representatives:
+    - name: Exact
+      test-code: |
+        ctx->len = ctx->name_length + 1;
+    - name: Max
+      test-code: |
+        ctx->len = sizeof( ctx->name_buf );
+    test-code: null
     text: |
-      While the thread name fits into the buffer referenced by the
-      ${../if/getname-np:/params[1]/name} parameter.
+      While the length of the thread name is less than the value of the
+      ${../if/getname-np:/params[2]/name} parameter.
   - name: TooLong
-    test-code: |
-      if ( ctx->len > 0 ) {
-        ctx->len = 2;
-      }
+    representatives:
+    - name: Equal
+      test-code: |
+        if ( ctx->len > 0 ) {
+          ctx->len = ctx->name_length;
+        }
+    - name: Below
+      test-code: |
+        if ( ctx->len > 0 ) {
+          ctx->len = ctx->name_length - 1;
+        }
+    - name: One
+      test-code: |
+        if ( ctx->len > 0 ) {
+          ctx->len = 1;
+        }
+    test-code: null
     text: |
-      While the thread name does not fit into the buffer referenced by the
-      ${../if/getname-np:/params[1]/name} parameter.
+      While the length of the thread name is greater than or equal to the value of
+      the ${../if/getname-np:/params[2]/name} parameter.
   test-epilogue: null
   test-prologue: null
 rationale: |
@@ -224,7 +245,10 @@ rationale: |
   greater than zero, so the map skips these variants.
 
   Dimension ThreadNameLength covers the length of the thread name relative to the
-  size of the buffer, 2 states.
+  value of the ${../if/getname-np:/params[2]/name} parameter, 2 states. The
+  representatives of Fits are the length of the thread name plus one and the
+  buffer size. The representatives of TooLong are the length of the thread name,
+  the length minus one and one.
 requirement-type: functional
 skip-reasons:
   NoBuffer: |
@@ -258,6 +282,11 @@ test-context:
   description: null
   member: |
     char expected_name[ 5 ];
+- brief: |
+    This member contains the length of the thread name.
+  description: null
+  member: |
+    size_t name_length
 - brief: |
     This member provides the ${../if/getname-np:/params[0]/name} parameter value.
   description: null
@@ -296,6 +325,7 @@ test-local-includes:
 - tx-support.h
 test-prepare: |
   memset( ctx->name_buf, 0xff, sizeof( ctx->name_buf ) );
+  ctx->name_length = strlen( ctx->expected_name );
 test-setup:
   brief: null
   code: |
