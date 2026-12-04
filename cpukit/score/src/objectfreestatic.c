@@ -47,4 +47,5 @@ void _Objects_Free_static(
 )
 {
   _Chain_Append_unprotected( &information->Inactive, &the_object->Node );
+  ++information->inactive;
 }

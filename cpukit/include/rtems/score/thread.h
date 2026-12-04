@@ -1220,8 +1220,7 @@ Objects_Control *_Thread_Allocate_unlimited(
                                    : _Objects_Allocate_static,               \
       _Objects_Is_unlimited( max ) ? _Objects_Free_unlimited                 \
                                    : _Objects_Free_static,                   \
-      _Objects_Is_unlimited( max ) ? _Objects_Maximum_per_allocation( max )  \
-                                   : 0,                                      \
+      _Objects_Maximum_per_allocation( max ),                                \
       _Objects_Is_unlimited( max ) ? _Objects_Maximum_per_allocation( max )  \
                                    : 0,                                      \
       sizeof( Thread_Configured_control ),                                   \

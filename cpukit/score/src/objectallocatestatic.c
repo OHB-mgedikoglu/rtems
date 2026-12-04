@@ -43,5 +43,13 @@
 
 Objects_Control *_Objects_Allocate_static( Objects_Information *information )
 {
-  return _Objects_Get_inactive( information );
+  Objects_Control *the_object;
+
+  the_object = _Objects_Get_inactive( information );
+
+  if ( the_object != NULL ) {
+    --information->inactive;
+  }
+
+  return the_object;
 }
