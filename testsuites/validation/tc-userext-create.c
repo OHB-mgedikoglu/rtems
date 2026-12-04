@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2021 embedded brains GmbH & Co. KG
+ * Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -64,6 +64,7 @@ typedef enum {
 
 typedef enum {
   RtemsUserextReqCreate_Pre_Table_TdSw,
+  RtemsUserextReqCreate_Pre_Table_TdSwIn,
   RtemsUserextReqCreate_Pre_Table_NoTdSw,
   RtemsUserextReqCreate_Pre_Table_Null,
   RtemsUserextReqCreate_Pre_Table_NA
@@ -162,7 +163,7 @@ static const char *const RtemsUserextReqCreate_PreDesc_Id[] =
   { "Valid", "Null", "NA" };
 
 static const char *const RtemsUserextReqCreate_PreDesc_Table[] =
-  { "TdSw", "NoTdSw", "Null", "NA" };
+  { "TdSw", "TdSwIn", "NoTdSw", "Null", "NA" };
 
 static const char *const RtemsUserextReqCreate_PreDesc_Free[] =
   { "Yes", "No", "NA" };
@@ -194,6 +195,11 @@ static void ThreadSwitch( rtems_tcb *executing, rtems_tcb *heir )
 {
   (void) executing;
   (void) heir;
+}
+
+static void ThreadSwitchIn( rtems_tcb *executing )
+{
+  (void) executing;
 }
 
 static void RtemsUserextReqCreate_Pre_Name_Prepare(
@@ -260,25 +266,46 @@ static void RtemsUserextReqCreate_Pre_Table_Prepare(
       /*
        * While the `extension_table` parameter references an object of type
        * rtems_extensions_table, while all extensions except the thread switch
-       * extension of the referenced object are set to NULL or the address of a
-       * corresponding extension, while the thread switch extension of the
-       * referenced object is set to the address of a thread switch extension.
+       * and thread switch in extensions of the referenced object are set to
+       * NULL or the address of a corresponding extension, while the thread
+       * switch extension of the referenced object is set to the address of a
+       * thread switch extension, while the thread switch in extension of the
+       * referenced object is set to NULL.
        */
       ctx->table = &ctx->table_variable;
       ctx->table_variable.thread_switch = ThreadSwitch;
+      ctx->table_variable.thread_switch_in = NULL;
+      break;
+    }
+
+    case RtemsUserextReqCreate_Pre_Table_TdSwIn: {
+      /*
+       * While the `extension_table` parameter references an object of type
+       * rtems_extensions_table, while all extensions except the thread switch
+       * and thread switch in extensions of the referenced object are set to
+       * NULL or the address of a corresponding extension, while the thread
+       * switch extension of the referenced object is set to NULL, while the
+       * thread switch in extension of the referenced object is set to the
+       * address of a thread switch in extension.
+       */
+      ctx->table = &ctx->table_variable;
+      ctx->table_variable.thread_switch = NULL;
+      ctx->table_variable.thread_switch_in = ThreadSwitchIn;
       break;
     }
 
     case RtemsUserextReqCreate_Pre_Table_NoTdSw: {
       /*
        * While the `extension_table` parameter references an object of type
-       * rtems_id, while all extensions except the thread switch extension of
-       * the referenced object are set to NULL or the address of a
-       * corresponding extension, while the thread switch extension of the
-       * referenced object is set to NULL.
+       * rtems_extensions_table, while all extensions except the thread switch
+       * and thread switch in extensions of the referenced object are set to
+       * NULL or the address of a corresponding extension, while the thread
+       * switch and the thread switch in extensions of the referenced object
+       * are set to NULL.
        */
       ctx->table = &ctx->table_variable;
       ctx->table_variable.thread_switch = NULL;
+      ctx->table_variable.thread_switch_in = NULL;
       break;
     }
 
@@ -489,7 +516,8 @@ RtemsUserextReqCreate_Entries[] = {
 
 static const uint8_t
 RtemsUserextReqCreate_Map[] = {
-  2, 3, 2, 3, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+  2, 3, 2, 3, 2, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0
 };
 
 /* clang-format on */

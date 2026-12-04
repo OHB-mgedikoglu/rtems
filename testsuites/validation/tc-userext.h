@@ -9,7 +9,7 @@
  */
 
 /*
- * Copyright (C) 2021 embedded brains GmbH & Co. KG
+ * Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -56,6 +56,8 @@ void ThreadStartExtension0( rtems_tcb *executing, rtems_tcb *started );
 
 void ThreadSwitchExtension0( rtems_tcb *executing, rtems_tcb *heir );
 
+void ThreadSwitchInExtension0( rtems_tcb *executing );
+
 void ThreadTerminateExtension0( rtems_tcb *executing );
 
 void FatalExtension0(
@@ -77,6 +79,8 @@ void ThreadRestartExtension1( rtems_tcb *executing, rtems_tcb *restarted );
 void ThreadStartExtension1( rtems_tcb *executing, rtems_tcb *started );
 
 void ThreadSwitchExtension1( rtems_tcb *executing, rtems_tcb *heir );
+
+void ThreadSwitchInExtension1( rtems_tcb *executing );
 
 void ThreadTerminateExtension1( rtems_tcb *executing );
 
