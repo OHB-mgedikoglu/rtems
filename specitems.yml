@@ -12,6 +12,8 @@ item-cache:
   resolve-proxies: true
   spec-type-root-uid: /spec/root
 links: []
+reference-directories:
+  /ref/rtems/source: .
 tasks:
 - automatically-generated-warning: |
     The spec:/... comments allow you to identify content which is

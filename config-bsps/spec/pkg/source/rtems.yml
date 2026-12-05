@@ -36,6 +36,8 @@ links:
   name: component
   role: input
   uid: ../component
+- role: reference-directory
+  uid: /ref/rtems/source
 origin-branch: null
 origin-commit: null
 origin-commit-url: null
