@@ -5,11 +5,18 @@ enabled-by: true
 links:
 - role: validation
   uid: ../req/reset
-- location: cpukit/score/cpu/sparc/include/rtems/asm.h
-  role: reference
-  uid: /ref/rtems/source
-- location: cpukit/score/cpu/sparc/syscall.S
-  role: reference
+- role: inspection-subject
+  scopes:
+  - anchor: content
+    file: cpukit/score/cpu/sparc/include/rtems/asm.h
+    hash: vvaBQzW1okSCBfFJSLQz5-Lm5xBjsRT993QH7lkrQFwq4xCDOr12GlqnjJ_1lixITYahkRS5doEXnXafW8-p7Q==
+    ranges: null
+    scope: file
+  - anchor: content
+    file: cpukit/score/cpu/sparc/syscall.S
+    hash: EkT6lO1e2QzLzTH5r6Mh6-tYwxzz3Qpx38ATpsN0CTL2Cl4E24yXjtEAwpzzyE8VmuPtEes_I3uVTQKsKsJCtQ==
+    ranges: null
+    scope: file
   uid: /ref/rtems/source
 method: by-inspection
 text: |

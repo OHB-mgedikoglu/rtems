@@ -5,14 +5,23 @@ enabled-by: true
 links:
 - role: validation
   uid: ../req/disable-newlib-reentrancy
-- location: cpukit/include/rtems/confdefs/extensions.h
-  role: reference
-  uid: /ref/rtems/source
-- location: cpukit/include/rtems/confdefs/newlib.h
-  role: reference
-  uid: /ref/rtems/source
-- location: cpukit/include/rtems/confdefs/threads.h
-  role: reference
+- role: inspection-subject
+  scopes:
+  - anchor: content
+    file: cpukit/include/rtems/confdefs/extensions.h
+    hash: Aoy5uzOFGNNWVN0eZ_dUV8KWgJQAGlVEvetAERzmdOVOJix5hYDP5U2Q6OOy5rPi96fohBRZ93HWCPCfx25wHg==
+    ranges: null
+    scope: file
+  - anchor: content
+    file: cpukit/include/rtems/confdefs/newlib.h
+    hash: 7usz9DB6n7OYm9tiKar3Mbn9wlzTwuzTIR5ZOH_KQADL2ct69WSSwqB0z1u0hOikTeBLPxrKRQ1dXQj16mTQBg==
+    ranges: null
+    scope: file
+  - anchor: content
+    file: cpukit/include/rtems/confdefs/threads.h
+    hash: miFkXaxXrEWNKTER6GscDlHkIG30bGo-Fsmc00hRgbh8o5WEZEzpw_xhD4B-7QukaVsiiN5-DVY7Jjj9MlkApg==
+    ranges: null
+    scope: file
   uid: /ref/rtems/source
 method: by-inspection
 text: |

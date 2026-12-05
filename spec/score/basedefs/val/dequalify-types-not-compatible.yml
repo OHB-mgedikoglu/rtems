@@ -6,8 +6,13 @@ enabled-by:
 links:
 - role: validation
   uid: ../req/dequalify-types-not-compatible
-- location: cpukit/include/rtems/score/basedefs.h
-  role: reference
+- role: inspection-subject
+  scopes:
+  - anchor: content
+    file: cpukit/include/rtems/score/basedefs.h
+    hash: cDCX5TA0uHa0tAm7LWBLy-vUfSzA5TpyJgsSXjQiPX2cDV_qLBm6CYheSiR5GYqhnf6ITz6mgnkpnhQ5BmF32A==
+    ranges: null
+    scope: file
   uid: /ref/rtems/source
 method: by-inspection
 text: |

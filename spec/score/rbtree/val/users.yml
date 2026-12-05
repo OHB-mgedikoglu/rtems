@@ -7,8 +7,35 @@ links:
   uid: /score/tq/req/priority-queue
 - role: validation
   uid: /score/watchdog/req/rbtree
+- role: inspection-subject
+  scopes:
+  - anchor: content
+    file: cpukit/include/rtems/score/priority.h
+    hash: 5ghMCVzGUNloabJbAtP8VPurOk-TwvtEaivEtGuEDCLq_Hdt_G-Zkr6DYYZBRAMDdhg_mdd7tIkgKBip-ebHbw==
+    ranges: null
+    scope: file
+  - anchor: content
+    file: cpukit/include/rtems/score/priorityimpl.h
+    hash: kMLRq2vbOKICCj8ez6-OooxutC1sTCQyMXsawB5wXQ6kVUVk2riSendMf7ZPdBQ1H7Z7vSbvaxSMIpERcE09Hw==
+    ranges: null
+    scope: file
+  - anchor: content
+    file: cpukit/include/rtems/score/threadq.h
+    hash: 1sZc_yKxzh1-l2AurberIQh-g-rAvcDgE19C1Apu0t73OsQ7EUFQoXPZKFqJHlKXPnfcgnjGdoG1o2KRCT8dHw==
+    ranges: null
+    scope: file
+  - anchor: content
+    file: cpukit/include/rtems/score/watchdog.h
+    hash: pEwJn-6z5ttlOqOdMObBA1Kzid8reWRfWQ8S1RVfALj7eooVfBijMsy95yGD9nGnkQHXu_Tde2ARSDscpgg5Cg==
+    ranges: null
+    scope: file
+  - anchor: content
+    file: cpukit/include/rtems/score/watchdogimpl.h
+    hash: K0Xh9fZ8sGWKpIg0qgvvALIMe2yREytJsM_Q0G2EMM9Ye-EcVB5niK9HnOUg1PIT2oN4S2W_ZgmoDahvJw3P3Q==
+    ranges: null
+    scope: file
+  uid: /ref/rtems/source
 method: by-inspection
-references: []
 text: |
   The priority queue of the thread queues uses the red-black tree functions of
   the super core. The watchdog header uses the red-black tree functions of the

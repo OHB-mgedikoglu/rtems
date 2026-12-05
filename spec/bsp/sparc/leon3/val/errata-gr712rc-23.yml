@@ -7,8 +7,13 @@ links:
   uid: ../req/errata-gr712rc
 - role: errata-resolution
   uid: /errata/gaisler/gr712rc/23
-- location: bsps/sparc/leon3/start/cpucounter.c
-  role: reference
+- role: inspection-subject
+  scopes:
+  - anchor: content
+    file: bsps/sparc/leon3/start/cpucounter.c
+    hash: GTjsEd4wif0nGH6XhEwzs7CggMtDmlHjM-wHLTpwSGoKDMADTQqx1FatEiJYvb5ajnb-bVQ-YIOLpNpPP3aFDw==
+    ranges: null
+    scope: file
   uid: /ref/rtems/source
 method: by-inspection
 text: |

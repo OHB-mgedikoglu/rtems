@@ -9,8 +9,13 @@ links:
   uid: ../req/errata-tn-0018-macro-wait-iflush
 - role: validation
   uid: ../req/errata-tn-0018-macro-write-psr
-- location: cpukit/score/cpu/sparc/include/libcpu/grlib-tn-0018.h
-  role: reference
+- role: inspection-subject
+  scopes:
+  - anchor: content
+    file: cpukit/score/cpu/sparc/include/libcpu/grlib-tn-0018.h
+    hash: YLUqUU9qXDNIJrakFGfwsW_cv-btTjbwaKjIFyFZZq7EVqPVMc7gYc5EXhd2eT9j6lSJdYqamDjzqDHbKCfv3Q==
+    ranges: null
+    scope: file
   uid: /ref/rtems/source
 method: by-inspection
 text: |

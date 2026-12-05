@@ -7,8 +7,13 @@ links:
   uid: ../req/errata-gr712rc
 - role: errata-resolution
   uid: /errata/gaisler/gr712rc/22
-- location: bsps/include/grlib/ftmctrl-regs.h
-  role: reference
+- role: inspection-subject
+  scopes:
+  - anchor: content
+    file: bsps/include/grlib/ftmctrl-regs.h
+    hash: 0-RxnNHMXdBuyeQgiQS4eUfc44pslG5L2izRxZfsH0djPug78lJmgf2srYOBORYn3ALrnLeZj0H2J7YCwviJIg==
+    ranges: null
+    scope: file
   uid: /ref/rtems/source
 method: by-inspection
 text: |

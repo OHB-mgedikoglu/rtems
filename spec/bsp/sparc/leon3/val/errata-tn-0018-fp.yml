@@ -7,8 +7,13 @@ links:
   uid: ../req/errata-gr712rc
 - role: errata-resolution
   uid: /errata/gaisler/gr712rc/20
-- location: cpukit/score/cpu/sparc/syscall.S
-  role: reference
+- role: inspection-subject
+  scopes:
+  - anchor: content
+    file: cpukit/score/cpu/sparc/syscall.S
+    hash: EkT6lO1e2QzLzTH5r6Mh6-tYwxzz3Qpx38ATpsN0CTL2Cl4E24yXjtEAwpzzyE8VmuPtEes_I3uVTQKsKsJCtQ==
+    ranges: null
+    scope: file
   uid: /ref/rtems/source
 method: by-inspection
 text: |

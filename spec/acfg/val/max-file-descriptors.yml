@@ -5,11 +5,18 @@ enabled-by: true
 links:
 - role: validation
   uid: ../req/max-file-descriptors
-- location: cpukit/include/rtems/confdefs/libio.h
-  role: reference
-  uid: /ref/rtems/source
-- location: cpukit/libcsupport/src/libiozeroiops.c
-  role: reference
+- role: inspection-subject
+  scopes:
+  - anchor: content
+    file: cpukit/include/rtems/confdefs/libio.h
+    hash: yi2eliF270ywPBdALbzkxal68pbDb2gBaFQdg5lYElL5mW6tj5tmFcue_8bBFVx6YeniWwEk9rSq0Mfp6LnWnw==
+    ranges: null
+    scope: file
+  - anchor: content
+    file: cpukit/libcsupport/src/libiozeroiops.c
+    hash: -MNKi4ljPKe3IcIqoJ-jE-nq_fUytOaFm6MmRym3sPjOrwAh1nr6Wx-ssX8bii5t5bWYr4GEBKFjUn3DyZAulQ==
+    ranges: null
+    scope: file
   uid: /ref/rtems/source
 method: by-inspection
 text: |

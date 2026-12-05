@@ -7,8 +7,13 @@ links:
   uid: ../req/errata-gr740
 - role: errata-resolution
   uid: /errata/gaisler/gr740/18-3
-- location: bsps/sparc/leon3/start/cache.c
-  role: reference
+- role: inspection-subject
+  scopes:
+  - anchor: content
+    file: bsps/sparc/leon3/start/cache.c
+    hash: iV4szkwD0B14bwuwDSYvSS7OT_O7fZtKIsXG0CA8IRpObwC4bMnhyZvNzCe3i98oOWRW0NL_HgsFGSRGB01-2g==
+    ranges: null
+    scope: file
   uid: /ref/rtems/source
 method: by-inspection
 text: |

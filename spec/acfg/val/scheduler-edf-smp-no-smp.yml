@@ -6,8 +6,13 @@ enabled-by:
 links:
 - role: validation
   uid: ../req/scheduler-edf-smp-no-smp
-- location: cpukit/include/rtems/scheduler.h
-  role: reference
+- role: inspection-subject
+  scopes:
+  - anchor: content
+    file: cpukit/include/rtems/scheduler.h
+    hash: qiMDF6rCTh6lRpHbSCoqy0B10eCY7bt3R0-8C6tf3Lzx_TUE2hnZAR1ZK9rBNrsk03mKUwYGrkLExH9eKnxihg==
+    ranges: null
+    scope: file
   uid: /ref/rtems/source
 method: by-inspection
 text: |

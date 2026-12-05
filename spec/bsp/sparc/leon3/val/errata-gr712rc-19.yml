@@ -7,11 +7,18 @@ links:
   uid: ../req/errata-gr712rc
 - role: errata-resolution
   uid: /errata/gaisler/gr712rc/19
-- location: bsps/sparc/leon3/include/bsp/leon3.h
-  role: reference
-  uid: /ref/rtems/source
-- location: cpukit/score/cpu/sparc/include/libcpu/grlib-tn-0018.h
-  role: reference
+- role: inspection-subject
+  scopes:
+  - anchor: content
+    file: bsps/sparc/leon3/include/bsp/leon3.h
+    hash: bRCTsJwXCVmv-0y7WqQ-r6o6Tl4LRCjWxU3f-fA9CxRIv26esX34bkv_IBfOYQBxh2bTc76CAdnu5gAic_muAg==
+    ranges: null
+    scope: file
+  - anchor: content
+    file: cpukit/score/cpu/sparc/include/libcpu/grlib-tn-0018.h
+    hash: YLUqUU9qXDNIJrakFGfwsW_cv-btTjbwaKjIFyFZZq7EVqPVMc7gYc5EXhd2eT9j6lSJdYqamDjzqDHbKCfv3Q==
+    ranges: null
+    scope: file
   uid: /ref/rtems/source
 method: by-inspection
 text: |

@@ -7,8 +7,13 @@ links:
   uid: ../req/errata-gr740
 - role: errata-resolution
   uid: /errata/gaisler/gr740/24-1
-- location: bsps/include/grlib/mmctrl-regs.h
-  role: reference
+- role: inspection-subject
+  scopes:
+  - anchor: content
+    file: bsps/include/grlib/mmctrl-regs.h
+    hash: vxaoc38gxYE5sjoNLokx1Re0Sw3wbAR-wpIlz3hbvSlnAvDVKAaTmNIpDEXgVflBEw0yRYimcv9FzgxgVAelOA==
+    ranges: null
+    scope: file
   uid: /ref/rtems/source
 method: by-inspection
 text: |

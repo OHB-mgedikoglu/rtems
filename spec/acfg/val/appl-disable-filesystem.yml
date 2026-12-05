@@ -5,8 +5,13 @@ enabled-by: true
 links:
 - role: validation
   uid: ../req/appl-disable-filesystem
-- location: cpukit/include/rtems/confdefs/libio.h
-  role: reference
+- role: inspection-subject
+  scopes:
+  - anchor: content
+    file: cpukit/include/rtems/confdefs/libio.h
+    hash: yi2eliF270ywPBdALbzkxal68pbDb2gBaFQdg5lYElL5mW6tj5tmFcue_8bBFVx6YeniWwEk9rSq0Mfp6LnWnw==
+    ranges: null
+    scope: file
   uid: /ref/rtems/source
 method: by-inspection
 text: |

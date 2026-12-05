@@ -7,8 +7,13 @@ links:
   uid: ../req/errata-gr712rc
 - role: errata-resolution
   uid: /errata/gaisler/gr712rc/20
-- location: cpukit/score/cpu/sparc/window.S
-  role: reference
+- role: inspection-subject
+  scopes:
+  - anchor: content
+    file: cpukit/score/cpu/sparc/window.S
+    hash: 8IvDOOqsFqbOb67yJ7hWvHQ295PAfSbGYa8fN0eIC-CtBdHQ4M1HRXKdYkqJ4ea23j0ZDrjFXP6C5VeUnJkXPw==
+    ranges: null
+    scope: file
   uid: /ref/rtems/source
 method: by-inspection
 text: |

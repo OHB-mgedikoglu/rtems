@@ -7,8 +7,13 @@ links:
   uid: ../req/errata-gr712rc
 - role: errata-resolution
   uid: /errata/gaisler/gr712rc/8
-- location: bsps/sparc/leon3/start/bspidle.S
-  role: reference
+- role: inspection-subject
+  scopes:
+  - anchor: content
+    file: bsps/sparc/leon3/start/bspidle.S
+    hash: YQqbJz44nGBtn3gtRUe5j5RpiOddV5S8S9CKWrHbczDRbLrCfT-pyKfYP-foYGf_zDbhHt4N3B11llibFmltlw==
+    ranges: null
+    scope: file
   uid: /ref/rtems/source
 method: by-inspection
 text: |

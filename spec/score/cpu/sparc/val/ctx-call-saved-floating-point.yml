@@ -5,8 +5,10 @@ enabled-by: sparc
 links:
 - role: validation
   uid: ../../req/ctx-call-saved-floating-point
-- location: 3-10
-  role: reference
+- role: inspection-subject
+  scopes:
+  - hash: Ji8H0zGf_gOsdqplMn6p3MhEQb8PwKZXBlxM9EYpy1g=
+    scope: item
   uid: /ref/arch/sparc/psabi3rd
 method: by-inspection
 text: |

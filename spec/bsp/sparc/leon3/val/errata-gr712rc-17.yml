@@ -7,26 +7,43 @@ links:
   uid: ../req/errata-gr712rc
 - role: errata-resolution
   uid: /errata/gaisler/gr712rc/17
-- location: bsps/sparc/leon3/start/bspidle.S
-  role: reference
-  uid: /ref/rtems/source
-- location: bsps/sparc/shared/start/start.S
-  role: reference
-  uid: /ref/rtems/source
-- location: cpukit/score/cpu/sparc/cpu_asm.S
-  role: reference
-  uid: /ref/rtems/source
-- location: cpukit/score/cpu/sparc/sparc-bad-trap.S
-  role: reference
-  uid: /ref/rtems/source
-- location: cpukit/score/cpu/sparc/sparc-exception-resume.S
-  role: reference
-  uid: /ref/rtems/source
-- location: cpukit/score/cpu/sparc/syscall.S
-  role: reference
-  uid: /ref/rtems/source
-- location: cpukit/score/cpu/sparc/window.S
-  role: reference
+- role: inspection-subject
+  scopes:
+  - anchor: content
+    file: bsps/sparc/leon3/start/bspidle.S
+    hash: YQqbJz44nGBtn3gtRUe5j5RpiOddV5S8S9CKWrHbczDRbLrCfT-pyKfYP-foYGf_zDbhHt4N3B11llibFmltlw==
+    ranges: null
+    scope: file
+  - anchor: content
+    file: bsps/sparc/shared/start/start.S
+    hash: Ped5zEsmqIkYOgne_b2MBZsQSToVAQMzp2RBJJuR6qpbOrysnLPu-_BJ-cNJBproy1HYMX6KGCZH1UnGzYpMKg==
+    ranges: null
+    scope: file
+  - anchor: content
+    file: cpukit/score/cpu/sparc/cpu_asm.S
+    hash: RfSZ3dPIU80_3ulU2xQqBEvNHvpG-ERLROeyfzR3qBZZNPnNnD0QTHCXCi1q0EToWBsYxf3_Ydhs1hRQtfJBdQ==
+    ranges: null
+    scope: file
+  - anchor: content
+    file: cpukit/score/cpu/sparc/sparc-bad-trap.S
+    hash: QxzVjRpeBaDEV4C2BxqhX7sEhd5a0FwqRq0hUzLV1GRG8VelQopMuo7VQKtprao7LBGTf1UILb6pBfktDmBJaA==
+    ranges: null
+    scope: file
+  - anchor: content
+    file: cpukit/score/cpu/sparc/sparc-exception-resume.S
+    hash: _dOOnEaIPwlKB3KaxQ_WwZcp3N31OD4RAVOFrJJUvTZ97A8t7KDu80R5yQnmScFaJfRQa-WhILkUhT2AC_-UwQ==
+    ranges: null
+    scope: file
+  - anchor: content
+    file: cpukit/score/cpu/sparc/syscall.S
+    hash: EkT6lO1e2QzLzTH5r6Mh6-tYwxzz3Qpx38ATpsN0CTL2Cl4E24yXjtEAwpzzyE8VmuPtEes_I3uVTQKsKsJCtQ==
+    ranges: null
+    scope: file
+  - anchor: content
+    file: cpukit/score/cpu/sparc/window.S
+    hash: 8IvDOOqsFqbOb67yJ7hWvHQ295PAfSbGYa8fN0eIC-CtBdHQ4M1HRXKdYkqJ4ea23j0ZDrjFXP6C5VeUnJkXPw==
+    ranges: null
+    scope: file
   uid: /ref/rtems/source
 method: by-inspection
 text: |

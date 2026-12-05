@@ -7,11 +7,18 @@ links:
   uid: ../req/errata-gr712rc
 - role: errata-resolution
   uid: /errata/gaisler/gr712rc/20
-- location: cpukit/score/cpu/sparc/cpu_asm.S
-  role: reference
-  uid: /ref/rtems/source
-- location: cpukit/score/cpu/sparc/sparc-isr-handler.S
-  role: reference
+- role: inspection-subject
+  scopes:
+  - anchor: content
+    file: cpukit/score/cpu/sparc/cpu_asm.S
+    hash: RfSZ3dPIU80_3ulU2xQqBEvNHvpG-ERLROeyfzR3qBZZNPnNnD0QTHCXCi1q0EToWBsYxf3_Ydhs1hRQtfJBdQ==
+    ranges: null
+    scope: file
+  - anchor: content
+    file: cpukit/score/cpu/sparc/sparc-isr-handler.S
+    hash: watjRbqnlB1lfVFxBgs_rhSpeG7wHDBIOU7wCqc0UxIAn_Wi8ldJk1T55ccl3ce95VCet9y1f3VW8IdXtgHxTQ==
+    ranges: null
+    scope: file
   uid: /ref/rtems/source
 method: by-inspection
 text: |

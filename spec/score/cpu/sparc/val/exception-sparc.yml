@@ -5,8 +5,13 @@ enabled-by: sparc
 links:
 - role: validation
   uid: ../req/exception-sparc
-- location: bsps/sparc/shared/start/start.S
-  role: reference
+- role: inspection-subject
+  scopes:
+  - anchor: content
+    file: bsps/sparc/shared/start/start.S
+    hash: Ped5zEsmqIkYOgne_b2MBZsQSToVAQMzp2RBJJuR6qpbOrysnLPu-_BJ-cNJBproy1HYMX6KGCZH1UnGzYpMKg==
+    ranges: null
+    scope: file
   uid: /ref/rtems/source
 method: by-inspection
 text: |
