@@ -46,25 +46,31 @@
 
 #include <rtems/score/threadqimpl.h>
 
-RTEMS_STATIC_ASSERT(
 #if defined( RTEMS_SMP )
-  offsetof( Thread_queue_Syslock_queue, Queue.Lock.next_ticket )
-#else
-  offsetof( Thread_queue_Syslock_queue, reserved[ 0 ] )
-#endif
-    == offsetof( struct _Thread_queue_Queue, _Lock._next_ticket ),
+RTEMS_STATIC_ASSERT(
+  offsetof( Thread_queue_Syslock_queue, Queue.Lock.next_ticket ) ==
+    offsetof( struct _Thread_queue_Queue, _Lock._next_ticket ),
   THREAD_QUEUE_SYSLOCK_QUEUE_NEXT_TICKET
 );
 
 RTEMS_STATIC_ASSERT(
-#if defined( RTEMS_SMP )
-  offsetof( Thread_queue_Syslock_queue, Queue.Lock.now_serving )
-#else
-  offsetof( Thread_queue_Syslock_queue, reserved[ 1 ] )
-#endif
-    == offsetof( struct _Thread_queue_Queue, _Lock._now_serving ),
+  offsetof( Thread_queue_Syslock_queue, Queue.Lock.now_serving ) ==
+    offsetof( struct _Thread_queue_Queue, _Lock._now_serving ),
   THREAD_QUEUE_SYSLOCK_QUEUE_NOW_SERVING
 );
+#else
+RTEMS_STATIC_ASSERT(
+  offsetof( Thread_queue_Syslock_queue, reserved[ 0 ] ) ==
+    offsetof( struct _Thread_queue_Queue, _Lock._next_ticket ),
+  THREAD_QUEUE_SYSLOCK_QUEUE_NEXT_TICKET
+);
+
+RTEMS_STATIC_ASSERT(
+  offsetof( Thread_queue_Syslock_queue, reserved[ 1 ] ) ==
+    offsetof( struct _Thread_queue_Queue, _Lock._now_serving ),
+  THREAD_QUEUE_SYSLOCK_QUEUE_NOW_SERVING
+);
+#endif
 
 RTEMS_STATIC_ASSERT(
   offsetof( Thread_queue_Syslock_queue, Queue.heads ) ==

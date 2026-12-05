@@ -43,25 +43,31 @@
 
 #include <rtems/posix/spinlockimpl.h>
 
-RTEMS_STATIC_ASSERT(
 #if defined( RTEMS_SMP )
-  offsetof( POSIX_Spinlock_Control, Lock.next_ticket )
-#else
-  offsetof( POSIX_Spinlock_Control, reserved[ 0 ] )
-#endif
-    == offsetof( pthread_spinlock_t, _Lock._next_ticket ),
+RTEMS_STATIC_ASSERT(
+  offsetof( POSIX_Spinlock_Control, Lock.next_ticket ) ==
+    offsetof( pthread_spinlock_t, _Lock._next_ticket ),
   POSIX_SPINLOCK_T_LOCK_NEXT_TICKET
 );
 
 RTEMS_STATIC_ASSERT(
-#if defined( RTEMS_SMP )
-  offsetof( POSIX_Spinlock_Control, Lock.now_serving )
-#else
-  offsetof( POSIX_Spinlock_Control, reserved[ 1 ] )
-#endif
-    == offsetof( pthread_spinlock_t, _Lock._now_serving ),
+  offsetof( POSIX_Spinlock_Control, Lock.now_serving ) ==
+    offsetof( pthread_spinlock_t, _Lock._now_serving ),
   POSIX_SPINLOCK_T_LOCK_NOW_SERVING
 );
+#else
+RTEMS_STATIC_ASSERT(
+  offsetof( POSIX_Spinlock_Control, reserved[ 0 ] ) ==
+    offsetof( pthread_spinlock_t, _Lock._next_ticket ),
+  POSIX_SPINLOCK_T_LOCK_NEXT_TICKET
+);
+
+RTEMS_STATIC_ASSERT(
+  offsetof( POSIX_Spinlock_Control, reserved[ 1 ] ) ==
+    offsetof( pthread_spinlock_t, _Lock._now_serving ),
+  POSIX_SPINLOCK_T_LOCK_NOW_SERVING
+);
+#endif
 
 RTEMS_STATIC_ASSERT(
   offsetof( POSIX_Spinlock_Control, interrupt_state ) ==
