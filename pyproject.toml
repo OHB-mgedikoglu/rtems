@@ -15,7 +15,7 @@ dependencies = [
     "jsonschema>=4.26.0",
     "metrixpp>=1.8.1",
     "pykwalify>=1.8.0",
-    "specmake>=1.10.21",
+    "specmake>=1.10.22",
     "sphinx-book-theme>=1.1.4",
     "sphinx-copybutton>=0.5.2",
 ]
