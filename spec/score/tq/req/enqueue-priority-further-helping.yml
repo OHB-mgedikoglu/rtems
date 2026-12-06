@@ -116,7 +116,11 @@ test-action: |
     TQSend( ctx->tq_ctx, TQ_BLOCKER_A, TQ_EVENT_ENQUEUE_PREPARE );
   }
 
-  TQSend( ctx->tq_ctx, TQ_BLOCKER_C, TQ_EVENT_MUTEX_A_OBTAIN );
+  TQSendAndWaitForExecutionStop(
+    ctx->tq_ctx,
+    TQ_BLOCKER_C,
+    TQ_EVENT_MUTEX_A_OBTAIN
+  );
 
   for ( i = 0; i < RTEMS_ARRAY_SIZE( helper_provider ); ++i ) {
     TQSendAndWaitForExecutionStop(
