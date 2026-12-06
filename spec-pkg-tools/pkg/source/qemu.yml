@@ -291,6 +291,46 @@ archive-patches:
     \     microblaze_load_kernel(cpu, endianness == ENDIAN_MODE_LITTLE, ddr_base,\n\
     -- \n2.53.0\n\n"
   type: inline
+- enabled-by: true
+  patch: "From 030e891a6e1e483980c2ce8fbcf0e942fb62ef81 Mon Sep 17 00:00:00 2001\n\
+    From: Sebastian Huber <sebastian.huber@embedded-brains.de>\nDate: Sun, 6 Dec 2026\
+    \ 04:53:43 +0100\nSubject: [PATCH] accel/tcg: Cut the slice on a cross-vCPU interrupt\n\
+    \nIn round-robin mode with icount, all vCPUs share one thread.  An\ninterrupt\
+    \ which the running vCPU raised for another vCPU waited for the\nend of the running\
+    \ slice.  A guest sent an inter-processor interrupt\nand then waited for the target\
+    \ vCPU in a busy loop.  It spent the rest\nof its slice in this loop.  A slice\
+    \ is up to 100ms of virtual time\ndivided by the vCPU count.  For this reason,\
+    \ an SMP test suite of RTEMS\nwith many such handshakes did not end within 30\
+    \ minutes.\n\nCut the remaining budget of the running vCPU to 4096 instructions,\
+    \ so\nthat the target vCPU runs soon.  The running vCPU keeps enough\ninstructions\
+    \ to leave a critical section.  The budget shrinks by the\nsame count as the remaining\
+    \ instructions, so the accounting of the\nexecuted instructions stays exact. \
+    \ With this change, the test suite\nends in about one minute.\n\nAssisted-by:\
+    \ Claude:claude-opus-5-5 claude-code\nSigned-off-by: Sebastian Huber <sebastian.huber@embedded-brains.de>\n\
+    ---\n accel/tcg/tcg-accel-ops.c | 32 ++++++++++++++++++++++++++++++++\n 1 file\
+    \ changed, 32 insertions(+)\n\ndiff --git a/accel/tcg/tcg-accel-ops.c b/accel/tcg/tcg-accel-ops.c\n\
+    index 560fe25..3816ffb 100644\n--- a/accel/tcg/tcg-accel-ops.c\n+++ b/accel/tcg/tcg-accel-ops.c\n\
+    @@ -93,6 +93,34 @@ static void tcg_cpu_reset_hold(CPUState *cpu)\n     tlb_flush(cpu);\n\
+    \ }\n \n+/*\n+ * In round-robin mode with icount, all vCPUs share one thread.\
+    \  An interrupt\n+ * which the running vCPU raises for another vCPU waits until\
+    \ the slice of the\n+ * running vCPU ends.  Cut the remaining budget of the running\
+    \ vCPU, so that\n+ * the target vCPU runs soon.  The running vCPU keeps enough\
+    \ instructions to\n+ * leave a critical section.  The budget shrinks by the same\
+    \ count as the\n+ * remaining instructions, so the accounting of executed instructions\
+    \ stays\n+ * exact.\n+ */\n+#define ICOUNT_CROSS_INTERRUPT_SLICE 4096\n+\n+static\
+    \ void icount_cut_slice(CPUState *running)\n+{\n+    int64_t left = running->neg.icount_decr.u16.low\
+    \ + running->icount_extra;\n+    int64_t cut;\n+    int64_t from_extra;\n+\n+\
+    \    if (left <= ICOUNT_CROSS_INTERRUPT_SLICE) {\n+        return;\n+    }\n+\n\
+    +    cut = left - ICOUNT_CROSS_INTERRUPT_SLICE;\n+    from_extra = MIN(cut, running->icount_extra);\n\
+    +    running->icount_extra -= from_extra;\n+    running->neg.icount_decr.u16.low\
+    \ -= cut - from_extra;\n+    running->icount_budget -= cut;\n+}\n+\n /* mask must\
+    \ never be zero, except for A20 change call */\n void tcg_handle_interrupt(CPUState\
+    \ *cpu, int mask)\n {\n@@ -106,6 +134,10 @@ void tcg_handle_interrupt(CPUState\
+    \ *cpu, int mask)\n         qemu_cpu_kick(cpu);\n     } else {\n         qatomic_set(&cpu->neg.icount_decr.u16.high,\
+    \ -1);\n+\n+        if (icount_enabled() && current_cpu != NULL && current_cpu\
+    \ != cpu) {\n+            icount_cut_slice(current_cpu);\n+        }\n     }\n\
+    \ }\n \n-- \n2.53.0\n\n"
+  type: inline
 archive-url: https://download.qemu.org/qemu-11.1.1.tar.xz
 copyrights:
 - Copyright (C) 2020, 2026 embedded brains GmbH & Co. KG
