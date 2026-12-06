@@ -1912,7 +1912,11 @@ static void ScoreTqReqEnqueuePriority_Action(
   }
 
   if ( ctx->helping > 0 ) {
-    TQSend( ctx->tq_ctx, TQ_BLOCKER_C, TQ_EVENT_MUTEX_A_OBTAIN );
+    TQSendAndWaitForExecutionStop(
+      ctx->tq_ctx,
+      TQ_BLOCKER_C,
+      TQ_EVENT_MUTEX_A_OBTAIN
+    );
 
     for ( i = 0; i < ctx->helping; ++i ) {
       AddHelper( ctx, i );
