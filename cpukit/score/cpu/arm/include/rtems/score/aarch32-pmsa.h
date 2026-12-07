@@ -198,6 +198,11 @@ extern "C" {
  *
  * In addition to the default section definitions, the BSP should provide
  * section definitions for the memory-mapped devices and other memory areas.
+ *
+ * The objects of the `.bsp_start_data` section shall be aligned to
+ * ::AARCH32_PMSA_MIN_REGION_ALIGN.  Their sizes shall be integral multiples of
+ * ::AARCH32_PMSA_MIN_REGION_ALIGN.  The start data region then shares no
+ * granule with a code region.
  */
 #define AARCH32_PMSA_DEFAULT_SECTIONS \
   { \
@@ -212,6 +217,10 @@ extern "C" {
     .begin = (uint32_t) bsp_section_start_begin, \
     .end = (uint32_t) bsp_section_start_end, \
     .attributes = AARCH32_PMSA_CODE_CACHED \
+  }, { \
+    .begin = (uint32_t) bsp_section_startdata_begin, \
+    .end = (uint32_t) bsp_section_startdata_end, \
+    .attributes = AARCH32_PMSA_DATA_READ_WRITE_UNCACHED \
   }, { \
     .begin = (uint32_t) bsp_section_vector_begin, \
     .end = (uint32_t) bsp_section_vector_end, \

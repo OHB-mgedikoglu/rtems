@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: BSD-2-Clause */
 
 /*
- * Copyright (C) 2014, 2017 embedded brains GmbH & Co. KG
+ * Copyright (C) 2014, 2017, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -31,6 +31,7 @@
 
 #include <sched.h>
 #include <limits.h>
+#include <unistd.h>
 
 #include <rtems.h>
 #include <rtems/libcsupport.h>
@@ -124,6 +125,47 @@ static void sticky_task( rtems_task_argument arg )
   while ( 1 ) {
     /* Do nothing */
   }
+}
+
+static void test_sysconf( void )
+{
+  rtems_status_code sc;
+  rtems_id          scheduler_a_id;
+  rtems_id          scheduler_b_id;
+
+  rtems_test_assert(
+    sysconf( _SC_NPROCESSORS_CONF ) ==
+    (long) rtems_scheduler_get_processor_maximum()
+  );
+
+  /* The home scheduler of the executing task owns only processor 0 */
+  rtems_test_assert( sysconf( _SC_NPROCESSORS_ONLN ) == 1 );
+
+  if ( rtems_scheduler_get_processor_maximum() < 2 ) {
+    return;
+  }
+
+  sc = rtems_scheduler_ident( SCHED_A, &scheduler_a_id );
+  rtems_test_assert( sc == RTEMS_SUCCESSFUL );
+
+  sc = rtems_scheduler_ident( SCHED_B, &scheduler_b_id );
+  rtems_test_assert( sc == RTEMS_SUCCESSFUL );
+
+  sc = rtems_scheduler_remove_processor( scheduler_b_id, 1 );
+  rtems_test_assert( sc == RTEMS_SUCCESSFUL );
+
+  sc = rtems_scheduler_add_processor( scheduler_a_id, 1 );
+  rtems_test_assert( sc == RTEMS_SUCCESSFUL );
+
+  rtems_test_assert( sysconf( _SC_NPROCESSORS_ONLN ) == 2 );
+
+  sc = rtems_scheduler_remove_processor( scheduler_a_id, 1 );
+  rtems_test_assert( sc == RTEMS_SUCCESSFUL );
+
+  rtems_test_assert( sysconf( _SC_NPROCESSORS_ONLN ) == 1 );
+
+  sc = rtems_scheduler_add_processor( scheduler_b_id, 1 );
+  rtems_test_assert( sc == RTEMS_SUCCESSFUL );
 }
 
 static void test_scheduler_add_remove_processors( void )
@@ -424,6 +466,7 @@ static void test( void )
   rtems_test_assert( sc == RTEMS_SUCCESSFUL );
 
   test_scheduler_add_remove_processors();
+  test_sysconf();
 }
 
 static void Init( rtems_task_argument arg )

@@ -45,6 +45,8 @@
 #include <rtems.h>
 #include <rtems/seterr.h>
 #include <rtems/libio/limits.h>
+#include <rtems/score/schedulerimpl.h>
+#include <rtems/score/threadimpl.h>
 
 #include <sys/param.h>
 
@@ -66,9 +68,11 @@ long sysconf( int name )
     case _SC_SYMLOOP_MAX:
       return RTEMS_FILESYSTEM_SYMLOOP_MAX;
     case _SC_NPROCESSORS_CONF:
-      return (long) rtems_configuration_get_maximum_processors();
-    case _SC_NPROCESSORS_ONLN:
       return (long) rtems_scheduler_get_processor_maximum();
+    case _SC_NPROCESSORS_ONLN:
+      return (long) _Scheduler_Get_processor_count(
+        _Thread_Scheduler_get_home( _Thread_Get_executing() )
+      );
     case _SC_POSIX_26_VERSION:
       return (long) _POSIX_26_VERSION;
     default:

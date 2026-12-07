@@ -100,13 +100,10 @@ void *POSIX_Init( void *argument )
 
   rtems_test_assert(
     sysconf( _SC_NPROCESSORS_CONF ) ==
-    (long) rtems_configuration_get_maximum_processors()
-  );
-
-  rtems_test_assert(
-    sysconf( _SC_NPROCESSORS_ONLN ) ==
     (long) rtems_scheduler_get_processor_maximum()
   );
+
+  rtems_test_assert( sysconf( _SC_NPROCESSORS_ONLN ) == 1 );
 
   TEST_END();
   rtems_test_exit( 0 );

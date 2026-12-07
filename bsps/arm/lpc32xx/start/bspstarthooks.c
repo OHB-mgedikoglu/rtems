@@ -76,7 +76,7 @@
 #endif
     }, {
       .begin = (uint32_t) bsp_section_start_begin,
-      .end = (uint32_t) bsp_section_start_end,
+      .end = (uint32_t) bsp_section_startdata_end,
       .flags = LPC32XX_MMU_CODE
     }, {
       .begin = (uint32_t) bsp_section_vector_begin,

@@ -1,0 +1,31 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+archive-file: ${.:/component/workspace-directory}/src/z3-5.5.0.tar.gz
+archive-hash: A1HfIKLI5iR-Sj8L4yUmioxMwmQ31A_rwz3Lxie8iNkKPiywVJgN2W6CUrIpg3P1G0VhDRhgceJjQAC0e6zXHQ==
+archive-patches: []
+archive-url: https://github.com/Z3Prover/z3/archive/refs/tags/z3-5.5.0.tar.gz
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+description: |
+  Z3 sources.
+destination-directory: ${.:/component/deployment-directory}/src
+enabled-by: true
+license-files:
+  description: |
+    The Z3 sources are used to provide the constraint solver which the Clang
+    Static Analyzer uses to refute infeasible paths.
+  files:
+  - LICENSE.txt
+license-info: []
+links:
+- hash: null
+  name: component
+  role: input
+  uid: ../component
+- hash: null
+  name: member
+  role: input-to
+  uid: ../deployment/archive
+pkg-type: workspace
+symbolic-links: []
+type: pkg
+workspace-type: archive

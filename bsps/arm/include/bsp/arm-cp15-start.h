@@ -61,7 +61,7 @@ typedef struct {
     .flags = ARMV7_MMU_DATA_READ_WRITE_CACHED \
   }, { \
     .begin = (uint32_t) bsp_section_start_begin, \
-    .end = (uint32_t) bsp_section_start_end, \
+    .end = (uint32_t) bsp_section_startdata_end, \
     .flags = ARMV7_MMU_CODE_CACHED \
   }, { \
     .begin = (uint32_t) bsp_section_vector_begin, \

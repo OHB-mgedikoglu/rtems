@@ -1,7 +1,10 @@
 /Makefile.work
 /VERSION
+/analyzers
+/analyzers-dist
 /build
 /build-*
+/config-analyzers
 /config-cache
 /config-tools
 /src
