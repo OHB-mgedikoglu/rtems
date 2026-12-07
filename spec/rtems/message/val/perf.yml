@@ -146,7 +146,7 @@ test-support: |
       }
     }
   }
-test-target: testsuites/validation/tc-message-performance.c
+test-target: testsuites/performance/tc-message-performance.c
 test-teardown:
   brief: |
     Delete the worker task and the message queue.

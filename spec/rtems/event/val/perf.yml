@@ -84,7 +84,7 @@ test-support: |
       }
     }
   }
-test-target: testsuites/validation/tc-event-performance.c
+test-target: testsuites/performance/tc-event-performance.c
 test-teardown:
   brief: |
     Delete the worker task and the mutex.

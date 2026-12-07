@@ -278,6 +278,6 @@ test-support: |
     }
   }
   #endif
-test-target: testsuites/validation/tc-score-rbtree-performance.c
+test-target: testsuites/performance/tc-score-rbtree-performance.c
 test-teardown: null
 type: runtime-measurement-test

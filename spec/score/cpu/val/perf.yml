@@ -21,6 +21,6 @@ test-prepare: null
 test-setup: null
 test-stop: null
 test-support: null
-test-target: testsuites/validation/tc-cpu-performance.c
+test-target: testsuites/performance/tc-cpu-performance.c
 test-teardown: null
 type: runtime-measurement-test

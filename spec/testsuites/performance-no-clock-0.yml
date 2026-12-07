@@ -22,5 +22,5 @@ test-description: |
 test-includes:
 - rtems/test-info.h
 test-local-includes: []
-test-target: testsuites/validation/ts-performance-no-clock-0.c
+test-target: testsuites/performance/ts-performance-no-clock-0.c
 type: test-suite

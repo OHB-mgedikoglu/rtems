@@ -28,6 +28,9 @@ attributes:
         key: BUILD_TESTS
         value: 'True'
       - enabled-by: true
+        key: BUILD_PERFORMANCE_TESTS
+        value: 'True'
+      - enabled-by: true
         key: BUILD_LIBDL_TESTS
         value: 'False'
       - enabled-by:
