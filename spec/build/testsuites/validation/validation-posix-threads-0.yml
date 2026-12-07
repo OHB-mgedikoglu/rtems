@@ -16,6 +16,8 @@ source:
 - testsuites/validation/tc-pthread-create.c
 - testsuites/validation/tc-pthread-getschedparam.c
 - testsuites/validation/ts-validation-posix-threads-0.c
+- testsuites/validation/tx-pthread-create.c
+- testsuites/validation/tx-thread-create.c
 stlib: []
 target: testsuites/validation/ts-validation-posix-threads-0.exe
 type: build
