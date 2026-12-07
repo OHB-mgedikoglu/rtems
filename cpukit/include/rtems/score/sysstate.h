@@ -72,17 +72,10 @@ typedef enum {
   /**
    * @brief The system is up and operating normally.
    */
-  SYSTEM_STATE_UP,
-
-  /**
-   * @brief The system reached its terminal state.
-   */
-  SYSTEM_STATE_TERMINATED
+  SYSTEM_STATE_UP
 } System_state_Codes;
 
 #define SYSTEM_STATE_CODES_FIRST SYSTEM_STATE_BEFORE_INITIALIZATION
-
-#define SYSTEM_STATE_CODES_LAST SYSTEM_STATE_TERMINATED
 
 #if defined( RTEMS_MULTIPROCESSING )
 extern bool _System_state_Is_multiprocessing;
@@ -151,19 +144,6 @@ static inline bool _System_state_Is_before_multitasking(
 static inline bool _System_state_Is_up( System_state_Codes state )
 {
   return ( state == SYSTEM_STATE_UP );
-}
-
-/**
- * @brief Checks if the state is terminated.
- *
- * @param state The state to check.
- *
- * @retval true @a state is terminated.
- * @retval false @a state is not terminated.
- */
-static inline bool _System_state_Is_terminated( System_state_Codes state )
-{
-  return ( state == SYSTEM_STATE_TERMINATED );
 }
 
 /** @} */
