@@ -241,15 +241,14 @@ test-actions:
     - role: validation
       uid: /rtems/config/req/get-nanoseconds-per-tick
   - brief: |
-      Check the configured ${/acfg/if/task-stack-allocator:/name} hook. Using the
-      test stack allocator validates also
-      ${/acfg/if/init-task-construct-storage-size:/spec}, since the
-      test_task_stack_allocate() allocate handler only supports
-      ${/acfg/if/max-tasks:/name} minus one stacks and the validation test for
-      ${/rtems/task/req/create-errors:/spec} creates for some pre-condition variants
-      all tasks until ${/rtems/status/if/too-many:/name} is returned. In addition,
-      test_task_stack_allocate() checks that the allocation size is greater than or
-      equal to TEST_MINIMUM_STACK_SIZE which validates
+      Check the configured ${/acfg/if/task-stack-allocator:/name} hook. The
+      test_task_stack_allocate() allocate handler supports only
+      ${/acfg/if/max-tasks:/name} minus one stacks. For some pre-condition variants,
+      the validation test for ${/rtems/task/req/create-task:/spec} creates tasks
+      until ${/rtems/status/if/too-many:/name} is returned. The test stack allocator
+      therefore also validates ${/acfg/if/init-task-construct-storage-size:/spec}. In
+      addition, test_task_stack_allocate() checks that the allocation size is greater
+      than or equal to the minimum task stack size of the test suite. This validates
       ${/acfg/if/min-task-stack-size:/name}.
     code: |
       T_eq_ptr(
