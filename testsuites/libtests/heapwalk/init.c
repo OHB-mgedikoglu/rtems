@@ -123,7 +123,7 @@ static void test_system_not_up( void )
 
   rtems_interrupt_local_disable( level );
   System_state_Codes state = _System_state_Get();
-  _System_state_Set( SYSTEM_STATE_TERMINATED );
+  _System_state_Set( SYSTEM_STATE_BEFORE_MULTITASKING );
   test_call_heap_walk( true );
   _System_state_Set( state );
   rtems_interrupt_local_enable( level );
