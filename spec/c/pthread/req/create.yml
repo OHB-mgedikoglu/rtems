@@ -8,6 +8,8 @@ links:
   uid: ../if/create
 - role: reference
   uid: /ref/std/posix-2024/pthread-create
+- role: function-implementation
+  uid: /score/thread/req/initialize
 post-conditions:
 - name: Status
   states:
@@ -242,25 +244,6 @@ post-conditions:
       ${../if/cancel-deferred:/name}.
   test-epilogue: null
   test-prologue: null
-- name: Preemptible
-  states:
-  - name: 'Yes'
-    test-code: |
-      T_true( ctx->routine_preemptible );
-    text: |
-      The created thread shall be preemptible.
-  test-epilogue: null
-  test-prologue: null
-- name: HomeScheduler
-  states:
-  - name: Caller
-    test-code: |
-      T_eq_u32( ctx->routine_scheduler, ctx->caller_scheduler );
-    text: |
-      The ${/glossary/scheduler-home:/term} of the created thread shall be the
-      ${/glossary/scheduler-home:/term} of the calling thread.
-  test-epilogue: null
-  test-prologue: null
 - name: Affinity
   states:
   - name: Online
@@ -270,6 +253,24 @@ post-conditions:
       The processor affinity set of the created thread shall be the intersection of
       the processor affinity set of the attributes object and the set of online
       processors.
+  test-epilogue: null
+  test-prologue: null
+- name: Init
+  states:
+  - name: 'Yes'
+    test-code: |
+      EndCreatedThread( ctx );
+      ctx->tc_ctx.attr = ctx->attr;
+      ${/score/thread/req/initialize:/test-run}( &ctx->tc_ctx.thread );
+    text: |
+      The created thread shall be initialized as specified by
+      ${/score/thread/req/initialize:/spec} where the
+      ${../glossary/thread-priority:/term} which ${../if/create:/name} gives the
+      created thread specifies the ${../glossary/thread-priority:/term}, where the
+      ${/glossary/scheduler-home:/term} of the calling thread specifies the
+      ${/glossary/scheduler-home:/term}, where the thread is a floating-point thread,
+      where the thread is preemptible, where the thread starts with an interrupt
+      level of zero, and where the object name is zero.
   test-epilogue: null
   test-prologue: null
 pre-conditions:
@@ -589,20 +590,6 @@ pre-conditions:
       While the system has no inactive thread object available.
   test-epilogue: null
   test-prologue: null
-- name: Ext
-  states:
-  - name: Ok
-    test-code: |
-      ctx->create_extension_status = true;
-    text: |
-      While none of the thread create extensions fails.
-  - name: Err
-    test-code: |
-      ctx->create_extension_status = false;
-    text: |
-      While at least one of the thread create extensions fails.
-  test-epilogue: null
-  test-prologue: null
 rationale: |
   The pre-conditions follow the checks of the implementation in their order.
 
@@ -678,8 +665,7 @@ rationale: |
 
   Dimension Free covers the ${/glossary/object-inactive:/plural} of POSIX
   threads, 2 states. The test suite configures one POSIX thread, which the test
-  occupies with another thread for the state No. Dimension Ext covers the thread
-  create extensions, 2 states.
+  occupies with another thread for the state No.
 
   The post-conditions Objects, Allocator, CreateExt, DelExt, and FreedId observe
   the effects of a call which fails: the call returns the thread object, does not
@@ -690,20 +676,31 @@ rationale: |
   when the call initializes the thread, which happens after the allocation of the
   thread object and the stack and before the processor affinity is set.
 
-  The post-conditions CancelType, Preemptible, HomeScheduler, and Affinity
-  observe the properties which the function gives each created thread. The
-  function also records whether the thread was created with the inherited
-  scheduling. Only pthread_getattr_np() reads this record, which this requirement
-  does not cover.
+  The post-conditions CancelType and Affinity observe the properties which the
+  function gives each created thread. The function also records whether the
+  thread was created with the inherited scheduling. Only pthread_getattr_np()
+  reads this record, which this requirement does not cover.
+
+  The post-condition Init runs the thread initialization runner for each call
+  which creates a thread. The runner covers the preemption, the
+  ${/glossary/scheduler-home:/term}, the floating-point context, the interrupt
+  level, the thread-local storage, the stack, and a thread create extension which
+  fails. The test suite configures one POSIX thread, so Init first ends the
+  thread of the call. The post-conditions Priority and Stack stay, since the
+  ${../glossary/thread-priority:/term} and the stack come from the attributes
+  object. The post-conditions CreateExt, DelExt, and FreedId stay for the
+  processor affinity set which fails after the initialization of the thread. The
+  runner does not check the object allocator lock after a failed initialization.
+  The function releases the lock there in the same way as for a stack which it
+  cannot allocate, which the post-condition Allocator checks.
 
   With RTEMS_DEBUG, the function checks the status of the start of the thread.
   The pre-qualified build does not define RTEMS_DEBUG.
 
   The created thread records its argument, its identifier, its detach state, its
-  policy and priority, its stack, its cancel type, its preemption mode, its home
-  scheduler, and its processor affinity set. It reads its detach state and its
-  stack from the thread control block, since no pre-qualified function returns
-  them.
+  policy and priority, its stack, its cancel type, and its processor affinity
+  set. It reads its detach state and its stack from the thread control block,
+  since no pre-qualified function returns them.
 requirement-type: functional
 skip-reasons: {}
 test-action: |
@@ -727,7 +724,7 @@ test-action: |
   ctx->create_extension_calls = 0;
   ctx->delete_extension_calls = 0;
   ctx->created_id = 0;
-  ctx->objects_before = CountInactiveThreads();
+  ctx->objects_before = PthreadCreateCountInactiveThreads();
   ctx->extension_active = true;
   ctx->status = pthread_create(
     &ctx->thread_obj,
@@ -737,40 +734,14 @@ test-action: |
   );
   ctx->extension_active = false;
   ctx->allocator_owned = _RTEMS_Allocator_is_owner();
-  ctx->objects_after = CountInactiveThreads();
+  ctx->objects_after = PthreadCreateCountInactiveThreads();
 
   if ( ctx->status == 0 ) {
     ReceiveAllEvents( EVENT_DONE );
   }
 test-brief: null
 test-cleanup: |
-  uint32_t i;
-
-  if ( ctx->status == 0 && !ctx->routine_detached ) {
-    T_eq_int( pthread_join( ctx->thread_obj, NULL ), 0 );
-  }
-
-  ReleaseThreadObject( ctx );
-
-  if ( ctx->status == 0 && ctx->routine_detached ) {
-    rtems_task_priority priority;
-
-    /*
-     * A detached thread with a priority lower than the priority of the runner
-     * terminates only if it gets a processor.  Raise its priority, so that it
-     * terminates now.  The thread may already be terminated.
-     */
-    (void) rtems_task_set_priority( ctx->thread_obj, PRIO_HIGH, &priority );
-  }
-
-  /*
-   * A detached thread may still terminate on another processor.  Wait until
-   * the system reclaimed it, so that the next call finds no zombie thread.
-   */
-  for ( i = 0; CountInactiveThreads() < MAX_POSIX_THREADS; ++i ) {
-    T_assert_lt_u32( i, KILL_ZOMBIES_LIMIT );
-    KillZombies();
-  }
+  EndCreatedThread( ctx );
 
   if ( ctx->attr_initialized ) {
     T_eq_int( pthread_attr_destroy( &ctx->attr_obj ), 0 );
@@ -788,16 +759,11 @@ test-context:
   member: |
     rtems_id extension_id
 - brief: |
-    This member is true, while the thread create extension shall use
-    create_extension_status.
+    This member is true, while the thread create and delete extensions count the
+    calls.
   description: null
   member: |
     bool extension_active
-- brief: |
-    This member specifies the return value of the thread create extension.
-  description: null
-  member: |
-    bool create_extension_status
 - brief: |
     This member provides the attributes object.
   description: null
@@ -926,17 +892,6 @@ test-context:
   member: |
     int routine_cancel_type
 - brief: |
-    This member is true, if the created thread is preemptible.
-  description: null
-  member: |
-    bool routine_preemptible
-- brief: |
-    This member contains the identifier of the home scheduler of the created
-    thread.
-  description: null
-  member: |
-    rtems_id routine_scheduler
-- brief: |
     This member contains the processor affinity set of the created thread.
   description: null
   member: |
@@ -946,12 +901,6 @@ test-context:
   description: null
   member: |
     rtems_mode caller_mode
-- brief: |
-    This member contains the identifier of the home scheduler of the calling
-    thread.
-  description: null
-  member: |
-    rtems_id caller_scheduler
 - brief: |
     This member contains the set of online processors.
   description: null
@@ -1014,6 +963,16 @@ test-context:
   description: null
   member: |
     void *( *start_routine )( void * )
+- brief: |
+    This member provides the context of the thread initialization runner.
+  description: null
+  member: |
+    PthreadCreateContext tc_ctx
+- brief: |
+    This member is true, if EndCreatedThread() ran for the directive call.
+  description: null
+  member: |
+    bool ended
 test-context-support: |
   typedef enum {
     AFFINITY_NORMAL,
@@ -1035,12 +994,13 @@ test-includes:
 - rtems.h
 - rtems/posix/pthreadimpl.h
 - rtems/score/apimutex.h
-- rtems/score/chainimpl.h
 - rtems/score/stackimpl.h
 - rtems/score/threadimpl.h
 - rtems/score/tls.h
 test-local-includes:
 - tx-support.h
+- tx-pthread-create.h
+- tr-thread-initialize.h
 test-prepare: |
   ctx->attr_destroy = false;
   ctx->stack_addr = NULL;
@@ -1052,7 +1012,6 @@ test-prepare: |
   ctx->affinity = AFFINITY_NORMAL;
   ctx->detach = PTHREAD_CREATE_JOINABLE;
   ctx->free = true;
-  ctx->create_extension_status = true;
   ctx->routine_calls = 0;
   ctx->routine_arg = NULL;
   ctx->routine_self = 0;
@@ -1062,12 +1021,11 @@ test-prepare: |
   ctx->routine_on_buffer = false;
   memset( &ctx->routine_stack, 0, sizeof( ctx->routine_stack ) );
   ctx->routine_cancel_type = -1;
-  ctx->routine_preemptible = false;
-  ctx->routine_scheduler = 0;
   CPU_ZERO( &ctx->routine_affinity );
   ctx->caller_mode = RTEMS_TIMESLICE;
   ctx->thread_obj = INITIAL_THREAD;
   ctx->status = -1;
+  ctx->ended = false;
 test-setup:
   brief: null
   code: |
@@ -1090,9 +1048,6 @@ test-setup:
       MAX_POSIX_THREADS
     );
 
-    sc = rtems_task_get_scheduler( RTEMS_SELF, &ctx->caller_scheduler );
-    T_rsc_success( sc );
-
     CPU_ZERO( &ctx->online_obj );
 
     /*
@@ -1106,6 +1061,8 @@ test-setup:
         CPU_SET( (int) i, &ctx->online_obj );
       }
     }
+
+    PthreadCreateInitialize( &ctx->tc_ctx );
   description: null
 test-stop: null
 test-support: |
@@ -1118,8 +1075,6 @@ test-support: |
   #else
   #define STACK_FP_SIZE 0
   #endif
-
-  #define KILL_ZOMBIES_LIMIT 100000
 
   #define EVENT_DONE RTEMS_EVENT_0
 
@@ -1137,7 +1092,6 @@ test-support: |
   {
     Context           *ctx;
     struct sched_param param;
-    rtems_mode         mode;
     char               on_stack;
 
     ctx = &CPthreadReqCreate_Instance;
@@ -1158,13 +1112,6 @@ test-support: |
         &ctx->routine_cancel_type
       ),
       0
-    );
-    T_rsc_success(
-      rtems_task_mode( RTEMS_CURRENT_MODE, RTEMS_CURRENT_MODE, &mode )
-    );
-    ctx->routine_preemptible = ( mode & RTEMS_PREEMPT_MASK ) == RTEMS_PREEMPT;
-    T_rsc_success(
-      rtems_task_get_scheduler( RTEMS_SELF, &ctx->routine_scheduler )
     );
     T_rsc_success( rtems_task_get_affinity(
       RTEMS_SELF,
@@ -1270,24 +1217,6 @@ test-support: |
     }
   }
 
-  static size_t CountInactiveThreads( void )
-  {
-    const Chain_Control *inactive;
-    const Chain_Node    *node;
-    size_t               count;
-
-    inactive = &_POSIX_Threads_Information.Objects.Inactive;
-    node = _Chain_Immutable_first( inactive );
-    count = 0;
-
-    while ( node != _Chain_Immutable_tail( inactive ) ) {
-      ++count;
-      node = _Chain_Immutable_next( node );
-    }
-
-    return count;
-  }
-
   static size_t AllocatedStackSizeMinimum( const Context *ctx )
   {
     size_t size;
@@ -1344,7 +1273,6 @@ test-support: |
     if ( ctx->extension_active ) {
       ++ctx->create_extension_calls;
       ctx->created_id = created->Object.id;
-      return ctx->create_extension_status;
     }
 
     return true;
@@ -1368,11 +1296,49 @@ test-support: |
     .thread_create = ThreadCreate,
     .thread_delete = ThreadDelete
   };
+
+  /*
+   * Ends the thread of the directive call.  The thread initialization runner
+   * needs the only POSIX thread object.
+   */
+  static void EndCreatedThread( Context *ctx )
+  {
+    if ( ctx->ended ) {
+      return;
+    }
+
+    ctx->ended = true;
+
+    if ( ctx->status == 0 && !ctx->routine_detached ) {
+      T_eq_int( pthread_join( ctx->thread_obj, NULL ), 0 );
+    }
+
+    ReleaseThreadObject( ctx );
+
+    if ( ctx->status == 0 && ctx->routine_detached ) {
+      rtems_task_priority priority;
+
+      /*
+       * A detached thread with a priority lower than the priority of the runner
+       * terminates only if it gets a processor.  Raise its priority, so that it
+       * terminates now.  The thread may already be terminated.
+       */
+      (void) rtems_task_set_priority( ctx->thread_obj, PRIO_HIGH, &priority );
+    }
+
+    /*
+     * A detached thread may still terminate on another processor.  Wait until
+     * the system reclaimed it, so that the next call finds no zombie thread.
+     */
+    PthreadCreateReclaimThreads();
+  }
 test-target: testsuites/validation/tc-pthread-create.c
 test-teardown:
   brief: null
   code: |
     rtems_status_code sc;
+
+    ThreadCreateDestroy( &ctx->tc_ctx.thread );
 
     sc = rtems_extension_delete( ctx->extension_id );
     T_rsc_success( sc );
@@ -1450,10 +1416,6 @@ transition-map:
             Attr: Init
         - pre-conditions:
             Stack: Huge
-      then: Again
-    - if:
-        pre-conditions:
-          Ext: Err
       then: Again
     - if:
         and:
@@ -1549,24 +1511,11 @@ transition-map:
     - if:
         and:
         - pre-conditions:
-            Ext: Err
-            Free: 'Yes'
-        - post-conditions:
-            Status: Again
-        - not:
-            pre-conditions:
-              Attr: Init
-              Stack: Huge
-      then: 'Yes'
-    - if:
-        and:
-        - pre-conditions:
             Affinity:
             - Askew
             - Unsupported
             - Only
             Attr: Init
-            Ext: Ok
             Free: 'Yes'
             Routine: Valid
             Scope: Process
@@ -1612,23 +1561,17 @@ transition-map:
           Status: Ok
       then: Deferred
     - else: N/A
-    Preemptible:
-    - if:
-        post-conditions:
-          Status: Ok
-      then: 'Yes'
-    - else: N/A
-    HomeScheduler:
-    - if:
-        post-conditions:
-          Status: Ok
-      then: Caller
-    - else: N/A
     Affinity:
     - if:
         post-conditions:
           Status: Ok
       then: Online
+    - else: N/A
+    Init:
+    - if:
+        post-conditions:
+          Status: Ok
+      then: 'Yes'
     - else: N/A
   pre-conditions:
     Routine: all
@@ -1672,5 +1615,4 @@ transition-map:
         pre-conditions:
           Attr: Init
     Free: all
-    Ext: all
 type: requirement
