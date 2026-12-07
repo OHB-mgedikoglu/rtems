@@ -76,6 +76,13 @@ raspberrypi_mmu_config_table[] = {
 #endif
 };
 
+#ifdef BSP_START_IN_HYP_SUPPORT
+void BSP_START_TEXT_SECTION bsp_start_hook_hyp_mode(void)
+{
+  /* Nothing to do */
+}
+#endif
+
 void BSP_START_TEXT_SECTION bsp_start_hook_0(void)
 {
   /* Clear Translation Table Base Control Register */
