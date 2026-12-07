@@ -10,7 +10,7 @@
  */
 
 /*
- * Copyright (C) 2020 embedded brains GmbH & Co. KG
+ * Copyright (C) 2020, 2022 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -43,10 +43,86 @@
 #if __ARM_ARCH >= 8 && __ARM_ARCH_PROFILE == 'R'
 
 #include <rtems/score/aarch32-system-registers.h>
+#include <rtems/score/assert.h>
 #include <rtems/score/cpu.h>
 
 #define AARCH32_PMSA_REGION_MAX \
   ( ( AARCH32_MPUIR_REGION_MASK >> AARCH32_MPUIR_REGION_SHIFT ) + 1 )
+
+#define AARCH32_PMSA_ATTR_SHIFT 6
+
+#define AARCH32_PMSA_ATTR_BITS ( ( UINT32_C( 1 ) << AARCH32_PMSA_ATTR_SHIFT ) - 1 )
+
+static size_t _AArch32_PMSA_Get_region_maximum( void )
+{
+  return ( _AArch32_Read_mpuir() & AARCH32_MPUIR_REGION_MASK ) >>
+    AARCH32_MPUIR_REGION_SHIFT;
+}
+
+void _AArch32_PMSA_Get_region(
+  size_t               region_index,
+  AArch32_PMSA_Region *region
+)
+{
+  uint32_t attr_bits;
+  uint32_t prbar;
+  uint32_t prlar;
+
+  _Assert( region_index < _AArch32_PMSA_Get_region_maximum() );
+
+  _AArch32_Write_prselr( region_index );
+  _ARM_Instruction_synchronization_barrier();
+  prbar = _AArch32_Read_prbar();
+  prlar = _AArch32_Read_prlar();
+
+  attr_bits = AARCH32_PMSA_ATTR_BITS;
+  region->base = prbar & ~attr_bits;
+  region->limit = prlar & ~attr_bits;
+  region->attributes = ( prlar & attr_bits ) |
+    ( ( prbar & attr_bits ) << AARCH32_PMSA_ATTR_SHIFT );
+}
+
+void _AArch32_PMSA_Set_region(
+  size_t                     region_index,
+  const AArch32_PMSA_Region *region
+)
+{
+  uint32_t prbar;
+  uint32_t prlar;
+  uint32_t attr;
+
+  _Assert( region_index < _AArch32_PMSA_Get_region_maximum() );
+  _Assert( ( region->base & AARCH32_PMSA_ATTR_BITS ) == 0 );
+  _Assert( ( region->limit & AARCH32_PMSA_ATTR_BITS ) == 0 );
+
+  prbar = region->base;
+  prlar = region->limit;
+  attr = region->attributes;
+
+  prbar |= ( attr >> AARCH32_PMSA_ATTR_SHIFT ) & AARCH32_PMSA_ATTR_BITS;
+  prlar |= attr & AARCH32_PMSA_ATTR_BITS;
+
+  _AArch32_Write_prselr( region_index );
+  _ARM_Instruction_synchronization_barrier();
+
+  /*
+   * The region is disabled while PRBAR and PRLAR change, so that the MPU
+   * never uses the new base with the old limit.
+   */
+  _AArch32_Write_prlar( 0 );
+  _AArch32_Write_prbar( prbar );
+  _AArch32_Write_prlar( prlar );
+}
+
+void _AArch32_PMSA_Disable_region( size_t region_index )
+{
+  _Assert( region_index < _AArch32_PMSA_Get_region_maximum() );
+
+  _AArch32_Write_prselr( region_index );
+  _ARM_Instruction_synchronization_barrier();
+  _AArch32_Write_prlar( 0 );
+  _AArch32_Write_prbar( 0 );
+}
 
 static void _AArch32_PMSA_Configure(
   const AArch32_PMSA_Region *regions,
@@ -58,28 +134,11 @@ static void _AArch32_PMSA_Configure(
   uint32_t sctlr;
 
   for ( ri = 0 ; ri < region_used; ++ri ) {
-    uint32_t prbar;
-    uint32_t prlar;
-    uint32_t attr;
-
-    prbar = regions[ ri ].base;
-    prlar = regions[ ri ].limit;
-    attr = regions[ ri ].attributes;
-
-    prbar |= ( attr >> 6 ) & 0x3fU;
-    prlar |= attr & 0x3fU;
-
-    _AArch32_Write_prselr( ri );
-    _ARM_Instruction_synchronization_barrier();
-    _AArch32_Write_prbar( prbar );
-    _AArch32_Write_prlar( prlar );
+    _AArch32_PMSA_Set_region( ri, &regions[ ri ] );
   }
 
   for ( ri = region_used ; ri < region_max; ++ri ) {
-    _AArch32_Write_prselr( ri );
-    _ARM_Instruction_synchronization_barrier();
-    _AArch32_Write_prbar( 0 );
-    _AArch32_Write_prlar( 0 );
+    _AArch32_PMSA_Disable_region( ri );
   }
 
   _ARM_Data_synchronization_barrier();
@@ -203,9 +262,7 @@ void _AArch32_PMSA_Initialize(
   _AArch32_Write_mair0( memory_attributes_0 );
   _AArch32_Write_mair1( memory_attributes_1 );
 
-  region_max = ( _AArch32_Read_mpuir() & AARCH32_MPUIR_REGION_MASK ) >>
-    AARCH32_MPUIR_REGION_SHIFT;
-
+  region_max = _AArch32_PMSA_Get_region_maximum();
   region_used = _AArch32_PMSA_Map_sections_to_regions(
     sections,
     section_count,
@@ -216,6 +273,60 @@ void _AArch32_PMSA_Initialize(
   if ( region_used > 0 ) {
     _AArch32_PMSA_Configure( regions, region_used, region_max );
   }
+}
+
+size_t _AArch32_PMSA_Find_unused_region( void )
+{
+  size_t region_max;
+  size_t ri;
+
+  region_max = _AArch32_PMSA_Get_region_maximum();
+
+  for ( ri = 0; ri < region_max; ++ri ) {
+    uint32_t prlar;
+
+    _AArch32_Write_prselr( ri );
+    _ARM_Instruction_synchronization_barrier();
+    prlar = _AArch32_Read_prlar( );
+
+    if ( ( prlar & AARCH32_PRLAR_EN ) == 0 ) {
+      return ri;
+    }
+  }
+
+  return SIZE_MAX;
+}
+
+size_t _AArch32_PMSA_Find_region( const volatile void *address )
+{
+  uint32_t addr;
+  size_t   region_max;
+  size_t   ri;
+
+  addr = RTEMS_ALIGN_DOWN( (uintptr_t) address, AARCH32_PMSA_MIN_REGION_ALIGN );
+  region_max = _AArch32_PMSA_Get_region_maximum();
+
+  for ( ri = 0; ri < region_max; ++ri ) {
+    uint32_t prlar;
+
+    _AArch32_Write_prselr( ri );
+    _ARM_Instruction_synchronization_barrier();
+    prlar = _AArch32_Read_prlar( );
+
+    if ( ( prlar & AARCH32_PRLAR_EN ) != 0 ) {
+      uint32_t prbar;
+
+      prbar = _AArch32_Read_prbar( );
+      prbar &= ~AARCH32_PMSA_ATTR_BITS;
+      prlar &= ~AARCH32_PMSA_ATTR_BITS;
+
+      if ( prbar <= addr && addr <= prlar ) {
+        return ri;
+      }
+    }
+  }
+
+  return SIZE_MAX;
 }
 
 #endif
