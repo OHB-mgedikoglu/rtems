@@ -22,6 +22,7 @@ extra-files:
 - testsuites/validation/tx-isr-lock.h
 - testsuites/validation/tx-register-check.h
 - testsuites/validation/tx-support.h
+- testsuites/validation/tx-task-create.h
 - testsuites/validation/tx-thread-create.h
 - testsuites/validation/tx-thread-queue.h
 includes:

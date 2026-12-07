@@ -13,8 +13,10 @@ links: []
 source:
 - testsuites/validation/tc-acfg-scheduler-table-entries-one-cpu.c
 - testsuites/validation/tc-task-construct.c
+- testsuites/validation/tr-task-create.c
 - testsuites/validation/tr-thread-initialize.c
 - testsuites/validation/ts-validation-one-cpu-1.c
+- testsuites/validation/tx-task-create.c
 - testsuites/validation/tx-thread-create.c
 stlib: []
 target: testsuites/validation/ts-validation-one-cpu-1.exe
