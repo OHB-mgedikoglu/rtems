@@ -331,7 +331,11 @@ void HeapCallInContext(
       CallWithinISR( handler, arg );
       break;
     case HEAP_CALL_FATAL:
-      HeapCallInState( SYSTEM_STATE_TERMINATED, handler, arg );
+      /*
+       * The fatal extensions run with interrupts disabled in the system state
+       * of the call to _Terminate().
+       */
+      HeapCallInState( SYSTEM_STATE_UP, handler, arg );
       break;
     default:
       ( *handler )( arg );
