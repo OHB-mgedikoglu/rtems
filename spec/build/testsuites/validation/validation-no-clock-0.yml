@@ -175,11 +175,13 @@ source:
 - testsuites/validation/tr-io-kernel-printflike.c
 - testsuites/validation/tr-object-ident-local.c
 - testsuites/validation/tr-object-ident.c
+- testsuites/validation/tr-thread-initialize.c
 - testsuites/validation/tr-tod-convert-date.c
 - testsuites/validation/tr-tod-convert-time.c
 - testsuites/validation/ts-validation-no-clock-0.c
 - testsuites/validation/tx-assert.c
 - testsuites/validation/tx-getentropy.c
+- testsuites/validation/tx-thread-create.c
 stlib: []
 target: testsuites/validation/ts-validation-no-clock-0.exe
 type: build
