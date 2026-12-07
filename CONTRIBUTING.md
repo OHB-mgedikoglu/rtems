@@ -152,6 +152,7 @@ These commands run the checks of the CI on your machine:
 | Command                                                 | Check                                                   |
 | ------------------------------------------------------- | ------------------------------------------------------- |
 | `make tools TOOLS_ARCH=<arch>`                          | builds the tools of an architecture                     |
+| `make analyzers`                                        | builds the static analysis tools                        |
 | `make bsps TOOLS_ARCH=<arch>`                           | builds all BSPs of an architecture                      |
 | `make tests TOOLS_ARCH=<arch>`                          | runs the test suites on the simulators                  |
 | `make config-tests CONFIG=<name>`                       | builds a special configuration and runs its test suites |
@@ -178,6 +179,7 @@ these jobs:
 | ---------- | -------------------------------------------------------------------------------------- |
 | Argos      | inspects the category, the item format and the export of each commit of a pull request |
 | Hephaistos | builds the tools of each architecture                                                  |
+| Asklepios  | builds the static analysis tools                                                       |
 | Sisyphos   | builds all BSPs of each architecture and runs their test suites                        |
 | Daidalos   | builds each special configuration and runs its test suites                             |
 | Zerberus   | builds the packages of the gr712rc, gr740 and gr765 BSPs                               |

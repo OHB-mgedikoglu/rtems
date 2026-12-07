@@ -1,0 +1,32 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+archive-file: ${.:/component/workspace-directory}/src/nopinion-0.3.0.tar.gz
+archive-hash: h68e4V0OQNk1NQzeQVVVFqZU4Eodtw1Qc126rIEnLWP7XXiXg8lT7EBK68ssmMttKcro1u6aghoPBpTsmtoYew==
+archive-patches: []
+archive-url: https://github.com/embedded-brains/nopinion/archive/refs/tags/v0.3.0.tar.gz
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+description: |
+  nopinion sources.
+destination-directory: ${.:/component/deployment-directory}/src
+enabled-by: true
+license-files:
+  description: |
+    The nopinion sources are used to provide a host tool which checks the
+    machine code of SPARC ELF files for the instruction sequences of hardware
+    errata.
+  files:
+  - LICENSE.md
+license-info: []
+links:
+- hash: null
+  name: component
+  role: input
+  uid: ../component
+- hash: null
+  name: member
+  role: input-to
+  uid: ../deployment/archive
+pkg-type: workspace
+symbolic-links: []
+type: pkg
+workspace-type: archive
