@@ -254,7 +254,7 @@ _start:
 
 #ifdef BSP_START_IN_HYP_SUPPORT
 	orr	r0, r4, #(ARM_PSR_I | ARM_PSR_F)
-	msr	cpsr, r4
+	msr	cpsr_c, r0
 
 	and	r0, r4, #ARM_PSR_M_MASK
 	cmp	r0, #ARM_PSR_M_HYP
