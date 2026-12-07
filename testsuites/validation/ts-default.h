@@ -64,10 +64,14 @@
 
 #define TASK_ATTRIBUTES RTEMS_FLOATING_POINT
 
+/*
+ * The margin of one stack alignment lets the validation of
+ * rtems_task_create() request a task stack size above the configured minimum.
+ */
 #define TASK_STORAGE_SIZE \
   RTEMS_TASK_STORAGE_SIZE( \
     MAX_TLS_SIZE + TASK_STACK_SIZE + \
-      CPU_STACK_ALIGNMENT - CPU_HEAP_ALIGNMENT, \
+      2 * CPU_STACK_ALIGNMENT - CPU_HEAP_ALIGNMENT, \
     TASK_ATTRIBUTES \
   )
 
@@ -104,34 +108,19 @@ static const T_config test_config = {
   .actions = actions
 };
 
-static rtems_chain_control free_task_storage =
-  RTEMS_CHAIN_INITIALIZER_EMPTY( free_task_storage );
-
 static union {
   RTEMS_ALIGNED( RTEMS_TASK_STORAGE_ALIGNMENT ) char
     storage[ TASK_STORAGE_SIZE ];
   rtems_chain_node node;
 } task_storage[ MAX_TASKS ];
 
-static bool task_storage_is_initialized;
+void * const test_task_storage = task_storage;
 
-/*
- * The allocator provides the stack of the Classic API initialization task
- * before the task runs, where the application configuration defines its task
- * stack size.
- */
-static void InitializeTaskStorage( void )
-{
-  if ( !task_storage_is_initialized ) {
-    task_storage_is_initialized = true;
-    rtems_chain_initialize(
-      &free_task_storage,
-      task_storage,
-      RTEMS_ARRAY_SIZE( task_storage ),
-      sizeof( task_storage[ 0 ] )
-    );
-  }
-}
+const size_t test_task_storage_size = sizeof( task_storage[ 0 ] );
+
+const size_t test_task_storage_count = RTEMS_ARRAY_SIZE( task_storage );
+
+const size_t test_task_stack_minimum_size = TEST_MINIMUM_STACK_SIZE;
 
 rtems_task_argument test_runner_argument;
 
@@ -157,8 +146,6 @@ static void Runner( rtems_task_argument arg )
     &test_runner_initial_priority
   );
 
-  InitializeTaskStorage();
-
   rtems_test_begin( rtems_test_name, TEST_STATE );
   T_register();
   exit_code = T_main( &test_config );
@@ -168,28 +155,6 @@ static void Runner( rtems_task_argument arg )
   }
 
   rtems_fatal( RTEMS_FATAL_SOURCE_EXIT, (uint32_t) exit_code );
-}
-
-void *test_task_stack_allocate( size_t size )
-{
-  if ( size > sizeof( task_storage[ 0 ] ) ) {
-    return NULL;
-  }
-
-  T_quiet_ge_sz( size, TEST_MINIMUM_STACK_SIZE );
-  InitializeTaskStorage();
-
-  return rtems_chain_get_unprotected( &free_task_storage );
-}
-
-void test_task_stack_deallocate( void *stack )
-{
-  rtems_chain_node *node;
-
-  /* The stack checker overwrites the start of the stack area */
-  node = stack;
-  rtems_chain_set_off_chain( node );
-  rtems_chain_append_unprotected( &free_task_storage, node );
 }
 
 #if !defined( CONFIGURE_APPLICATION_DOES_NOT_NEED_CLOCK_DRIVER )

@@ -65,6 +65,7 @@ source:
 - testsuites/support/src/tx-register-check.c
 - testsuites/support/src/tx-software-interrupt.c
 - testsuites/support/src/tx-support.c
+- testsuites/support/src/tx-task-stack.c
 - testsuites/support/src/tx-thread-queue.c
 - testsuites/support/src/tx-timecounter.c
 - testsuites/support/src/tx-timer-server.c
