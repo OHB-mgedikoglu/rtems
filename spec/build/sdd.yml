@@ -207,6 +207,13 @@ do-build: |
            "\"rtemspackage=\" "
            "\"rtemsexamples=\" "
            "\"rtemstraceability=\""),
+          # A conditional section of the documentation shows the content
+          # which only a build with this option contains.
+          ("ENABLED_SECTIONS", [
+              option for option, enabled in (
+                  ("RTEMS_EXAMPLES", "BUILD_EXAMPLES" in bld.env.ENABLE),
+                  ("RTEMS_SMP", "RTEMS_SMP" in bld.env.ENABLE)) if enabled
+          ]),
           ("TOC_INCLUDE_HEADINGS", "0"),
           ("EXTRACT_ALL", "YES"),
           ("EXTRACT_STATIC", "YES"),
