@@ -19,6 +19,5 @@ source:
 - cpukit/score/src/schedulersmpstartidle.c
 - cpukit/score/src/schedulerstrongapa.c
 - cpukit/score/src/smpbroadcastaction.c
-- cpukit/score/src/smpsynchronize.c
 - cpukit/score/src/smpunicastaction.c
 type: build
