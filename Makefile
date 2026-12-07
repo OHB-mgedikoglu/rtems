@@ -13,6 +13,8 @@ ARCHS = $(or $(TOOLS_ARCH),$(ALL_ARCHS))
 TOOLS_PREFIX ?= $(CURDIR)/tools/$(RTEMS_VERSION)
 # Further options of build_tools.py.
 TOOLS_OPTIONS ?=
+# Further options of build_analyzers.py.
+ANALYZERS_OPTIONS ?=
 
 export PKG_ARCH ?= $(or $(TOOLS_ARCH),sparc)
 export PKG_BSP ?= gr740
@@ -157,6 +159,12 @@ tools: | prepare
 	. $(VENV)/bin/activate
 	./build_tools.py --rtems-version=$(RTEMS_VERSION) $(TOOLS_OPTIONS) $(ARCHS)
 .PHONY: tools
+
+analyzers: | prepare
+	mkdir -p src
+	. $(VENV)/bin/activate
+	./build_analyzers.py $(ANALYZERS_OPTIONS)
+.PHONY: analyzers
 
 check-commits: | prepare
 	. $(VENV)/bin/activate

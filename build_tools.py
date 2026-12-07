@@ -92,13 +92,13 @@ def _add_to_tar(tar_file: tarfile.TarFile, path: Path) -> None:
             _add_to_tar(tar_file, child)
 
 
-def _write_recipe(destination: Path) -> None:
+def _write_recipe(destination: Path, recipe_files: tuple[str, ...]) -> None:
     # The archive has no time stamp and no owner, so the same recipe yields
     # the same archive in every job.
     buffer = io.BytesIO()
     with tarfile.open(fileobj=buffer, mode="w",
                       format=tarfile.PAX_FORMAT) as tar_file:
-        for name in _RECIPE:
+        for name in recipe_files:
             _add_to_tar(tar_file, Path(name))
     with open(destination, "wb") as dst:
         with gzip.GzipFile(filename="", fileobj=dst, mode="wb",
@@ -133,7 +133,8 @@ def _add_license_files(lines: list[str], source: DirectoryState) -> None:
 
 
 def _distribute(spec_directory: Path, keep: list[str],
-                distribution_directory: Path) -> None:
+                distribution_directory: Path,
+                recipe_files: tuple[str, ...]) -> None:
     """
     Write the corresponding source and the license summary of the kept
     directory states to the distribution directory.
@@ -148,7 +149,7 @@ def _distribute(spec_directory: Path, keep: list[str],
     source_directory = distribution_directory / "source"
     source_directory.mkdir(parents=True)
     recipe = "recipe.tar.gz"
-    _write_recipe(source_directory / recipe)
+    _write_recipe(source_directory / recipe, recipe_files)
     commit = subprocess.run(["git", "rev-parse", "HEAD"],
                             check=True,
                             capture_output=True,
@@ -157,7 +158,7 @@ def _distribute(spec_directory: Path, keep: list[str],
         "The directory source/ contains the corresponding source of the "
         "tools.", "LICENSES.txt contains the license files of the sources.",
         "", f"source/{recipe} contains the files which control the build:",
-        ", ".join(_RECIPE) + ".",
+        ", ".join(recipe_files) + ".",
         "The build used the specification items of the RTEMS repository at",
         f"commit {commit}.", "", "Sources:"
     ]
@@ -360,7 +361,8 @@ workspace-type: component
     spec_directory = deployment_directory / "build" / "spec"
     if args.distribution_directory:
         distribution_directory = _rmdir(args.distribution_directory)
-        _distribute(spec_directory, sorted(keep), distribution_directory)
+        _distribute(spec_directory, sorted(keep), distribution_directory,
+                    _RECIPE)
     if not args.do_not_decimate:
         cmd = [
             "specmakedecimate", "--spec-directory",

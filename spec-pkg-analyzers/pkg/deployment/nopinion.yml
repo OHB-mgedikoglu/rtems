@@ -1,0 +1,68 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+actions:
+- action: remove-tree
+  enabled-by: true
+  missing-ok: true
+  path: ${.:/params/build-directory}
+- action: subprocess
+  command:
+  - make
+  - -j
+  - ${.:/host-processor-count}
+  - BUILD=${.:/params/build-directory}
+  - nopinion
+  enabled-by: true
+  env: []
+  expected-return-code: 0
+  working-directory: ${../source/nopinion:/directory}
+- action: subprocess
+  command:
+  - strip
+  - -s
+  - nopinion
+  enabled-by: true
+  env: []
+  expected-return-code: 0
+  working-directory: ${../source/nopinion:/directory}
+- action: directory-state-discard-and-clear
+  enabled-by: true
+  output-name: .
+- action: directory-state-copy-file
+  enabled-by: true
+  input-name: source
+  output-name: .
+  source: nopinion
+  target: bin/nopinion
+- action: remove
+  enabled-by: true
+  missing-ok: false
+  path: ${../source/nopinion:/directory}/nopinion
+- action: remove-tree
+  enabled-by: true
+  missing-ok: false
+  path: ${.:/params/build-directory}
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+directory: ${.:/component/deployment-directory}
+directory-state-type: explicit
+enabled-by: true
+files: []
+hash: null
+license-info: []
+links:
+- hash: null
+  name: component
+  role: input
+  uid: ../component
+- hash: null
+  name: source
+  role: input
+  uid: ../source/nopinion
+- hash: null
+  name: member
+  role: input-to
+  uid: archive
+params:
+  build-directory: ${.:/component/build-directory}/build-nopinion
+pkg-type: directory-state
+type: pkg

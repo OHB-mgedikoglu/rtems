@@ -1,0 +1,132 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+actions:
+- action: directory-state-discard-and-clear
+  enabled-by: true
+  output-name: .
+- action: remove-tree
+  enabled-by: true
+  missing-ok: true
+  path: ${.:/params/build-directory}
+- action: mkdir
+  enabled-by: true
+  exist-ok: false
+  parents: true
+  path: ${.:/params/build-directory}/z3
+- action: subprocess
+  command:
+  - cmake
+  - -G
+  - Ninja
+  - -DCMAKE_BUILD_TYPE=Release
+  - -DCMAKE_INSTALL_PREFIX=${.:/params/build-directory}/z3-install
+  - -DCMAKE_POSITION_INDEPENDENT_CODE=ON
+  - -DZ3_BUILD_LIBZ3_SHARED=OFF
+  - -DZ3_BUILD_EXECUTABLE=OFF
+  - -DZ3_BUILD_TEST_EXECUTABLES=OFF
+  - -DZ3_ENABLE_EXAMPLE_TARGETS=OFF
+  - -DZ3_BUILD_DOCUMENTATION=OFF
+  - ${../source/z3:/directory}
+  enabled-by: true
+  env: []
+  expected-return-code: 0
+  working-directory: ${.:/params/build-directory}/z3
+- action: subprocess
+  command:
+  - ninja
+  - -j
+  - ${.:/host-processor-count}
+  - install
+  enabled-by: true
+  env: []
+  expected-return-code: 0
+  working-directory: ${.:/params/build-directory}/z3
+- action: mkdir
+  enabled-by: true
+  exist-ok: false
+  parents: true
+  path: ${.:/params/build-directory}/llvm
+- action: subprocess
+  command:
+  - cmake
+  - -G
+  - Ninja
+  - -DCMAKE_BUILD_TYPE=Release
+  - -DCMAKE_INSTALL_PREFIX=${.:/component/deployment-directory}
+  - -DLLVM_ENABLE_PROJECTS=clang
+  - -DLLVM_TARGETS_TO_BUILD=RISCV;Sparc
+  - -DLLVM_DISTRIBUTION_COMPONENTS=clang;clang-resource-headers;scan-build;scan-view
+  - -DLLVM_ENABLE_Z3_SOLVER=ON
+  - -DLLVM_Z3_INSTALL_DIR=${.:/params/build-directory}/z3-install
+  - -DLLVM_ENABLE_LIBXML2=OFF
+  - -DLLVM_ENABLE_ZLIB=OFF
+  - -DLLVM_ENABLE_ZSTD=OFF
+  - -DCLANG_PLUGIN_SUPPORT=OFF
+  - -DLLVM_INCLUDE_BENCHMARKS=OFF
+  - -DLLVM_INCLUDE_DOCS=OFF
+  - -DLLVM_INCLUDE_EXAMPLES=OFF
+  - -DLLVM_INCLUDE_TESTS=OFF
+  - -DLLVM_PARALLEL_LINK_JOBS=2
+  - ${../source/llvm:/directory}/llvm
+  enabled-by: true
+  env: []
+  expected-return-code: 0
+  working-directory: ${.:/params/build-directory}/llvm
+- action: subprocess
+  command:
+  - ninja
+  - -j
+  - ${.:/host-processor-count}
+  - distribution
+  enabled-by: true
+  env: []
+  expected-return-code: 0
+  working-directory: ${.:/params/build-directory}/llvm
+- action: subprocess
+  command:
+  - env
+  - DESTDIR=${.:/params/build-directory}/destdir
+  - ninja
+  - install-distribution-stripped
+  enabled-by: true
+  env: []
+  expected-return-code: 0
+  working-directory: ${.:/params/build-directory}/llvm
+- action: directory-state-move-tree
+  enabled-by: true
+  excludes: []
+  output-name: .
+  prefix: null
+  root: ${.:/params/build-directory}/destdir/${.:/component/deployment-directory}
+- action: remove-tree
+  enabled-by: true
+  missing-ok: true
+  path: ${.:/params/build-directory}
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+directory: ${.:/component/deployment-directory}
+directory-state-type: explicit
+enabled-by: true
+files: []
+hash: null
+license-info: []
+links:
+- hash: null
+  name: component
+  role: input
+  uid: ../component
+- hash: null
+  name: source
+  role: input
+  uid: ../source/llvm
+- hash: null
+  name: dependency
+  role: input
+  uid: ../source/z3
+- hash: null
+  name: member
+  role: input-to
+  uid: archive
+params:
+  build-directory: ${.:/component/build-directory}/build-llvm
+pkg-type: directory-state
+type: pkg

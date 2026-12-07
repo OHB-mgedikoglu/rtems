@@ -1,0 +1,215 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+archive-file: ${.:/component/workspace-directory}/src/cppcheck-2.22.0.tar.gz
+archive-hash: qtTtfxSyTWCJb-OfOaOwvOEEanBO4nyRSXF5I5PhuxKME6FTdjLWri6t1Q_cvZOWxZu_XJgglACunS99EwIk-Q==
+archive-patches:
+- enabled-by: true
+  patch: |
+    From 490edcc2686f5230e444f2b179e2af5c02628260 Mon Sep 17 00:00:00 2001
+    From: Sebastian Huber <sebastian.huber@embedded-brains.de>
+    Date: Sat, 5 Dec 2026 04:11:06 +0100
+    Subject: [PATCH 1/3] Fix syntax error for an asm label of a variable with an
+     initializer
+
+    A local register variable with an initializer such as
+
+      register int r __asm__("g1") = x;
+
+    gave a syntax error, because simplifyAsm() inserted a semicolon after the
+    asm label.  A global register variable declaration such as
+
+      register struct P *g __asm__("g6");
+
+    turned every later asm token into a function token.  The forward
+    analysis then did not bail out at an asm statement, which gave false
+    uninitvar, unassignedVariable and unreadVariable warnings for asm
+    operands.
+
+    Remove the asm label of a variable declarator.
+    ---
+     lib/tokenize.cpp      | 10 ++++++++++
+     test/testtokenize.cpp |  5 +++++
+     2 files changed, 15 insertions(+)
+
+    diff --git a/lib/tokenize.cpp b/lib/tokenize.cpp
+    index 4dbd696f3..aa471e1f8 100644
+    --- a/lib/tokenize.cpp
+    +++ b/lib/tokenize.cpp
+    @@ -10386,6 +10386,16 @@ void Tokenizer::simplifyAsm()
+                 Token::eraseTokens(tok, tok->linkAt(1)->next());
+             }
+
+    +        else if (Token::Match(tok, "asm|__asm|__asm__ (") &&
+    +                 Token::Match(tok->tokAt(-2), "%type%|*|& %name%") &&
+    +                 Token::Match(tok->linkAt(1), ") ;|=|,")) {
+    +            // asm label of a variable declaration:
+    +            // register int r asm("g1") = x;
+    +            Token::eraseTokens(tok, tok->linkAt(1)->next());
+    +            tok->deleteThis();
+    +            continue;
+    +        }
+    +
+             else if (Token::Match(tok, "asm|__asm|__asm__ volatile|__volatile|__volatile__|goto|inline| (")) {
+                 // Goto "("
+                 Token *partok = tok->next();
+    diff --git a/test/testtokenize.cpp b/test/testtokenize.cpp
+    index dcd1534a8..c3a55250d 100644
+    --- a/test/testtokenize.cpp
+    +++ b/test/testtokenize.cpp
+    @@ -1205,6 +1205,11 @@ private:
+
+             ASSERT_EQUALS("void func1 ( ) ;", tokenizeAndStringify("void func1() __asm__(\"...\") __attribute__();\n"));
+
+    +        // asm label of a variable declaration
+    +        ASSERT_EQUALS("void f ( int x ) { int r ; r = x ; }", tokenizeAndStringify("void f(int x) { register int r __asm__(\"g1\") = x; }\n"));
+    +        ASSERT_EQUALS("int a ; a = 1 ; int b ;", tokenizeAndStringify("int a asm(\"x\") = 1, b;\n"));
+    +        ASSERT_EQUALS("struct P ; struct P * g ;", tokenizeAndStringify("struct P; register struct P *g __asm__(\"g6\");\n"));
+    +
+             // #14250 - assembler function
+             const char code[] = "__asm void dostuff(uint32_t x) {\n"
+                                 "%reg x\n"
+  type: inline
+- enabled-by: true
+  patch: |
+    From ac54943aa3c7bbeeef7ee328a06c34cba46afb75 Mon Sep 17 00:00:00 2001
+    From: Sebastian Huber <sebastian.huber@embedded-brains.de>
+    Date: Sat, 5 Dec 2026 04:11:06 +0100
+    Subject: [PATCH 2/3] Fix deallocator argument of a call in an expression
+
+    checkTokenInsideExpression() passed no deallocator to functionCall(),
+    so a deallocator call inside an expression such as a cast to void
+    deallocated each argument.  With <dealloc arg="2">, this gave a false
+    doubleFree for the first argument.
+
+    Pass the deallocator of the call.
+    ---
+     lib/checkleakautovar.cpp |  2 +-
+     test/testleakautovar.cpp | 20 ++++++++++++++++++++
+     2 files changed, 21 insertions(+), 1 deletion(-)
+
+    diff --git a/lib/checkleakautovar.cpp b/lib/checkleakautovar.cpp
+    index 6dc760618..8407ce7d4 100644
+    --- a/lib/checkleakautovar.cpp
+    +++ b/lib/checkleakautovar.cpp
+    @@ -947,7 +947,7 @@ const Token * CheckLeakAutoVarImpl::checkTokenInsideExpression(const Token * con
+             VarInfo::AllocInfo alloc(allocFunc ? allocFunc->groupId : 0, VarInfo::DEALLOC, tok);
+             if (alloc.type == 0)
+                 alloc.status = VarInfo::NOALLOC;
+    -        functionCall(tok, openingPar, varInfo, alloc, nullptr);
+    +        functionCall(tok, openingPar, varInfo, alloc, allocFunc);
+             const std::string &returnValue = mSettings.library.returnValue(tok);
+             if (startsWith(returnValue, "arg"))
+                 // the function returns one of its argument, we need to process a potential assignment
+    diff --git a/test/testleakautovar.cpp b/test/testleakautovar.cpp
+    index f644958c1..460c5e6a8 100644
+    --- a/test/testleakautovar.cpp
+    +++ b/test/testleakautovar.cpp
+    @@ -109,6 +109,7 @@ private:
+             TEST_CASE(doublefree17); // #8109: delete with comma operator
+             TEST_CASE(doublefree18);
+             TEST_CASE(doublefree19); // #13960
+    +        TEST_CASE(doublefree20);
+
+             // exit
+             TEST_CASE(exit1);
+    @@ -1828,6 +1829,25 @@ private:
+             ASSERT_EQUALS("[test.c:6:3] -> [test.c:7:3]: (error) Memory pointed to by 'x' is freed twice. [doubleFree]\n", errout_str());
+         }
+
+    +    void doublefree20() { // deallocator argument in a cast expression
+    +        constexpr char xmldata[] = "<?xml version=\"1.0\"?>\n"
+    +                                   "<def format=\"2\">\n"
+    +                                   "  <memory>\n"
+    +                                   "    <alloc init=\"false\" buffer-size=\"malloc:2\">h_alloc</alloc>\n"
+    +                                   "    <dealloc arg=\"2\">h_free</dealloc>\n"
+    +                                   "  </memory>\n"
+    +                                   "</def>";
+    +        const Settings s = settingsBuilder(settings).libraryxml(xmldata).build();
+    +        check("void f(struct H *h)\n"
+    +              "{\n"
+    +              "  void *a = h_alloc(h, 4);\n"
+    +              "  void *b = h_alloc(h, 8);\n"
+    +              "  (void) h_free(h, b);\n"
+    +              "  (void) h_free(h, a);\n"
+    +              "}\n", s);
+    +        ASSERT_EQUALS("", errout_str());
+    +    }
+    +
+         void exit1() {
+             check("void f() {\n"
+                   "    char *p = malloc(10);\n"
+  type: inline
+- enabled-by: true
+  patch: |
+    From fe18848a8df5463a625297003ee58c394759906a Mon Sep 17 00:00:00 2001
+    From: Sebastian Huber <sebastian.huber@embedded-brains.de>
+    Date: Sat, 5 Dec 2026 04:11:07 +0100
+    Subject: [PATCH 3/3] Fix AST of a character constant array designator
+
+    The AST of the initializer { ['A'] = 1, [0] = 2 } made the designator
+    ['A'] a subscript of the preceding expression.  The MISRA addon then
+    failed in rule 9.2 with an AttributeError.
+
+    Accept a character constant in the designator pattern of compileTerm().
+    ---
+     lib/tokenlist.cpp     | 2 +-
+     test/testtokenize.cpp | 1 +
+     2 files changed, 2 insertions(+), 1 deletion(-)
+
+    diff --git a/lib/tokenlist.cpp b/lib/tokenlist.cpp
+    index 26b24d649..094992eba 100644
+    --- a/lib/tokenlist.cpp
+    +++ b/lib/tokenlist.cpp
+    @@ -781,7 +781,7 @@ static void compileTerm(Token *&tok, AST_state& state)
+             tok->astOperand1(tok->next());
+             tok = tok->tokAt(2);
+         }
+    -    if (state.inArrayAssignment && Token::Match(tok->previous(), "[{,] [ %num%|%name% ]")) {
+    +    if (state.inArrayAssignment && Token::Match(tok->previous(), "[{,] [ %num%|%name%|%char% ]")) {
+             state.op.push(tok);
+             tok->astOperand1(tok->next());
+             tok = tok->tokAt(3);
+    diff --git a/test/testtokenize.cpp b/test/testtokenize.cpp
+    index c3a55250d..2fd678f84 100644
+    --- a/test/testtokenize.cpp
+    +++ b/test/testtokenize.cpp
+    @@ -7366,6 +7366,7 @@ private:
+             ASSERT_EQUALS("s0[L.2[x={=", testAst("s = { [0].L[2] = x};\n"));
+             ASSERT_EQUALS("ac.0={(=", testAst("a = (b){.c=0,};\n")); // <- useless comma
+             ASSERT_EQUALS("xB[1y.z.1={(&=,{={=", testAst("x = { [B] = {1, .y = &(struct s) { .z=1 } } };\n"));
+    +        ASSERT_EQUALS("x'A'[1=0[2=,{=", testAst("x = { ['A'] = 1, [0] = 2 };\n"));
+             ASSERT_EQUALS("xab,c,{=", testAst("x={a,b,(c)};\n"));
+             ASSERT_EQUALS("x0fSa.1=b.2=,c.\"\"=,{(||=", testAst("x = 0 || f(S{.a = 1, .b = 2, .c = \"\" });\n"));
+             ASSERT_EQUALS("x0fSa.1{=b.2{,c.\"\"=,{(||=", testAst("x = 0 || f(S{.a = { 1 }, .b { 2 }, .c = \"\" });\n"));
+  type: inline
+archive-url: https://github.com/cppcheck-opensource/cppcheck/archive/refs/tags/2.22.0.tar.gz
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+description: |
+  Cppcheck sources with fixes of the asm label of a variable, of a
+  deallocator call in an expression, and of the AST of a character constant
+  array designator.
+destination-directory: ${.:/component/deployment-directory}/src
+enabled-by: true
+license-files:
+  description: |
+    The Cppcheck sources are used to provide a host tool for the static
+    analysis of the software.
+  files:
+  - COPYING
+  - externals/picojson/LICENSE
+  - externals/simplecpp/LICENSE
+  - externals/tinyxml2/LICENSE
+license-info: []
+links:
+- hash: null
+  name: component
+  role: input
+  uid: ../component
+- hash: null
+  name: member
+  role: input-to
+  uid: ../deployment/archive
+pkg-type: workspace
+symbolic-links: []
+type: pkg
+workspace-type: archive
