@@ -1,0 +1,20 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: RTEMS_SMP
+functional-type: function
+links:
+- role: requirement-refinement
+  uid: ../if/group
+rationale: |
+  An ${../glossary/object-class:/term} in ${../glossary/unlimited-mode:/term}
+  changes its memory when it extends by an ${../glossary/allocation-block:/term}
+  and when it frees an allocation block. Another processor can perform these
+  changes at any time.
+requirement-type: functional
+text: |
+  While a processor has interrupts disabled after an
+  ${../glossary/object-lookup:/term} returned an object of an
+  ${../glossary/object-class:/term}, the system shall not free the memory of the
+  object or the memory of the object class which the object lookup read.
+type: requirement

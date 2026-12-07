@@ -1,0 +1,14 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+glossary-type: term
+links:
+- role: glossary-member
+  uid: /glossary/group
+term: object lookup
+text: |
+  An object lookup is the search of an object of an ${object-class:/term} by its
+  ${/glossary/id:/term}. A successful object lookup returns the object with
+  interrupts disabled on the processor which performs the lookup.
+type: glossary

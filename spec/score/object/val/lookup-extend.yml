@@ -1,0 +1,240 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: RTEMS_SMP
+links: []
+test-actions:
+- action-brief: |
+    Let the worker look up an object of the class and hold it with interrupts
+    disabled. Extend the class by an allocation block while the worker holds the
+    object.
+  action-code: |
+    Objects_Control **local_table;
+    Objects_Id        maximum_id;
+
+    SendEvents( ctx->worker_id, RTEMS_EVENT_0 );
+
+    while ( _Atomic_Load_uint( &ctx->holding, ATOMIC_ORDER_ACQUIRE ) == 0 ) {
+      /* Wait */
+    }
+
+    local_table = ctx->info->local_table;
+    maximum_id = ctx->info->maximum_id;
+    ctx->local_table_before = local_table;
+    _Atomic_Store_uint( &ctx->started, 1, ATOMIC_ORDER_RELEASE );
+
+    _Objects_Allocator_lock();
+    TxObjectsAdd( &ctx->objects );
+    _Objects_Allocator_unlock();
+
+    _Atomic_Store_uint( &ctx->done, 1, ATOMIC_ORDER_RELEASE );
+
+    while ( _Atomic_Load_uint( &ctx->finished, ATOMIC_ORDER_ACQUIRE ) == 0 ) {
+      /* Wait */
+    }
+  checks:
+  - brief: |
+      Check that the object lookup of the worker returned the object.
+    code: |
+      T_eq_ptr( ctx->object_seen, ctx->object );
+    links: []
+  - brief: |
+      Check that the extension published the new local table while the worker held
+      the object.
+    code: |
+      T_ne_ptr( ctx->local_table_seen, local_table );
+    links: []
+  - brief: |
+      Check that the extension did not finish while the worker held the object. Check
+      that the maximum identifier of the class was unchanged while the worker held
+      the object.
+    code: |
+      T_false( ctx->done_seen );
+      T_eq_u32( ctx->maximum_id_seen, maximum_id );
+    links:
+    - role: validation
+      uid: ../req/lookup-accessible
+  - brief: |
+      Check that the extension increased the maximum number of objects of the class
+      by the number of objects of an allocation block after the worker enabled
+      interrupts.
+    code: |
+      T_eq_u32(
+        _Objects_Get_maximum_index( ctx->info ),
+        _Objects_Get_index( maximum_id ) + ctx->info->objects_per_block
+      );
+    links:
+    - role: validation
+      uid: ../req/lookup-accessible
+  links: []
+test-brief: |
+  Tests an object lookup on another processor during the extension of an object
+  class.
+test-context:
+- brief: |
+    This member references the object information of the class.
+  description: null
+  member: |
+    Objects_Information *info
+- brief: |
+    This member contains the objects of the class which the test allocated.
+  description: null
+  member: |
+    TxObjects objects
+- brief: |
+    This member references the object which the worker looks up.
+  description: null
+  member: |
+    Objects_Control *object
+- brief: |
+    This member contains the identifier of the worker task.
+  description: null
+  member: |
+    rtems_id worker_id
+- brief: |
+    The worker sets this member while it holds the object.
+  description: null
+  member: |
+    Atomic_Uint holding
+- brief: |
+    The runner sets this member before it starts the extension.
+  description: null
+  member: |
+    Atomic_Uint started
+- brief: |
+    The runner sets this member after the extension.
+  description: null
+  member: |
+    Atomic_Uint done
+- brief: |
+    The worker sets this member after it enabled interrupts.
+  description: null
+  member: |
+    Atomic_Uint finished
+- brief: |
+    This member contains the local table before the extension.
+  description: null
+  member: |
+    Objects_Control **local_table_before
+- brief: |
+    This member contains the object which the object lookup of the worker returned.
+  description: null
+  member: |
+    Objects_Control *object_seen
+- brief: |
+    This member contains the local table which the worker saw with interrupts
+    disabled.
+  description: null
+  member: |
+    Objects_Control **local_table_seen
+- brief: |
+    This member contains the maximum identifier which the worker saw with
+    interrupts disabled.
+  description: null
+  member: |
+    Objects_Id maximum_id_seen
+- brief: |
+    This member is true, if the worker saw the end of the extension with interrupts
+    disabled.
+  description: null
+  member: |
+    bool done_seen
+test-context-support: null
+test-description: null
+test-header: null
+test-includes:
+- rtems.h
+- rtems/score/atomic.h
+- rtems/score/objectimpl.h
+test-local-includes:
+- tx-objects.h
+- tx-support.h
+test-setup:
+  brief: |
+    Fill the class with objects and open the object which the worker looks up.
+    Start the worker on the second processor.
+  code: |
+    ctx->info = &TxSmallUnlimited_Information;
+
+    _Objects_Allocator_lock();
+    TxObjectsInitializeMinimal( ctx->info, NULL, NULL );
+    TxObjectsStart( &ctx->objects, ctx->info );
+    TxObjectsFill( &ctx->objects );
+    ctx->object = ctx->objects.objects[ 0 ];
+    (void) _Objects_Open_u32( ctx->info, ctx->object, 0 );
+    _Objects_Allocator_unlock();
+
+    _Atomic_Init_uint( &ctx->holding, 0 );
+    _Atomic_Init_uint( &ctx->started, 0 );
+    _Atomic_Init_uint( &ctx->done, 0 );
+    _Atomic_Init_uint( &ctx->finished, 0 );
+
+    SetSelfPriority( PRIO_NORMAL );
+    ctx->worker_id = CreateTask( "WORK", PRIO_NORMAL );
+    SetScheduler( ctx->worker_id, SCHEDULER_B_ID, PRIO_NORMAL );
+    StartTask( ctx->worker_id, Worker, ctx );
+  description: null
+test-stop: null
+test-support: |
+  typedef ScoreObjectValLookupExtend_Context Context;
+
+  #define SPIN_COUNT 100000
+
+  static void Worker( rtems_task_argument arg )
+  {
+    Context         *ctx;
+    ISR_lock_Context lock_context;
+    Objects_Control *object;
+    unsigned int     i;
+
+    ctx = (Context *) arg;
+    (void) ReceiveAnyEvents();
+
+    object = _Objects_Get( ctx->object->id, &lock_context, ctx->info );
+    ctx->object_seen = object;
+    _Atomic_Store_uint( &ctx->holding, 1, ATOMIC_ORDER_RELEASE );
+
+    while ( _Atomic_Load_uint( &ctx->started, ATOMIC_ORDER_ACQUIRE ) == 0 ) {
+      /* Wait */
+    }
+
+    for (
+      i = 0;
+      i < SPIN_COUNT && ctx->info->local_table == ctx->local_table_before;
+      ++i
+    ) {
+      RTEMS_COMPILER_MEMORY_BARRIER();
+    }
+
+    for ( i = 0; i < SPIN_COUNT; ++i ) {
+      if ( _Atomic_Load_uint( &ctx->done, ATOMIC_ORDER_ACQUIRE ) != 0 ) {
+        break;
+      }
+    }
+
+    ctx->done_seen = ( i < SPIN_COUNT );
+    ctx->local_table_seen = ctx->info->local_table;
+    ctx->maximum_id_seen = ctx->info->maximum_id;
+
+    if ( object != NULL ) {
+      _ISR_lock_ISR_enable( &lock_context );
+    }
+
+    _Atomic_Store_uint( &ctx->finished, 1, ATOMIC_ORDER_RELEASE );
+    (void) ReceiveAnyEvents();
+  }
+test-target: testsuites/validation/tc-score-object-lookup-extend.c
+test-teardown:
+  brief: |
+    Delete the worker. Close the object and free all objects of the class.
+  code: |
+    DeleteTask( ctx->worker_id );
+    RestoreRunnerPriority();
+
+    _Objects_Allocator_lock();
+    _Objects_Close( ctx->info, ctx->object );
+    TxObjectsFreeAll( &ctx->objects );
+    TxObjectsInitializeMinimal( ctx->info, NULL, NULL );
+    _Objects_Allocator_unlock();
+  description: null
+type: test-case
