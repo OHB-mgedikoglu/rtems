@@ -18,6 +18,8 @@
  * COPYRIGHT (c) 1989-2014.
  * On-Line Applications Research Corporation (OAR).
  *
+ * Copyright (C) 2026 embedded brains GmbH & Co. KG
+ *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
  * are met:
@@ -76,6 +78,14 @@ typedef struct {
   rtems_id             reader;
   rtems_interrupt_lock lock;
   uint32_t             flags;
+
+  /*
+   * These members contain the identifier and the name of the task which left
+   * the processor last before the trigger fired.  An identifier of zero
+   * indicates that no task is noted.
+   */
+  rtems_id   switched_out_id;
+  rtems_name switched_out_name;
 } rtems_capture_per_cpu_data;
 
 typedef struct {
@@ -232,7 +242,8 @@ static inline void rtems_capture_dup_name( rtems_name *dst, rtems_name src )
  */
 static inline bool rtems_capture_by_in_to(
   uint32_t               events,
-  rtems_tcb             *by,
+  rtems_name             by_name,
+  rtems_id               by_id,
   rtems_capture_control *to
 )
 {
@@ -262,8 +273,8 @@ static inline bool rtems_capture_by_in_to(
         rtems_capture_match_name_id(
           to->by[ i ].name,
           to->by[ i ].id,
-          rtems_capture_task_name( by ),
-          by->Object.id
+          by_name,
+          by_id
         )
       ) {
         return 1;
@@ -597,7 +608,14 @@ bool rtems_capture_trigger_fired(
      * Check the from->to events.
      */
     if ( from_to_events ) {
-      if ( rtems_capture_by_in_to( events, ft, tc ) ) {
+      if (
+        rtems_capture_by_in_to(
+          events,
+          rtems_capture_task_name( ft ),
+          ft->Object.id,
+          tc
+        )
+      ) {
         capture_flags_global |= RTEMS_CAPTURE_TRIGGERED;
         return true;
       }
@@ -607,6 +625,65 @@ bool rtems_capture_trigger_fired(
   }
 
   return true;
+}
+
+void rtems_capture_note_switch_out( rtems_tcb *tcb )
+{
+  rtems_capture_per_cpu_data *cpu;
+
+  cpu = capture_per_cpu_get( rtems_scheduler_get_processor() );
+
+  if (
+    ( capture_flags_global &
+      ( RTEMS_CAPTURE_ON | RTEMS_CAPTURE_TRIGGERED ) ) == RTEMS_CAPTURE_ON
+  ) {
+    cpu->switched_out_id = tcb->Object.id;
+    cpu->switched_out_name = rtems_capture_task_name( tcb );
+  } else {
+    cpu->switched_out_id = 0;
+  }
+}
+
+bool rtems_capture_switch_trigger_fired( rtems_tcb *heir )
+{
+  rtems_capture_per_cpu_data *cpu;
+  rtems_id                    from_id;
+  rtems_capture_control      *tc;
+
+  cpu = capture_per_cpu_get( rtems_scheduler_get_processor() );
+  from_id = cpu->switched_out_id;
+  cpu->switched_out_id = 0;
+
+  if ( ( capture_flags_global & RTEMS_CAPTURE_TRIGGERED ) != 0 ) {
+    return true;
+  }
+
+  tc = heir->Capture.control;
+
+  if ( tc == NULL ) {
+    return false;
+  }
+
+  if ( ( tc->to_triggers & RTEMS_CAPTURE_SWITCH ) != 0 ) {
+    capture_flags_global |= RTEMS_CAPTURE_TRIGGERED;
+    return true;
+  }
+
+  if (
+    from_id != 0 && tc->by_valid != 0 &&
+    ( tc->by_triggers & RTEMS_CAPTURE_SWITCH ) != 0 &&
+    rtems_capture_by_in_to(
+      RTEMS_CAPTURE_SWITCH,
+      cpu->switched_out_name,
+      from_id,
+      tc
+    )
+  ) {
+    capture_flags_global |= RTEMS_CAPTURE_TRIGGERED;
+    return true;
+  }
+
+  return false;
 }
 
 /*

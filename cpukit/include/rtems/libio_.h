@@ -59,14 +59,10 @@ extern "C" {
 #endif
 
 /**
- * @defgroup LibIOInternal IO Internal Library
+ * @addtogroup LibIOInternal
  *
- * @ingroup LibIO
- *
- * @brief Internal IO library API and implementation.
- *
+ * @{
  */
-/**@{**/
 
 /*
  * Not defined in newlib so provide here. Users should use dup2 and

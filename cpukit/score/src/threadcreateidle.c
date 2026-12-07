@@ -107,9 +107,6 @@ static void _Thread_Create_idle_for_CPU(
    */
   cpu->heir = idle;
   cpu->executing = idle;
-#if defined( RTEMS_SMP )
-  cpu->ancestor = idle;
-#endif
 
   /* The uptime of the timecounter starts at one second. */
   cpu->cpu_usage_timestamp = SBT_1S;

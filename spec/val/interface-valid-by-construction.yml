@@ -402,6 +402,8 @@ links:
 - role: validation
   uid: /rtems/userext/if/task-switch
 - role: validation
+  uid: /rtems/userext/if/task-switch-in
+- role: validation
   uid: /rtems/userext/if/task-terminate
 - role: validation
   uid: /rtems/workspace/if/heap-statistics

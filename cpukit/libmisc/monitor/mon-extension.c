@@ -88,6 +88,10 @@ void rtems_monitor_extension_canonical(
     &canonical_extension->e_fatal,
     (void *) e->fatal
   );
+  rtems_monitor_symbol_canonical_by_value(
+    &canonical_extension->e_tswitch_in,
+    (void *) e->thread_switch_in
+  );
 }
 
 void rtems_monitor_extension_dump_header( bool verbose RTEMS_UNUSED )
@@ -149,6 +153,11 @@ void rtems_monitor_extension_dump(
   );
   length += fprintf( stdout, ";  fatal: " );
   length += rtems_monitor_symbol_dump( &monitor_extension->e_fatal, verbose );
+  length += fprintf( stdout, ";  switch in: " );
+  length += rtems_monitor_symbol_dump(
+    &monitor_extension->e_tswitch_in,
+    verbose
+  );
   length += fprintf( stdout, "\n" );
   length = 0;
   fprintf( stdout, "\n" );

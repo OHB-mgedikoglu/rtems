@@ -43,17 +43,20 @@
 
 void _User_extensions_Handler_initialization( void )
 {
-  const User_extensions_Table    *initial_table;
-  User_extensions_Switch_control *initial_switch_controls;
-  size_t                          n;
-  size_t                          i;
+  const User_extensions_Table       *initial_table;
+  User_extensions_Switch_control    *initial_switch_controls;
+  User_extensions_Switch_in_control *initial_switch_in_controls;
+  size_t                             n;
+  size_t                             i;
 
   initial_table = _User_extensions_Initial_extensions;
   initial_switch_controls = _User_extensions_Initial_switch_controls;
+  initial_switch_in_controls = _User_extensions_Initial_switch_in_controls;
   n = _User_extensions_Initial_count;
 
   for ( i = 0; i < n; ++i ) {
-    User_extensions_thread_switch_extension callout;
+    User_extensions_thread_switch_extension    callout;
+    User_extensions_thread_switch_in_extension callout_in;
 
     callout = initial_table[ i ].thread_switch;
 
@@ -64,6 +67,20 @@ void _User_extensions_Handler_initialization( void )
       c->thread_switch = callout;
       _Chain_Initialize_node( &c->Node );
       _Chain_Append_unprotected( &_User_extensions_Switches_list, &c->Node );
+    }
+
+    callout_in = initial_table[ i ].thread_switch_in;
+
+    if ( callout_in != NULL ) {
+      User_extensions_Switch_in_control *c;
+
+      c = &initial_switch_in_controls[ i ];
+      c->thread_switch_in = callout_in;
+      _Chain_Initialize_node( &c->Node );
+      _Chain_Append_unprotected(
+        &_User_extensions_Switches_in_list,
+        &c->Node
+      );
     }
   }
 }

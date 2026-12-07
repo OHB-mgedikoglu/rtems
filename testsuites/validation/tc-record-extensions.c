@@ -69,11 +69,12 @@
  *   - Check that the system produced a start item with the task identifier.
  *
  *   - Check that the system produced for the switch from the runner to the
- *     task a switch out item with the runner identifier, a stack item, and a
- *     switch in item with the task identifier. The stack usage of the runner
- *     at the switch is greater than at the frame of this action. It exceeds
- *     the usage at this frame by less than the stack which the call chain of
- *     the start needs, and it is less than the stack size.
+ *     task a switch out item with the runner identifier, directly followed by
+ *     a stack item, and afterwards a switch in item with the task identifier.
+ *     The stack usage of the runner at the switch is greater than at the frame
+ *     of this action. It exceeds the usage at this frame by less than the
+ *     stack which the call chain of the start needs, and it is less than the
+ *     stack size.
  *
  *   - Check that the system produced a begin item, an exitted item, and a
  *     terminate item with the task identifier in this order.
@@ -81,6 +82,13 @@
  * - Create and start a task which blocks. Restart the task.
  *
  *   - Check that the system produced a restart item with the task identifier.
+ *
+ * - Create and start a task which restarts itself once and then blocks. The
+ *   task has a higher priority than the runner.
+ *
+ *   - Check that the system produced a restart item with the task identifier,
+ *     and afterwards a switch in item with the task identifier. Check that no
+ *     switch out item with the task identifier lies between these items.
  *
  * - Delete the blocked task. Create a task, which frees the deleted task.
  *   Delete the new task.
@@ -167,6 +175,17 @@ typedef struct {
    * @brief This member counts the starts of the blocker.
    */
   uint32_t blocker_counter;
+
+  /**
+   * @brief This member contains the identifier of the task which restarts
+   *   itself.
+   */
+  rtems_id restarter_id;
+
+  /**
+   * @brief This member counts the starts of the task which restarts itself.
+   */
+  uint32_t restarter_counter;
 
   /**
    * @brief This member contains the source of the fatal error.
@@ -333,6 +352,20 @@ static void Blocker( rtems_task_argument arg )
   (void) ReceiveAnyEvents();
 }
 
+static void Restarter( rtems_task_argument arg )
+{
+  Context *ctx;
+
+  ctx = (Context *) arg;
+  ++ctx->restarter_counter;
+
+  if ( ctx->restarter_counter == 1 ) {
+    (void) rtems_task_restart( RTEMS_SELF, arg );
+  }
+
+  (void) ReceiveAnyEvents();
+}
+
 static void RtemsRecordValExtensions_Setup(
   RtemsRecordValExtensions_Context *ctx
 )
@@ -437,32 +470,48 @@ static void RtemsRecordValExtensions_Action_1(
 
   /*
    * Check that the system produced for the switch from the runner to the task
-   * a switch out item with the runner identifier, a stack item, and a switch
-   * in item with the task identifier. The stack usage of the runner at the
-   * switch is greater than at the frame of this action. It exceeds the usage
-   * at this frame by less than the stack which the call chain of the start
-   * needs, and it is less than the stack size.
+   * a switch out item with the runner identifier, directly followed by a stack
+   * item, and afterwards a switch in item with the task identifier. The stack
+   * usage of the runner at the switch is greater than at the frame of this
+   * action. It exceeds the usage at this frame by less than the stack which
+   * the call chain of the start needs, and it is less than the stack size.
    */
   size_t i;
+  size_t j;
 
   i = FindItem( ctx, 0, RTEMS_RECORD_THREAD_SWITCH_IN, ctx->worker_id );
   T_ne_sz( i, SIZE_MAX );
-  T_ge_sz( i, 2 );
+  j = SIZE_MAX;
 
-  if ( i != SIZE_MAX && i >= 2 ) {
-    T_true(
-      IsItem( ctx, i - 2, RTEMS_RECORD_THREAD_SWITCH_OUT, ctx->runner_id )
-    );
+  if ( i != SIZE_MAX ) {
+    size_t k;
+
+    for ( k = i; k > 0; --k ) {
+      if (
+        RTEMS_RECORD_GET_EVENT( ctx->items[ k - 1 ].event ) ==
+        RTEMS_RECORD_THREAD_SWITCH_OUT
+      ) {
+        j = k - 1;
+        break;
+      }
+    }
+  }
+
+  T_ne_sz( j, SIZE_MAX );
+
+  if ( j != SIZE_MAX ) {
+    T_true( IsItem( ctx, j, RTEMS_RECORD_THREAD_SWITCH_OUT, ctx->runner_id ) );
+    T_lt_sz( j + 1, i );
     T_eq_u32(
-      RTEMS_RECORD_GET_EVENT( ctx->items[ i - 1 ].event ),
+      RTEMS_RECORD_GET_EVENT( ctx->items[ j + 1 ].event ),
       RTEMS_RECORD_THREAD_STACK_CURRENT
     );
-    T_gt_ulong( ctx->items[ i - 1 ].data, ctx->runner_stack_usage );
+    T_gt_ulong( ctx->items[ j + 1 ].data, ctx->runner_stack_usage );
     T_lt_ulong(
-      ctx->items[ i - 1 ].data,
+      ctx->items[ j + 1 ].data,
       ctx->runner_stack_usage + CALL_CHAIN_STACK_MAX
     );
-    T_lt_ulong( ctx->items[ i - 1 ].data, ctx->runner_stack_size );
+    T_lt_ulong( ctx->items[ j + 1 ].data, ctx->runner_stack_size );
   }
 
   /*
@@ -516,10 +565,59 @@ static void RtemsRecordValExtensions_Action_2(
 }
 
 /**
+ * @brief Create and start a task which restarts itself once and then blocks.
+ *   The task has a higher priority than the runner.
+ */
+static void RtemsRecordValExtensions_Action_3(
+  RtemsRecordValExtensions_Context *ctx
+)
+{
+  rtems_id id;
+
+  ctx->restarter_counter = 0;
+  ClearRecords();
+  id = CreateTask( "RECR", PRIO_HIGH );
+  StartTask( id, Restarter, ctx );
+  CollectRecords( ctx );
+  DeleteTask( id );
+  ctx->restarter_id = id;
+
+  /*
+   * Check that the system produced a restart item with the task identifier,
+   * and afterwards a switch in item with the task identifier. Check that no
+   * switch out item with the task identifier lies between these items.
+   */
+  size_t restart;
+  size_t in;
+
+  T_eq_u32( ctx->restarter_counter, 2 );
+  T_eq_ulong( ctx->overflow, 0 );
+  restart = FindItem( ctx, 0, RTEMS_RECORD_THREAD_RESTART, ctx->restarter_id );
+  T_ne_sz( restart, SIZE_MAX );
+  in = FindItem(
+    ctx,
+    restart,
+    RTEMS_RECORD_THREAD_SWITCH_IN,
+    ctx->restarter_id
+  );
+  T_ne_sz( in, SIZE_MAX );
+
+  if ( in != SIZE_MAX ) {
+    size_t i;
+
+    for ( i = restart + 1; i < in; ++i ) {
+      T_false(
+        IsItem( ctx, i, RTEMS_RECORD_THREAD_SWITCH_OUT, ctx->restarter_id )
+      );
+    }
+  }
+}
+
+/**
  * @brief Delete the blocked task. Create a task, which frees the deleted task.
  *   Delete the new task.
  */
-static void RtemsRecordValExtensions_Action_3(
+static void RtemsRecordValExtensions_Action_4(
   RtemsRecordValExtensions_Context *ctx
 )
 {
@@ -549,7 +647,7 @@ static void RtemsRecordValExtensions_Action_3(
 /**
  * @brief Find the initial extension of the event recording.
  */
-static void RtemsRecordValExtensions_Action_4(
+static void RtemsRecordValExtensions_Action_5(
   RtemsRecordValExtensions_Context *ctx
 )
 {
@@ -595,6 +693,7 @@ T_TEST_CASE_FIXTURE(
   RtemsRecordValExtensions_Action_2( ctx );
   RtemsRecordValExtensions_Action_3( ctx );
   RtemsRecordValExtensions_Action_4( ctx );
+  RtemsRecordValExtensions_Action_5( ctx );
 }
 
 /** @} */

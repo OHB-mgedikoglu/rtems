@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: BSD-2-Clause */
 
 /*
- * Copyright (C) 2014, 2015 embedded brains GmbH & Co. KG
+ * Copyright (C) 2014, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -85,6 +85,12 @@ typedef struct {
   switch_event        switch_events[ 32 ];
   volatile bool       high_run[ 2 ];
   volatile bool       low_run[ 2 ];
+
+  /*
+   * This member contains for each processor the thread which executes on the
+   * processor.
+   */
+  const Thread_Control *executing[ CPU_COUNT ];
 } test_context;
 
 static test_context test_instance = {
@@ -176,11 +182,25 @@ static void wait_for_sticky_worker( test_context *ctx )
   }
 }
 
-static void switch_extension( Thread_Control *executing, Thread_Control *heir )
+static void switch_in_extension( Thread_Control *heir )
 {
-  test_context    *ctx = &test_instance;
-  SMP_lock_Context lock_context;
-  size_t           i;
+  test_context         *ctx = &test_instance;
+  SMP_lock_Context      lock_context;
+  size_t                i;
+  uint32_t              cpu_index;
+  const Thread_Control *executing;
+
+  cpu_index = rtems_scheduler_get_processor();
+  executing = ctx->executing[ cpu_index ];
+  ctx->executing[ cpu_index ] = heir;
+
+  /*
+   * A thread begins to execute on a processor without a thread switch at the
+   * start of the processor and at a thread restart of the executing thread.
+   */
+  if ( executing == NULL || executing == heir ) {
+    return;
+  }
 
   _SMP_lock_ISR_disable_and_acquire( &ctx->switch_lock, &lock_context );
 
@@ -189,7 +209,7 @@ static void switch_extension( Thread_Control *executing, Thread_Control *heir )
     switch_event       *e = &ctx->switch_events[ i ];
     Scheduler_SMP_Node *node = _Scheduler_SMP_Thread_get_node( heir );
 
-    e->cpu_index = rtems_scheduler_get_processor();
+    e->cpu_index = cpu_index;
     e->executing = executing;
     e->heir = heir;
     e->heir_node = _Scheduler_Node_get_owner( &node->Base );
@@ -2069,7 +2089,7 @@ RTEMS_SCHEDULER_SIMPLE_SMP( 16 );
     RTEMS_SCHEDULER_ASSIGN( 16, RTEMS_SCHEDULER_ASSIGN_PROCESSOR_OPTIONAL )
 
 #define CONFIGURE_INITIAL_EXTENSIONS \
-  { .thread_switch = switch_extension }, RTEMS_TEST_INITIAL_EXTENSION
+  { .thread_switch_in = switch_in_extension }, RTEMS_TEST_INITIAL_EXTENSION
 
 #define CONFIGURE_INIT_TASK_NAME     rtems_build_name( 'M', 'A', 'I', 'N' )
 #define CONFIGURE_INIT_TASK_PRIORITY 2

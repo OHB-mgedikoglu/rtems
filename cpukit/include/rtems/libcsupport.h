@@ -121,15 +121,16 @@ void newlib_terminate_hook(
 
 #define RTEMS_NEWLIB_EXTENSION \
   { \
-    _NEWLIB_CREATE_HOOK,  /* thread_create    */ \
-    NULL,                 /* thread_start     */ \
-    NULL,                 /* thread_restart   */ \
-    NULL,                 /* thread_delete    */ \
-    NULL,                 /* thread_switch    */ \
-    NULL,                 /* thread_begin     */ \
-    NULL,                 /* thread_exitted   */ \
-    NULL,                 /* fatal            */ \
-    newlib_terminate_hook /* thread_terminate */ \
+    _NEWLIB_CREATE_HOOK,   /* thread_create    */ \
+    NULL,                  /* thread_start     */ \
+    NULL,                  /* thread_restart   */ \
+    NULL,                  /* thread_delete    */ \
+    NULL,                  /* thread_switch    */ \
+    NULL,                  /* thread_begin     */ \
+    NULL,                  /* thread_exitted   */ \
+    NULL,                  /* fatal            */ \
+    newlib_terminate_hook, /* thread_terminate */ \
+    NULL                   /* thread_switch_in */ \
   }
 
 typedef struct {

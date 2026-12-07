@@ -10,7 +10,7 @@
  */
 
 /*
- * Copyright (C) 2018, 2019 embedded brains GmbH & Co. KG
+ * Copyright (C) 2018, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -94,21 +94,14 @@ void _Record_Thread_switch(
   struct _Thread_Control *heir
 )
 {
-  rtems_record_item items[ 3 ];
+  rtems_record_item items[ 2 ];
   uintptr_t         stack_begin;
   uintptr_t         stack_pointer;
 
-#if defined( RTEMS_SMP )
-  /*
-   * The thread switch extensions run on the stack of the heir after the
-   * context switch.  The context of the executing thread contains its stack
-   * pointer.
-   */
-  stack_pointer = (uintptr_t) _CPU_Context_Get_SP( &executing->Registers );
-#else
+  (void) heir;
+
   /* The thread switch extensions run on the stack of the executing thread. */
   stack_pointer = (uintptr_t) __builtin_frame_address( 0 );
-#endif
 
   stack_begin = (uintptr_t) executing->Start.Initial_stack.area;
   items[ 0 ].event = RTEMS_RECORD_THREAD_SWITCH_OUT;
@@ -120,9 +113,12 @@ void _Record_Thread_switch(
   items[ 1 ].data = stack_begin + executing->Start.Initial_stack.size -
                     stack_pointer;
 #endif
-  items[ 2 ].event = RTEMS_RECORD_THREAD_SWITCH_IN;
-  items[ 2 ].data = heir->Object.id;
   rtems_record_produce_n( items, RTEMS_ARRAY_SIZE( items ) );
+}
+
+void _Record_Thread_switch_in( struct _Thread_Control *executing )
+{
+  rtems_record_produce( RTEMS_RECORD_THREAD_SWITCH_IN, executing->Object.id );
 }
 
 void _Record_Thread_begin( struct _Thread_Control *executing )

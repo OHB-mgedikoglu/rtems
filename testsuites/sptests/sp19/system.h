@@ -51,10 +51,10 @@ rtems_task Task_1( rtems_task_argument argument );
 
 #define CONFIGURE_MAXIMUM_TASKS 7
 
-void thread_switch_extension( Thread_Control *, Thread_Control * );
+void thread_switch_extension( Thread_Control * );
 
 #define CONFIGURE_INITIAL_EXTENSIONS \
-  { .thread_switch = thread_switch_extension }, RTEMS_TEST_INITIAL_EXTENSION
+  { .thread_switch_in = thread_switch_extension }, RTEMS_TEST_INITIAL_EXTENSION
 
 #define CONFIGURE_RTEMS_INIT_TASKS_TABLE
 

@@ -10,7 +10,7 @@
  */
 
 /*
- * Copyright (C) 2018, 2024 embedded brains GmbH & Co. KG
+ * Copyright (C) 2018, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -113,6 +113,8 @@ void _Record_Thread_switch(
   struct _Thread_Control *executing,
   struct _Thread_Control *heir
 );
+
+void _Record_Thread_switch_in( struct _Thread_Control *executing );
 
 void _Record_Thread_begin( struct _Thread_Control *executing );
 

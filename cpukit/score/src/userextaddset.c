@@ -40,27 +40,7 @@
 #endif
 
 #include <rtems/score/userextimpl.h>
-#include <rtems/score/smp.h>
 #include <rtems/score/percpu.h>
-
-static void _User_extensions_Set_ancestors( void )
-{
-#if defined( RTEMS_SMP )
-  if ( _Chain_Is_empty( &_User_extensions_Switches_list ) ) {
-    uint32_t cpu_max;
-    uint32_t cpu_index;
-
-    cpu_max = _SMP_Get_processor_maximum();
-
-    for ( cpu_index = 0; cpu_index < cpu_max; ++cpu_index ) {
-      Per_CPU_Control *cpu;
-
-      cpu = _Per_CPU_Get_by_index( cpu_index );
-      cpu->ancestor = cpu->executing;
-    }
-  }
-#endif
-}
 
 void _User_extensions_Add_set( User_extensions_Control *the_extension )
 {
@@ -83,11 +63,27 @@ void _User_extensions_Add_set( User_extensions_Control *the_extension )
                                             .thread_switch;
 
     _Per_CPU_Acquire_all( &lock_context );
-    _User_extensions_Set_ancestors();
     _Chain_Initialize_node( &the_extension->Switch.Node );
     _Chain_Append_unprotected(
       &_User_extensions_Switches_list,
       &the_extension->Switch.Node
+    );
+    _Per_CPU_Release_all( &lock_context );
+  }
+
+  /*
+   * If a switch in handler is present, append it to the switch in chain.
+   */
+
+  if ( the_extension->Callouts.thread_switch_in != NULL ) {
+    the_extension->Switch_in.thread_switch_in = the_extension->Callouts
+                                                  .thread_switch_in;
+
+    _Per_CPU_Acquire_all( &lock_context );
+    _Chain_Initialize_node( &the_extension->Switch_in.Node );
+    _Chain_Append_unprotected(
+      &_User_extensions_Switches_in_list,
+      &the_extension->Switch_in.Node
     );
     _Per_CPU_Release_all( &lock_context );
   }

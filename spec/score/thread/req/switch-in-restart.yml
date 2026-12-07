@@ -1,0 +1,17 @@
+SPDX-License-Identifier: CC-BY-SA-4.0
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+functional-type: function
+links:
+- role: requirement-refinement
+  uid: ../if/group
+rationale: |
+  A self restart reloads the context of the thread without a context switch, so
+  the thread switch in follows a thread switch in of the same thread.
+references: []
+requirement-type: functional
+text: |
+  When a thread begins to execute after its restart, the system shall perform the
+  ${/glossary/threadswitchin:/term} of the thread.
+type: requirement

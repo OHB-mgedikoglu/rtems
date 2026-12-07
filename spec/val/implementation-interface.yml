@@ -350,6 +350,8 @@ links:
 - role: validation
   uid: /score/userext/if/thread-switch
 - role: validation
+  uid: /score/userext/if/thread-switch-in
+- role: validation
   uid: /score/userext/if/thread-terminate
 - role: validation
   uid: /score/watchdog/if/interval

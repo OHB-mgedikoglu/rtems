@@ -204,6 +204,7 @@ typedef struct {
   rtems_monitor_symbol_t e_begin;
   rtems_monitor_symbol_t e_exitted;
   rtems_monitor_symbol_t e_fatal;
+  rtems_monitor_symbol_t e_tswitch_in;
 } rtems_monitor_extension_t;
 
 /*

@@ -290,24 +290,6 @@ void rtems_stack_checker_switch_extension(
   /*
    *  Check for an out of bounds stack pointer or an overwrite
    */
-#if defined( RTEMS_SMP )
-  sp_ok = Stack_check_Frame_pointer_in_range( &heir->Start.Initial_stack );
-
-  if ( !sp_ok ) {
-    pattern_ok = Stack_check_Is_sanity_pattern_valid(
-      &heir->Start.Initial_stack
-    );
-    Stack_checker_Reporter( heir, pattern_ok );
-  }
-
-  pattern_ok = Stack_check_Is_sanity_pattern_valid(
-    &running->Start.Initial_stack
-  );
-
-  if ( !pattern_ok ) {
-    Stack_checker_Reporter( running, pattern_ok );
-  }
-#else
   sp_ok = Stack_check_Frame_pointer_in_range( &running->Start.Initial_stack );
 
   pattern_ok = Stack_check_Is_sanity_pattern_valid(
@@ -317,7 +299,6 @@ void rtems_stack_checker_switch_extension(
   if ( !sp_ok || !pattern_ok ) {
     Stack_checker_Reporter( running, pattern_ok );
   }
-#endif
 
   stack = Stack_check_Get_interrupt_stack( _SMP_Get_current_processor() );
 

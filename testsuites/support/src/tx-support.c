@@ -1126,6 +1126,47 @@ void SetTaskSwitchExtension( rtems_task_switch_extension task_switch )
   }
 }
 
+static rtems_id task_switch_in_id;
+
+static rtems_task_switch_in_extension task_switch_in_extension;
+
+static void TaskSwitchInExtension( rtems_tcb *executing )
+{
+  ( *task_switch_in_extension )( executing );
+}
+
+void SetTaskSwitchInExtension( rtems_task_switch_in_extension task_switch_in )
+{
+  rtems_task_switch_in_extension last;
+  rtems_status_code              sc;
+
+  last = task_switch_in_extension;
+
+  if ( task_switch_in == NULL ) {
+    if ( last != NULL ) {
+      sc = rtems_extension_delete( task_switch_in_id );
+      T_quiet_rsc_success( sc );
+
+      task_switch_in_extension = NULL;
+    }
+  } else {
+    task_switch_in_extension = task_switch_in;
+
+    if ( last == NULL ) {
+      rtems_extensions_table table = {
+        .thread_switch_in = TaskSwitchInExtension
+      };
+
+      sc = rtems_extension_create(
+        rtems_build_name( 'T', 'S', 'I', 'N' ),
+        &table,
+        &task_switch_in_id
+      );
+      T_quiet_rsc_success( sc );
+    }
+  }
+}
+
 void ClearExtensionCalls( ExtensionCalls *calls )
 {
   memset( calls, 0, sizeof( *calls ) );

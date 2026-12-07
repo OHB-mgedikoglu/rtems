@@ -16,10 +16,8 @@ text: |
   application configuration option is greater than zero, when a processor
   switches from one thread to another thread, the system shall produce an
   ${../if/event:/enumerators[306]/name} ${../glossary/recorditem:/term} with the
-  identifier of the thread which the processor leaves as event data, followed by
-  an ${../if/event:/enumerators[299]/name} ${../glossary/recorditem:/term} with
-  the size of the ${/glossary/usedstackarea:/term} of this thread as event data,
-  followed by an ${../if/event:/enumerators[305]/name}
-  ${../glossary/recorditem:/term} with the identifier of the thread which the
-  processor enters as event data.
+  identifier of the thread which the processor leaves as event data, directly
+  followed by an ${../if/event:/enumerators[299]/name}
+  ${../glossary/recorditem:/term} with the size of the
+  ${/glossary/usedstackarea:/term} of this thread as event data.
 type: requirement

@@ -162,7 +162,9 @@ typedef void ( *User_extensions_thread_restart_extension )(
  * It corresponds to _Thread_Dispatch().
  *
  * It is invoked before the context switch from the executing to the heir
- * thread.
+ * thread.  In SMP configurations, the context switch may select another thread
+ * than the heir thread, and another processor may delete the heir thread.  The
+ * extension shall not access the heir thread in these configurations.
  *
  * Thread dispatching is disabled.  The state of the allocator mutex is
  * arbitrary.  Interrupts are disabled and the per-CPU lock is acquired on SMP
@@ -177,6 +179,26 @@ typedef void ( *User_extensions_thread_restart_extension )(
 typedef void ( *User_extensions_thread_switch_extension )(
   struct _Thread_Control *executing,
   struct _Thread_Control *heir
+);
+
+/**
+ * @brief Task switch in extension.
+ *
+ * It corresponds to _Thread_Dispatch() and _Thread_Handler().
+ *
+ * It is invoked after the context switch to the executing thread.  It is also
+ * invoked when a thread begins its execution in _Thread_Handler(), so it
+ * covers the context switches initiated through _Thread_Start_multitasking()
+ * and a thread restart of the executing thread.
+ *
+ * Thread dispatching is disabled.  The state of the allocator mutex is
+ * arbitrary.  Interrupts are disabled and the per-CPU lock is acquired on SMP
+ * configurations.
+ *
+ * @param[in] executing The executing thread.
+ */
+typedef void ( *User_extensions_thread_switch_in_extension )(
+  struct _Thread_Control *executing
 );
 
 /**
@@ -260,6 +282,7 @@ typedef struct {
   User_extensions_thread_exitted_extension   thread_exitted;
   User_extensions_fatal_extension            fatal;
   User_extensions_thread_terminate_extension thread_terminate;
+  User_extensions_thread_switch_in_extension thread_switch_in;
 } User_extensions_Table;
 
 /** @} */

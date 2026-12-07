@@ -1285,18 +1285,10 @@ int rtems_filesystem_default_mmap(
 /** @} */
 
 /**
- * @defgroup LibIO IO Library
+ * @addtogroup LibIO
  *
- * @ingroup RTEMSImpl
- *
- * @brief Provides system call and file system interface definitions.
- *
- * General purpose communication channel for RTEMS to allow UNIX/POSIX
- * system call behavior under RTEMS.  Initially this supported only
- * IO to devices but has since been enhanced to support networking
- * and support for mounted file systems.
+ * @{
  */
-/**@{**/
 
 typedef off_t rtems_off64_t __attribute__((deprecated));
 

@@ -1,8 +1,7 @@
 SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
 copyrights:
 - Copyright (C) 2026 embedded brains GmbH & Co. KG
-enabled-by:
-  not: RTEMS_SMP
+enabled-by: true
 functional-type: fatal-error
 links:
 - role: requirement-refinement
@@ -16,9 +15,9 @@ links:
 - role: interface-function
   uid: /score/interr/if/source-stack-checker
 rationale: |
-  In uniprocessor configurations, the thread switch extension of the stack
-  checker runs on the stack of the thread which leaves the processor. It checks
-  the ${/glossary/stackpointer:/term} of this thread.
+  The task switch extension of the stack checker runs on the stack of the thread
+  which leaves the processor. It checks the ${/glossary/stackpointer:/term} of
+  this thread.
 requirement-type: functional
 test-brief: |
   This validation test suite contains a test case which triggers the fatal error
@@ -131,8 +130,7 @@ test-support: |
 test-target: testsuites/validation/ts-fatal-stack-checker-switch-stack-pointer.c
 text: |
   Where the application was configured with ${../if/stack-checker-enabled:/name},
-  where the system was built with SMP support disabled, while the
-  ${/glossary/stackpointer:/term} of a thread is outside the
+  while the ${/glossary/stackpointer:/term} of a thread is outside the
   ${/glossary/allocatedstackarea:/term} of the thread, if a thread switch from
   the thread happens, then the system shall terminate with the
   ${/score/interr/if/source-stack-checker:/name} fatal source and the object name

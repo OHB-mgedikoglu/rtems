@@ -1,0 +1,17 @@
+SPDX-License-Identifier: CC-BY-SA-4.0
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+functional-type: function
+links:
+- role: requirement-refinement
+  uid: ../if/group
+rationale: null
+references: []
+requirement-type: functional
+text: |
+  When a ${/glossary/threaddispatch:/term} selects a heir thread which is not the
+  executing thread, the system shall perform the
+  ${/glossary/threadswitchout:/term} of the executing thread before the
+  ${/glossary/contextswitch:/term} to the heir thread.
+type: requirement

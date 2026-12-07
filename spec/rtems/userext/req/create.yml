@@ -1,6 +1,6 @@
 SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
 copyrights:
-- Copyright (C) 2021 embedded brains GmbH & Co. KG
+- Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
 enabled-by: true
 functional-type: action
 links:
@@ -111,22 +111,53 @@ pre-conditions:
     test-code: |
       ctx->table = &ctx->table_variable;
       ctx->table_variable.thread_switch = ThreadSwitch;
+      ctx->table_variable.thread_switch_in = NULL;
     text: |
       While the ${../if/create:/params[1]/name} parameter references an object of
-      type ${../if/table:/name}, while all extensions except the thread switch
-      extension of the referenced object are set to ${/c/if/null:/name} or the
-      address of a corresponding extension, while the thread switch extension of the
-      referenced object is set to the address of a thread switch extension.
+      type ${../if/table:/name}, while all extensions except the thread switch and
+      thread switch in extensions of the referenced object are set to
+      ${/c/if/null:/name} or the address of a corresponding extension, while the
+      thread switch extension of the referenced object is set to the address of a
+      thread switch extension, while the thread switch in extension of the referenced
+      object is set to ${/c/if/null:/name}.
+  - name: TdSwIn
+    test-code: |
+      ctx->table = &ctx->table_variable;
+      ctx->table_variable.thread_switch = NULL;
+      ctx->table_variable.thread_switch_in = ThreadSwitchIn;
+    text: |
+      While the ${../if/create:/params[1]/name} parameter references an object of
+      type ${../if/table:/name}, while all extensions except the thread switch and
+      thread switch in extensions of the referenced object are set to
+      ${/c/if/null:/name} or the address of a corresponding extension, while the
+      thread switch extension of the referenced object is set to ${/c/if/null:/name},
+      while the thread switch in extension of the referenced object is set to the
+      address of a thread switch in extension.
+  - name: TdSwBoth
+    test-code: |
+      ctx->table = &ctx->table_variable;
+      ctx->table_variable.thread_switch = ThreadSwitch;
+      ctx->table_variable.thread_switch_in = ThreadSwitchIn;
+    text: |
+      While the ${../if/create:/params[1]/name} parameter references an object of
+      type ${../if/table:/name}, while all extensions except the thread switch and
+      thread switch in extensions of the referenced object are set to
+      ${/c/if/null:/name} or the address of a corresponding extension, while the
+      thread switch extension of the referenced object is set to the address of a
+      thread switch extension, while the thread switch in extension of the referenced
+      object is set to the address of a thread switch in extension.
   - name: NoTdSw
     test-code: |
       ctx->table = &ctx->table_variable;
       ctx->table_variable.thread_switch = NULL;
+      ctx->table_variable.thread_switch_in = NULL;
     text: |
       While the ${../if/create:/params[1]/name} parameter references an object of
-      type ${../../type/if/id:/name}, while all extensions except the thread switch
-      extension of the referenced object are set to ${/c/if/null:/name} or the
-      address of a corresponding extension, while the thread switch extension of the
-      referenced object is set to ${/c/if/null:/name}.
+      type ${../if/table:/name}, while all extensions except the thread switch and
+      thread switch in extensions of the referenced object are set to
+      ${/c/if/null:/name} or the address of a corresponding extension, while the
+      thread switch and the thread switch in extensions of the referenced object are
+      set to ${/c/if/null:/name}.
   - name: 'Null'
     test-code: |
       ctx->table = NULL;
@@ -231,6 +262,11 @@ test-support: |
     (void) executing;
     (void) heir;
   }
+
+  static void ThreadSwitchIn( rtems_tcb *executing )
+  {
+    (void) executing;
+  }
 test-target: testsuites/validation/tc-userext-create.c
 test-teardown: null
 text: |
@@ -271,6 +307,8 @@ transition-map:
     - 'Null'
     Table:
     - TdSw
+    - TdSwIn
+    - TdSwBoth
     - NoTdSw
     Free: all
 - enabled-by: true
@@ -285,6 +323,8 @@ transition-map:
     - Valid
     Table:
     - TdSw
+    - TdSwIn
+    - TdSwBoth
     - NoTdSw
     Free:
     - 'No'
@@ -300,6 +340,8 @@ transition-map:
     - Valid
     Table:
     - TdSw
+    - TdSwIn
+    - TdSwBoth
     - NoTdSw
     Free:
     - 'Yes'

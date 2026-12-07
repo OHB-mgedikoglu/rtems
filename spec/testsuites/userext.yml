@@ -13,32 +13,35 @@ test-code: |
 
   #define CONFIGURE_MAXIMUM_PROCESSORS 2
 
-  #define CONFIGURE_INITIAL_EXTENSIONS                   \
-    { .thread_begin = ThreadBeginExtension0,             \
-      .thread_create = ThreadCreateExtension0,           \
-      .thread_delete = ThreadDeleteExtension0,           \
-      .thread_exitted = ThreadExittedExtension0,         \
-      .thread_restart = NULL,                            \
-      .thread_start = NULL,                              \
-      .thread_switch = NULL,                             \
-      .thread_terminate = NULL },                        \
-      { .thread_begin = NULL,                            \
-        .thread_create = NULL,                           \
-        .thread_delete = NULL,                           \
-        .thread_exitted = NULL,                          \
-        .thread_restart = ThreadRestartExtension0,       \
-        .thread_start = ThreadStartExtension0,           \
-        .thread_switch = ThreadSwitchExtension0,         \
-        .thread_terminate = ThreadTerminateExtension0 }, \
-    {                                                    \
-      .thread_begin = ThreadBeginExtension1,             \
-      .thread_create = ThreadCreateExtension1,           \
-      .thread_delete = ThreadDeleteExtension1,           \
-      .thread_exitted = ThreadExittedExtension1,         \
-      .thread_restart = ThreadRestartExtension1,         \
-      .thread_start = ThreadStartExtension1,             \
-      .thread_switch = ThreadSwitchExtension1,           \
-      .thread_terminate = ThreadTerminateExtension1      \
+  #define CONFIGURE_INITIAL_EXTENSIONS                 \
+    { .thread_begin = ThreadBeginExtension0,           \
+      .thread_create = ThreadCreateExtension0,         \
+      .thread_delete = ThreadDeleteExtension0,         \
+      .thread_exitted = ThreadExittedExtension0,       \
+      .thread_restart = NULL,                          \
+      .thread_start = NULL,                            \
+      .thread_switch = NULL,                           \
+      .thread_terminate = NULL,                        \
+      .thread_switch_in = ThreadSwitchInExtension0 },  \
+      { .thread_begin = NULL,                          \
+        .thread_create = NULL,                         \
+        .thread_delete = NULL,                         \
+        .thread_exitted = NULL,                        \
+        .thread_restart = ThreadRestartExtension0,     \
+        .thread_start = ThreadStartExtension0,         \
+        .thread_switch = ThreadSwitchExtension0,       \
+        .thread_terminate = ThreadTerminateExtension0, \
+        .thread_switch_in = NULL },                    \
+    {                                                  \
+      .thread_begin = ThreadBeginExtension1,           \
+      .thread_create = ThreadCreateExtension1,         \
+      .thread_delete = ThreadDeleteExtension1,         \
+      .thread_exitted = ThreadExittedExtension1,       \
+      .thread_restart = ThreadRestartExtension1,       \
+      .thread_start = ThreadStartExtension1,           \
+      .thread_switch = ThreadSwitchExtension1,         \
+      .thread_terminate = ThreadTerminateExtension1,   \
+      .thread_switch_in = ThreadSwitchInExtension1     \
     }
 
   #define CONFIGURE_IDLE_TASK_BODY IdleBody
@@ -47,9 +50,10 @@ test-code: |
 
   #include "ts-default.h"
 test-description: |
-  The test suite configures three initial extension sets. The first two sets each
-  provide four of the eight thread handlers. In each of these two sets, the other
-  four members are NULL. The third set provides all eight thread handlers.
+  The test suite configures three initial extension sets. The first set provides
+  five of the nine thread handlers and the second set provides the other four. In
+  each of these two sets, the other members are NULL. The third set provides all
+  nine thread handlers.
 test-includes: []
 test-local-includes:
 - tc-userext.h
