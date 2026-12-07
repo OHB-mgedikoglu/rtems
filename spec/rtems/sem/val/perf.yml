@@ -111,7 +111,7 @@ test-support: |
       }
     }
   }
-test-target: testsuites/validation/tc-sem-performance.c
+test-target: testsuites/performance/tc-sem-performance.c
 test-teardown:
   brief: |
     Delete the worker task and the mutex.

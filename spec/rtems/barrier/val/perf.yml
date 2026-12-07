@@ -53,6 +53,6 @@ test-support: |
       T_quiet_rsc_success( sc );
     }
   }
-test-target: testsuites/validation/tc-barrier-performance.c
+test-target: testsuites/performance/tc-barrier-performance.c
 test-teardown: null
 type: runtime-measurement-test

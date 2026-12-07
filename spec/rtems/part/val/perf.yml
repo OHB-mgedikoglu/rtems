@@ -81,7 +81,7 @@ test-setup:
   description: null
 test-stop: null
 test-support: null
-test-target: testsuites/validation/tc-part-performance.c
+test-target: testsuites/performance/tc-part-performance.c
 test-teardown:
   brief: |
     Deletes the test partition.

@@ -1,0 +1,21 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+build-type: group
+cflags: []
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+cppflags: []
+cxxflags: []
+enabled-by: BUILD_PERFORMANCE_TESTS
+includes:
+- ${BSP_INCLUDES}
+- testsuites/support/include
+- testsuites/validation
+install: []
+ldflags: []
+links:
+- role: build-dependency
+  uid: performance-no-clock-0
+type: build
+use-after:
+- rtemstest
+use-before: []

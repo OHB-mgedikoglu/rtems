@@ -100,7 +100,7 @@ test-support: |
       }
     }
   }
-test-target: testsuites/validation/tc-task-performance.c
+test-target: testsuites/performance/tc-task-performance.c
 test-teardown:
   brief: |
     Restore the runner priority.
