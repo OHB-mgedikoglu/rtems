@@ -128,6 +128,53 @@ static void test_guard( void )
 #define test_guard() ( (void) 0 )
 #endif
 
+#if defined( RBHEAP_GUARD ) && defined( RTEMS_SMP )
+static void test_processor_guard( void )
+{
+  RBHeap_Control heap;
+  char          *p;
+  uintptr_t     *guard;
+  uintptr_t      guard_value;
+  uintptr_t      size;
+  bool           ok;
+
+  test_heap_initialize( &heap );
+  ok = _RBHeap_Initialize_processor_blocks(
+    &heap,
+    rtems_configuration_get_maximum_processors(),
+    16,
+    8 * RBHEAP_ALIGNMENT
+  );
+  rtems_test_assert( ok );
+
+  /* The free binds the block, so the allocation takes it from its bin */
+  p = _RBHeap_Allocate( &heap, 32 );
+  rtems_test_assert( p != NULL );
+  ok = _RBHeap_Free_to_processor( &heap, p );
+  rtems_test_assert( ok );
+  rtems_test_assert( _RBHeap_Allocate_from_processor( &heap, 32 ) == p );
+
+  ok = _RBHeap_Size_of_block( &heap, p, &size );
+  rtems_test_assert( ok );
+
+  /* The guard word follows the size of the processor block */
+  guard = (uintptr_t *) ( p + size );
+  guard_value = *guard;
+  *guard = 0;
+
+  ok = _RBHeap_Free_to_processor( &heap, p );
+  rtems_test_assert( !ok );
+
+  *guard = guard_value;
+
+  ok = _RBHeap_Free_to_processor( &heap, p );
+  rtems_test_assert( ok );
+  rtems_test_assert( _RBHeap_Walk( &heap ) );
+}
+#else
+#define test_processor_guard() ( (void) 0 )
+#endif
+
 static rtems_task Init( rtems_task_argument argument )
 {
   (void) argument;
@@ -136,6 +183,7 @@ static rtems_task Init( rtems_task_argument argument )
 
   test_invalid_free();
   test_guard();
+  test_processor_guard();
 
   TEST_END();
 

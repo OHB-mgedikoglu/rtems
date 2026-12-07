@@ -122,6 +122,13 @@ static inline void _RBHeap_Guard_set( uintptr_t begin, uintptr_t size )
   (void) size;
 }
 
+static inline bool _RBHeap_Guard_is_intact( uintptr_t begin, uintptr_t size )
+{
+  (void) begin;
+  (void) size;
+  return true;
+}
+
 /* Returns true if the descriptor is NULL. */
 static inline bool _RBHeap_Is_invalid( const RBHeap_Descriptor *desc )
 {
@@ -2944,7 +2951,8 @@ bool _RBHeap_Free_to_processor( RBHeap_Control *control, void *block )
       _RBHeap_Processor_Test_bit(
         cpu->kept_bits,
         _RBHeap_Processor_Index( cpu, desc )
-      )
+      ) ||
+      !_RBHeap_Guard_is_intact( desc->begin, desc->size + RBHEAP_GUARD_SIZE )
     ) {
       _ISR_Local_enable( level );
       return false;
