@@ -27,6 +27,8 @@ links:
 - role: build-dependency
   uid: optmp
 - role: build-dependency
+  uid: optperformance
+- role: build-dependency
   uid: optpsx
 - role: build-dependency
   uid: optpsxtm
@@ -54,6 +56,8 @@ links:
   uid: libtests/grp
 - role: build-dependency
   uid: mptests/grp
+- role: build-dependency
+  uid: performance/grp
 - role: build-dependency
   uid: psxtests/grp
 - role: build-dependency
