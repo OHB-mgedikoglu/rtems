@@ -67,18 +67,16 @@ BSP_START_TEXT_SECTION static inline void arm_a9mpcore_start_scu_invalidate(
 }
 
 BSP_START_TEXT_SECTION static inline void
-arm_a9mpcore_start_errata_764369_handler(volatile a9mpcore_scu *scu)
-{
-  if (arm_errata_is_applicable_processor_errata_764369()) {
-    scu->diagn_ctrl |= A9MPCORE_SCU_DIAGN_CTRL_MIGRATORY_BIT_DISABLE;
-  }
-}
-
-BSP_START_TEXT_SECTION static inline void
 arm_a9mpcore_start_scu_enable(volatile a9mpcore_scu *scu)
 {
   scu->ctrl |= A9MPCORE_SCU_CTRL_SCU_EN;
-  arm_a9mpcore_start_errata_764369_handler(scu);
+#ifdef RTEMS_SMP
+  /*
+   * Workaround for Erratum 764369: Data or unified cache line maintenance by
+   * MVA fails on Inner Shareable memory.
+   */
+  scu->diagn_ctrl |= A9MPCORE_SCU_DIAGN_CTRL_MIGRATORY_BIT_DISABLE;
+#endif
 }
 
 #ifdef RTEMS_SMP
