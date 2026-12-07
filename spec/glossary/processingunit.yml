@@ -1,0 +1,14 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+glossary-type: term
+links:
+- role: glossary-member
+  uid: group
+term: Processing Unit
+text: |
+  This term denotes a function which executes software
+  ${/ref/std/ecss-e-st-40c-rev1:/cite}. A processing unit is for example a core
+  of a ${centralprocessingunit:/term}, a digital signal processor or an emulator.
+type: glossary
