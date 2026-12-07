@@ -63,6 +63,10 @@ LINKER_SYMBOL(bsp_stack_abt_size)
 LINKER_SYMBOL(bsp_stack_und_size)
 LINKER_SYMBOL(bsp_stack_hyp_size)
 
+LINKER_SYMBOL(bsp_section_startdata_begin)
+LINKER_SYMBOL(bsp_section_startdata_end)
+LINKER_SYMBOL(bsp_section_startdata_size)
+
 LINKER_SYMBOL(bsp_section_vector_begin)
 LINKER_SYMBOL(bsp_section_vector_end)
 LINKER_SYMBOL(bsp_section_vector_size)
