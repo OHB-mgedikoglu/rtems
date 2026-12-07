@@ -2270,6 +2270,74 @@ void *IdleBody( uintptr_t ignored );
  */
 extern const rtems_task_config DefaultTaskConfig;
 
+/**
+ * @brief This object references the task storage areas of the task stack
+ *   allocator.
+ *
+ * The application provides the areas.  Each area shall be aligned by
+ * #RTEMS_TASK_STORAGE_ALIGNMENT.
+ */
+extern void * const test_task_storage;
+
+/**
+ * @brief This constant is the size in bytes of one task storage area of the
+ *   task stack allocator.
+ *
+ * The application provides the constant.
+ */
+extern const size_t test_task_storage_size;
+
+/**
+ * @brief This constant is the count of task storage areas of the task stack
+ *   allocator.
+ *
+ * The application provides the constant.
+ */
+extern const size_t test_task_storage_count;
+
+/**
+ * @brief This constant is the minimum size in bytes of a task stack which the
+ *   task stack allocator accepts.
+ *
+ * The application provides the constant.
+ */
+extern const size_t test_task_stack_minimum_size;
+
+/**
+ * @brief Allocates a task stack from the task storage areas.
+ *
+ * @param size is the size in bytes of the task stack.
+ *
+ * @return Returns the begin of the task stack, or NULL if no task storage
+ *   area of the size is available.
+ */
+void *test_task_stack_allocate( size_t size );
+
+/**
+ * @brief Frees a task stack which test_task_stack_allocate() allocated.
+ *
+ * @param stack is the begin of the task stack.
+ */
+void test_task_stack_deallocate( void *stack );
+
+/**
+ * @brief Gets the count of free task storage areas of the task stack
+ *   allocator.
+ *
+ * @return Returns the count of free task storage areas.
+ */
+size_t test_task_stack_free_count( void );
+
+/**
+ * @brief Gets the task stack of the last successful test_task_stack_allocate()
+ *   call.
+ *
+ * @param[out] begin is the begin of the task stack.
+ *
+ * @param[out] size is the size of the task stack.
+ */
+void test_task_stack_get_last( const void **begin, size_t *size );
+
 /** @} */
 
 #ifdef __cplusplus
