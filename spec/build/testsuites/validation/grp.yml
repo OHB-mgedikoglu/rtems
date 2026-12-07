@@ -162,6 +162,8 @@ links:
 - role: build-dependency
   uid: validation-unlimited-1
 - role: build-dependency
+  uid: validation-unlimited-smp-0
+- role: build-dependency
   uid: bsps/fatal-clock-xil-ttc-irq-install
 - role: build-dependency
   uid: bsps/fatal-extension
