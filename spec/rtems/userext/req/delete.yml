@@ -1,6 +1,6 @@
 SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
 copyrights:
-- Copyright (C) 2021 embedded brains GmbH & Co. KG
+- Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
 enabled-by: true
 functional-type: action
 links:
@@ -57,16 +57,38 @@ pre-conditions:
     test-code: |
       valid_id = true;
       ctx->table.thread_switch = ThreadSwitch;
+      ctx->table.thread_switch_in = NULL;
     text: |
       While the ${../if/delete:/params[0]/name} parameter is associated with an
-      extension set with a thread switch extension.
+      extension set with a thread switch extension and without a thread switch in
+      extension.
+  - name: ExtTdSwIn
+    test-code: |
+      valid_id = true;
+      ctx->table.thread_switch = NULL;
+      ctx->table.thread_switch_in = ThreadSwitchIn;
+    text: |
+      While the ${../if/delete:/params[0]/name} parameter is associated with an
+      extension set without a thread switch extension and with a thread switch in
+      extension.
+  - name: ExtTdSwBoth
+    test-code: |
+      valid_id = true;
+      ctx->table.thread_switch = ThreadSwitch;
+      ctx->table.thread_switch_in = ThreadSwitchIn;
+    text: |
+      While the ${../if/delete:/params[0]/name} parameter is associated with an
+      extension set with a thread switch extension and with a thread switch in
+      extension.
   - name: ExtNoTdSw
     test-code: |
       valid_id = true;
       ctx->table.thread_switch = NULL;
+      ctx->table.thread_switch_in = NULL;
     text: |
       While the ${../if/delete:/params[0]/name} parameter is associated with an
-      extension set without a thread switch extension.
+      extension set without a thread switch extension and without a thread switch in
+      extension.
   test-epilogue: |
     sc = rtems_extension_create( NAME, &ctx->table, &ctx->extension_id );
     T_rsc_success( sc );
@@ -133,6 +155,11 @@ test-support: |
     (void) executing;
     (void) heir;
   }
+
+  static void ThreadSwitchIn( rtems_tcb *executing )
+  {
+    (void) executing;
+  }
 test-target: testsuites/validation/tc-userext-delete.c
 test-teardown: null
 text: |
@@ -145,6 +172,8 @@ transition-map:
   pre-conditions:
     Id:
     - ExtTdSw
+    - ExtTdSwIn
+    - ExtTdSwBoth
     - ExtNoTdSw
 - enabled-by: true
   post-conditions:

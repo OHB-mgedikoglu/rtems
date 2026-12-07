@@ -1,0 +1,17 @@
+SPDX-License-Identifier: CC-BY-SA-4.0
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: RTEMS_SMP
+functional-type: function
+links:
+- role: requirement-refinement
+  uid: ../if/group
+rationale: |
+  Another processor may delete a thread which still executes its thread switch
+  out.
+references: []
+requirement-type: functional
+text: |
+  While a thread executes on a processor, the system shall not free the
+  ${/glossary/tcb:/term} of the thread.
+type: requirement

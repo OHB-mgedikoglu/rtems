@@ -1,0 +1,17 @@
+SPDX-License-Identifier: CC-BY-SA-4.0
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+functional-type: function
+links:
+- role: requirement-refinement
+  uid: ../if/group
+rationale: |
+  The thread exists while it executes on the processor, so the thread switch out
+  may access the thread.
+references: []
+requirement-type: functional
+text: |
+  The system shall perform the ${/glossary/threadswitchout:/term} of a thread
+  before the thread stops executing on the processor.
+type: requirement

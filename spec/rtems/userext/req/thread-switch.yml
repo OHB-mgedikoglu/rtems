@@ -1,0 +1,19 @@
+SPDX-License-Identifier: CC-BY-SA-4.0
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+functional-type: function
+links:
+- role: requirement-refinement
+  uid: ../if/group
+- role: requirement-refinement
+  uid: /score/thread/req/switch-out
+rationale: null
+references: []
+requirement-type: functional
+text: |
+  When a ${/glossary/threaddispatch:/term} performs the
+  ${/glossary/threadswitchout:/term} of the ${/glossary/executingtask:/term}, the
+  thread switch ${/glossary/userextensions:/term} shall be invoked with the
+  executing task and the ${/glossary/heirtask:/term}.
+type: requirement

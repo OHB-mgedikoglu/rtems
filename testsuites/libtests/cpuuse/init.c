@@ -48,11 +48,12 @@ rtems_extensions_table Extensions = {
   .thread_start = NULL,         /* task start user extension */
   .thread_restart = NULL,       /* task restart user extension */
   .thread_delete = NULL,        /* task delete user extension */
-  .thread_switch = Task_switch, /* task switch user extension */
+  .thread_switch = NULL,        /* task switch user extension */
   .thread_begin = NULL,         /* task begin user extension */
   .thread_exitted = NULL,       /* task exitted user extension */
   .fatal = NULL,                /* fatal error user extension */
-  .thread_terminate = NULL      /* fatal error user extension */
+  .thread_terminate = NULL,     /* fatal error user extension */
+  .thread_switch_in = Task_switch /* task switch in user extension */
 };
 
 rtems_task Init( rtems_task_argument argument )

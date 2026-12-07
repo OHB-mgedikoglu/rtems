@@ -15,6 +15,7 @@
 /*
  * Copyright (C) 2002, 2016 Chris Johns <chrisj@rtems.org>
  * Copyright (C) 1989, 2014 On-Line Applications Research Corporation (OAR)
+ * Copyright (C) 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -139,6 +140,36 @@ bool rtems_capture_trigger_fired(
   rtems_tcb *tt,
   uint32_t   events
 );
+
+/**
+ * @brief Notes the task which leaves the current processor.
+ *
+ * The task switch extension of the capture engine calls this function for each
+ * thread switch.  The task is noted only while the capture engine is on and
+ * has not triggered.  rtems_capture_switch_trigger_fired() uses the identifier
+ * and the name of the task to check a switch trigger from this task to the
+ * heir.
+ *
+ * @param[in] tcb is the task which leaves the processor.
+ */
+void rtems_capture_note_switch_out( rtems_tcb *tcb );
+
+/**
+ * @brief Checks the switch trigger when a task executes on the processor after
+ *   a thread switch.
+ *
+ * The function pairs the heir with the task which
+ * rtems_capture_note_switch_out() noted on the current processor.  It checks
+ * the switch triggers to the heir and the switch triggers from the noted task
+ * to the heir.
+ *
+ * @param[in] heir is the task which executes on the processor.
+ *
+ * @retval true The capture engine has triggered.
+ *
+ * @retval false Otherwise.
+ */
+bool rtems_capture_switch_trigger_fired( rtems_tcb *heir );
 
 /**
  * @brief Capture print trace records.

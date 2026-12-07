@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2021, 2023 embedded brains GmbH & Co. KG
+ * Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -89,7 +89,7 @@
  *
  * - Validate that thread dispatching does not recurse. Issue a couple of
  *   thread context switches during a thread dispatch. Record the stack
- *   pointers of the heir threads.
+ *   pointers of the threads which execute after a thread switch.
  *
  *   - Check that the thread dispatching did not recurse through the recorded
  *     stack pointers.
@@ -105,6 +105,11 @@ typedef struct {
    * @brief This member contains the worker task identifier.
    */
   rtems_id worker_id;
+
+  /**
+   * @brief This member contains the runner task identifier.
+   */
+  rtems_id runner_id;
 
   /**
    * @brief This member contains the killer task identifier.
@@ -199,38 +204,38 @@ static void KillerTask( rtems_task_argument arg )
   DeleteTask( ctx->worker_id );
 }
 
-static void TaskSwitch( rtems_tcb *executing, rtems_tcb *heir )
+static void TaskSwitchIn( rtems_tcb *executing )
 {
   Context  *ctx;
   rtems_id  worker_id;
   int       state;
-  uintptr_t heir_stack;
+  uintptr_t executing_stack;
 
   ctx = T_fixture_context();
   worker_id = ctx->worker_id;
   state = ctx->thread_switch_state;
   ctx->thread_switch_state = state + 1;
-  heir_stack = (uintptr_t) _CPU_Context_Get_SP( &heir->Registers );
+  executing_stack = (uintptr_t) _CPU_Context_Get_SP( &executing->Registers );
 
   switch ( state ) {
     case 0:
-      T_eq_u32( heir->Object.id, worker_id );
+      T_eq_u32( executing->Object.id, worker_id );
       SuspendTask( worker_id );
-      ctx->worker_stack[ 0 ] = heir_stack;
+      ctx->worker_stack[ 0 ] = executing_stack;
       break;
     case 1:
-      T_eq_u32( executing->Object.id, worker_id );
+      T_eq_u32( executing->Object.id, ctx->runner_id );
       ResumeTask( worker_id );
-      ctx->runner_stack[ 0 ] = heir_stack;
+      ctx->runner_stack[ 0 ] = executing_stack;
       break;
     case 2:
-      T_eq_u32( heir->Object.id, worker_id );
+      T_eq_u32( executing->Object.id, worker_id );
       SuspendTask( worker_id );
-      ctx->worker_stack[ 1 ] = heir_stack;
+      ctx->worker_stack[ 1 ] = executing_stack;
       break;
     case 3:
-      T_eq_u32( executing->Object.id, worker_id );
-      ctx->runner_stack[ 1 ] = heir_stack;
+      T_eq_u32( executing->Object.id, ctx->runner_id );
+      ctx->runner_stack[ 1 ] = executing_stack;
       break;
     default:
       T_unreachable();
@@ -377,11 +382,12 @@ static void ScoreThreadValThread_Action_2( void )
 /**
  * @brief Validate that thread dispatching does not recurse. Issue a couple of
  *   thread context switches during a thread dispatch. Record the stack
- *   pointers of the heir threads.
+ *   pointers of the threads which execute after a thread switch.
  */
 static void ScoreThreadValThread_Action_3( ScoreThreadValThread_Context *ctx )
 {
   SetSelfPriority( PRIO_NORMAL );
+  ctx->runner_id = rtems_task_self();
   ctx->worker_id = CreateTask( "WORK", PRIO_HIGH );
   StartTask( ctx->worker_id, WorkerTask, NULL );
 
@@ -390,10 +396,10 @@ static void ScoreThreadValThread_Action_3( ScoreThreadValThread_Context *ctx )
   ctx->runner_stack[ 1 ] = 1;
   ctx->worker_stack[ 0 ] = 0;
   ctx->worker_stack[ 1 ] = 1;
-  SetTaskSwitchExtension( TaskSwitch );
+  SetTaskSwitchInExtension( TaskSwitchIn );
   ResumeTask( ctx->worker_id );
 
-  SetTaskSwitchExtension( NULL );
+  SetTaskSwitchInExtension( NULL );
   DeleteTask( ctx->worker_id );
   RestoreRunnerPriority();
 

@@ -221,6 +221,229 @@ archive-patches:
     \ RAP_VERSION 3\n+\n     /**\n      * The RAP relocation bit masks.\n      */\n\
     -- \n2.53.0\n\n"
   type: inline
+- enabled-by: true
+  patch: "From 14a0d42d9e39dbb9b03846ac370dda9927696de4 Mon Sep 17 00:00:00 2001\n\
+    From: Sebastian Huber <sebastian.huber@embedded-brains.de>\nDate: Thu, 3 Dec 2026\
+    \ 13:24:58 +0100\nSubject: [PATCH 1/3] record: Pair the thread switch items per\
+    \ processor\n\nThe LTTng converter wrote a sched_switch event only where the\n\
+    THREAD_SWITCH_IN item had the timestamp of the preceding\nTHREAD_SWITCH_OUT item.\
+    \  RTEMS will record the switch out before the\ncontext switch and the switch\
+    \ in after it.  The two items then have\ndistinct timestamps, so the converter\
+    \ dropped every thread switch of\nsuch a trace.\n\nPair a THREAD_SWITCH_OUT item\
+    \ with the next THREAD_SWITCH_IN item of the\nsame processor.  A THREAD_SWITCH_IN\
+    \ item without a THREAD_SWITCH_OUT\nitem occurs at the start of a processor and\
+    \ at a thread self restart.\nAt the start of a processor, the previous thread\
+    \ is an idle thread with\nan empty name.  A self restart produces no event.  An\
+    \ overflow of the\nitems of a processor discards the switch state of the processor.\n\
+    \nThe output for a trace which records both items with one timestamp is\nunchanged.\n\
+    \nAssisted-by: Claude:claude-opus-5-5 claude-code\nSigned-off-by: Sebastian Huber\
+    \ <sebastian.huber@embedded-brains.de>\n---\n trace/record/record-main-lttng.cc\
+    \ | 85 ++++++++++++++++++++++++-------\n 1 file changed, 67 insertions(+), 18\
+    \ deletions(-)\n\ndiff --git a/trace/record/record-main-lttng.cc b/trace/record/record-main-lttng.cc\n\
+    index 1f098b0..26a8b4a 100644\n--- a/trace/record/record-main-lttng.cc\n+++ b/trace/record/record-main-lttng.cc\n\
+    @@ -152,6 +152,9 @@ struct PerCPUContext {\n   uint32_t thread_id;\n   uint64_t\
+    \ thread_ns;\n   size_t thread_name_index;\n+  uint32_t executing;\n+  bool executing_is_known;\n\
+    +  bool switch_out_is_pending;\n   EventRecordItem record_item;\n   EventSchedSwitch\
+    \ sched_switch;\n   EventIRQHandlerEntry irq_handler_entry;\n@@ -232,8 +235,12\
+    \ @@ class LTTNGClient : public Client {\n \n   void WriteRecordItem(PerCPUContext*\
+    \ pcpu, const ClientItem& item);\n \n+  void SetSchedSwitchPrev(PerCPUContext*\
+    \ pcpu, const ClientItem& item);\n+\n   void WriteSchedSwitch(PerCPUContext* pcpu,\
+    \ const ClientItem& item);\n \n+  void ThreadSwitchIn(PerCPUContext* pcpu, const\
+    \ ClientItem& item);\n+\n   void WriteIRQHandlerEntry(PerCPUContext* pcpu, const\
+    \ ClientItem& item);\n \n   void WriteIRQHandlerExit(PerCPUContext* pcpu, const\
+    \ ClientItem& item);\n@@ -422,6 +429,22 @@ void LTTNGClient::WriteRecordItem(PerCPUContext*\
+    \ pcpu, const ClientItem& item) {\n   }\n }\n \n+void LTTNGClient::SetSchedSwitchPrev(PerCPUContext*\
+    \ pcpu,\n+                                     const ClientItem& item) {\n+  EventSchedSwitch&\
+    \ ss = pcpu->sched_switch;\n+  uint32_t api_index = GetAPIIndexOfID(item.data);\n\
+    +\n+  if (IsIdleTaskByAPIIndex(api_index)) {\n+    ss.prev_tid = 0;\n+    ss.prev_state\
+    \ = TASK_IDLE;\n+  } else {\n+    ss.prev_tid = item.data;\n+    ss.prev_state\
+    \ = TASK_RUNNING;\n+  }\n+\n+  CopyThreadName(item, api_index, ss.prev_comm);\n\
+    +}\n+\n void LTTNGClient::WriteSchedSwitch(PerCPUContext* pcpu,\n            \
+    \                        const ClientItem& item) {\n   pcpu->size_in_bits += kEventSchedSwitchBits;\n\
+    @@ -436,6 +459,41 @@ void LTTNGClient::WriteSchedSwitch(PerCPUContext* pcpu,\n\
+    \   std::fwrite(&ss, sizeof(ss), 1, pcpu->event_stream);\n }\n \n+/*\n+ * A thread\
+    \ switch produces a THREAD_SWITCH_OUT item on the processor before\n+ * the context\
+    \ switch and a THREAD_SWITCH_IN item on the same processor after\n+ * the context\
+    \ switch.  Depending on the RTEMS version, the two items share a\n+ * timestamp\
+    \ or have distinct timestamps, and other items of the processor may\n+ * be in\
+    \ between.  A THREAD_SWITCH_IN item without a THREAD_SWITCH_OUT item\n+ * occurs\
+    \ at the start of a processor and at a thread self restart.\n+ */\n+void LTTNGClient::ThreadSwitchIn(PerCPUContext*\
+    \ pcpu, const ClientItem& item) {\n+  bool write = true;\n+\n+  if (!pcpu->switch_out_is_pending)\
+    \ {\n+    if (!pcpu->executing_is_known) {\n+      EventSchedSwitch& ss = pcpu->sched_switch;\n\
+    +      ss.prev_tid = 0;\n+      ss.prev_state = TASK_IDLE;\n+      std::memcpy(ss.prev_comm,\
+    \ kEmptyThreadName, THREAD_NAME_SIZE);\n+    } else if (pcpu->executing != item.data)\
+    \ {\n+      ClientItem prev = item;\n+      prev.data = pcpu->executing;\n+  \
+    \    SetSchedSwitchPrev(pcpu, prev);\n+    } else {\n+      write = false;\n+\
+    \    }\n+  }\n+\n+  if (write) {\n+    WriteSchedSwitch(pcpu, item);\n+  }\n+\n\
+    +  pcpu->executing = static_cast<uint32_t>(item.data);\n+  pcpu->executing_is_known\
+    \ = true;\n+  pcpu->switch_out_is_pending = false;\n+}\n+\n void LTTNGClient::WriteIRQHandlerEntry(PerCPUContext*\
+    \ pcpu,\n                                        const ClientItem& item) {\n \
+    \  pcpu->size_in_bits += kEventIRQHandlerEntryBits;\n@@ -500,27 +558,18 @@ void\
+    \ LTTNGClient::PrintItem(const ClientItem& item) {\n \n   pcpu.timestamp_end =\
+    \ item.ns;\n \n-  EventSchedSwitch& ss = pcpu.sched_switch;\n   switch (item.event)\
+    \ {\n-    case RTEMS_RECORD_THREAD_SWITCH_OUT: {\n-      uint32_t api_index =\
+    \ GetAPIIndexOfID(item.data);\n-      ss.header.ns = item.ns;\n-\n-      if (IsIdleTaskByAPIIndex(api_index))\
+    \ {\n-        ss.prev_tid = 0;\n-        ss.prev_state = TASK_IDLE;\n-      }\
+    \ else {\n-        ss.prev_tid = item.data;\n-        ss.prev_state = TASK_RUNNING;\n\
+    -      }\n-\n-      CopyThreadName(item, api_index, ss.prev_comm);\n+    case\
+    \ RTEMS_RECORD_THREAD_SWITCH_OUT:\n+      SetSchedSwitchPrev(&pcpu, item);\n+\
+    \      pcpu.switch_out_is_pending = true;\n       break;\n-    }\n     case RTEMS_RECORD_THREAD_SWITCH_IN:\n\
+    -      if (item.ns == ss.header.ns) {\n-        WriteSchedSwitch(&pcpu, item);\n\
+    -      }\n+      ThreadSwitchIn(&pcpu, item);\n+      break;\n+    case RTEMS_RECORD_PER_CPU_OVERFLOW:\n\
+    +      pcpu.executing_is_known = false;\n+      pcpu.switch_out_is_pending = false;\n\
+    +      WriteRecordItem(&pcpu, item);\n       break;\n     case RTEMS_RECORD_THREAD_CREATE:\n\
+    \     case RTEMS_RECORD_THREAD_ID:\n-- \n2.53.0\n\n"
+  type: inline
+- enabled-by: true
+  patch: "From 98980b43b5920fca412a7a9490387b4ce294bd73 Mon Sep 17 00:00:00 2001\n\
+    From: Sebastian Huber <sebastian.huber@embedded-brains.de>\nDate: Thu, 3 Dec 2026\
+    \ 14:58:30 +0100\nSubject: [PATCH 2/3] record: Report lost items as discarded\
+    \ events\n\nThe LTTng converter wrote one packet per processor with an\nevents_discarded\
+    \ count of zero.  A trace viewer did not show where an\noverflow of the items\
+    \ of a processor lost items.\n\nStart a new packet at each overflow item and count\
+    \ the lost items in\nevents_discarded.  A trace viewer then reports them at the\
+    \ packet\nboundary.  The record items do not tell how many events the lost items\n\
+    contained, so the count is in items.\n\nAssisted-by: Claude:claude-opus-5-5 claude-code\n\
+    Signed-off-by: Sebastian Huber <sebastian.huber@embedded-brains.de>\n---\n trace/record/record-main-lttng.cc\
+    \ | 99 ++++++++++++++++++++++++++-----\n 1 file changed, 84 insertions(+), 15\
+    \ deletions(-)\n\ndiff --git a/trace/record/record-main-lttng.cc b/trace/record/record-main-lttng.cc\n\
+    index 26a8b4a..072eab1 100644\n--- a/trace/record/record-main-lttng.cc\n+++ b/trace/record/record-main-lttng.cc\n\
+    @@ -146,6 +146,9 @@ static const size_t kEventIRQHandlerExitBits =\n \n struct\
+    \ PerCPUContext {\n   FILE* event_stream;\n+  uint64_t packet_offset;\n+  uint64_t\
+    \ packet_seq_num;\n+  uint64_t events_discarded;\n   uint64_t timestamp_begin;\n\
+    \   uint64_t timestamp_end;\n   uint64_t size_in_bits;\n@@ -257,6 +260,10 @@ class\
+    \ LTTNGClient : public Client {\n \n   void OpenStreamFiles(uint64_t data);\n\
+    \ \n+  void WritePacketContext(PerCPUContext* pcpu, size_t cpu);\n+\n+  void StartPacket(PerCPUContext*\
+    \ pcpu, const ClientItem& item);\n+\n   void CloseStreamFiles();\n \n   AddressToLineMap::iterator\
+    \ AddAddressAsHexNumber(const ClientItem& item);\n@@ -552,11 +559,6 @@ void LTTNGClient::AddThreadName(PerCPUContext*\
+    \ pcpu, const ClientItem& item) {\n \n void LTTNGClient::PrintItem(const ClientItem&\
+    \ item) {\n   PerCPUContext& pcpu = per_cpu_[item.cpu];\n-  if (pcpu.timestamp_begin\
+    \ == 0) {\n-    pcpu.timestamp_begin = item.ns;\n-  }\n-\n-  pcpu.timestamp_end\
+    \ = item.ns;\n \n   switch (item.event) {\n     case RTEMS_RECORD_THREAD_SWITCH_OUT:\n\
+    @@ -567,6 +569,8 @@ void LTTNGClient::PrintItem(const ClientItem& item) {\n  \
+    \     ThreadSwitchIn(&pcpu, item);\n       break;\n     case RTEMS_RECORD_PER_CPU_OVERFLOW:\n\
+    +      StartPacket(&pcpu, item);\n+      pcpu.events_discarded += item.data;\n\
+    \       pcpu.executing_is_known = false;\n       pcpu.switch_out_is_pending =\
+    \ false;\n       WriteRecordItem(&pcpu, item);\n@@ -595,6 +599,12 @@ void LTTNGClient::PrintItem(const\
+    \ ClientItem& item) {\n       WriteRecordItem(&pcpu, item);\n       break;\n \
+    \  }\n+\n+  if (pcpu.timestamp_begin == 0) {\n+    pcpu.timestamp_begin = item.ns;\n\
+    +  }\n+\n+  pcpu.timestamp_end = item.ns;\n }\n \n rtems_record_client_status\
+    \ LTTNGClient::Handler(uint64_t bt,\n@@ -649,23 +659,82 @@ void LTTNGClient::OpenStreamFiles(uint64_t\
+    \ data) {\n       throw ErrnoException(\"cannot create file '\" + filename + \"\
+    '\");\n     }\n     per_cpu_[i].event_stream = f;\n+    per_cpu_[i].packet_offset\
+    \ = 0;\n     std::fwrite(&pkt_ctx_, sizeof(pkt_ctx_), 1, f);\n   }\n }\n \n+/*\n\
+    + * The type long of std::fseek() and std::ftell() has only 32 bits on\n+ * Windows.\
+    \  Use the 64-bit variants, so that a stream may exceed 2 GiB.\n+ */\n+static\
+    \ void SeekStream(FILE* stream, uint64_t offset, int whence) {\n+#ifdef _WIN32\n\
+    +  int rv = _fseeki64(stream, static_cast<__int64>(offset), whence);\n+#else\n\
+    +  int rv = fseeko(stream, static_cast<off_t>(offset), whence);\n+#endif\n+\n\
+    +  if (rv != 0) {\n+    throw ErrnoException(\"cannot seek in stream file\");\n\
+    +  }\n+}\n+\n+static uint64_t TellStream(FILE* stream) {\n+#ifdef _WIN32\n+  __int64\
+    \ offset = _ftelli64(stream);\n+#else\n+  off_t offset = ftello(stream);\n+#endif\n\
+    +\n+  if (offset < 0) {\n+    throw ErrnoException(\"cannot get the position in\
+    \ stream file\");\n+  }\n+\n+  return static_cast<uint64_t>(offset);\n+}\n+\n\
+    +void LTTNGClient::WritePacketContext(PerCPUContext* pcpu, size_t cpu) {\n+  SeekStream(pcpu->event_stream,\
+    \ pcpu->packet_offset, SEEK_SET);\n+\n+  pkt_ctx_.header.stream_instance_id =\
+    \ cpu;\n+  pkt_ctx_.timestamp_begin = pcpu->timestamp_begin;\n+  pkt_ctx_.timestamp_end\
+    \ = pcpu->timestamp_end;\n+  pkt_ctx_.content_size = pcpu->size_in_bits + kPacketContextBits;\n\
+    +  pkt_ctx_.packet_size = pkt_ctx_.content_size;\n+  pkt_ctx_.packet_seq_num =\
+    \ pcpu->packet_seq_num;\n+  pkt_ctx_.events_discarded = pcpu->events_discarded;\n\
+    +  pkt_ctx_.cpu_id = cpu;\n+\n+  std::fwrite(&pkt_ctx_, sizeof(pkt_ctx_), 1, pcpu->event_stream);\n\
+    +}\n+\n+/*\n+ * The items lost through an overflow are between two packets.  The\n\
+    + * events_discarded member of the packet context is a counter over all packets\n\
+    + * of the stream, so that a trace viewer reports the lost items at the packet\n\
+    + * boundary.  The record items do not tell how many events the lost items\n+\
+    \ * contained, so the counter counts items.\n+ */\n+void LTTNGClient::StartPacket(PerCPUContext*\
+    \ pcpu, const ClientItem& item) {\n+  if (pcpu->timestamp_begin == 0) {\n+   \
+    \ pcpu->timestamp_begin = item.ns;\n+    pcpu->timestamp_end = item.ns;\n+  }\n\
+    +\n+  WritePacketContext(pcpu, item.cpu);\n+  SeekStream(pcpu->event_stream, 0,\
+    \ SEEK_END);\n+  pcpu->packet_offset = TellStream(pcpu->event_stream);\n+  ++pcpu->packet_seq_num;\n\
+    +  pcpu->size_in_bits = 0;\n+  pcpu->timestamp_begin = item.ns;\n+  std::fwrite(&pkt_ctx_,\
+    \ sizeof(pkt_ctx_), 1, pcpu->event_stream);\n+}\n+\n void LTTNGClient::CloseStreamFiles()\
+    \ {\n   for (size_t i = 0; i < cpu_count_; ++i) {\n     PerCPUContext* pcpu =\
+    \ &per_cpu_[i];\n-    std::fseek(pcpu->event_stream, 0, SEEK_SET);\n-\n-    pkt_ctx_.header.stream_instance_id\
+    \ = i;\n-    pkt_ctx_.timestamp_begin = pcpu->timestamp_begin;\n-    pkt_ctx_.timestamp_end\
+    \ = pcpu->timestamp_end;\n-    pkt_ctx_.content_size = pcpu->size_in_bits + kPacketContextBits;\n\
+    -    pkt_ctx_.packet_size = pkt_ctx_.content_size;\n-    pkt_ctx_.cpu_id = i;\n\
+    -\n-    std::fwrite(&pkt_ctx_, sizeof(pkt_ctx_), 1, pcpu->event_stream);\n+  \
+    \  WritePacketContext(pcpu, i);\n     std::fclose(pcpu->event_stream);\n   }\n\
+    \ }\n-- \n2.53.0\n\n"
+  type: inline
+- enabled-by: true
+  patch: "From e5aec692f0e77ef8e8c94526cb316d20f631fee3 Mon Sep 17 00:00:00 2001\n\
+    From: Sebastian Huber <sebastian.huber@embedded-brains.de>\nDate: Fri, 4 Dec 2026\
+    \ 02:13:32 +0100\nSubject: [PATCH 3/3] record: Buffer the LTTng event streams\n\
+    \nThe converter wrote each event with a call of std::fwrite(), which\nlocks the\
+    \ stream file.  It looked up the source line of each code\nevent in a std::map.\
+    \  The conversion of a synthetic stream with 41\nmillion items took 4.0 s.\n\n\
+    Write the events of a processor to a buffer of 64 KiB and write the\nbuffer to\
+    \ the unbuffered stream file.  Look up the source lines in a\nstd::unordered_map.\
+    \  The conversion of the same stream takes 2.3 s.\nWith 20000 code addresses,\
+    \ it takes 2.4 s instead of 4.2 s.\n\nSigned-off-by: Sebastian Huber <sebastian.huber@embedded-brains.de>\n\
+    ---\n trace/record/record-main-lttng.cc | 57 ++++++++++++++++++++++++-------\n\
+    \ 1 file changed, 44 insertions(+), 13 deletions(-)\n\ndiff --git a/trace/record/record-main-lttng.cc\
+    \ b/trace/record/record-main-lttng.cc\nindex 072eab1..02011fc 100644\n--- a/trace/record/record-main-lttng.cc\n\
+    +++ b/trace/record/record-main-lttng.cc\n@@ -40,9 +40,9 @@\n #include <cstdio>\n\
+    \ #include <cstring>\n #include <iostream>\n-#include <map>\n #include <memory>\n\
+    \ #include <string>\n+#include <unordered_map>\n #include <vector>\n \n #ifdef\
+    \ HAVE_LLVM_DEBUGINFO_SYMBOLIZE_SYMBOLIZE_H\n@@ -144,8 +144,12 @@ struct EventIRQHandlerExit\
+    \ {\n static const size_t kEventIRQHandlerExitBits =\n     sizeof(EventIRQHandlerExit)\
+    \ * BITS_PER_CHAR;\n \n+static const size_t kStreamBufferSize = 65536;\n+\n struct\
+    \ PerCPUContext {\n   FILE* event_stream;\n+  std::vector<char> buffer;\n+  size_t\
+    \ buffer_used;\n   uint64_t packet_offset;\n   uint64_t packet_seq_num;\n   uint64_t\
+    \ events_discarded;\n@@ -164,6 +168,29 @@ struct PerCPUContext {\n   EventIRQHandlerExit\
+    \ irq_handler_exit;\n };\n \n+/*\n+ * The events of a processor go through its\
+    \ buffer to the unbuffered stream\n+ * file.\n+ */\n+static void FlushStream(PerCPUContext*\
+    \ pcpu) {\n+  std::fwrite(pcpu->buffer.data(), pcpu->buffer_used, 1, pcpu->event_stream);\n\
+    +  pcpu->buffer_used = 0;\n+}\n+\n+static void WriteStream(PerCPUContext* pcpu,\
+    \ const void* data, size_t size) {\n+  if (pcpu->buffer_used + size > pcpu->buffer.size())\
+    \ {\n+    FlushStream(pcpu);\n+\n+    if (size > pcpu->buffer.size()) {\n+   \
+    \   std::fwrite(data, size, 1, pcpu->event_stream);\n+      return;\n+    }\n\
+    +  }\n+\n+  std::memcpy(&pcpu->buffer[pcpu->buffer_used], data, size);\n+  pcpu->buffer_used\
+    \ += size;\n+}\n+\n class LTTNGClient : public Client {\n  public:\n   LTTNGClient();\n\
+    @@ -208,7 +235,7 @@ class LTTNGClient : public Client {\n \n   bool resolve_address_\
+    \ = false;\n \n-  typedef std::map<uint64_t, std::vector<char>> AddressToLineMap;\n\
+    +  typedef std::unordered_map<uint64_t, std::vector<char>> AddressToLineMap;\n\
+    \ \n   AddressToLineMap address_to_line_;\n \n@@ -421,9 +448,8 @@ void LTTNGClient::WriteRecordItem(PerCPUContext*\
+    \ pcpu, const ClientItem& item) {\n \n     pcpu->size_in_bits += (sizeof(header)\
+    \ + it->second.size()) * BITS_PER_CHAR;\n \n-    std::fwrite(&header, sizeof(header),\
+    \ 1, pcpu->event_stream);\n-    std::fwrite(&(*it->second.begin()), it->second.size(),\
+    \ 1,\n-                pcpu->event_stream);\n+    WriteStream(pcpu, &header, sizeof(header));\n\
+    +    WriteStream(pcpu, it->second.data(), it->second.size());\n   } else {\n \
+    \    pcpu->size_in_bits += kEventRecordItemBits;\n \n@@ -432,7 +458,7 @@ void\
+    \ LTTNGClient::WriteRecordItem(PerCPUContext* pcpu, const ClientItem& item) {\n\
+    \     ri.header.event_id = item.event;\n     ri.data = item.data;\n \n-    std::fwrite(&ri,\
+    \ sizeof(ri), 1, pcpu->event_stream);\n+    WriteStream(pcpu, &ri, sizeof(ri));\n\
+    \   }\n }\n \n@@ -463,7 +489,7 @@ void LTTNGClient::WriteSchedSwitch(PerCPUContext*\
+    \ pcpu,\n   ss.next_tid = IsIdleTaskByAPIIndex(api_index) ? 0 : item.data;\n \n\
+    \   CopyThreadName(item, api_index, ss.next_comm);\n-  std::fwrite(&ss, sizeof(ss),\
+    \ 1, pcpu->event_stream);\n+  WriteStream(pcpu, &ss, sizeof(ss));\n }\n \n /*\n\
+    @@ -508,7 +534,7 @@ void LTTNGClient::WriteIRQHandlerEntry(PerCPUContext* pcpu,\n\
+    \   EventIRQHandlerEntry& ih = pcpu->irq_handler_entry;\n   ih.header.ns = item.ns;\n\
+    \   ih.irq = static_cast<int32_t>(item.data);\n-  std::fwrite(&ih, sizeof(ih),\
+    \ 1, pcpu->event_stream);\n+  WriteStream(pcpu, &ih, sizeof(ih));\n }\n \n void\
+    \ LTTNGClient::WriteIRQHandlerExit(PerCPUContext* pcpu,\n@@ -518,7 +544,7 @@ void\
+    \ LTTNGClient::WriteIRQHandlerExit(PerCPUContext* pcpu,\n   EventIRQHandlerExit&\
+    \ ih = pcpu->irq_handler_exit;\n   ih.header.ns = item.ns;\n   ih.irq = static_cast<int32_t>(item.data);\n\
+    -  std::fwrite(&ih, sizeof(ih), 1, pcpu->event_stream);\n+  WriteStream(pcpu,\
+    \ &ih, sizeof(ih));\n }\n \n void LTTNGClient::ResetThreadName(PerCPUContext*\
+    \ pcpu, const ClientItem& item) {\n@@ -658,9 +684,13 @@ void LTTNGClient::OpenStreamFiles(uint64_t\
+    \ data) {\n     if (f == NULL) {\n       throw ErrnoException(\"cannot create\
+    \ file '\" + filename + \"'\");\n     }\n-    per_cpu_[i].event_stream = f;\n\
+    -    per_cpu_[i].packet_offset = 0;\n-    std::fwrite(&pkt_ctx_, sizeof(pkt_ctx_),\
+    \ 1, f);\n+    std::setvbuf(f, nullptr, _IONBF, 0);\n+    PerCPUContext* pcpu\
+    \ = &per_cpu_[i];\n+    pcpu->event_stream = f;\n+    pcpu->buffer.resize(kStreamBufferSize);\n\
+    +    pcpu->buffer_used = 0;\n+    pcpu->packet_offset = 0;\n+    WriteStream(pcpu,\
+    \ &pkt_ctx_, sizeof(pkt_ctx_));\n   }\n }\n \n@@ -695,6 +725,7 @@ static uint64_t\
+    \ TellStream(FILE* stream) {\n }\n \n void LTTNGClient::WritePacketContext(PerCPUContext*\
+    \ pcpu, size_t cpu) {\n+  FlushStream(pcpu);\n   SeekStream(pcpu->event_stream,\
+    \ pcpu->packet_offset, SEEK_SET);\n \n   pkt_ctx_.header.stream_instance_id =\
+    \ cpu;\n@@ -728,7 +759,7 @@ void LTTNGClient::StartPacket(PerCPUContext* pcpu,\
+    \ const ClientItem& item) {\n   ++pcpu->packet_seq_num;\n   pcpu->size_in_bits\
+    \ = 0;\n   pcpu->timestamp_begin = item.ns;\n-  std::fwrite(&pkt_ctx_, sizeof(pkt_ctx_),\
+    \ 1, pcpu->event_stream);\n+  WriteStream(pcpu, &pkt_ctx_, sizeof(pkt_ctx_));\n\
+    \ }\n \n void LTTNGClient::CloseStreamFiles() {\n-- \n2.53.0\n\n"
+  type: inline
 archive-url: https://gitlab.rtems.org/rtems/tools/rtems-tools/-/archive/69ad12c299b0fa57d8fc5744faff3d681ef0e4d3/rtems-tools-69ad12c299b0fa57d8fc5744faff3d681ef0e4d3.tar.bz2
 copyrights:
 - Copyright (C) 2020, 2026 embedded brains GmbH & Co. KG

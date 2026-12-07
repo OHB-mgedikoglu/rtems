@@ -6,6 +6,7 @@ actions:
     tests:
     - block08
     - capture
+    - cdtest
     - example
     - exampletrace
     - fileio

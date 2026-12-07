@@ -119,6 +119,8 @@ int ns16550_polled_getchar(rtems_termios_device_context *base);
 
 bool ns16550_probe(rtems_termios_device_context *base);
 
+uint32_t NS16550_GetBaudDivisor(ns16550_context *ctx, uint32_t baud);
+
 /** @} */
 
 #ifdef __cplusplus

@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2021 embedded brains GmbH & Co. KG
+ * Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -64,7 +64,12 @@
  *   resources.
  *
  *   - Check that the thread switch extensions were invoked in the right order
- *     before the thread begin extensions.
+ *     with the executing thread and the thread as the heir thread before the
+ *     thread switch in extensions.
+ *
+ *   - Check that the thread switch in extensions were invoked in the right
+ *     order with the thread as the executing thread before the thread begin
+ *     extensions.
  *
  *   - Check that the thread begin extensions were invoked in the right order.
  *
@@ -72,6 +77,31 @@
  *
  *   - Check that the thread begin extension of the extension set deleted
  *     before its turn in the invocation was not invoked.
+ *
+ * - Create five dynamic extensions. Resume a suspended thread of higher
+ *   priority. Clean up the used resources.
+ *
+ *   - Check that the thread switch extensions were invoked in the right order
+ *     with the executing thread and the resumed thread as the heir thread
+ *     before the context switch.
+ *
+ *   - Check that the thread switch extensions ran on the stack of the thread
+ *     which left the processor.
+ *
+ *   - Check that the thread switch in extensions were invoked in the right
+ *     order with the resumed thread after the thread switch extensions.
+ *
+ *   - Check that the other extensions were not invoked.
+ *
+ * - Create five dynamic extensions. Let a thread restart itself. Clean up the
+ *   used resources.
+ *
+ *   - Check that the thread switch in extensions were invoked in the right
+ *     order with the restarted thread after the seven thread restart
+ *     extensions.
+ *
+ *   - Check that the thread switch extensions were not invoked, since the
+ *     restart performs no context switch.
  *
  * - Create five dynamic extensions. Create a thread. Delete three dynamic
  *   extension during the thread create invocation. Clean up the used
@@ -176,6 +206,7 @@ typedef enum {
   THREAD_RESTART,
   THREAD_START,
   THREAD_SWITCH,
+  THREAD_SWITCH_IN,
   THREAD_TERMINATE,
   EXTENSION_KIND_COUNT
 } ExtensionKind;
@@ -195,6 +226,8 @@ static ExtensionKind extension_under_test = EXTENSION_KIND_COUNT;
 static uint32_t thread_create_allocator_owner_count;
 
 static uint32_t thread_delete_allocator_owner_count;
+
+static bool switch_on_stack[ RTEMS_ARRAY_SIZE( extension_ids ) ];
 
 static void StopTestCase( void )
 {
@@ -252,14 +285,28 @@ static void Extension(
     ATOMIC_ORDER_RELAXED
   );
 
+  if ( kind == THREAD_SWITCH ) {
+    uintptr_t frame;
+    uintptr_t begin;
+
+    frame = (uintptr_t) __builtin_frame_address( 0 );
+    begin = (uintptr_t) executing->Start.Initial_stack.area;
+    switch_on_stack[ index ] = frame >= begin &&
+                               frame <
+                                 begin + executing->Start.Initial_stack.size;
+  }
+
   if ( c < RTEMS_ARRAY_SIZE( extension_events[ index ][ kind ] ) ) {
     extension_events[ index ][ kind ][ c ].counter = gc;
     extension_events[ index ][ kind ][ c ].executing = executing;
     extension_events[ index ][ kind ][ c ].thread = thread;
   }
 
-  if ( kind == THREAD_SWITCH ) {
-    /* Extension set deletion is not allowed in thread switch extensions */
+  if ( kind == THREAD_SWITCH || kind == THREAD_SWITCH_IN ) {
+    /*
+     * Extension set deletion is not allowed in thread switch and thread
+     * switch in extensions.
+     */
     return;
   }
 
@@ -352,6 +399,10 @@ static void Extension(
   {                                                                    \
     Extension( index, THREAD_SWITCH, executing, heir );                \
   }                                                                    \
+  linkage void ThreadSwitchInExtension##index( rtems_tcb *executing )  \
+  {                                                                    \
+    Extension( index, THREAD_SWITCH_IN, executing, NULL );             \
+  }                                                                    \
   linkage void ThreadTerminateExtension##index( rtems_tcb *executing ) \
   {                                                                    \
     Extension( index, THREAD_TERMINATE, executing, NULL );             \
@@ -360,17 +411,18 @@ static void Extension(
 DEFINE_EXTENSIONS( 0, )
 DEFINE_EXTENSIONS( 1, )
 
-#define DEFINE_EXTENSIONS_AND_TABLE( index )            \
-  DEFINE_EXTENSIONS( index, static )                    \
-  static const rtems_extensions_table table_##index = { \
-    .thread_begin = ThreadBeginExtension##index,        \
-    .thread_create = ThreadCreateExtension##index,      \
-    .thread_delete = ThreadDeleteExtension##index,      \
-    .thread_exitted = ThreadExittedExtension##index,    \
-    .thread_restart = ThreadRestartExtension##index,    \
-    .thread_start = ThreadStartExtension##index,        \
-    .thread_switch = ThreadSwitchExtension##index,      \
-    .thread_terminate = ThreadTerminateExtension##index \
+#define DEFINE_EXTENSIONS_AND_TABLE( index )             \
+  DEFINE_EXTENSIONS( index, static )                     \
+  static const rtems_extensions_table table_##index = {  \
+    .thread_begin = ThreadBeginExtension##index,         \
+    .thread_create = ThreadCreateExtension##index,       \
+    .thread_delete = ThreadDeleteExtension##index,       \
+    .thread_exitted = ThreadExittedExtension##index,     \
+    .thread_restart = ThreadRestartExtension##index,     \
+    .thread_start = ThreadStartExtension##index,         \
+    .thread_switch = ThreadSwitchExtension##index,       \
+    .thread_terminate = ThreadTerminateExtension##index, \
+    .thread_switch_in = ThreadSwitchInExtension##index   \
   }
 
 DEFINE_EXTENSIONS_AND_TABLE( 2 );
@@ -391,6 +443,7 @@ static rtems_tcb *StartTestCase( ExtensionKind kind )
   _Atomic_Store_uint( &global_counter, 0, ATOMIC_ORDER_RELAXED );
   memset( extension_counter, 0, sizeof( extension_counter ) );
   memset( extension_events, 0, sizeof( extension_events ) );
+  memset( switch_on_stack, 0, sizeof( switch_on_stack ) );
 
   extension_under_test = kind;
 
@@ -419,7 +472,7 @@ static void CheckForward(
   size_t i;
 
   for ( i = 0; i < RTEMS_ARRAY_SIZE( extension_ids ); ++i ) {
-    if ( i == 3 && kind != THREAD_SWITCH ) {
+    if ( i == 3 && kind != THREAD_SWITCH && kind != THREAD_SWITCH_IN ) {
       continue;
     }
 
@@ -447,7 +500,7 @@ static void CheckReverse(
   size_t i;
 
   for ( i = 0; i < RTEMS_ARRAY_SIZE( extension_ids ); ++i ) {
-    if ( i == 5 && kind != THREAD_SWITCH ) {
+    if ( i == 5 && kind != THREAD_SWITCH && kind != THREAD_SWITCH_IN ) {
       continue;
     }
 
@@ -461,6 +514,15 @@ static void CheckReverse(
 
       counter += increment;
     }
+  }
+}
+
+static void CheckSwitchOnStack( void )
+{
+  size_t i;
+
+  for ( i = 0; i < RTEMS_ARRAY_SIZE( extension_ids ); ++i ) {
+    T_true( switch_on_stack[ i ] );
   }
 }
 
@@ -484,6 +546,25 @@ static void BeginWorker( rtems_task_argument arg )
   T_eq_u32( arg, 0 );
   StopTestCase();
   rtems_task_exit();
+}
+
+static void SwitchWorker( rtems_task_argument arg )
+{
+  T_eq_u32( arg, 0 );
+  SuspendSelf();
+  StopTestCase();
+  SuspendSelf();
+}
+
+static void SwitchRestartWorker( rtems_task_argument arg )
+{
+  if ( arg == 0 ) {
+    (void) StartTestCase( THREAD_SWITCH );
+    (void) rtems_task_restart( RTEMS_SELF, 1 );
+  } else {
+    StopTestCase();
+    SuspendSelf();
+  }
 }
 
 static void ExittedWorker( rtems_task_argument arg )
@@ -574,14 +655,22 @@ static void RtemsUserextValUserext_Action_0( void )
 
   /*
    * Check that the thread switch extensions were invoked in the right order
-   * before the thread begin extensions.
+   * with the executing thread and the thread as the heir thread before the
+   * thread switch in extensions.
    */
   CheckForward( THREAD_SWITCH, 1, 1, executing, thread );
 
   /*
+   * Check that the thread switch in extensions were invoked in the right order
+   * with the thread as the executing thread before the thread begin
+   * extensions.
+   */
+  CheckForward( THREAD_SWITCH_IN, 8, 1, thread, NULL );
+
+  /*
    * Check that the thread begin extensions were invoked in the right order.
    */
-  CheckForward( THREAD_BEGIN, 8, 1, thread, NULL );
+  CheckForward( THREAD_BEGIN, 15, 1, thread, NULL );
 
   /*
    * Check that the other extensions were not invoked.
@@ -601,11 +690,88 @@ static void RtemsUserextValUserext_Action_0( void )
 }
 
 /**
+ * @brief Create five dynamic extensions. Resume a suspended thread of higher
+ *   priority. Clean up the used resources.
+ */
+static void RtemsUserextValUserext_Action_1( void )
+{
+  rtems_tcb *executing;
+  rtems_tcb *thread;
+  rtems_id   id;
+
+  id = CreateTask( "WORK", PRIO_HIGH );
+  thread = GetThread( id );
+  StartTask( id, SwitchWorker, NULL );
+  executing = StartTestCase( THREAD_SWITCH );
+  ResumeTask( id );
+  DeleteTask( id );
+  KillZombies();
+
+  /*
+   * Check that the thread switch extensions were invoked in the right order
+   * with the executing thread and the resumed thread as the heir thread before
+   * the context switch.
+   */
+  CheckForward( THREAD_SWITCH, 1, 1, executing, thread );
+
+  /*
+   * Check that the thread switch extensions ran on the stack of the thread
+   * which left the processor.
+   */
+  CheckSwitchOnStack();
+
+  /*
+   * Check that the thread switch in extensions were invoked in the right order
+   * with the resumed thread after the thread switch extensions.
+   */
+  CheckForward( THREAD_SWITCH_IN, 8, 1, thread, NULL );
+
+  /*
+   * Check that the other extensions were not invoked.
+   */
+  CheckForward( THREAD_BEGIN, 0, 0, NULL, NULL );
+  CheckForward( THREAD_CREATE, 0, 0, NULL, NULL );
+  CheckReverse( THREAD_DELETE, 0, 0, NULL, NULL );
+  CheckForward( THREAD_EXITTED, 0, 0, NULL, NULL );
+  CheckForward( THREAD_RESTART, 0, 0, NULL, NULL );
+  CheckForward( THREAD_START, 0, 0, NULL, NULL );
+  CheckReverse( THREAD_TERMINATE, 0, 0, NULL, NULL );
+}
+
+/**
+ * @brief Create five dynamic extensions. Let a thread restart itself. Clean up
+ *   the used resources.
+ */
+static void RtemsUserextValUserext_Action_2( void )
+{
+  rtems_tcb *thread;
+  rtems_id   id;
+
+  id = CreateTask( "WORK", PRIO_HIGH );
+  thread = GetThread( id );
+  StartTask( id, SwitchRestartWorker, NULL );
+  DeleteTask( id );
+  KillZombies();
+
+  /*
+   * Check that the thread switch in extensions were invoked in the right order
+   * with the restarted thread after the seven thread restart extensions.
+   */
+  CheckForward( THREAD_SWITCH_IN, 8, 1, thread, NULL );
+
+  /*
+   * Check that the thread switch extensions were not invoked, since the
+   * restart performs no context switch.
+   */
+  CheckForward( THREAD_SWITCH, 0, 0, NULL, NULL );
+}
+
+/**
  * @brief Create five dynamic extensions. Create a thread. Delete three dynamic
  *   extension during the thread create invocation. Clean up the used
  *   resources.
  */
-static void RtemsUserextValUserext_Action_1( void )
+static void RtemsUserextValUserext_Action_3( void )
 {
   rtems_tcb *executing;
   rtems_tcb *thread;
@@ -638,6 +804,7 @@ static void RtemsUserextValUserext_Action_1( void )
   CheckForward( THREAD_RESTART, 0, 0, NULL, NULL );
   CheckForward( THREAD_START, 0, 0, NULL, NULL );
   CheckForward( THREAD_SWITCH, 0, 0, NULL, NULL );
+  CheckForward( THREAD_SWITCH_IN, 0, 0, NULL, NULL );
   CheckReverse( THREAD_TERMINATE, 0, 0, NULL, NULL );
 
   /*
@@ -652,7 +819,7 @@ static void RtemsUserextValUserext_Action_1( void )
  *   extension during the thread delete invocation. Clean up the used
  *   resources.
  */
-static void RtemsUserextValUserext_Action_2( void )
+static void RtemsUserextValUserext_Action_4( void )
 {
   rtems_tcb *executing;
   rtems_tcb *thread;
@@ -685,6 +852,7 @@ static void RtemsUserextValUserext_Action_2( void )
   CheckForward( THREAD_RESTART, 0, 0, NULL, NULL );
   CheckForward( THREAD_START, 0, 0, NULL, NULL );
   CheckForward( THREAD_SWITCH, 0, 0, NULL, NULL );
+  CheckForward( THREAD_SWITCH_IN, 0, 0, NULL, NULL );
   CheckReverse( THREAD_TERMINATE, 0, 0, NULL, NULL );
 
   /*
@@ -699,7 +867,7 @@ static void RtemsUserextValUserext_Action_2( void )
  *   three dynamic extension during the thread exitted invocation. Clean up the
  *   used resources.
  */
-static void RtemsUserextValUserext_Action_3( void )
+static void RtemsUserextValUserext_Action_5( void )
 {
   rtems_tcb *thread;
   rtems_id   id;
@@ -723,6 +891,7 @@ static void RtemsUserextValUserext_Action_3( void )
   CheckForward( THREAD_RESTART, 0, 0, NULL, NULL );
   CheckForward( THREAD_START, 0, 0, NULL, NULL );
   CheckForward( THREAD_SWITCH, 0, 0, NULL, NULL );
+  CheckForward( THREAD_SWITCH_IN, 0, 0, NULL, NULL );
   CheckReverse( THREAD_TERMINATE, 0, 0, NULL, NULL );
 
   /*
@@ -737,7 +906,7 @@ static void RtemsUserextValUserext_Action_3( void )
  *   dynamic extension during the thread restart invocation. Clean up the used
  *   resources.
  */
-static void RtemsUserextValUserext_Action_4( void )
+static void RtemsUserextValUserext_Action_6( void )
 {
   rtems_tcb *thread;
   rtems_id   id;
@@ -761,6 +930,7 @@ static void RtemsUserextValUserext_Action_4( void )
   CheckReverse( THREAD_DELETE, 0, 0, NULL, NULL );
   CheckForward( THREAD_START, 0, 0, NULL, NULL );
   CheckForward( THREAD_SWITCH, 0, 0, NULL, NULL );
+  CheckForward( THREAD_SWITCH_IN, 0, 0, NULL, NULL );
   CheckForward( THREAD_TERMINATE, 0, 0, NULL, NULL );
 
   /*
@@ -774,7 +944,7 @@ static void RtemsUserextValUserext_Action_4( void )
  * @brief Create five dynamic extensions. Start a thread. Delete three dynamic
  *   extension during the thread start invocation. Clean up the used resources.
  */
-static void RtemsUserextValUserext_Action_5( void )
+static void RtemsUserextValUserext_Action_7( void )
 {
   rtems_tcb *executing;
   rtems_tcb *thread;
@@ -802,6 +972,7 @@ static void RtemsUserextValUserext_Action_5( void )
   CheckReverse( THREAD_DELETE, 0, 0, NULL, NULL );
   CheckForward( THREAD_RESTART, 0, 0, NULL, NULL );
   CheckForward( THREAD_SWITCH, 0, 0, NULL, NULL );
+  CheckForward( THREAD_SWITCH_IN, 0, 0, NULL, NULL );
   CheckForward( THREAD_TERMINATE, 0, 0, NULL, NULL );
 
   /*
@@ -816,7 +987,7 @@ static void RtemsUserextValUserext_Action_5( void )
  *   dynamic extension during the thread terminate invocation. Clean up the
  *   used resources.
  */
-static void RtemsUserextValUserext_Action_6( void )
+static void RtemsUserextValUserext_Action_8( void )
 {
   rtems_tcb *thread;
   rtems_id   id;
@@ -842,6 +1013,7 @@ static void RtemsUserextValUserext_Action_6( void )
   CheckForward( THREAD_RESTART, 0, 0, NULL, NULL );
   CheckForward( THREAD_START, 0, 0, NULL, NULL );
   CheckForward( THREAD_SWITCH, 0, 0, NULL, NULL );
+  CheckForward( THREAD_SWITCH_IN, 0, 0, NULL, NULL );
 
   /*
    * Check that the thread terminate extension of the extension set deleted
@@ -855,7 +1027,7 @@ static void RtemsUserextValUserext_Action_6( void )
  *   entry. Delete three dynamic extension during the thread exitted
  *   invocation. Clean up the used resources.
  */
-static void RtemsUserextValUserext_Action_7( void )
+static void RtemsUserextValUserext_Action_9( void )
 {
   rtems_tcb *thread;
   rtems_id   id;
@@ -880,6 +1052,7 @@ static void RtemsUserextValUserext_Action_7( void )
   CheckForward( THREAD_RESTART, 0, 0, NULL, NULL );
   CheckForward( THREAD_START, 0, 0, NULL, NULL );
   CheckForward( THREAD_SWITCH, 0, 0, NULL, NULL );
+  CheckForward( THREAD_SWITCH_IN, 0, 0, NULL, NULL );
   CheckReverse( THREAD_TERMINATE, 0, 0, NULL, NULL );
 
   /*
@@ -902,6 +1075,8 @@ T_TEST_CASE_FIXTURE( RtemsUserextValUserext, &RtemsUserextValUserext_Fixture )
   RtemsUserextValUserext_Action_5();
   RtemsUserextValUserext_Action_6();
   RtemsUserextValUserext_Action_7();
+  RtemsUserextValUserext_Action_8();
+  RtemsUserextValUserext_Action_9();
 }
 
 /** @} */

@@ -1,6 +1,6 @@
 SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
 copyrights:
-- Copyright (C) 2021 embedded brains GmbH & Co. KG
+- Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
 enabled-by: RTEMS_SMP
 links: []
 test-actions:
@@ -174,7 +174,7 @@ test-actions:
       T_eq_int( event->operation, T_SCHEDULER_WITHDRAW_NODE );
       event = T_scheduler_next_any( &scheduler_log.header, &index );
       T_eq_ptr( event, &T_scheduler_event_null );
-      SetTaskSwitchExtension( NULL );
+      SetTaskSwitchInExtension( NULL );
     links:
     - role: validation
       uid: ../req/suspended-helping
@@ -389,18 +389,15 @@ test-support: |
 
   static Context *release_worker_a_wait_default;
 
-  static void TaskSwitchExtension( rtems_tcb *executing, rtems_tcb *heir )
+  static void TaskSwitchInExtension( rtems_tcb *executing )
   {
     Context        *ctx;
     Thread_Control *thread;
 
-    (void) executing;
-    (void) heir;
-
     ctx = T_fixture_context();
     thread = GetThread( ctx->worker_a_id );
 
-    if ( thread == heir ) {
+    if ( thread == executing ) {
       SMP_barrier_State state;
 
       _SMP_barrier_State_initialize( &state );
@@ -466,7 +463,7 @@ test-support: |
       }
 
       if ( ( events & EVENT_SET_TASK_SWITCH_EXTENSION ) != 0 ) {
-        SetTaskSwitchExtension( TaskSwitchExtension );
+        SetTaskSwitchInExtension( TaskSwitchInExtension );
       }
     }
   }

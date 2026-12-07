@@ -45,6 +45,27 @@ extern "C" {
 #endif
 
 /**
+ * @defgroup LibIO IO Library
+ *
+ * @ingroup RTEMSImpl
+ *
+ * @brief Provides system call and file system interface definitions.
+ *
+ * General purpose communication channel for RTEMS to allow UNIX/POSIX
+ * system call behavior under RTEMS.  Initially this supported only
+ * IO to devices but has since been enhanced to support networking
+ * and support for mounted file systems.
+ */
+
+/**
+ * @defgroup LibIOInternal IO Internal Library
+ *
+ * @ingroup LibIO
+ *
+ * @brief Internal IO library API and implementation.
+ */
+
+/**
  * @addtogroup LibIOInternal
  *
  * @{

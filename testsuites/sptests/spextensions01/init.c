@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2016, 2017 embedded brains GmbH & Co. KG
+ * Copyright (C) 2016, 2026 embedded brains GmbH & Co. KG
  *
  * The license and distribution terms for this file may be
  * found in the file LICENSE in this distribution or at
@@ -549,19 +549,12 @@ static void test( void )
   active_extensions = 4;
 
   /*
-   * In SMP configurations, the context switch from the system initialization
-   * context to the initialization task is visible to the context switch
-   * extensions.
-   *
-   * In uniprocessor configurations, this is not the case and two counter
-   * increments are missing.
+   * The context switch from the system initialization context to the
+   * initialization task is not visible to the task switch extensions.  Two
+   * counter increments are missing.
    */
-#ifdef RTEMS_SMP
-  assert( counter == 12 );
-#else
   assert( counter == 10 );
   counter = 12;
-#endif
 
   sc = rtems_task_create(
     rtems_build_name( 'W', 'O', 'R', 'K' ),

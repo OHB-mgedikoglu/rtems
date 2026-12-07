@@ -1,0 +1,24 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+functional-type: function
+links:
+- role: requirement-refinement
+  uid: /acfg/req/record-extensions-enabled
+- role: requirement-refinement
+  uid: buffer-append
+rationale: |
+  A processor enters a thread after a context switch, at the start of the
+  processor, and after a self restart of the thread. After a context switch, the
+  item follows the items which the system produces for the thread which the
+  processor leaves. Other items may come in between.
+requirement-type: functional
+text: |
+  Where the ${/acfg/if/record-extensions-enabled:/name} application configuration
+  option is defined and the ${/acfg/if/record-per-processor-items:/name}
+  application configuration option is greater than zero, when a processor enters
+  a thread, the system shall produce an ${../if/event:/enumerators[305]/name}
+  ${../glossary/recorditem:/term} with the identifier of the thread as event
+  data.
+type: requirement

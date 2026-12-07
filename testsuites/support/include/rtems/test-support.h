@@ -37,7 +37,7 @@
  *   GetTestableInterruptVector(), and RaiseSoftwareInterrupt().
  *
  * - Fatal errors and extensions: SetFatalHandler(), SetTaskSwitchExtension(),
- *   and ClearExtensionCalls().
+ *   SetTaskSwitchInExtension(), and ClearExtensionCalls().
  *
  * - SMP synchronization: WaitForExecutionStop(), WaitForIntendToBlock(),
  *   WaitForHeir(), and the ticket lock functions.
@@ -1908,6 +1908,20 @@ void ProduceAndCheckFatalError(
  * @param task_switch is the thread switch extension, or NULL.
  */
 void SetTaskSwitchExtension( rtems_task_switch_extension task_switch );
+
+/**
+ * @brief Sets the thread switch in extension.
+ *
+ * The function creates the extension set for the first extension and deletes
+ * it for NULL.  The test records a failure, if the create or the delete of the
+ * extension set does not succeed.
+ *
+ * Use this function to observe the thread which executes after a thread
+ * switch.  Call it with NULL afterwards.
+ *
+ * @param task_switch_in is the thread switch in extension, or NULL.
+ */
+void SetTaskSwitchInExtension( rtems_task_switch_in_extension task_switch_in );
 
 /**
  * @brief This structure contains a count for each kind of extension call.

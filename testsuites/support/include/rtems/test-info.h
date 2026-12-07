@@ -81,6 +81,7 @@ void rtems_test_fatal_extension(
     NULL,                            \
     NULL,                            \
     rtems_test_fatal_extension,      \
+    NULL,                            \
     NULL }
 
 /**

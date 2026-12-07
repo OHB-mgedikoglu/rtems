@@ -42,15 +42,13 @@ struct taskSwitchLog taskSwitchLog[ MAX_TASK_SWITCH_LOGS ];
 unsigned int         taskSwitchLogIndex;
 volatile int         testsFinished;
 
-void Task_switch( rtems_tcb *unused, rtems_tcb *heir )
+void Task_switch( rtems_tcb *executing )
 {
-  (void) unused;
-
   uint32_t          index;
   rtems_time_of_day time;
   rtems_status_code status;
 
-  index = task_number( heir->Object.id ) - task_number( Task_id[ 1 ] ) + 1;
+  index = task_number( executing->Object.id ) - task_number( Task_id[ 1 ] ) + 1;
 
   switch ( index ) {
     case 1:

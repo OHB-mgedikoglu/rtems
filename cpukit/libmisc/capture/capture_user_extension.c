@@ -82,6 +82,8 @@ static void rtems_capture_switch_task(
   rtems_tcb *heir_task
 );
 
+static void rtems_capture_switch_in_task( rtems_tcb *executing_task );
+
 static void rtems_capture_begin_task( rtems_tcb *begin_task );
 
 static void rtems_capture_exitted_task( rtems_tcb *exitted_task );
@@ -97,7 +99,8 @@ static const rtems_extensions_table capture_extensions = {
   .thread_begin = rtems_capture_begin_task,
   .thread_exitted = rtems_capture_exitted_task,
   .fatal = NULL,
-  .thread_terminate = rtems_capture_terminated_task
+  .thread_terminate = rtems_capture_terminated_task,
+  .thread_switch_in = rtems_capture_switch_in_task
 };
 
 static inline void capture_record( rtems_tcb *tcb, uint32_t events )
@@ -306,24 +309,45 @@ static void rtems_capture_switch_task( rtems_tcb *ct, rtems_tcb *ht )
    * enabled.
    */
   if ( flags & RTEMS_CAPTURE_ON ) {
-    rtems_capture_time time;
     if ( !rtems_capture_task_initialized( ct ) ) {
       rtems_capture_initialize_task( ct );
     }
 
+#if defined( RTEMS_SMP )
+    /*
+     * In SMP configurations, the context switch may select another task than
+     * the heir, and another processor may delete the heir.
+     */
+    ht = NULL;
+#else
     if ( !rtems_capture_task_initialized( ht ) ) {
       rtems_capture_initialize_task( ht );
     }
-
-    /*
-     * Update the execution time. Assume the time will not overflow
-     * for now. This may need to change.
-     */
-    rtems_capture_get_time( &time );
+#endif
 
     if ( rtems_capture_trigger_fired( ct, ht, RTEMS_CAPTURE_SWITCH ) ) {
       capture_record( ct, RTEMS_CAPTURE_SWITCHED_OUT_EVENT );
-      capture_record( ht, RTEMS_CAPTURE_SWITCHED_IN_EVENT );
+    }
+  }
+
+  rtems_capture_note_switch_out( ct );
+}
+
+/*
+ * This function is called when a task executes on the processor after a
+ * thread switch.
+ */
+static void rtems_capture_switch_in_task( rtems_tcb *et )
+{
+  uint32_t flags = rtems_capture_get_flags();
+
+  if ( flags & RTEMS_CAPTURE_ON ) {
+    if ( !rtems_capture_task_initialized( et ) ) {
+      rtems_capture_initialize_task( et );
+    }
+
+    if ( rtems_capture_switch_trigger_fired( et ) ) {
+      capture_record( et, RTEMS_CAPTURE_SWITCHED_IN_EVENT );
     }
   }
 }

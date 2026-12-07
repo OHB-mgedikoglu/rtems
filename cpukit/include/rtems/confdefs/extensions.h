@@ -143,8 +143,10 @@ const User_extensions_Table _User_extensions_Initial_extensions[] = {
     NULL,
         #endif
         #ifdef CONFIGURE_RECORD_EXTENSIONS_ENABLED
-    _Record_Thread_terminate
+    _Record_Thread_terminate,
+    _Record_Thread_switch_in
         #else
+    NULL,
     NULL
         #endif
   },
@@ -169,6 +171,9 @@ const size_t _User_extensions_Initial_count = RTEMS_ARRAY_SIZE(
 );
 
 User_extensions_Switch_control _User_extensions_Initial_switch_controls
+  [ RTEMS_ARRAY_SIZE( _User_extensions_Initial_extensions ) ];
+
+User_extensions_Switch_in_control _User_extensions_Initial_switch_in_controls
   [ RTEMS_ARRAY_SIZE( _User_extensions_Initial_extensions ) ];
 
 RTEMS_SYSINIT_ITEM(

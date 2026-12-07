@@ -1,0 +1,43 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+brief: |
+  Task switch in extensions are invoked when a thread begins to execute on a
+  processor after a thread switch.
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+definition:
+  default: ${/score/userext/if/thread-switch-in:/name} ${.:/name}
+  variants: []
+description: null
+enabled-by: true
+index-entries: []
+interface-type: typedef
+links:
+- role: interface-placement
+  uid: header
+- role: interface-ingroup
+  uid: group
+- role: constraint
+  uid: /constraint/thread-dispatching-disabled
+- role: constraint
+  uid: /constraint/interrupts-disabled-smp
+name: rtems_task_switch_in_extension
+notes: |
+  The task switch in extensions are invoked in
+  ${/glossary/extension-forward-order:/term}.
+
+  The task switch in extensions are invoked after the context switch to the
+  executing thread. They are also invoked when a thread begins its execution, so
+  they cover the context switches initiated through the multitasking start and a
+  thread restart of the executing thread.
+
+  Where the system was built with SMP support enabled, the task switch in
+  extensions are invoked with maskable interrupts disabled and with ownership of
+  a processor-specific SMP lock. Task switch in extensions may run in parallel on
+  multiple processors.
+params:
+- description: |
+    is the ${/glossary/tcb:/term} of the executing thread.
+  dir: null
+  name: executing
+return: null
+type: interface

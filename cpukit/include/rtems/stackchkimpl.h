@@ -148,7 +148,8 @@ void rtems_stack_checker_switch_extension(
     rtems_stack_checker_begin_extension,  /* task_begin   */       \
     0,                                    /* task_exitted */       \
     0,                                    /* fatal        */       \
-    0                                     /* terminate    */       \
+    0,                                    /* terminate    */       \
+    0                                     /* task_switch_in */     \
   }
 
 /**

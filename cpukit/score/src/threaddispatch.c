@@ -5,10 +5,10 @@
  *
  * @ingroup RTEMSScoreThread
  *
- * @brief This source file contains the definition of ::_Thread_Allocated_fp
- *   and ::_User_extensions_Switches_list and the implementation of
- *   _Thread_Dispatch_direct(), _Thread_Dispatch_enable(),
- *   and _Thread_Do_dispatch().
+ * @brief This source file contains the definition of ::_Thread_Allocated_fp,
+ *   ::_User_extensions_Switches_list, and ::_User_extensions_Switches_in_list
+ *   and the implementation of _Thread_Dispatch_direct(),
+ *   _Thread_Dispatch_enable(), and _Thread_Do_dispatch().
  */
 
 /*
@@ -57,6 +57,8 @@ Thread_Control *_Thread_Allocated_fp;
 #endif
 
 CHAIN_DEFINE_EMPTY( _User_extensions_Switches_list );
+
+CHAIN_DEFINE_EMPTY( _User_extensions_Switches_in_list );
 
 #if defined( RTEMS_SMP )
 static ISR_Level _Thread_Check_pinning(
@@ -323,15 +325,11 @@ void _Thread_Do_dispatch( Per_CPU_Control *cpu_self, ISR_Level level )
 
     _ISR_Local_enable( level );
 
-#if !defined( RTEMS_SMP )
     _User_extensions_Thread_switch( executing, heir );
-#endif
     _Thread_Save_fp( executing );
     _Context_Switch( &executing->Registers, &heir->Registers );
     _Thread_Restore_fp( executing );
-#if defined( RTEMS_SMP )
-    _User_extensions_Thread_switch( NULL, executing );
-#endif
+    _User_extensions_Thread_switch_in( executing );
 
     /*
      * We have to obtain this value again after the context switch since the

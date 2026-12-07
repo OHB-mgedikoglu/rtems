@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2021 embedded brains GmbH & Co. KG
+ * Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -53,6 +53,8 @@
 typedef enum {
   RtemsUserextReqDelete_Pre_Id_NoObj,
   RtemsUserextReqDelete_Pre_Id_ExtTdSw,
+  RtemsUserextReqDelete_Pre_Id_ExtTdSwIn,
+  RtemsUserextReqDelete_Pre_Id_ExtTdSwBoth,
   RtemsUserextReqDelete_Pre_Id_ExtNoTdSw,
   RtemsUserextReqDelete_Pre_Id_NA
 } RtemsUserextReqDelete_Pre_Id;
@@ -120,7 +122,7 @@ typedef struct {
 static RtemsUserextReqDelete_Context RtemsUserextReqDelete_Instance;
 
 static const char *const RtemsUserextReqDelete_PreDesc_Id[] =
-  { "NoObj", "ExtTdSw", "ExtNoTdSw", "NA" };
+  { "NoObj", "ExtTdSw", "ExtTdSwIn", "ExtTdSwBoth", "ExtNoTdSw", "NA" };
 
 static const char *const *const RtemsUserextReqDelete_PreDesc[] = {
   RtemsUserextReqDelete_PreDesc_Id,
@@ -133,6 +135,11 @@ static void ThreadSwitch( rtems_tcb *executing, rtems_tcb *heir )
 {
   (void) executing;
   (void) heir;
+}
+
+static void ThreadSwitchIn( rtems_tcb *executing )
+{
+  (void) executing;
 }
 
 static void RtemsUserextReqDelete_Pre_Id_Prepare(
@@ -157,20 +164,44 @@ static void RtemsUserextReqDelete_Pre_Id_Prepare(
     case RtemsUserextReqDelete_Pre_Id_ExtTdSw: {
       /*
        * While the `id` parameter is associated with an extension set with a
-       * thread switch extension.
+       * thread switch extension and without a thread switch in extension.
        */
       valid_id = true;
       ctx->table.thread_switch = ThreadSwitch;
+      ctx->table.thread_switch_in = NULL;
+      break;
+    }
+
+    case RtemsUserextReqDelete_Pre_Id_ExtTdSwIn: {
+      /*
+       * While the `id` parameter is associated with an extension set without a
+       * thread switch extension and with a thread switch in extension.
+       */
+      valid_id = true;
+      ctx->table.thread_switch = NULL;
+      ctx->table.thread_switch_in = ThreadSwitchIn;
+      break;
+    }
+
+    case RtemsUserextReqDelete_Pre_Id_ExtTdSwBoth: {
+      /*
+       * While the `id` parameter is associated with an extension set with a
+       * thread switch extension and with a thread switch in extension.
+       */
+      valid_id = true;
+      ctx->table.thread_switch = ThreadSwitch;
+      ctx->table.thread_switch_in = ThreadSwitchIn;
       break;
     }
 
     case RtemsUserextReqDelete_Pre_Id_ExtNoTdSw: {
       /*
        * While the `id` parameter is associated with an extension set without a
-       * thread switch extension.
+       * thread switch extension and without a thread switch in extension.
        */
       valid_id = true;
       ctx->table.thread_switch = NULL;
+      ctx->table.thread_switch_in = NULL;
       break;
     }
 
@@ -293,7 +324,7 @@ RtemsUserextReqDelete_Entries[] = {
 
 static const uint8_t
 RtemsUserextReqDelete_Map[] = {
-  1, 0, 0
+  1, 0, 0, 0, 0
 };
 
 /* clang-format on */

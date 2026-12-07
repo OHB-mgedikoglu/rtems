@@ -7,8 +7,7 @@
  *  time and date that it gained control.
  *
  *  Input parameters:
- *    unused  - pointer to currently running TCB
- *    heir    - pointer to heir TCB
+ *    executing - pointer to the TCB which gained control
  *
  *  Output parameters:  NONE
  *
@@ -50,15 +49,13 @@ struct taskSwitchLog taskSwitchLog[ 25 ];
 int                  taskSwitchLogIndex;
 volatile int         testsFinished;
 
-void Task_switch( rtems_tcb *unused, rtems_tcb *heir )
+void Task_switch( rtems_tcb *executing )
 {
-  (void) unused;
-
   uint32_t          index;
   rtems_time_of_day time;
   rtems_status_code status;
 
-  index = task_number( heir->Object.id );
+  index = task_number( executing->Object.id );
 
   switch ( index ) {
     case 1:

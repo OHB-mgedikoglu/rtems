@@ -94,7 +94,9 @@ static uint32_t _ARMV7M_Clock_counter(ARMV7M_Timecounter *tc)
 
   if (RTEMS_PREDICT_FALSE((csr & ARMV7M_SYSTICK_CSR_COUNTFLAG) != 0)) {
     counter = systick->cvr;
-    ticks += interval;
+
+    /* The SysTick period is the reload value plus one */
+    ticks += interval + 1;
     tc->ticks = ticks;
   }
 
