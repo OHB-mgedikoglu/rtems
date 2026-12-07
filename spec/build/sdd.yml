@@ -250,6 +250,9 @@ do-build: |
       if style is not None:
           settings.append(
               ("HTML_EXTRA_STYLESHEET", f"\"{rel(style.abspath())}\""))
+      logo = top.find_node("cpukit/doxygen/images/rtems-logo.svg")
+      if logo is not None:
+          settings.append(("PROJECT_LOGO", f"\"{rel(logo.abspath())}\""))
       lines = [
           "# Run Doxygen in the directory DOXYGEN_BASE_DIRECTORY of the "
           "build.\n"
@@ -276,6 +279,8 @@ do-build: |
       if images is not None:
           # A changed figure runs Doxygen again.
           tsk.dep_nodes.extend(images.ant_glob("*.svg"))
+      # A changed style sheet or logo runs Doxygen again.
+      tsk.dep_nodes.extend(node for node in (style, logo) if node is not None)
       tsk.env = bld.env.derive()
       tsk.env.SDD_DOXYFILE = text
       tsk.doxyfile = doxyfile

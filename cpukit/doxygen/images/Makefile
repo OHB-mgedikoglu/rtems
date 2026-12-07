@@ -49,6 +49,7 @@ example-sequence.svg: SVG_NOTICE = $(INTER_COPYRIGHT)$(INCONSOLATA_COPYRIGHT)$(O
 rbheap-%.svg: SVG_NOTICE = $(INTER_COPYRIGHT)$(INCONSOLATA_COPYRIGHT)$(OFL_LICENSE)
 rbheap-layout.svg: SVG_NOTICE = $(INTER_COPYRIGHT)$(OFL_LICENSE)
 rbheap-classes.svg rbheap-pairs.svg: SVG_NOTICE = $(INTER_COPYRIGHT)$(INCONSOLATA_COPYRIGHT)$(AMS_COPYRIGHT)$(OFL_LICENSE)
+rtems-logo.svg: SVG_NOTICE = $(INTER_COPYRIGHT)$(OFL_LICENSE)
 # REUSE-IgnoreEnd
 
 %.svg: %.tex rbheap.sty

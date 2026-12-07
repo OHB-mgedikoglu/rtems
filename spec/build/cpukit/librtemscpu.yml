@@ -15,6 +15,7 @@ extra-files:
 - cpukit/doxygen/build.h
 - cpukit/doxygen/glossary.h
 - cpukit/doxygen/hash-algorithms.h
+- cpukit/doxygen/images/rtems-logo.svg
 - cpukit/doxygen/images/sdd-heaps.svg
 - cpukit/doxygen/images/sdd-smp-dispatch.svg
 - cpukit/doxygen/images/sdd-static-architecture.svg
