@@ -49,8 +49,6 @@ rtems_status_code rtems_object_get_class_information(
 )
 {
   Objects_Information *obj_info;
-  uint32_t             unallocated;
-  uint32_t             i;
 
   /*
    * Validate parameters and look up information structure.
@@ -71,20 +69,7 @@ rtems_status_code rtems_object_get_class_information(
   info->maximum_id = obj_info->maximum_id;
   info->auto_extend = _Objects_Is_auto_extend( obj_info );
   info->maximum = _Objects_Get_maximum_index( obj_info );
-
-  for ( unallocated = 0, i = 0; i < info->maximum; i++ ) {
-    ISR_lock_Context lock_context;
-
-    if (
-      _Objects_Get( info->minimum_id + i, &lock_context, obj_info ) != NULL
-    ) {
-      _ISR_lock_ISR_enable( &lock_context );
-    } else {
-      unallocated++;
-    }
-  }
-
-  info->unallocated = unallocated;
+  info->unallocated = obj_info->inactive;
 
   return RTEMS_SUCCESSFUL;
 }
