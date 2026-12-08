@@ -2321,6 +2321,14 @@ void *test_task_stack_allocate( size_t size );
 void test_task_stack_deallocate( void *stack );
 
 /**
+ * @brief Gets the count of test_task_stack_deallocate() calls.
+ *
+ * @return Returns the count of test_task_stack_deallocate() calls since
+ *   system initialization.
+ */
+size_t test_task_stack_deallocate_count( void );
+
+/**
  * @brief Gets the count of free task storage areas of the task stack
  *   allocator.
  *

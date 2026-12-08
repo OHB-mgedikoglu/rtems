@@ -113,16 +113,15 @@
  *   - Check the configured CONFIGURE_MICROSECONDS_PER_TICK value in
  *     nanoseconds.
  *
- *   - Check the configured CONFIGURE_TASK_STACK_ALLOCATOR hook. Using the test
- *     stack allocator validates also
- *     spec:/acfg/if/init-task-construct-storage-size, since the
- *     test_task_stack_allocate() allocate handler only supports
- *     CONFIGURE_MAXIMUM_TASKS minus one stacks and the validation test for
- *     spec:/rtems/task/req/create-errors creates for some pre-condition
- *     variants all tasks until RTEMS_TOO_MANY is returned. In addition,
- *     test_task_stack_allocate() checks that the allocation size is greater
- *     than or equal to TEST_MINIMUM_STACK_SIZE which validates
- *     CONFIGURE_MINIMUM_TASK_STACK_SIZE.
+ *   - Check the configured CONFIGURE_TASK_STACK_ALLOCATOR hook. The
+ *     test_task_stack_allocate() allocate handler supports only
+ *     CONFIGURE_MAXIMUM_TASKS minus one stacks. For some pre-condition
+ *     variants, the validation test for spec:/rtems/task/req/create-task
+ *     creates tasks until RTEMS_TOO_MANY is returned. The test stack allocator
+ *     therefore also validates spec:/acfg/if/init-task-construct-storage-size.
+ *     In addition, test_task_stack_allocate() checks that the allocation size
+ *     is greater than or equal to the minimum task stack size of the test
+ *     suite. This validates CONFIGURE_MINIMUM_TASK_STACK_SIZE.
  *
  *   - Check the configured CONFIGURE_TASK_STACK_ALLOCATOR_AVOIDS_WORK_SPACE
  *     value.
@@ -306,15 +305,14 @@ static void AcfgValAcfg_Action_0( void )
   );
 
   /*
-   * Check the configured CONFIGURE_TASK_STACK_ALLOCATOR hook. Using the test
-   * stack allocator validates also
-   * spec:/acfg/if/init-task-construct-storage-size, since the
-   * test_task_stack_allocate() allocate handler only supports
-   * CONFIGURE_MAXIMUM_TASKS minus one stacks and the validation test for
-   * spec:/rtems/task/req/create-errors creates for some pre-condition variants
-   * all tasks until RTEMS_TOO_MANY is returned. In addition,
+   * Check the configured CONFIGURE_TASK_STACK_ALLOCATOR hook. The
+   * test_task_stack_allocate() allocate handler supports only
+   * CONFIGURE_MAXIMUM_TASKS minus one stacks. For some pre-condition variants,
+   * the validation test for spec:/rtems/task/req/create-task creates tasks
+   * until RTEMS_TOO_MANY is returned. The test stack allocator therefore also
+   * validates spec:/acfg/if/init-task-construct-storage-size. In addition,
    * test_task_stack_allocate() checks that the allocation size is greater than
-   * or equal to TEST_MINIMUM_STACK_SIZE which validates
+   * or equal to the minimum task stack size of the test suite. This validates
    * CONFIGURE_MINIMUM_TASK_STACK_SIZE.
    */
   T_eq_ptr(

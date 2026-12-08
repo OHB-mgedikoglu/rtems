@@ -52,6 +52,8 @@ static const void *last_stack_begin;
 
 static size_t last_stack_size;
 
+static size_t deallocate_count;
+
 /*
  * The allocator provides the stack of the Classic API initialization task
  * before the task runs, where the application configuration defines its task
@@ -98,6 +100,12 @@ void test_task_stack_deallocate( void *stack )
   node = stack;
   rtems_chain_set_off_chain( node );
   rtems_chain_append_unprotected( &free_task_storage, node );
+  ++deallocate_count;
+}
+
+size_t test_task_stack_deallocate_count( void )
+{
+  return deallocate_count;
 }
 
 size_t test_task_stack_free_count( void )

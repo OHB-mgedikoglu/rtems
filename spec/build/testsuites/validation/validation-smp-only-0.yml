@@ -33,7 +33,6 @@ source:
 - testsuites/validation/tc-score-tq-smp.c
 - testsuites/validation/tc-sem-mrsp-obtain.c
 - testsuites/validation/tc-sem-smp.c
-- testsuites/validation/tc-task-smp.c
 - testsuites/validation/tc-timer-delete-during-clock-set.c
 - testsuites/validation/tc-timer-delete-during-tickle.c
 - testsuites/validation/tr-isr-lock-fifo.c
