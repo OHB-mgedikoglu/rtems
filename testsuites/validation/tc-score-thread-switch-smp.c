@@ -70,8 +70,9 @@
  *   kill the zombie threads while the thread switch out of the worker takes
  *   some time.
  *
- *   - Check that the zombie threads were killed after the thread switch out of
- *     the worker.
+ *   - Check that the runner started to kill the zombie threads during the
+ *     thread switch out of the worker. Check that the zombie threads were
+ *     killed after the thread switch out of the worker.
  *
  *   - Check that the system did not invoke the thread delete extensions for
  *     the worker during its thread switch out. The system invokes them when it
@@ -137,6 +138,12 @@ typedef struct {
   Atomic_Uint kill_started;
 
   /**
+   * @brief This member is true, if the thread switch out of the worker
+   *   observed that the runner started to kill the zombie threads.
+   */
+  Atomic_Uint kill_seen;
+
+  /**
    * @brief This member is true, if the thread switch out ended before the
    *   runner returned from killing the zombie threads.
    */
@@ -149,8 +156,8 @@ typedef struct {
   Atomic_Uint delete_seen;
 
   /**
-   * @brief This member is true, if the thread control block of the worker was
-   *   kept during its thread switch out.
+   * @brief This member is true, if the system did not free the thread control
+   *   block of the worker during its thread switch out.
    */
   Atomic_Uint tcb_kept;
 
@@ -240,6 +247,8 @@ static void SwitchOut( rtems_tcb *executing, rtems_tcb *heir )
     /* Wait for the runner */
   }
 
+  StoreFlag( &ctx->kill_seen, LoadFlag( &ctx->kill_started ) );
+
   rtems_counter_delay_nanoseconds( DELAY_NS );
   StoreFlag( &ctx->tcb_kept, !LoadFlag( &ctx->delete_seen ) );
   stack_kept = memcmp(
@@ -306,6 +315,7 @@ static void StartWorker( Context *ctx )
   ctx->switch_in_seen = false;
   ctx->switch_in_after_out = false;
   StoreFlag( &ctx->kill_started, false );
+  StoreFlag( &ctx->kill_seen, false );
   ctx->out_done_at_kill_return = false;
   StoreFlag( &ctx->delete_seen, false );
   StoreFlag( &ctx->tcb_kept, false );
@@ -427,9 +437,11 @@ static void ScoreThreadValSwitchSmp_Action_1(
   StoreMode( ctx, MODE_NONE );
 
   /*
-   * Check that the zombie threads were killed after the thread switch out of
-   * the worker.
+   * Check that the runner started to kill the zombie threads during the thread
+   * switch out of the worker. Check that the zombie threads were killed after
+   * the thread switch out of the worker.
    */
+  T_true( LoadFlag( &ctx->kill_seen ) );
   T_true( ctx->out_done_at_kill_return );
 
   /*
