@@ -15,6 +15,10 @@ TOOLS_PREFIX ?= $(CURDIR)/tools/$(RTEMS_VERSION)
 TOOLS_OPTIONS ?=
 # Further options of bin/build_analyzers.py.
 ANALYZERS_OPTIONS ?=
+# The container tool and the Ubuntu version of the images of the CI and of
+# the package build.
+CONTAINER ?= podman
+UBUNTU ?= 24.04
 
 export PKG_ARCH ?= $(or $(TOOLS_ARCH),sparc)
 export PKG_BSP ?= gr740
@@ -165,6 +169,14 @@ analyzers: | prepare
 	. $(VENV)/bin/activate
 	bin/build_analyzers.py $(ANALYZERS_OPTIONS)
 .PHONY: analyzers
+
+image:
+	for target in ci package; do
+	  $(CONTAINER) build -f tooling/Dockerfile --build-arg UBUNTU=$(UBUNTU) \
+	      --build-arg RTEMS_COMMIT="$$(git rev-parse HEAD)" --target $$target \
+	      -t rtems-$$target:ubuntu$(UBUNTU) . || exit 1
+	done
+.PHONY: image
 
 check-commits: | prepare
 	. $(VENV)/bin/activate

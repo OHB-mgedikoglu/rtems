@@ -153,6 +153,7 @@ These commands run the checks of the CI on your machine:
 | ------------------------------------------------------- | ------------------------------------------------------- |
 | `make tools TOOLS_ARCH=<arch>`                          | builds the tools of an architecture                     |
 | `make analyzers`                                        | builds the static analysis tools                        |
+| `make image UBUNTU=<version>`                           | builds the image of the package build                   |
 | `make bsps TOOLS_ARCH=<arch>`                           | builds all BSPs of an architecture                      |
 | `make tests TOOLS_ARCH=<arch>`                          | runs the test suites on the simulators                  |
 | `make config-tests CONFIG=<name>`                       | builds a special configuration and runs its test suites |
@@ -170,16 +171,46 @@ slower than the host which measured them, and the package build and the
 simulator tests share this margin. `TIMEOUT_SCALER` overrides it for a local
 run.
 
+## Images of the CI and of the package build
+
+`tooling/Dockerfile` gives two images for Ubuntu 24.04 and 26.04:
+
+| Image           | Content                                                                                                                            |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `rtems-ci`      | the host packages of the CI builds and the static analysis tools of `spec-pkg-analyzers/` in `/opt/analyzers/`, which `PATH` names |
+| `rtems-package` | the CI image with TeX, the PDF tools and MinGW for a package build with its documents                                              |
+
+The RTEMS tools are not part of the images. `make tools` builds them. The CI
+builds and publishes only the CI image.
+
+`make image UBUNTU=26.04` builds `rtems-ci:ubuntu26.04` and
+`rtems-package:ubuntu26.04` with Podman. `CONTAINER=docker` selects Docker. The
+build needs only this repository and public source archives. It builds LLVM,
+which takes about 1.5 hours on a host with four processors.
+
+Add site-specific parts, such as a CA certificate, in a Dockerfile of your own
+which starts with `FROM rtems-package:ubuntu24.04`. Your CI then uses the same
+analysis tools as the CI of this repository.
+
+The ci stage of `tooling/Dockerfile` checks the versions which `cppcheck` and
+`clang` report, so that an image with other analysis tools fails to build. A
+change of the patches or the options of `spec-pkg-analyzers/` raises the
+version suffix in the recipe and in this check. A change of `spec/`,
+`spec-pkg-analyzers/`, `bin/`, `tooling/Dockerfile`, the Makefile,
+`pyproject.toml` or the lock file builds the analysis tools again.
+
 ## CI report
 
-The workflow Olympos checks a push and a pull request of each branch. It runs
-these jobs:
+The workflow Olympos checks a push and a pull request of each branch.
+Hephaistos, Sisyphos, Daidalos and Zerberus run in the CI image for Ubuntu
+24.04. Zerberus builds the gr712rc package in the CI image for Ubuntu 26.04.
+Olympos runs these jobs:
 
 | Job        | Check                                                                                  |
 | ---------- | -------------------------------------------------------------------------------------- |
 | Argos      | inspects the category, the item format and the export of each commit of a pull request |
 | Hephaistos | builds the tools of each architecture                                                  |
-| Asklepios  | builds the static analysis tools                                                       |
+| Atlas      | builds the CI images for Ubuntu 24.04 and 26.04                                        |
 | Sisyphos   | builds all BSPs of each architecture and runs their test suites                        |
 | Daidalos   | builds each special configuration and runs its test suites                             |
 | Zerberus   | builds the packages of the gr712rc, gr740 and gr765 BSPs                               |

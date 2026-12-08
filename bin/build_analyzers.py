@@ -38,7 +38,8 @@ from build_tools import _distribute, _head_commit, _rmdir
 # The files which control the build of the static analysis tools, besides the
 # specification items of the RTEMS repository.
 _RECIPE = ("Makefile", "bin/build_analyzers.py", "bin/build_tools.py",
-           "pyproject.toml", "spec-pkg-analyzers", "uv.lock")
+           "pyproject.toml", "spec-pkg-analyzers", "tooling/Dockerfile",
+           "uv.lock")
 
 _KEEP = ("/pkg/deployment/cppcheck", "/pkg/deployment/llvm",
          "/pkg/deployment/nopinion")
