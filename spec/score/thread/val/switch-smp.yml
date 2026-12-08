@@ -10,9 +10,9 @@ test-actions:
     time.
   action-code: |
     StartWorker( ctx );
-    ctx->mode = MODE_MIGRATE;
+    StoreMode( ctx, MODE_MIGRATE );
     SetAffinityOne( ctx->worker_id, 0 );
-    ctx->mode = MODE_NONE;
+    StoreMode( ctx, MODE_NONE );
     DeleteTask( ctx->worker_id );
     KillZombies();
   checks:
@@ -31,12 +31,12 @@ test-actions:
     the zombie threads while the thread switch out of the worker takes some time.
   action-code: |
     StartWorker( ctx );
-    ctx->mode = MODE_DELETE;
+    StoreMode( ctx, MODE_DELETE );
     DeleteTask( ctx->worker_id );
-    ctx->kill_started = true;
+    StoreFlag( &ctx->kill_started, true );
     KillZombies();
-    ctx->out_done_at_kill_return = ctx->out_done;
-    ctx->mode = MODE_NONE;
+    ctx->out_done_at_kill_return = LoadFlag( &ctx->out_done );
+    StoreMode( ctx, MODE_NONE );
   checks:
   - brief: |
       Check that the zombie threads were killed after the thread switch out of the
@@ -53,7 +53,7 @@ test-actions:
       worker during its thread switch out. The system invokes them when it frees the
       thread control block.
     code: |
-      T_true( ctx->tcb_kept );
+      T_true( LoadFlag( &ctx->tcb_kept ) );
     links:
     - role: validation
       uid: ../req/switch-tcb
@@ -61,7 +61,7 @@ test-actions:
       Check that the allocated stack area of the worker was kept during its thread
       switch out.
     code: |
-      T_true( ctx->stack_kept );
+      T_true( LoadFlag( &ctx->stack_kept ) );
     links:
     - role: validation
       uid: ../req/switch-stack
@@ -89,34 +89,34 @@ test-context:
     This member defines what the extensions observe.
   description: null
   member: |
-    volatile int mode
+    Atomic_Uint mode
 - brief: |
     This member is true, if the worker executes.
   description: null
   member: |
-    volatile bool worker_running
+    Atomic_Uint worker_running
 - brief: |
     This member is true, if the delayed thread switch out of the worker ended.
   description: null
   member: |
-    volatile bool out_done
+    Atomic_Uint out_done
 - brief: |
     This member is true, if the thread switch in of the worker on the first
     processor took place.
   description: null
   member: |
-    volatile bool switch_in_seen
+    bool switch_in_seen
 - brief: |
     This member is true, if the thread switch out ended before the thread switch in
     of the worker on the first processor.
   description: null
   member: |
-    volatile bool switch_in_after_out
+    bool switch_in_after_out
 - brief: |
     This member is true, if the runner started to kill the zombie threads.
   description: null
   member: |
-    volatile bool kill_started
+    Atomic_Uint kill_started
 - brief: |
     This member is true, if the thread switch out ended before the runner returned
     from killing the zombie threads.
@@ -128,19 +128,19 @@ test-context:
     worker.
   description: null
   member: |
-    volatile bool delete_seen
+    Atomic_Uint delete_seen
 - brief: |
     This member is true, if the thread control block of the worker was kept during
     its thread switch out.
   description: null
   member: |
-    volatile bool tcb_kept
+    Atomic_Uint tcb_kept
 - brief: |
     This member is true, if the allocated stack area of the worker was kept during
     its thread switch out.
   description: null
   member: |
-    volatile bool stack_kept
+    Atomic_Uint stack_kept
 test-context-support: null
 test-description: null
 test-header: null
@@ -148,6 +148,7 @@ test-includes:
 - rtems.h
 - rtems/counter.h
 - string.h
+- rtems/score/atomic.h
 - rtems/score/smp.h
 - rtems/score/statesimpl.h
 - rtems/score/threadimpl.h
@@ -193,12 +194,33 @@ test-support: |
 
   static Context *switch_ctx;
 
+  static bool LoadFlag( const Atomic_Uint *flag )
+  {
+    return _Atomic_Load_uint( flag, ATOMIC_ORDER_ACQUIRE ) != 0;
+  }
+
+  static void StoreFlag( Atomic_Uint *flag, bool value )
+  {
+    _Atomic_Store_uint( flag, value ? 1 : 0, ATOMIC_ORDER_RELEASE );
+  }
+
+  static unsigned int LoadMode( const Context *ctx )
+  {
+    return _Atomic_Load_uint( &ctx->mode, ATOMIC_ORDER_ACQUIRE );
+  }
+
+  static void StoreMode( Context *ctx, unsigned int mode )
+  {
+    _Atomic_Store_uint( &ctx->mode, mode, ATOMIC_ORDER_RELEASE );
+  }
+
   static void SwitchOut( rtems_tcb *executing, rtems_tcb *heir )
   {
     Context            *ctx;
     uint8_t             stack[ 16 ];
     rtems_counter_ticks begin;
     rtems_counter_ticks timeout;
+    bool                stack_kept;
 
     (void) heir;
     ctx = switch_ctx;
@@ -207,18 +229,18 @@ test-support: |
       return;
     }
 
-    if ( ctx->mode == MODE_MIGRATE ) {
+    if ( LoadMode( ctx ) == MODE_MIGRATE ) {
       if ( _SMP_Get_current_processor() != 1 ) {
         return;
       }
 
       rtems_counter_delay_nanoseconds( DELAY_NS );
-      ctx->out_done = true;
+      StoreFlag( &ctx->out_done, true );
       return;
     }
 
     if (
-      ctx->mode != MODE_DELETE || ( executing->current_state & STATES_ZOMBIE ) == 0
+      LoadMode( ctx ) != MODE_DELETE || ( executing->current_state & STATES_ZOMBIE ) == 0
     ) {
       return;
     }
@@ -228,20 +250,21 @@ test-support: |
     timeout = rtems_counter_nanoseconds_to_ticks( TIMEOUT_NS );
 
     while (
-      !ctx->kill_started &&
+      !LoadFlag( &ctx->kill_started ) &&
       rtems_counter_difference( rtems_counter_read(), begin ) < timeout
     ) {
       /* Wait for the runner */
     }
 
     rtems_counter_delay_nanoseconds( DELAY_NS );
-    ctx->tcb_kept = !ctx->delete_seen;
-    ctx->stack_kept = memcmp(
-                        stack,
-                        executing->Start.Initial_stack.area,
-                        sizeof( stack )
-                      ) == 0;
-    ctx->out_done = true;
+    StoreFlag( &ctx->tcb_kept, !LoadFlag( &ctx->delete_seen ) );
+    stack_kept = memcmp(
+                   stack,
+                   executing->Start.Initial_stack.area,
+                   sizeof( stack )
+                 ) == 0;
+    StoreFlag( &ctx->stack_kept, stack_kept );
+    StoreFlag( &ctx->out_done, true );
   }
 
   static void Delete( rtems_tcb *executing, rtems_tcb *deleted )
@@ -251,8 +274,8 @@ test-support: |
     (void) executing;
     ctx = switch_ctx;
 
-    if ( ctx != NULL && deleted == ctx->worker && ctx->mode == MODE_DELETE ) {
-      ctx->delete_seen = true;
+    if ( ctx != NULL && deleted == ctx->worker && LoadMode( ctx ) == MODE_DELETE ) {
+      StoreFlag( &ctx->delete_seen, true );
     }
   }
 
@@ -263,13 +286,13 @@ test-support: |
     ctx = switch_ctx;
 
     if (
-      ctx == NULL || executing != ctx->worker || ctx->mode != MODE_MIGRATE ||
+      ctx == NULL || executing != ctx->worker || LoadMode( ctx ) != MODE_MIGRATE ||
       _SMP_Get_current_processor() != 0
     ) {
       return;
     }
 
-    ctx->switch_in_after_out = ctx->out_done;
+    ctx->switch_in_after_out = LoadFlag( &ctx->out_done );
     ctx->switch_in_seen = true;
   }
 
@@ -278,10 +301,10 @@ test-support: |
     Context *ctx;
 
     ctx = (Context *) arg;
-    ctx->worker_running = true;
+    StoreFlag( &ctx->worker_running, true );
 
     while ( true ) {
-      if ( ctx->mode == MODE_MIGRATE && _SMP_Get_current_processor() == 0 ) {
+      if ( LoadMode( ctx ) == MODE_MIGRATE && _SMP_Get_current_processor() == 0 ) {
         SuspendSelf();
       }
     }
@@ -289,22 +312,22 @@ test-support: |
 
   static void StartWorker( Context *ctx )
   {
-    ctx->mode = MODE_NONE;
-    ctx->worker_running = false;
-    ctx->out_done = false;
+    StoreMode( ctx, MODE_NONE );
+    StoreFlag( &ctx->worker_running, false );
+    StoreFlag( &ctx->out_done, false );
     ctx->switch_in_seen = false;
     ctx->switch_in_after_out = false;
-    ctx->kill_started = false;
+    StoreFlag( &ctx->kill_started, false );
     ctx->out_done_at_kill_return = false;
-    ctx->delete_seen = false;
-    ctx->tcb_kept = false;
-    ctx->stack_kept = false;
+    StoreFlag( &ctx->delete_seen, false );
+    StoreFlag( &ctx->tcb_kept, false );
+    StoreFlag( &ctx->stack_kept, false );
     ctx->worker_id = CreateTask( "WORK", PRIO_HIGH );
     ctx->worker = GetThread( ctx->worker_id );
     SetAffinityOne( ctx->worker_id, 1 );
     StartTask( ctx->worker_id, Worker, ctx );
 
-    while ( !ctx->worker_running ) {
+    while ( !LoadFlag( &ctx->worker_running ) ) {
       /* Wait for the worker */
     }
   }
