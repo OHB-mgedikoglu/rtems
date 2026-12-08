@@ -53,6 +53,7 @@
  *
  * @ingroup TestsuitesValidationNoClock0
  * @ingroup TestsuitesValidationOneCpu0
+ * @ingroup TestsuitesValidationPosixThreads0
  *
  * @brief Tests the action requirement.
  *
