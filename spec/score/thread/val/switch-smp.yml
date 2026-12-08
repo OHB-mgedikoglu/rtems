@@ -39,9 +39,11 @@ test-actions:
     StoreMode( ctx, MODE_NONE );
   checks:
   - brief: |
-      Check that the zombie threads were killed after the thread switch out of the
-      worker.
+      Check that the runner started to kill the zombie threads during the thread
+      switch out of the worker. Check that the zombie threads were killed after the
+      thread switch out of the worker.
     code: |
+      T_true( LoadFlag( &ctx->kill_seen ) );
       T_true( ctx->out_done_at_kill_return );
     links:
     - role: validation
@@ -118,6 +120,12 @@ test-context:
   member: |
     Atomic_Uint kill_started
 - brief: |
+    This member is true, if the thread switch out of the worker observed that the
+    runner started to kill the zombie threads.
+  description: null
+  member: |
+    Atomic_Uint kill_seen
+- brief: |
     This member is true, if the thread switch out ended before the runner returned
     from killing the zombie threads.
   description: null
@@ -130,8 +138,8 @@ test-context:
   member: |
     Atomic_Uint delete_seen
 - brief: |
-    This member is true, if the thread control block of the worker was kept during
-    its thread switch out.
+    This member is true, if the system did not free the thread control block of the
+    worker during its thread switch out.
   description: null
   member: |
     Atomic_Uint tcb_kept
@@ -256,6 +264,8 @@ test-support: |
       /* Wait for the runner */
     }
 
+    StoreFlag( &ctx->kill_seen, LoadFlag( &ctx->kill_started ) );
+
     rtems_counter_delay_nanoseconds( DELAY_NS );
     StoreFlag( &ctx->tcb_kept, !LoadFlag( &ctx->delete_seen ) );
     stack_kept = memcmp(
@@ -318,6 +328,7 @@ test-support: |
     ctx->switch_in_seen = false;
     ctx->switch_in_after_out = false;
     StoreFlag( &ctx->kill_started, false );
+    StoreFlag( &ctx->kill_seen, false );
     ctx->out_done_at_kill_return = false;
     StoreFlag( &ctx->delete_seen, false );
     StoreFlag( &ctx->tcb_kept, false );
