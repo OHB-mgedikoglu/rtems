@@ -33,7 +33,7 @@ import sys
 
 from specitems import get_arguments
 
-from build_tools import _distribute, _rmdir
+from build_tools import _distribute, _head_commit, _rmdir
 
 # The files which control the build of the static analysis tools, besides the
 # specification items of the RTEMS repository.
@@ -65,6 +65,10 @@ def main(argv: list[str]) -> None:
             "--distribution-directory",
             help="write the corresponding source and the license summary of "
             "the tools to this directory")
+        parser.add_argument(
+            "--commit",
+            help="the commit of the RTEMS repository which the distribution "
+            "names (default: HEAD of the git repository)")
         parser.add_argument("--use-git",
                             help="use git to track changes in the workspace",
                             action="store_true")
@@ -147,7 +151,7 @@ verification-script: verify_package.py
     if args.distribution_directory:
         distribution_directory = _rmdir(args.distribution_directory)
         _distribute(spec_directory, list(_KEEP), distribution_directory,
-                    _RECIPE)
+                    _RECIPE, args.commit or _head_commit())
     if not args.do_not_decimate:
         cmd = [
             "specmakedecimate",
