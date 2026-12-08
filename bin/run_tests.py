@@ -40,7 +40,7 @@ _Data = dict[str, Any]
 
 # The specification item root of the simulator support.  A package build reads
 # the items where they lie, so an item UID is the path below this directory.
-_SPEC_DIRECTORY = Path("config-bsps/spec")
+_SPEC_DIRECTORY = Path("tooling/config-bsps/spec")
 
 # The specification item root of the RTEMS sources with the build items.
 _SPEC_ROOT = Path("spec")
@@ -53,7 +53,7 @@ _RUNNER_DIRECTORY = _SPEC_DIRECTORY / "pkg/test-runner"
 # which the simulator causes is a property of our tooling.  A failure which is
 # a property of the BSP belongs into a set-test-state action of
 # spec/build/bsps, which is upstreamed.
-_KNOWN_FAILURES_DIRECTORY = Path("config-bsps/known-failures")
+_KNOWN_FAILURES_DIRECTORY = Path("tooling/config-bsps/known-failures")
 
 # The directory with the target specification items.  One target is one
 # machine, so a simulator is a target of its own beside the board.
@@ -76,7 +76,7 @@ _DEFAULT_TOOLS = "tools/7"
 
 # The files which define the tools and the simulators.  Their hash is the tools
 # key.
-_TOOLS_FILES = (Path("build_tools.py"), Path("spec-pkg-tools"))
+_TOOLS_FILES = (Path("bin/build_tools.py"), Path("spec-pkg-tools"))
 
 # The file beside the test log which holds the tools key of the run.
 _TOOLS_KEY_FILE = "tools-key.txt"

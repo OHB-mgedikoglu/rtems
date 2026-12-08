@@ -3,7 +3,7 @@ copyrights:
 - Copyright (C) 2020, 2026 embedded brains GmbH & Co. KG
 destination-directory: ${.:/component/deployment-directory}
 destination-file: .gitignore
-directory: ${.:/component/workspace-directory}/config-bsps/gitignore
+directory: ${.:/component/workspace-directory}/tooling/config-bsps/gitignore
 enabled-by: true
 license-info: []
 links:

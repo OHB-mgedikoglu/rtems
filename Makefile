@@ -11,9 +11,9 @@ ALL_ARCHS = aarch64 arm i386 m68k microblaze mips moxie nios2 or1k powerpc \
 TOOLS_ARCH ?=
 ARCHS = $(or $(TOOLS_ARCH),$(ALL_ARCHS))
 TOOLS_PREFIX ?= $(CURDIR)/tools/$(RTEMS_VERSION)
-# Further options of build_tools.py.
+# Further options of bin/build_tools.py.
 TOOLS_OPTIONS ?=
-# Further options of build_analyzers.py.
+# Further options of bin/build_analyzers.py.
 ANALYZERS_OPTIONS ?=
 
 export PKG_ARCH ?= $(or $(TOOLS_ARCH),sparc)
@@ -63,7 +63,7 @@ VENV_MARKER = $(VENV)/venv-marker
 all: work-tools work-rtems $(WORK_MAKEFILE) work
 
 # The package configuration of each BSP provides the package targets.
-PKG_MAKEFILE = config-bsps/$(PKG_ARCH)/$(PKG_BSP)/package.mk
+PKG_MAKEFILE = tooling/config-bsps/$(PKG_ARCH)/$(PKG_BSP)/package.mk
 
 # The workspace keeps the package summary of the previous build.  A build
 # which fails before it writes the summary leaves that summary in place, and it
@@ -117,9 +117,9 @@ bsps: | prepare
 	set -e
 	./waf bsplist "--rtems-bsps=$(subst $(eval) ,$(comma),$(ARCHS:%=%/.*))" | \
 	    grep -v '_ilp32' | \
-	    python3 ./run_tests.py config --default "OPTIMIZATION_FLAGS=$(TEST_OPTIMIZATION_FLAGS)" \
+	    python3 bin/run_tests.py config --default "OPTIMIZATION_FLAGS=$(TEST_OPTIMIZATION_FLAGS)" \
 	        --default "BUILD_VALIDATIONTESTS=True" \
-	        --all-bsps $$(for arch in $(ARCHS); do python3 ./run_tests.py list $$arch; done | cut -f1) \
+	        --all-bsps $$(for arch in $(ARCHS); do python3 bin/run_tests.py list $$arch; done | cut -f1) \
 	        >config.ini
 	./waf configure "--rtems-tools=$(TOOLS_PREFIX)"
 	./waf
@@ -130,8 +130,8 @@ tests: | prepare
 	. $(VENV)/bin/activate
 	: >$(TEST_REPORT)
 	status=0
-	for bsp in $$(for arch in $(ARCHS); do python3 ./run_tests.py list $$arch; done | cut -f1); do
-	  python3 ./run_tests.py run --reuse $(RUN_OPTIONS) "$$bsp" >>$(TEST_REPORT) || status=1
+	for bsp in $$(for arch in $(ARCHS); do python3 bin/run_tests.py list $$arch; done | cut -f1); do
+	  python3 bin/run_tests.py run --reuse $(RUN_OPTIONS) "$$bsp" >>$(TEST_REPORT) || status=1
 	done
 	exit $$status
 .PHONY: tests
@@ -143,13 +143,13 @@ CONFIG ?= gr740-smp-debug
 config-tests: | prepare
 	. $(VENV)/bin/activate
 	set -e
-	bsp="$$(python3 ./run_tests.py configurations | awk -v name="$(CONFIG)" '$$1 == name { print $$2 }')"
+	bsp="$$(python3 bin/run_tests.py configurations | awk -v name="$(CONFIG)" '$$1 == name { print $$2 }')"
 	if test -z "$$bsp"; then echo "error: no special configuration $(CONFIG)" >&2; exit 2; fi
-	python3 ./run_tests.py config --configuration "$(CONFIG)" \
+	python3 bin/run_tests.py config --configuration "$(CONFIG)" \
 	    --default "OPTIMIZATION_FLAGS=$(TEST_OPTIMIZATION_FLAGS)" >config-$(CONFIG).ini
 	./waf configure "--rtems-tools=$(TOOLS_PREFIX)" "--rtems-config=config-$(CONFIG).ini" "--out=build-$(CONFIG)"
 	./waf
-	python3 ./run_tests.py run --reuse $(RUN_OPTIONS) --configuration "$(CONFIG)" \
+	python3 bin/run_tests.py run --reuse $(RUN_OPTIONS) --configuration "$(CONFIG)" \
 	    --build-directory "build-$(CONFIG)" --output-directory "test-logs-$(CONFIG)" \
 	    "$$bsp" >$(TEST_REPORT)
 .PHONY: config-tests
@@ -157,13 +157,13 @@ config-tests: | prepare
 tools: | prepare
 	mkdir -p src
 	. $(VENV)/bin/activate
-	./build_tools.py --rtems-version=$(RTEMS_VERSION) $(TOOLS_OPTIONS) $(ARCHS)
+	bin/build_tools.py --rtems-version=$(RTEMS_VERSION) $(TOOLS_OPTIONS) $(ARCHS)
 .PHONY: tools
 
 analyzers: | prepare
 	mkdir -p src
 	. $(VENV)/bin/activate
-	./build_analyzers.py $(ANALYZERS_OPTIONS)
+	bin/build_analyzers.py $(ANALYZERS_OPTIONS)
 .PHONY: analyzers
 
 check-commits: | prepare
@@ -176,7 +176,7 @@ check-commits: | prepare
 
 $(WORK_TOOLS_MARKER): | prepare
 	mkdir -p src
-	uv run ./build_tools.py --rtems-version=$(RTEMS_VERSION) --tools-directory=work-tools $(WORK_ARCH)
+	uv run bin/build_tools.py --rtems-version=$(RTEMS_VERSION) --tools-directory=work-tools $(WORK_ARCH)
 	$@ --version
 
 work-tools: $(WORK_TOOLS_MARKER)

@@ -37,7 +37,7 @@ from build_tools import _distribute, _rmdir
 
 # The files which control the build of the static analysis tools, besides the
 # specification items of the RTEMS repository.
-_RECIPE = ("Makefile", "build_analyzers.py", "build_tools.py",
+_RECIPE = ("Makefile", "bin/build_analyzers.py", "bin/build_tools.py",
            "pyproject.toml", "spec-pkg-analyzers", "uv.lock")
 
 _KEEP = ("/pkg/deployment/cppcheck", "/pkg/deployment/llvm",
@@ -110,7 +110,8 @@ workspace-type: component
             logging.info("copy license item: %s", license_item)
             license_item.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(
-                Path("config-bsps") / "spec" / "license" / name, license_item)
+                Path("tooling/config-bsps") / "spec" / "license" / name,
+                license_item)
     archive = spec_pkg / "deployment" / "archive.yml"
     logging.info("create disabled archive: %s", archive)
     archive.parent.mkdir(parents=True)

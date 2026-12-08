@@ -58,7 +58,7 @@ _KEEP = {
 
 # The files which control the build of the tools, besides the specification
 # items of the RTEMS repository.
-_RECIPE = ("Makefile", "build_tools.py", "pyproject.toml", "spec-pkg-tools",
+_RECIPE = ("Makefile", "bin/build_tools.py", "pyproject.toml", "spec-pkg-tools",
            "uv.lock")
 
 _SOURCE_TYPES = ("pkg/directory-state/repository",
@@ -284,7 +284,8 @@ workspace-type: component
             logging.info("copy license item: %s", license_item)
             license_item.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(
-                Path("config-bsps") / "spec" / "license" / name, license_item)
+                Path("tooling/config-bsps") / "spec" / "license" / name,
+                license_item)
     archive = spec_pkg / "deployment" / "archive.yml"
     logging.info("create disabled archive: %s", archive)
     archive.parent.mkdir(parents=True)
