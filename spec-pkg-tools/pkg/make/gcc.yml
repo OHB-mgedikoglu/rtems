@@ -48,6 +48,10 @@ actions:
   - --with-newlib
   - --with-pkgversion=${.:/component/pkgversion}
   - --with-system-zlib=no
+  - enabled-by: x86_64
+    value: CFLAGS_FOR_TARGET=-g -O2 -mno-red-zone
+  - enabled-by: x86_64
+    value: CXXFLAGS_FOR_TARGET=-g -O2 -mno-red-zone
   - ${.:/make-params/host}
   enabled-by: true
   env:
@@ -101,6 +105,7 @@ actions:
   - strip
   - -s
   - ${.:/output/deployment/glob-executables:*/bin/*,*/cc1*,*/collect2*,*/g++*,*/gnat*,*/lto*}
+  - ${.:/output/deployment/glob:*/liblto_plugin.so,*/plugin/gengtype,*/install-tools/fixincl}
   enabled-by: true
   env: []
   expected-return-code: null

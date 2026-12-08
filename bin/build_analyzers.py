@@ -33,12 +33,13 @@ import sys
 
 from specitems import get_arguments
 
-from build_tools import _distribute, _rmdir
+from build_tools import _distribute, _head_commit, _rmdir
 
 # The files which control the build of the static analysis tools, besides the
 # specification items of the RTEMS repository.
-_RECIPE = ("Makefile", "build_analyzers.py", "build_tools.py",
-           "pyproject.toml", "spec-pkg-analyzers", "uv.lock")
+_RECIPE = ("Makefile", "bin/build_analyzers.py", "bin/build_tools.py",
+           "pyproject.toml", "spec-pkg-analyzers", "tooling/Dockerfile",
+           "uv.lock")
 
 _KEEP = ("/pkg/deployment/cppcheck", "/pkg/deployment/llvm",
          "/pkg/deployment/nopinion")
@@ -65,6 +66,10 @@ def main(argv: list[str]) -> None:
             "--distribution-directory",
             help="write the corresponding source and the license summary of "
             "the tools to this directory")
+        parser.add_argument(
+            "--commit",
+            help="the commit of the RTEMS repository which the distribution "
+            "names (default: HEAD of the git repository)")
         parser.add_argument("--use-git",
                             help="use git to track changes in the workspace",
                             action="store_true")
@@ -110,7 +115,8 @@ workspace-type: component
             logging.info("copy license item: %s", license_item)
             license_item.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(
-                Path("config-bsps") / "spec" / "license" / name, license_item)
+                Path("tooling/config-bsps") / "spec" / "license" / name,
+                license_item)
     archive = spec_pkg / "deployment" / "archive.yml"
     logging.info("create disabled archive: %s", archive)
     archive.parent.mkdir(parents=True)
@@ -146,7 +152,7 @@ verification-script: verify_package.py
     if args.distribution_directory:
         distribution_directory = _rmdir(args.distribution_directory)
         _distribute(spec_directory, list(_KEEP), distribution_directory,
-                    _RECIPE)
+                    _RECIPE, args.commit or _head_commit())
     if not args.do_not_decimate:
         cmd = [
             "specmakedecimate",

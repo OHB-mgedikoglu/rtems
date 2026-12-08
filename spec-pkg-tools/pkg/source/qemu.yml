@@ -331,6 +331,68 @@ archive-patches:
     \ != cpu) {\n+            icount_cut_slice(current_cpu);\n+        }\n     }\n\
     \ }\n \n-- \n2.53.0\n\n"
   type: inline
+- enabled-by: true
+  patch: "From c82c7317f8a5f810434dade64c61681da0879785 Mon Sep 17 00:00:00 2001\n\
+    From: Sebastian Huber <sebastian.huber@embedded-brains.de>\nDate: Tue, 8 Dec 2026\
+    \ 05:59:27 +0100\nSubject: [PATCH] hw/arm/stellaris: Add RAM in the external RAM\
+    \ region\n\nThe Stellaris boards had 64 KiB of SRAM at most.  This is too small\
+    \ for\na test suite of RTEMS.  The bit-band alias at 0x22000000 limits a larger\n\
+    SRAM to 32 MiB, and the DC0 register encodes at most 16 MiB.\n\nMap the machine\
+    \ RAM of the -m option to the external RAM region of the\nARMv7-M memory map at\
+    \ 0x60000000.  The default RAM size is zero, so the\nboards keep the memory map\
+    \ of the hardware.  A guest which links its\ncode to this region gets up to 1\
+    \ GiB of RAM.\n\nAssisted-by: Claude:claude-opus-5-5 claude-code\nSigned-off-by:\
+    \ Sebastian Huber <sebastian.huber@embedded-brains.de>\n---\n hw/arm/stellaris.c\
+    \ | 24 ++++++++++++++++++++++++\n 1 file changed, 24 insertions(+)\n\ndiff --git\
+    \ a/hw/arm/stellaris.c b/hw/arm/stellaris.c\nindex 56ecc828f4..cd6b9081e8 100644\n\
+    --- a/hw/arm/stellaris.c\n+++ b/hw/arm/stellaris.c\n@@ -10,6 +10,8 @@\n #include\
+    \ \"qemu/osdep.h\"\n #include \"qemu/bitops.h\"\n #include \"qapi/error.h\"\n\
+    +#include \"qemu/error-report.h\"\n+#include \"qemu/units.h\"\n #include \"hw/core/split-irq.h\"\
+    \n #include \"hw/core/sysbus.h\"\n #include \"hw/sd/sd.h\"\n@@ -88,6 +90,10 @@\
+    \ typedef const struct {\n     uint32_t peripherals;\n } stellaris_board_info;\n\
+    \ \n+#define STELLARIS_EXTERNAL_RAM_BASE 0x60000000\n+\n+#define STELLARIS_EXTERNAL_RAM_SIZE_MAX\
+    \ (1 * GiB)\n+\n /* System controller.  */\n \n #define TYPE_STELLARIS_SYS \"\
+    stellaris-sys\"\n@@ -1092,6 +1098,20 @@ static void stellaris_init(MachineState\
+    \ *ms, stellaris_board_info *board)\n                            &error_fatal);\n\
+    \     memory_region_add_subregion(system_memory, 0x20000000, sram);\n \n+    /*\n\
+    +     * The boards have no external memory.  The optional machine RAM goes to\n\
+    +     * the external RAM region of the ARMv7-M memory map.\n+     */\n+    if\
+    \ (ms->ram != NULL) {\n+        if (ms->ram_size > STELLARIS_EXTERNAL_RAM_SIZE_MAX)\
+    \ {\n+            error_report(\"RAM size must be at most 1 GiB\");\n+       \
+    \     exit(EXIT_FAILURE);\n+        }\n+\n+        memory_region_add_subregion(system_memory,\n\
+    +                                    STELLARIS_EXTERNAL_RAM_BASE, ms->ram);\n\
+    +    }\n+\n     /*\n      * Create the system-registers object early, because\
+    \ we will\n      * need its sysclk output.\n@@ -1422,6 +1442,8 @@ static void\
+    \ lm3s811evb_class_init(ObjectClass *oc, const void *data)\n     mc->init = lm3s811evb_init;\n\
+    \     mc->ignore_memory_transaction_failures = true;\n     mc->default_cpu_type\
+    \ = ARM_CPU_TYPE_NAME(\"cortex-m3\");\n+    mc->default_ram_size = 0;\n+    mc->default_ram_id\
+    \ = \"stellaris.external-ram\";\n }\n \n static const TypeInfo lm3s811evb_type\
+    \ = {\n@@ -1444,6 +1466,8 @@ static void lm3s6965evb_class_init(ObjectClass *oc,\
+    \ const void *data)\n     mc->ignore_memory_transaction_failures = true;\n   \
+    \  mc->default_cpu_type = ARM_CPU_TYPE_NAME(\"cortex-m3\");\n     mc->auto_create_sdcard\
+    \ = true;\n+    mc->default_ram_size = 0;\n+    mc->default_ram_id = \"stellaris.external-ram\"\
+    ;\n }\n \n static const TypeInfo lm3s6965evb_type = {\n-- \n2.53.0\n\n"
+  type: inline
+- enabled-by: true
+  patch: "From a7f9d1a048530adbcbf4b397647df701dca7fc6b Mon Sep 17 00:00:00 2001\n\
+    From: Sebastian Huber <sebastian.huber@embedded-brains.de>\nDate: Tue, 8 Dec 2026\
+    \ 12:45:07 +0100\nSubject: [PATCH] hw/arm/stellaris: Report bus errors on lm3s6965evb\n\
+    \nThe machine ignored failed memory transactions.  An unprivileged access\nto\
+    \ the System Control Space did not raise a BusFault.  The validation\ntest of\
+    \ the Armv7-M exception handling of RTEMS checks this BusFault.\n\nReport the\
+    \ failed memory transactions of lm3s6965evb.  The devices which\nthe machine does\
+    \ not implement stay mapped, so an access to them still\ncompletes.\n\nAssisted-by:\
+    \ Claude:claude-opus-5-5 claude-code\nSigned-off-by: Sebastian Huber <sebastian.huber@embedded-brains.de>\n\
+    ---\n hw/arm/stellaris.c | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n\
+    \ndiff --git a/hw/arm/stellaris.c b/hw/arm/stellaris.c\nindex cd6b9081e8..7baf47086e\
+    \ 100644\n--- a/hw/arm/stellaris.c\n+++ b/hw/arm/stellaris.c\n@@ -1463,7 +1463,7\
+    \ @@ static void lm3s6965evb_class_init(ObjectClass *oc, const void *data)\n \n\
+    \     mc->desc = \"Stellaris LM3S6965EVB (Cortex-M3)\";\n     mc->init = lm3s6965evb_init;\n\
+    -    mc->ignore_memory_transaction_failures = true;\n+    mc->ignore_memory_transaction_failures\
+    \ = false;\n     mc->default_cpu_type = ARM_CPU_TYPE_NAME(\"cortex-m3\");\n  \
+    \   mc->auto_create_sdcard = true;\n     mc->default_ram_size = 0;\n-- \n2.53.0\n\
+    \n"
+  type: inline
 archive-url: https://download.qemu.org/qemu-11.1.1.tar.xz
 copyrights:
 - Copyright (C) 2020, 2026 embedded brains GmbH & Co. KG

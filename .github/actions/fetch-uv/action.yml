@@ -68,8 +68,10 @@ runs:
             "${RUNNER_TEMP}/uv.tar.zst" || status=$?
           case "${status}" in
             0)
+              # A job in a container runs as root.  git rejects the git
+              # sources of the cache if they belong to another user.
               zstd --decompress --stdout "${RUNNER_TEMP}/uv.tar.zst" |
-                tar -C "${root}" -xf -
+                tar --no-same-owner -C "${root}" -xf -
               rm "${RUNNER_TEMP}/uv.tar.zst"
               found=$((found + 1))
               found_tags="${found_tags}${tag} "
@@ -130,12 +132,14 @@ runs:
       # The source annotation links the package to the repository.
       if: ${{ inputs.publish == 'true' && steps.fetch.outputs.head-found != 'true' }}
       shell: bash
-      working-directory: ${{ runner.temp }}/uv-package
       env:
         REFERENCE: ghcr.io/${{ github.repository_owner }}/rtems-uv:${{ steps.fetch.outputs.tag }}
         SOURCE: ${{ github.server_url }}/${{ github.repository }}
         TOKEN: ${{ github.token }}
       run: |
+        # RUNNER_TEMP holds the path of a container job, runner.temp the path
+        # of the host.
+        cd "${RUNNER_TEMP}/uv-package" || exit 1
         oras login ghcr.io --username "${GITHUB_ACTOR}" --password-stdin \
           <<<"${TOKEN}"
         oras push "${REFERENCE}" \
