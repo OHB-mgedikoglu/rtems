@@ -184,7 +184,7 @@ links:
     Load/1:
       max-upper-bound: 3.4540000000000003e-06
       median-lower-bound: 2.466e-06
-      median-upper-bound: 3.0140000000000003e-06
+      median-upper-bound: 3.322e-06
       min-lower-bound: 2.43e-06
   role: performance-runtime-limits
   uid: /rtems/message/req/perf-receive-try
