@@ -1,0 +1,253 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+functional-type: action
+links:
+- role: interface-function
+  uid: ../if/create
+post-conditions:
+- name: StackPrep
+  states:
+  - name: Accepted
+    test-code: |
+      T_rsc_success( ctx->status );
+    text: |
+      The task stack preparation of the ${../if/create:/name} call shall accept the
+      task stack.
+  - name: Rejected
+    test-code: |
+      T_rsc( ctx->status, RTEMS_UNSATISFIED );
+    text: |
+      The task stack preparation of the ${../if/create:/name} call shall reject the
+      task stack with the status ${../../status/if/unsatisfied:/name}.
+  test-epilogue: null
+  test-prologue: null
+- name: Stack
+  states:
+  - name: Minimum
+    test-code: |
+      T_ge_sz( ctx->actual_stack_size, TEST_MINIMUM_STACK_SIZE );
+    text: |
+      The task stack of the created task shall have at least the configured minimum
+      size.
+  - name: Requested
+    test-code: |
+      T_ge_sz( ctx->actual_stack_size, ctx->requested_stack_size );
+    text: |
+      The task stack of the created task shall have at least the size specified by
+      the ${../if/create:/params[2]/name} parameter.
+  test-epilogue: null
+  test-prologue: null
+pre-conditions:
+- name: FloatingPoint
+  states:
+  - name: 'Yes'
+    test-code: |
+      ctx->attributes = RTEMS_FLOATING_POINT;
+    text: |
+      While the ${../if/create:/params[4]/name} parameter specifies a floating-point
+      task.
+  - name: 'No'
+    test-code: |
+      ctx->attributes = RTEMS_NO_FLOATING_POINT;
+    text: |
+      While the ${../if/create:/params[4]/name} parameter specifies no floating-point
+      task.
+  test-epilogue: null
+  test-prologue: null
+- name: Stack
+  states:
+  - name: TooSmall
+    representatives:
+    - name: Zero
+      test-code: |
+        ctx->stack_size = STACK_SIZE_ZERO;
+    - name: MinMinusOne
+      test-code: |
+        ctx->stack_size = STACK_SIZE_MIN_MINUS_ONE;
+    test-code: null
+    text: |
+      While the ${../if/create:/params[2]/name} parameter is less than the configured
+      minimum size.
+  - name: Enough
+    representatives:
+    - name: Min
+      test-code: |
+        ctx->stack_size = STACK_SIZE_MIN;
+    - name: MinPlusOne
+      test-code: |
+        ctx->stack_size = STACK_SIZE_MIN_PLUS_ONE;
+    - name: Max
+      test-code: |
+        ctx->stack_size = STACK_SIZE_MAX;
+    test-code: null
+    text: |
+      While the ${../if/create:/params[2]/name} parameter is greater than or equal to
+      the configured minimum size, while the task stack allocator can allocate a task
+      stack of this size.
+  - name: Huge
+    representatives:
+    - name: MaxPlusOne
+      test-code: |
+        ctx->stack_size = STACK_SIZE_MAX_PLUS_ONE;
+    - name: SizeMax
+      test-code: |
+        ctx->stack_size = STACK_SIZE_SIZE_MAX;
+    test-code: null
+    text: |
+      While the task stack allocator cannot allocate a task stack of the size
+      specified by the ${../if/create:/params[2]/name} parameter.
+  test-epilogue: null
+  test-prologue: null
+rationale: null
+references: []
+requirement-type: functional
+skip-reasons: {}
+test-action: |
+  ctx->requested_stack_size = GetStackSize( ctx );
+  ctx->status = rtems_task_create(
+    NAME,
+    PRIO_HIGH,
+    ctx->requested_stack_size,
+    RTEMS_DEFAULT_MODES,
+    ctx->attributes,
+    &ctx->id
+  );
+
+  if ( ctx->status == RTEMS_SUCCESSFUL ) {
+    ctx->actual_stack_size = GetThread( ctx->id )->Start.Initial_stack.size;
+  }
+test-brief: null
+test-cleanup: |
+  if ( ctx->id != INVALID_ID ) {
+    DeleteTask( ctx->id );
+  }
+test-context:
+- brief: |
+    This member contains the status of the directive call.
+  description: null
+  member: |
+    rtems_status_code status
+- brief: |
+    This member contains the identifier of the created task.
+  description: null
+  member: |
+    rtems_id id
+- brief: |
+    This member specifies the ${../if/create:/params[4]/name} parameter.
+  description: null
+  member: |
+    rtems_attribute attributes
+- brief: |
+    This member specifies the kind of the ${../if/create:/params[2]/name}
+    parameter.
+  description: null
+  member: |
+    StackSize stack_size
+- brief: |
+    This member contains the ${../if/create:/params[2]/name} parameter of the
+    directive call.
+  description: null
+  member: |
+    size_t requested_stack_size
+- brief: |
+    This member contains the size of the task stack of the created task.
+  description: null
+  member: |
+    size_t actual_stack_size
+test-context-support: |
+  typedef enum {
+    STACK_SIZE_ZERO,
+    STACK_SIZE_MIN_MINUS_ONE,
+    STACK_SIZE_MIN,
+    STACK_SIZE_MIN_PLUS_ONE,
+    STACK_SIZE_MAX,
+    STACK_SIZE_MAX_PLUS_ONE,
+    STACK_SIZE_SIZE_MAX
+  } StackSize;
+test-description: null
+test-header: null
+test-includes:
+- rtems.h
+- rtems/score/stackimpl.h
+- rtems/score/threadimpl.h
+test-local-includes:
+- ts-config.h
+- tx-support.h
+- tx-task-create.h
+test-prepare: |
+  ctx->id = INVALID_ID;
+  ctx->status = RTEMS_NOT_IMPLEMENTED;
+  ctx->actual_stack_size = 0;
+test-setup: null
+test-stop: null
+test-support: |
+  #define NAME rtems_build_name( 'T', 'E', 'S', 'T' )
+
+  typedef ${.:/test-context-type} Context;
+
+  static size_t GetMaximumStackSize( bool is_fp )
+  {
+    size_t size;
+
+    size = test_task_storage_size;
+
+    while ( _Stack_Extend_size( size, is_fp ) > test_task_storage_size ) {
+      --size;
+    }
+
+    T_quiet_gt_sz( size, TEST_MINIMUM_STACK_SIZE + 1 );
+    return size;
+  }
+
+  static size_t GetStackSize( const Context *ctx )
+  {
+    bool is_fp;
+
+    is_fp = TaskCreateIsFloatingPoint( ctx->attributes );
+
+    switch ( ctx->stack_size ) {
+      case STACK_SIZE_ZERO:
+        return 0;
+      case STACK_SIZE_MIN_MINUS_ONE:
+        return TEST_MINIMUM_STACK_SIZE - 1;
+      case STACK_SIZE_MIN:
+        return TEST_MINIMUM_STACK_SIZE;
+      case STACK_SIZE_MIN_PLUS_ONE:
+        return TEST_MINIMUM_STACK_SIZE + 1;
+      case STACK_SIZE_MAX:
+        return GetMaximumStackSize( is_fp );
+      case STACK_SIZE_MAX_PLUS_ONE:
+        return GetMaximumStackSize( is_fp ) + 1;
+      default:
+        return SIZE_MAX;
+    }
+  }
+test-target: testsuites/validation/tc-task-create.c
+test-teardown: null
+text: |
+  ${.:text-template}
+transition-map:
+- enabled-by: true
+  post-conditions:
+    StackPrep:
+    - if:
+        pre-conditions:
+          Stack: Huge
+      then: Rejected
+    - else: Accepted
+    Stack:
+    - if:
+        pre-conditions:
+          Stack: TooSmall
+      then: Minimum
+    - if:
+        pre-conditions:
+          Stack: Enough
+      then: Requested
+    - else: N/A
+  pre-conditions:
+    FloatingPoint: all
+    Stack: all
+type: requirement
