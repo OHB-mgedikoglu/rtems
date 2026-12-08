@@ -8,8 +8,13 @@ enabled-by:
 links:
 - role: validation
   uid: ../req/quality
-- location: bsps/shared/dev/getentropy/getentropy-cpucounter.c
-  role: reference
+- role: inspection-subject
+  scopes:
+  - anchor: content
+    file: bsps/shared/dev/getentropy/getentropy-cpucounter.c
+    hash: 8hpN3deyAXoivMLYMpaXmMv9PY5d5-sZHc4DQxrjGW33BGE7Ix2bYve6n02EO6bLX7pPHwUwK7O7iKq8G69huw==
+    ranges: null
+    scope: file
   uid: /ref/rtems/source
 method: by-inspection
 text: |

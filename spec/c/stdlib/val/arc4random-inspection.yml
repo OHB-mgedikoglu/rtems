@@ -9,8 +9,13 @@ links:
   uid: ../req/arc4random-refill-erase
 - role: validation
   uid: ../req/arc4random-output-erase
-- location: cpukit/libc/stdlib/arc4random.c
-  role: reference
+- role: inspection-subject
+  scopes:
+  - anchor: content
+    file: cpukit/libc/stdlib/arc4random.c
+    hash: 8MPXyKEZhDRIC9OsXdxSjHJKmCHdcNyrbAecQEl8zbwLVhlv7fTPTrc4HokAvy50yrKfyiNAW0Bx3oGH2eyxWg==
+    ranges: null
+    scope: file
   uid: /ref/rtems/source
 method: by-inspection
 text: |
