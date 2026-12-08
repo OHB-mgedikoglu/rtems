@@ -1,3 +1,14 @@
+/* SPDX-License-Identifier: BSD-2-Clause */
+
+/**
+ * @file
+ *
+ * @ingroup RTEMSBSPsRISCVGeneric
+ *
+ * @brief This source file contains the start of the secondary processors of
+ *   the generic RISC-V BSP.
+ */
+
 /*
  * Copyright (c) 2018 embedded brains GmbH & Co. KG
  *

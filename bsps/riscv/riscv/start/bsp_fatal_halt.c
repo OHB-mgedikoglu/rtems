@@ -1,3 +1,12 @@
+/**
+ * @file
+ *
+ * @ingroup RTEMSBSPsRISCVGeneric
+ *
+ * @brief This source file contains the implementation of bsp_reset() of the
+ *   generic RISC-V BSP.
+ */
+
 /*
  * Copyright (c) 2018 embedded brains GmbH & Co. KG
  *
@@ -29,9 +38,12 @@
 #include <bsp/bootcard.h>
 
 #include <bsp/riscv.h>
+
+#if RISCV_ENABLE_MPFS_SUPPORT == 0
 #include <bsp/fdt.h>
 
 #include <libfdt.h>
+#endif
 
 #ifdef RISCV_USE_S_MODE
 #include <machine/sbi.h>
@@ -39,12 +51,20 @@
 
 void bsp_reset( rtems_fatal_source source, rtems_fatal_code code )
 {
+  (void) source;
+  (void) code;
+
+#if RISCV_ENABLE_MPFS_SUPPORT != 0
+  volatile uint32_t *mss_reset_cr = (volatile uint32_t *) 0x20002018;
+
+  while (true) {
+    *mss_reset_cr = 0xdead;
+  }
+#else
   const char *fdt;
   int node;
   volatile uint32_t *sifive_test;
 
-  (void) source;
-  (void) code;
   fdt = bsp_fdt_get();
 
 #ifdef RISCV_ENABLE_HTIF_SUPPORT
@@ -53,10 +73,6 @@ void bsp_reset( rtems_fatal_source source, rtems_fatal_code code )
   if (node >= 0) {
     htif_poweroff();
   }
-#endif
-
-#if RISCV_ENABLE_MPFS_SUPPORT != 0
-  for(;;);
 #endif
 
 #ifdef RISCV_USE_S_MODE
@@ -71,4 +87,5 @@ void bsp_reset( rtems_fatal_source source, rtems_fatal_code code )
       *sifive_test = 0x5555;
     }
   }
+#endif
 }

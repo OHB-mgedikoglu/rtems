@@ -1,3 +1,12 @@
+/**
+ * @file
+ *
+ * @ingroup RTEMSBSPsRISCVGeneric
+ *
+ * @brief This header file provides the interfaces of the generic RISC-V BSP
+ *   to the device tree, the processor frequency and the harts.
+ */
+
 /*
  * Copyright (c) 2018 embedded brains GmbH & Co. KG
  *
@@ -40,6 +49,9 @@ void *riscv_fdt_get_address(const void *fdt, int node);
 
 uint32_t riscv_get_core_frequency(void);
 
+#ifdef RISCV_HART_COUNT
+#define riscv_hart_count RISCV_HART_COUNT
+#else
 #if RISCV_ENABLE_MPFS_SUPPORT != 0
 extern uint32_t riscv_hart_count;
 #else
@@ -47,6 +59,7 @@ extern uint32_t riscv_hart_count;
 extern uint32_t riscv_hart_count;
 #else
 #define riscv_hart_count 1
+#endif
 #endif
 #endif
 

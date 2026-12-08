@@ -51,14 +51,10 @@
  * @{
  */
 
-#include <rtems.h>
-#include <rtems/clockdrv.h>
-#include <rtems/console.h>
-
 #include <bspopts.h>
 #include <bsp/default-initial-extension.h>
 
-#include <rtems/devnull.h>
+#include <rtems.h>
 
 #if RISCV_ENABLE_KENDRYTE_K210_SUPPORT != 0
    #include <bsp/k210.h>

@@ -16,7 +16,8 @@ default:
 - enabled-by:
   - riscv/beaglevfire
   - riscv/frdme310arty
-  - riscv/mpfs64imafdc
+  - riscv/mpfs_e51
+  - riscv/mpfs_u54
   value: 0x10000000
 - enabled-by: riscv/griscv
   value: 0x01000000
