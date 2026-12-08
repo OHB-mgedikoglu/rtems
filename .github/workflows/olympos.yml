@@ -42,6 +42,12 @@ env:
   # Only a push or a manual run on eb/main writes the uv and tools packages.
   # A manual run cancels the push run of the same branch.
   SAVE_CACHE: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/eb/main' }}
+  # For one RTEMS version, eb/main provides the one set of tools and
+  # analyzers for all branches.  A run of eb/main and a pull request against
+  # it use the package of their recipe and build it if it is missing.  Each
+  # other run uses the package version which the version tag names and never
+  # builds.
+  BUILD_PACKAGES: ${{ github.ref == 'refs/heads/eb/main' || github.event.pull_request.base.ref == 'eb/main' }}
   TOOLS_PACKAGE: ghcr.io/${{ github.repository_owner }}/rtems-tools
   # Each architecture keeps this number of tools package versions.
   TOOLS_PACKAGE_VERSIONS: 2
@@ -125,6 +131,7 @@ jobs:
     if: ${{ !cancelled() && (needs.argos.result == 'success' || github.event_name != 'pull_request') }}
     runs-on: ubuntu-24.04
     permissions:
+      actions: read
       contents: read
       packages: write
     timeout-minutes: 300
@@ -168,15 +175,34 @@ jobs:
       env:
         RECIPE: ${{ hashFiles('build_tools.py', 'spec-pkg-tools/**/*.yml') }}
       run: |
+        version="$(sed -n 's/^RTEMS_VERSION ?= //p' Makefile)"
         echo "tag=${ImageOS}-${TOOLS_ARCH}-${RECIPE}" >>"${GITHUB_OUTPUT}"
+        echo "version-tag=${ImageOS}-${TOOLS_ARCH}-rtems${version}" \
+          >>"${GITHUB_OUTPUT}"
     - name: Look up the tools package
       id: lookup
+      # A run which does not publish waits while a run of eb/main builds the
+      # tools, so that the tools are not built twice.
       env:
+        JOB: Hephaistos (${{ matrix.arch }})
         REFERENCE: ${{ env.TOOLS_PACKAGE }}:${{ steps.tools.outputs.tag }}
+        VERSION_REFERENCE: ${{ env.TOOLS_PACKAGE }}:${{ steps.tools.outputs.version-tag }}
         TOKEN: ${{ github.token }}
       run: |
         status=0
-        python3 .github/registry.py exists "${REFERENCE}" || status=$?
+        if [ "${SAVE_CACHE}" = true ]; then
+          python3 .github/registry.py exists "${REFERENCE}" || status=$?
+        elif [ "${BUILD_PACKAGES}" = true ]; then
+          python3 .github/registry.py wait "${REFERENCE}" "${JOB}" \
+            build_tools.py spec-pkg-tools || status=$?
+        else
+          python3 .github/registry.py wait "${VERSION_REFERENCE}" "${JOB}" ||
+            status=$?
+          if [ "${status}" = 2 ]; then
+            echo "::error::The tools ${VERSION_REFERENCE} do not exist.  A push or a manual run of eb/main publishes them."
+            exit 1
+          fi
+        fi
         case "${status}" in
           0) echo "found=true" >>"${GITHUB_OUTPUT}" ;;
           2) echo "found=false" >>"${GITHUB_OUTPUT}" ;;
@@ -243,7 +269,7 @@ jobs:
         retention-days: 1
         overwrite: true
     - name: Set up ORAS
-      if: ${{ steps.lookup.outputs.found != 'true' && env.SAVE_CACHE == 'true' }}
+      if: ${{ env.SAVE_CACHE == 'true' }}
       uses: oras-project/setup-oras@005458ad77f1c8facd38a094e4af2e69e5607ff4 # v2.0.2
       with:
         version: 1.3.4
@@ -265,6 +291,17 @@ jobs:
           LICENSES.txt:text/plain \
           README.txt:text/plain \
           source/*
+    - name: Tag the tools version
+      # The version tag names the one set of tools for this RTEMS version.
+      if: ${{ env.SAVE_CACHE == 'true' }}
+      env:
+        REFERENCE: ${{ env.TOOLS_PACKAGE }}:${{ steps.tools.outputs.tag }}
+        VERSION_TAG: ${{ steps.tools.outputs.version-tag }}
+        TOKEN: ${{ github.token }}
+      run: |
+        oras login ghcr.io --username "${GITHUB_ACTOR}" --password-stdin \
+          <<<"${TOKEN}"
+        oras tag "${REFERENCE}" "${VERSION_TAG}"
     - name: Delete the older tools packages
       # A version holds the tools together with their source, so a deletion
       # removes both.
@@ -290,6 +327,7 @@ jobs:
     if: ${{ !cancelled() && (needs.argos.result == 'success' || github.event_name != 'pull_request') }}
     runs-on: ubuntu-24.04
     permissions:
+      actions: read
       contents: read
       packages: write
     timeout-minutes: 300
@@ -311,15 +349,32 @@ jobs:
       env:
         RECIPE: ${{ hashFiles('build_analyzers.py', 'build_tools.py', 'spec-pkg-analyzers/**/*.yml') }}
       run: |
+        version="$(sed -n 's/^RTEMS_VERSION ?= //p' Makefile)"
         echo "tag=${ImageOS}-${RECIPE}" >>"${GITHUB_OUTPUT}"
+        echo "version-tag=${ImageOS}-rtems${version}" >>"${GITHUB_OUTPUT}"
     - name: Look up the analyzers package
       id: lookup
+      # A run which does not publish waits while a run of eb/main builds the
+      # analyzers, so that the analyzers are not built twice.
       env:
         REFERENCE: ${{ env.ANALYZERS_PACKAGE }}:${{ steps.analyzers.outputs.tag }}
+        VERSION_REFERENCE: ${{ env.ANALYZERS_PACKAGE }}:${{ steps.analyzers.outputs.version-tag }}
         TOKEN: ${{ github.token }}
       run: |
         status=0
-        python3 .github/registry.py exists "${REFERENCE}" || status=$?
+        if [ "${SAVE_CACHE}" = true ]; then
+          python3 .github/registry.py exists "${REFERENCE}" || status=$?
+        elif [ "${BUILD_PACKAGES}" = true ]; then
+          python3 .github/registry.py wait "${REFERENCE}" Asklepios \
+            build_analyzers.py build_tools.py spec-pkg-analyzers || status=$?
+        else
+          python3 .github/registry.py wait "${VERSION_REFERENCE}" Asklepios ||
+            status=$?
+          if [ "${status}" = 2 ]; then
+            echo "::error::The analyzers ${VERSION_REFERENCE} do not exist.  A push or a manual run of eb/main publishes them."
+            exit 1
+          fi
+        fi
         case "${status}" in
           0) echo "found=true" >>"${GITHUB_OUTPUT}" ;;
           2) echo "found=false" >>"${GITHUB_OUTPUT}" ;;
@@ -383,7 +438,7 @@ jobs:
         retention-days: 1
         overwrite: true
     - name: Set up ORAS
-      if: ${{ steps.lookup.outputs.found != 'true' && env.SAVE_CACHE == 'true' }}
+      if: ${{ env.SAVE_CACHE == 'true' }}
       uses: oras-project/setup-oras@005458ad77f1c8facd38a094e4af2e69e5607ff4 # v2.0.2
       with:
         version: 1.3.4
@@ -404,6 +459,18 @@ jobs:
           LICENSES.txt:text/plain \
           README.txt:text/plain \
           source/*
+    - name: Tag the analyzers version
+      # The version tag names the one set of analyzers for this RTEMS
+      # version.
+      if: ${{ env.SAVE_CACHE == 'true' }}
+      env:
+        REFERENCE: ${{ env.ANALYZERS_PACKAGE }}:${{ steps.analyzers.outputs.tag }}
+        VERSION_TAG: ${{ steps.analyzers.outputs.version-tag }}
+        TOKEN: ${{ github.token }}
+      run: |
+        oras login ghcr.io --username "${GITHUB_ACTOR}" --password-stdin \
+          <<<"${TOKEN}"
+        oras tag "${REFERENCE}" "${VERSION_TAG}"
     - name: Delete the older analyzers packages
       # A version holds the analyzers together with their source, so a
       # deletion removes both.
@@ -468,26 +535,30 @@ jobs:
       env:
         RECIPE: ${{ hashFiles('build_tools.py', 'spec-pkg-tools/**/*.yml') }}
       run: |
+        version="$(sed -n 's/^RTEMS_VERSION ?= //p' Makefile)"
         echo "tag=${ImageOS}-${TOOLS_ARCH}-${RECIPE}" >>"${GITHUB_OUTPUT}"
+        echo "version-tag=${ImageOS}-${TOOLS_ARCH}-rtems${version}" \
+          >>"${GITHUB_OUTPUT}"
     - name: Fetch the tools
+      id: fetch
       uses: ./.github/actions/fetch-tools
       with:
         package: ${{ env.TOOLS_PACKAGE }}
-        tag: ${{ steps.tools.outputs.tag }}
+        tag: ${{ env.BUILD_PACKAGES == 'true' && steps.tools.outputs.tag || steps.tools.outputs.version-tag }}
         arch: ${{ env.TOOLS_ARCH }}
     - name: Restore the workspace
       # The test reports of a workspace are worth nothing after a change of
-      # the tools, so the tools key is part of the key.  The package reuses
+      # the tools, so the identifier of the tools is part of the key.  The package reuses
       # the report of an unchanged executable even if the report records a
       # timeout, so the key also covers the test timeouts and the test
       # runner of the BSP.
       uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
       with:
         path: workspace
-        key: workspace-${{ env.BRANCH }}-zerberus-${{ matrix.arch }}-${{ matrix.bsp }}-${{ hashFiles('build_tools.py', 'spec-pkg-tools/**/*.yml') }}-${{ hashFiles(format('config-bsps/spec/target/{0}/{1}/*/test-timeouts.yml', matrix.arch, matrix.bsp), format('config-bsps/spec/pkg/test-runner/simulator-{0}-{1}.yml', matrix.arch, matrix.bsp)) }}-${{ github.sha }}
+        key: workspace-${{ env.BRANCH }}-zerberus-${{ matrix.arch }}-${{ matrix.bsp }}-${{ steps.fetch.outputs.id }}-${{ hashFiles(format('config-bsps/spec/target/{0}/{1}/*/test-timeouts.yml', matrix.arch, matrix.bsp), format('config-bsps/spec/pkg/test-runner/simulator-{0}-{1}.yml', matrix.arch, matrix.bsp)) }}-${{ github.sha }}
         restore-keys: |
-          workspace-${{ env.BRANCH }}-zerberus-${{ matrix.arch }}-${{ matrix.bsp }}-${{ hashFiles('build_tools.py', 'spec-pkg-tools/**/*.yml') }}-${{ hashFiles(format('config-bsps/spec/target/{0}/{1}/*/test-timeouts.yml', matrix.arch, matrix.bsp), format('config-bsps/spec/pkg/test-runner/simulator-{0}-{1}.yml', matrix.arch, matrix.bsp)) }}-
-          workspace-eb/main-zerberus-${{ matrix.arch }}-${{ matrix.bsp }}-${{ hashFiles('build_tools.py', 'spec-pkg-tools/**/*.yml') }}-${{ hashFiles(format('config-bsps/spec/target/{0}/{1}/*/test-timeouts.yml', matrix.arch, matrix.bsp), format('config-bsps/spec/pkg/test-runner/simulator-{0}-{1}.yml', matrix.arch, matrix.bsp)) }}-
+          workspace-${{ env.BRANCH }}-zerberus-${{ matrix.arch }}-${{ matrix.bsp }}-${{ steps.fetch.outputs.id }}-${{ hashFiles(format('config-bsps/spec/target/{0}/{1}/*/test-timeouts.yml', matrix.arch, matrix.bsp), format('config-bsps/spec/pkg/test-runner/simulator-{0}-{1}.yml', matrix.arch, matrix.bsp)) }}-
+          workspace-eb/main-zerberus-${{ matrix.arch }}-${{ matrix.bsp }}-${{ steps.fetch.outputs.id }}-${{ hashFiles(format('config-bsps/spec/target/{0}/{1}/*/test-timeouts.yml', matrix.arch, matrix.bsp), format('config-bsps/spec/pkg/test-runner/simulator-{0}-{1}.yml', matrix.arch, matrix.bsp)) }}-
     - name: Make
       timeout-minutes: 270
       run: |
@@ -553,7 +624,7 @@ jobs:
       uses: ./.github/actions/save-latest-cache
       with:
         path: workspace
-        key: workspace-${{ env.BRANCH }}-zerberus-${{ matrix.arch }}-${{ matrix.bsp }}-${{ hashFiles('build_tools.py', 'spec-pkg-tools/**/*.yml') }}-${{ hashFiles(format('config-bsps/spec/target/{0}/{1}/*/test-timeouts.yml', matrix.arch, matrix.bsp), format('config-bsps/spec/pkg/test-runner/simulator-{0}-{1}.yml', matrix.arch, matrix.bsp)) }}-${{ github.sha }}
+        key: workspace-${{ env.BRANCH }}-zerberus-${{ matrix.arch }}-${{ matrix.bsp }}-${{ steps.fetch.outputs.id }}-${{ hashFiles(format('config-bsps/spec/target/{0}/{1}/*/test-timeouts.yml', matrix.arch, matrix.bsp), format('config-bsps/spec/pkg/test-runner/simulator-{0}-{1}.yml', matrix.arch, matrix.bsp)) }}-${{ github.sha }}
         prefix: workspace-${{ env.BRANCH }}-zerberus-${{ matrix.arch }}-${{ matrix.bsp }}-
 
   sisyphos:
@@ -604,25 +675,30 @@ jobs:
       env:
         RECIPE: ${{ hashFiles('build_tools.py', 'spec-pkg-tools/**/*.yml') }}
       run: |
+        version="$(sed -n 's/^RTEMS_VERSION ?= //p' Makefile)"
         echo "tag=${ImageOS}-${TOOLS_ARCH}-${RECIPE}" >>"${GITHUB_OUTPUT}"
+        echo "version-tag=${ImageOS}-${TOOLS_ARCH}-rtems${version}" \
+          >>"${GITHUB_OUTPUT}"
     - name: Fetch the tools
+      id: fetch
       uses: ./.github/actions/fetch-tools
       with:
         package: ${{ env.TOOLS_PACKAGE }}
-        tag: ${{ steps.tools.outputs.tag }}
+        tag: ${{ env.BUILD_PACKAGES == 'true' && steps.tools.outputs.tag || steps.tools.outputs.version-tag }}
         arch: ${{ env.TOOLS_ARCH }}
     - name: Restore the build directory
       # The build directory of the branch serves its pull requests.  The one
       # of eb/main serves a branch without an entry.  It still rebuilds less
       # than an empty directory.  Waf rebuilds no object after a change of
-      # the tools behind the same path, so the tools tag is part of the key.
+      # the tools behind the same path, so the identifier of the tools is part
+      # of the key.
       uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
       with:
         path: build
-        key: build-${{ env.BRANCH }}-sisyphos-${{ matrix.arch }}-${{ steps.tools.outputs.tag }}-${{ github.sha }}
+        key: build-${{ env.BRANCH }}-sisyphos-${{ matrix.arch }}-${{ steps.fetch.outputs.id }}-${{ github.sha }}
         restore-keys: |
-          build-${{ env.BRANCH }}-sisyphos-${{ matrix.arch }}-${{ steps.tools.outputs.tag }}-
-          build-eb/main-sisyphos-${{ matrix.arch }}-${{ steps.tools.outputs.tag }}-
+          build-${{ env.BRANCH }}-sisyphos-${{ matrix.arch }}-${{ steps.fetch.outputs.id }}-
+          build-eb/main-sisyphos-${{ matrix.arch }}-${{ steps.fetch.outputs.id }}-
     - name: Restore the test logs
       # A report of the previous run is reused for an executable whose loaded
       # image did not change, so a run tests what the commits since the entry
@@ -632,9 +708,9 @@ jobs:
       uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
       with:
         path: test-logs
-        key: test-logs-${{ env.BRANCH }}-sisyphos-${{ matrix.arch }}-${{ hashFiles('build_tools.py', 'spec-pkg-tools/**/*.yml') }}-${{ github.sha }}
+        key: test-logs-${{ env.BRANCH }}-sisyphos-${{ matrix.arch }}-${{ steps.fetch.outputs.id }}-${{ github.sha }}
         restore-keys: |
-          test-logs-${{ env.BRANCH }}-sisyphos-${{ matrix.arch }}-${{ hashFiles('build_tools.py', 'spec-pkg-tools/**/*.yml') }}-
+          test-logs-${{ env.BRANCH }}-sisyphos-${{ matrix.arch }}-${{ steps.fetch.outputs.id }}-
     - name: Phase 1, build the BSPs
       # All BSPs of the architecture in their default configuration.  The two
       # phases share the step time of the other jobs.
@@ -691,7 +767,7 @@ jobs:
       uses: ./.github/actions/save-latest-cache
       with:
         path: test-logs
-        key: test-logs-${{ env.BRANCH }}-sisyphos-${{ matrix.arch }}-${{ hashFiles('build_tools.py', 'spec-pkg-tools/**/*.yml') }}-${{ github.sha }}
+        key: test-logs-${{ env.BRANCH }}-sisyphos-${{ matrix.arch }}-${{ steps.fetch.outputs.id }}-${{ github.sha }}
         prefix: test-logs-${{ env.BRANCH }}-sisyphos-${{ matrix.arch }}-
     - name: Save the build directory
       # As the test logs.
@@ -699,7 +775,7 @@ jobs:
       uses: ./.github/actions/save-latest-cache
       with:
         path: build
-        key: build-${{ env.BRANCH }}-sisyphos-${{ matrix.arch }}-${{ steps.tools.outputs.tag }}-${{ github.sha }}
+        key: build-${{ env.BRANCH }}-sisyphos-${{ matrix.arch }}-${{ steps.fetch.outputs.id }}-${{ github.sha }}
         prefix: build-${{ env.BRANCH }}-sisyphos-${{ matrix.arch }}-
 
   daidalos:
@@ -756,30 +832,34 @@ jobs:
       env:
         RECIPE: ${{ hashFiles('build_tools.py', 'spec-pkg-tools/**/*.yml') }}
       run: |
+        version="$(sed -n 's/^RTEMS_VERSION ?= //p' Makefile)"
         echo "tag=${ImageOS}-${TOOLS_ARCH}-${RECIPE}" >>"${GITHUB_OUTPUT}"
+        echo "version-tag=${ImageOS}-${TOOLS_ARCH}-rtems${version}" \
+          >>"${GITHUB_OUTPUT}"
     - name: Fetch the tools
+      id: fetch
       uses: ./.github/actions/fetch-tools
       with:
         package: ${{ env.TOOLS_PACKAGE }}
-        tag: ${{ steps.tools.outputs.tag }}
+        tag: ${{ env.BUILD_PACKAGES == 'true' && steps.tools.outputs.tag || steps.tools.outputs.version-tag }}
         arch: ${{ env.TOOLS_ARCH }}
     - name: Restore the build directory
       # As in Sisyphos.
       uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
       with:
         path: build-${{ env.CONFIG }}
-        key: build-${{ env.BRANCH }}-daidalos-${{ env.CONFIG }}-${{ steps.tools.outputs.tag }}-${{ github.sha }}
+        key: build-${{ env.BRANCH }}-daidalos-${{ env.CONFIG }}-${{ steps.fetch.outputs.id }}-${{ github.sha }}
         restore-keys: |
-          build-${{ env.BRANCH }}-daidalos-${{ env.CONFIG }}-${{ steps.tools.outputs.tag }}-
-          build-eb/main-daidalos-${{ env.CONFIG }}-${{ steps.tools.outputs.tag }}-
+          build-${{ env.BRANCH }}-daidalos-${{ env.CONFIG }}-${{ steps.fetch.outputs.id }}-
+          build-eb/main-daidalos-${{ env.CONFIG }}-${{ steps.fetch.outputs.id }}-
     - name: Restore the test logs
       # As in Sisyphos.
       uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
       with:
         path: test-logs-${{ env.CONFIG }}
-        key: test-logs-${{ env.BRANCH }}-daidalos-${{ env.CONFIG }}-${{ hashFiles('build_tools.py', 'spec-pkg-tools/**/*.yml') }}-${{ github.sha }}
+        key: test-logs-${{ env.BRANCH }}-daidalos-${{ env.CONFIG }}-${{ steps.fetch.outputs.id }}-${{ github.sha }}
         restore-keys: |
-          test-logs-${{ env.BRANCH }}-daidalos-${{ env.CONFIG }}-${{ hashFiles('build_tools.py', 'spec-pkg-tools/**/*.yml') }}-
+          test-logs-${{ env.BRANCH }}-daidalos-${{ env.CONFIG }}-${{ steps.fetch.outputs.id }}-
     - name: Phase 2, build and run the special configuration
       timeout-minutes: 270
       run: |
@@ -814,7 +894,7 @@ jobs:
       uses: ./.github/actions/save-latest-cache
       with:
         path: test-logs-${{ env.CONFIG }}
-        key: test-logs-${{ env.BRANCH }}-daidalos-${{ env.CONFIG }}-${{ hashFiles('build_tools.py', 'spec-pkg-tools/**/*.yml') }}-${{ github.sha }}
+        key: test-logs-${{ env.BRANCH }}-daidalos-${{ env.CONFIG }}-${{ steps.fetch.outputs.id }}-${{ github.sha }}
         prefix: test-logs-${{ env.BRANCH }}-daidalos-${{ env.CONFIG }}-
     - name: Save the build directory
       # As in Sisyphos.
@@ -822,5 +902,5 @@ jobs:
       uses: ./.github/actions/save-latest-cache
       with:
         path: build-${{ env.CONFIG }}
-        key: build-${{ env.BRANCH }}-daidalos-${{ env.CONFIG }}-${{ steps.tools.outputs.tag }}-${{ github.sha }}
+        key: build-${{ env.BRANCH }}-daidalos-${{ env.CONFIG }}-${{ steps.fetch.outputs.id }}-${{ github.sha }}
         prefix: build-${{ env.BRANCH }}-daidalos-${{ env.CONFIG }}-

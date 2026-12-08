@@ -29,13 +29,24 @@
 # The environment variables GITHUB_ACTOR and TOKEN provide the credentials.
 # The exit status is 0 if the package version exists, 2 if it does not exist,
 # and 1 on any other error.
+#
+# The command fetch prints the digest of the manifest.
+#
+# The command wait waits for the job of a push or a manual run of the workflow
+# on eb/main which publishes the package.  With recipe paths, it waits for a
+# run with the same recipe and returns as soon as the package version exists.
+# Without recipe paths, it waits until no such job runs, because the job moves
+# the tag to a new package version.  The token needs the permission to read
+# actions.
 
 import argparse
 import base64
+import hashlib
 import http.client
 import json
 import os
 import shutil
+import subprocess
 import sys
 import time
 import urllib.error
@@ -45,6 +56,8 @@ import urllib.request
 _MISSING = 2
 
 _ATTEMPTS = 5
+
+_WAIT_SECONDS = 60
 
 _MANIFEST_TYPES = ("application/vnd.oci.image.manifest.v1+json, "
                    "application/vnd.oci.image.index.v1+json, "
@@ -103,14 +116,17 @@ def _token(repository: str) -> str:
         return json.load(response)["token"]
 
 
-def _manifest(repository: str, tag: str, token: str) -> dict | None:
+def _manifest(repository: str, tag: str,
+              token: str) -> tuple[dict, str] | None:
     request = urllib.request.Request(
         f"https://ghcr.io/v2/{repository}/manifests/{tag}")
     request.add_header("Authorization", f"Bearer {token}")
     request.add_header("Accept", _MANIFEST_TYPES)
     try:
         with _open(request) as response:
-            return json.load(response)
+            data = response.read()
+            return json.loads(
+                data), "sha256:" + hashlib.sha256(data).hexdigest()
     except urllib.error.HTTPError as error:
         if error.code == 404:
             return None
@@ -140,6 +156,58 @@ def _fetch(repository: str, manifest: dict, title: str, token: str,
         time.sleep(10 * (attempt + 1))
 
 
+def _api(path: str) -> dict:
+    request = urllib.request.Request(
+        f"{os.environ['GITHUB_API_URL']}/repos/"
+        f"{os.environ['GITHUB_REPOSITORY']}/{path}")
+    request.add_header("Authorization", f"Bearer {os.environ['TOKEN']}")
+    request.add_header("Accept", "application/vnd.github+json")
+    with _open(request) as response:
+        return json.load(response)
+
+
+def _has_recipe(commit: str, paths: list[str]) -> bool:
+    subprocess.run(["git", "fetch", "--quiet", "--depth=1", "origin", commit],
+                   check=True)
+    return subprocess.run(
+        ["git", "diff", "--quiet", "FETCH_HEAD", "HEAD", "--"] + paths,
+        check=False).returncode == 0
+
+
+def _is_publishing(job: str, paths: list[str]) -> bool:
+    # GITHUB_WORKFLOW_REF is OWNER/REPOSITORY/PATH@REF.
+    workflow = os.environ["GITHUB_WORKFLOW_REF"].split("@",
+                                                       1)[0].rsplit("/", 1)[1]
+    runs = _api(f"actions/workflows/{workflow}/runs?branch=eb/main&"
+                "per_page=20")["workflow_runs"]
+    for run in runs:
+        if run["status"] == "completed" or run["event"] not in (
+                "push", "workflow_dispatch"):
+            continue
+        # A queued run has no jobs yet.
+        jobs = _api(f"actions/runs/{run['id']}/jobs?per_page=100")["jobs"]
+        if any(item["name"] == job and item["status"] == "completed"
+               for item in jobs):
+            continue
+        if not paths or _has_recipe(run["head_sha"], paths):
+            print(
+                f"registry.py: wait for job '{job}' of run {run['html_url']}",
+                file=sys.stderr)
+            return True
+    return False
+
+
+def _wait(repository: str, tag: str, job: str, paths: list[str]) -> bool:
+    while True:
+        if paths and _manifest(repository, tag,
+                               _token(repository)) is not None:
+            return True
+        if not _is_publishing(job, paths):
+            # The job may publish between the two queries.
+            return _manifest(repository, tag, _token(repository)) is not None
+        time.sleep(_WAIT_SECONDS)
+
+
 def main(argv: list[str]) -> int:
     """ Run the command. """
     parser = argparse.ArgumentParser(description="Read a package of ghcr.io.")
@@ -152,16 +220,30 @@ def main(argv: list[str]) -> int:
     fetch.add_argument("reference", help="ghcr.io/OWNER/NAME:TAG")
     fetch.add_argument("title", help="the title annotation of the layer")
     fetch.add_argument("path", help="the file to write")
+    wait = commands.add_parser(
+        "wait",
+        help="wait while a run of eb/main publishes the package version")
+    wait.add_argument("reference", help="ghcr.io/OWNER/NAME:TAG")
+    wait.add_argument("job", help="the name of the job which publishes it")
+    wait.add_argument("paths",
+                      nargs="*",
+                      help="the paths of the recipe of the package version")
     args = parser.parse_args(argv[1:])
     try:
         repository, tag = _split(args.reference)
+        if args.command == "wait":
+            return 0 if _wait(repository, tag, args.job,
+                              args.paths) else _MISSING
         token = _token(repository)
-        manifest = _manifest(repository, tag, token)
-        if manifest is None:
+        found = _manifest(repository, tag, token)
+        if found is None:
             return _MISSING
         if args.command == "fetch":
+            manifest, digest = found
             _fetch(repository, manifest, args.title, token, args.path)
-    except (OSError, http.client.HTTPException, ValueError, KeyError) as error:
+            print(digest)
+    except (OSError, http.client.HTTPException, ValueError, KeyError,
+            subprocess.CalledProcessError) as error:
         print(f"registry.py: {args.reference}: {error}", file=sys.stderr)
         return 1
     return 0
