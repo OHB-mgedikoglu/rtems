@@ -31,6 +31,7 @@ actions:
     - validation-1
     - validation-acfg-0
     - validation-acfg-1
+    - validation-arc4random
     - validation-bsp-no-clock-0
     - validation-cache
     - validation-cxx-0
