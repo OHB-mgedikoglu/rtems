@@ -58,7 +58,7 @@ _KEEP = {
 
 # The files which control the build of the tools, besides the specification
 # items of the RTEMS repository.
-_RECIPE = ("Makefile", "build_tools.py", "pyproject.toml", "spec-pkg-tools",
+_RECIPE = ("Makefile", "bin/build_tools.py", "pyproject.toml", "spec-pkg-tools",
            "uv.lock")
 
 _SOURCE_TYPES = ("pkg/directory-state/repository",
@@ -132,12 +132,21 @@ def _add_license_files(lines: list[str], source: DirectoryState) -> None:
                       name).read_text(encoding="utf-8").rstrip())
 
 
+def _head_commit() -> str:
+    """ Return the commit of HEAD of the git repository. """
+    return subprocess.run(["git", "rev-parse", "HEAD"],
+                          check=True,
+                          capture_output=True,
+                          text=True).stdout.strip()
+
+
 def _distribute(spec_directory: Path, keep: list[str],
-                distribution_directory: Path,
-                recipe_files: tuple[str, ...]) -> None:
+                distribution_directory: Path, recipe_files: tuple[str, ...],
+                commit: str) -> None:
     """
     Write the corresponding source and the license summary of the kept
-    directory states to the distribution directory.
+    directory states to the distribution directory.  The README names the
+    commit of the RTEMS repository.
     """
     item_cache = JSONItemCache(ItemCacheConfig(paths=[str(spec_directory)]),
                                type_provider=BuildItemTypeProvider({}))
@@ -150,10 +159,6 @@ def _distribute(spec_directory: Path, keep: list[str],
     source_directory.mkdir(parents=True)
     recipe = "recipe.tar.gz"
     _write_recipe(source_directory / recipe, recipe_files)
-    commit = subprocess.run(["git", "rev-parse", "HEAD"],
-                            check=True,
-                            capture_output=True,
-                            text=True).stdout.strip()
     readme = [
         "The directory source/ contains the corresponding source of the "
         "tools.", "LICENSES.txt contains the license files of the sources.",
@@ -284,7 +289,8 @@ workspace-type: component
             logging.info("copy license item: %s", license_item)
             license_item.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(
-                Path("config-bsps") / "spec" / "license" / name, license_item)
+                Path("tooling/config-bsps") / "spec" / "license" / name,
+                license_item)
     archive = spec_pkg / "deployment" / "archive.yml"
     logging.info("create disabled archive: %s", archive)
     archive.parent.mkdir(parents=True)
@@ -362,7 +368,7 @@ workspace-type: component
     if args.distribution_directory:
         distribution_directory = _rmdir(args.distribution_directory)
         _distribute(spec_directory, sorted(keep), distribution_directory,
-                    _RECIPE)
+                    _RECIPE, _head_commit())
     if not args.do_not_decimate:
         cmd = [
             "specmakedecimate", "--spec-directory",

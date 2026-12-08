@@ -43,6 +43,15 @@ actions:
   output-name: .
   prefix: null
   root: ${.:/params/intermediate-directory}/${.:/component/deployment-directory}
+- action: subprocess
+  command:
+  - strip
+  - -s
+  - ${.:/glob-executables:*/bin/*}
+  enabled-by: true
+  env: []
+  expected-return-code: null
+  working-directory: ${.:/params/working-directory}
 - action: remove-glob
   enabled-by: true
   path: ${.:/params/working-directory}

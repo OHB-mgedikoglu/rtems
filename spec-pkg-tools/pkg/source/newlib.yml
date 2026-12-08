@@ -2795,6 +2795,49 @@ archive-patches:
     +{\n+  __asm__ volatile (\"l.mtspr r0, %0, 20\" : : \"r\" (fpcsr));\n+}\n+\n+#endif\
     \ /* __or1k_hard_float__ */\n+\n+#endif /* _OR1K_FENV_H_ */\n-- \n2.53.0\n\n"
   type: inline
+- enabled-by: true
+  patch: "From fff4363db0f59023cf73c9bbcfc04ca7030825d8 Mon Sep 17 00:00:00 2001\n\
+    From: Sebastian Huber <sebastian.huber@embedded-brains.de>\nDate: Tue, 8 Dec 2026\
+    \ 05:59:51 +0100\nSubject: [PATCH] arm: Report the fenv of the soft-float support\n\
+    \nWithout a floating-point unit, <sys/fenv.h> defined all exception and\nrounding\
+    \ mode macros.  The soft-float support of GCC records no\nexception and rounds\
+    \ to nearest only.  So fesetround() returned zero for\nevery mode and changed\
+    \ nothing, and feraiseexcept() raised nothing.  The\nC standard defines these\
+    \ macros only for supported exceptions and modes.\n\nFor __SOFTFP__, define FE_ALL_EXCEPT\
+    \ as zero and FE_TONEAREST as the\nonly rounding mode.  Let fesetround() fail\
+    \ for other modes, and let\nfegetexceptflag() store zero.  The fenv of microblaze,\
+    \ moxie and or1k\nwithout hard float follows the same scheme.\n\nAssisted-by:\
+    \ Claude:claude-opus-5-5 claude-code\nSigned-off-by: Sebastian Huber <sebastian.huber@embedded-brains.de>\n\
+    ---\n newlib/libc/machine/arm/sys/fenv.h        | 13 ++++++++++---\n newlib/libm/machine/arm/fegetexceptflag.c\
+    \ |  2 ++\n newlib/libm/machine/arm/fesetround.c      |  4 +++-\n 3 files changed,\
+    \ 15 insertions(+), 4 deletions(-)\n\ndiff --git a/newlib/libc/machine/arm/sys/fenv.h\
+    \ b/newlib/libc/machine/arm/sys/fenv.h\nindex 70bd57be4..5f4f3fb33 100644\n---\
+    \ a/newlib/libc/machine/arm/sys/fenv.h\n+++ b/newlib/libc/machine/arm/sys/fenv.h\n\
+    @@ -41,26 +41,33 @@ extern \"C\" {\n typedef int fenv_t;\n typedef int fexcept_t;\n\
+    \ \n+/*\n+ * The soft-float support of GCC records no exception and rounds to\
+    \ nearest\n+ * only.  For this case FE_ALL_EXCEPT is zero and FE_TONEAREST is\
+    \ the only\n+ * rounding mode.\n+ */\n+\n /* Exception flags */\n+#ifndef __SOFTFP__\n\
+    \ #define\tFE_INVALID\t0x0001\n #define\tFE_DIVBYZERO\t0x0002\n #define\tFE_OVERFLOW\t\
+    0x0004\n #define\tFE_UNDERFLOW\t0x0008\n #define\tFE_INEXACT\t0x0010\n-#ifndef\
+    \ __SOFTFP__\n #define\tFE_DENORMAL\t0x0080\n #define\tFE_ALL_EXCEPT\t(FE_DIVBYZERO\
+    \ | FE_INEXACT | \\\n \t\t\t FE_INVALID | FE_OVERFLOW | FE_UNDERFLOW | FE_DENORMAL)\n\
+    \ #else\n-#define\tFE_ALL_EXCEPT\t(FE_DIVBYZERO | FE_INEXACT | \\\n-\t\t\t FE_INVALID\
+    \ | FE_OVERFLOW | FE_UNDERFLOW)\n+#define\tFE_ALL_EXCEPT\t0\n #endif\n \n /* Rounding\
+    \ modes */\n #define\tFE_TONEAREST\t\t0x00000000\n+#ifndef __SOFTFP__\n #define\t\
+    FE_UPWARD\t\t0x00400000\n #define\tFE_DOWNWARD\t\t0x00800000\n #define\tFE_TOWARDZERO\t\
+    \t0x00c00000\n+#endif\n \n /* Default floating-point environment */\n extern const\
+    \ fenv_t\t*_fe_dfl_env;\ndiff --git a/newlib/libm/machine/arm/fegetexceptflag.c\
+    \ b/newlib/libm/machine/arm/fegetexceptflag.c\nindex 17b3a3d7d..e31493d73 100644\n\
+    --- a/newlib/libm/machine/arm/fegetexceptflag.c\n+++ b/newlib/libm/machine/arm/fegetexceptflag.c\n\
+    @@ -38,6 +38,8 @@ int fegetexceptflag(fexcept_t *flagp, int excepts)\n \n \tvmrs_fpscr(__fpsr);\n\
+    \ \t*flagp = __fpsr & excepts;\n+#else\n+\t*flagp = 0;\n #endif\n \treturn (0);\n\
+    \ }\ndiff --git a/newlib/libm/machine/arm/fesetround.c b/newlib/libm/machine/arm/fesetround.c\n\
+    index b530f9ab0..cf1d41680 100644\n--- a/newlib/libm/machine/arm/fesetround.c\n\
+    +++ b/newlib/libm/machine/arm/fesetround.c\n@@ -40,6 +40,8 @@ int fesetround(int\
+    \ round)\n \t__fpsr &= ~(_ROUND_MASK);\n \t__fpsr |= round;\n \tvmsr_fpscr(__fpsr);\n\
+    -#endif\n \treturn (0);\n+#else\n+\treturn (round == FE_TONEAREST ? 0 : 1);\n\
+    +#endif\n }\n-- \n2.53.0\n\n"
+  type: inline
 archive-url: https://codeload.github.com/RTEMS/sourceware-mirror-newlib-cygwin/tar.gz/87c9686
 copyrights:
 - Copyright (C) 2020, 2026 embedded brains GmbH & Co. KG

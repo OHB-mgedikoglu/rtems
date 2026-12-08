@@ -181,13 +181,37 @@ archive-patches:
              ASSERT_EQUALS("x0fSa.1=b.2=,c.\"\"=,{(||=", testAst("x = 0 || f(S{.a = 1, .b = 2, .c = \"\" });\n"));
              ASSERT_EQUALS("x0fSa.1{=b.2{,c.\"\"=,{(||=", testAst("x = 0 || f(S{.a = { 1 }, .b { 2 }, .c = \"\" });\n"));
   type: inline
+- enabled-by: true
+  patch: |
+    From db8f32c14dead587b9b50bba298d7039fe907e2a Mon Sep 17 00:00:00 2001
+    From: Sebastian Huber <sebastian.huber@embedded-brains.de>
+    Date: Tue, 8 Dec 2026 03:11:08 +0100
+    Subject: [PATCH] Mark the version of the embedded brains build
+
+    The version names the build of embedded brains with the patches of
+    this series.  The SARIF report then distinguishes it from a build
+    without them.
+    ---
+     lib/version.h | 2 +-
+     1 file changed, 1 insertion(+), 1 deletion(-)
+
+    diff --git a/lib/version.h b/lib/version.h
+    index ce437c3..7ace388 100644
+    --- a/lib/version.h
+    +++ b/lib/version.h
+    @@ -22,3 +22,3 @@
+
+    -#define CPPCHECK_VERSION_STRING "2.22.0"
+    +#define CPPCHECK_VERSION_STRING "2.22.0+eb.1"
+     #define CPPCHECK_VERSION 2,22,0,0
+  type: inline
 archive-url: https://github.com/cppcheck-opensource/cppcheck/archive/refs/tags/2.22.0.tar.gz
 copyrights:
 - Copyright (C) 2026 embedded brains GmbH & Co. KG
 description: |
   Cppcheck sources with fixes of the asm label of a variable, of a
   deallocator call in an expression, and of the AST of a character constant
-  array designator.
+  array designator.  The version 2.22.0+eb.1 names this build.
 destination-directory: ${.:/component/deployment-directory}/src
 enabled-by: true
 license-files:
