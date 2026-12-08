@@ -48,6 +48,10 @@ actions:
   - --with-newlib
   - --with-pkgversion=${.:/component/pkgversion}
   - --with-system-zlib=no
+  - enabled-by: x86_64
+    value: CFLAGS_FOR_TARGET=-g -O2 -mno-red-zone
+  - enabled-by: x86_64
+    value: CXXFLAGS_FOR_TARGET=-g -O2 -mno-red-zone
   - ${.:/make-params/host}
   enabled-by: true
   env:
