@@ -122,13 +122,6 @@ static inline void _RBHeap_Guard_set( uintptr_t begin, uintptr_t size )
   (void) size;
 }
 
-static inline bool _RBHeap_Guard_is_intact( uintptr_t begin, uintptr_t size )
-{
-  (void) begin;
-  (void) size;
-  return true;
-}
-
 /* Returns true if the descriptor is NULL. */
 static inline bool _RBHeap_Is_invalid( const RBHeap_Descriptor *desc )
 {
@@ -2933,6 +2926,39 @@ static RBHeap_Free_status _RBHeap_Do_free_to_heap(
   return RBHEAP_FREE_BOUND;
 }
 
+#ifdef RBHEAP_GUARD
+/*
+ * Returns true if the block of the descriptor is in a bin of the processor or
+ * if the guard of the block is overwritten.
+ */
+static bool _RBHeap_Processor_Is_invalid(
+  RBHeap_Processor                  *cpu,
+  const RBHeap_Processor_descriptor *desc
+)
+{
+  return _RBHeap_Processor_Test_bit(
+           cpu->kept_bits,
+           _RBHeap_Processor_Index( cpu, desc )
+         ) ||
+         !_RBHeap_Guard_is_intact(
+           desc->begin,
+           desc->size + RBHEAP_GUARD_SIZE
+         );
+}
+#else
+/* Returns true if the block of the descriptor is in a bin of the processor. */
+static bool _RBHeap_Processor_Is_invalid(
+  RBHeap_Processor                  *cpu,
+  const RBHeap_Processor_descriptor *desc
+)
+{
+  return _RBHeap_Processor_Test_bit(
+    cpu->kept_bits,
+    _RBHeap_Processor_Index( cpu, desc )
+  );
+}
+#endif
+
 bool _RBHeap_Free_to_processor( RBHeap_Control *control, void *block )
 {
   ISR_Level                    level;
@@ -2954,13 +2980,7 @@ bool _RBHeap_Free_to_processor( RBHeap_Control *control, void *block )
   desc = _RBHeap_Processor_Used_find( cpu, (uintptr_t) block );
 
   if ( desc != NULL ) {
-    if (
-      _RBHeap_Processor_Test_bit(
-        cpu->kept_bits,
-        _RBHeap_Processor_Index( cpu, desc )
-      ) ||
-      !_RBHeap_Guard_is_intact( desc->begin, desc->size + RBHEAP_GUARD_SIZE )
-    ) {
+    if ( _RBHeap_Processor_Is_invalid( cpu, desc ) ) {
       _ISR_Local_enable( level );
       return false;
     }
