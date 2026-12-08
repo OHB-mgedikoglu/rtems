@@ -20,6 +20,13 @@ inputs:
     description: |
       Defines the architecture which names the tools artifact.
     required: true
+outputs:
+  id:
+    description: |
+      Identifies the fetched tools: the digest of the package version, or the
+      tag for the tools artifact.  Two tags of one package version give the
+      same identifier.
+    value: ${{ steps.fetch.outputs.id }}
 runs:
   using: composite
   steps:
@@ -35,11 +42,13 @@ runs:
       run: |
         mkdir -p tools-download
         status=0
-        python3 .github/registry.py fetch "${PACKAGE}:${TAG}" tools.tar.zst \
-          tools-download/tools.tar.zst || status=$?
+        digest="$(python3 .github/registry.py fetch "${PACKAGE}:${TAG}" \
+          tools.tar.zst tools-download/tools.tar.zst)" || status=$?
         case "${status}" in
-          0) echo "found=true" >>"${GITHUB_OUTPUT}" ;;
-          2) echo "found=false" >>"${GITHUB_OUTPUT}" ;;
+          0) echo "found=true" >>"${GITHUB_OUTPUT}"
+             echo "id=${digest/:/-}" >>"${GITHUB_OUTPUT}" ;;
+          2) echo "found=false" >>"${GITHUB_OUTPUT}"
+             echo "id=${TAG}" >>"${GITHUB_OUTPUT}" ;;
           *) exit 1 ;;
         esac
     - name: Download the tools artifact
