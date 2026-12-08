@@ -131,13 +131,16 @@ _CATEGORIES: dict[str, str] = {
     "DCO.txt": CATEGORY_PKG,
     "LICENSE.LLVM": CATEGORY_PKG,
     "Makefile": CATEGORY_PKG,
+    "bin/": CATEGORY_PKG,
+    # The paths of the package tooling before its move to bin/ and tooling/.
+    # A change set which contains the move needs them.
     "build_analyzers.py": CATEGORY_PKG,
     "build_tools.py": CATEGORY_PKG,
-    "config-analyzers/": CATEGORY_PKG,
     "config-bsps/": CATEGORY_PKG,
+    "run_tests.py": CATEGORY_PKG,
+    "config-analyzers/": CATEGORY_PKG,
     "config-tools/": CATEGORY_PKG,
     "pyproject.toml": CATEGORY_PKG,
-    "run_tests.py": CATEGORY_PKG,
     "spec-pkg-analyzers/": CATEGORY_PKG,
     "spec-pkg-bsps/": CATEGORY_PKG,
     "spec-pkg-tools/": CATEGORY_PKG,
@@ -146,6 +149,7 @@ _CATEGORIES: dict[str, str] = {
     "test-logs/": CATEGORY_PKG,
     "testsuites/isvv/": CATEGORY_PKG,
     "testsuites/membench/": CATEGORY_PKG,
+    "tooling/": CATEGORY_PKG,
     # The build items which register the two eb-only test suites.  Without
     # these the build specification of the rtems.org repository would reference
     # test programs whose sources are not upstreamed.
