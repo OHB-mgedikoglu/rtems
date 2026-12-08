@@ -1,0 +1,9 @@
+/**
+ * @file
+ *
+ * @brief Memory map.
+ *
+ * The lm4f120_qemu BSP runs on the same Qemu machine as the lm3s6965_qemu BSP.
+ */
+
+INCLUDE linkcmds.lm3s6965_qemu

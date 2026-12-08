@@ -27,6 +27,7 @@ install:
   - bsps/arm/lm3s69xx/start/linkcmds.lm3s3749
   - bsps/arm/lm3s69xx/start/linkcmds.lm3s6965
   - bsps/arm/lm3s69xx/start/linkcmds.lm3s6965_qemu
+  - bsps/arm/lm3s69xx/start/linkcmds.lm4f120_qemu
 links: []
 source:
 - bsps/arm/lm3s69xx/console/console-config.c

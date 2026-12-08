@@ -10,6 +10,7 @@ default:
   - arm/lm3s3749
   - arm/lm3s6965
   - arm/lm3s6965_qemu
+  - arm/lm4f120_qemu
   value: 50000000
 - enabled-by: arm/lm4f120
   value: 80000000
