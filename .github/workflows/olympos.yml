@@ -139,8 +139,10 @@ jobs:
     name: Atlas (${{ matrix.ubuntu }})
     needs: Argos
     # Argos runs only for a pull request.  A pull request run needs its
-    # success.
-    if: ${{ !cancelled() && (needs.Argos.result == 'success' || github.event_name != 'pull_request') }}
+    # success.  The job runs where BUILD_PACKAGES is true, because only
+    # these runs may build the images.  The jobs of each other run use the
+    # images with the version tag.
+    if: ${{ !cancelled() && (needs.Argos.result == 'success' || github.event_name != 'pull_request') && (github.ref == 'refs/heads/eb/main' || github.event.pull_request.base.ref == 'eb/main') }}
     runs-on: ubuntu-24.04
     permissions:
       actions: read
@@ -150,7 +152,8 @@ jobs:
     # The image of a job cannot depend on the files of the repository, so
     # Atlas names the images for the jobs which run in them.  Each leg
     # waits for both images of a run of eb/main, so both legs write the
-    # same references.
+    # same references.  Where Atlas is skipped, the jobs name the images
+    # with the version tag in their container section.
     outputs:
       image-24: ${{ steps.images.outputs.image-24 }}
       image-26: ${{ steps.images.outputs.image-26 }}
@@ -186,6 +189,13 @@ jobs:
         RECIPE: ${{ hashFiles('tooling/Dockerfile', 'bin/build_analyzers.py', 'bin/build_tools.py', 'spec-pkg-analyzers/**/*.yml') }}
       run: |
         version="$(sed -n 's/^RTEMS_VERSION ?= //p' Makefile)"
+        # The version tags in the container sections of the jobs follow the
+        # RTEMS version.
+        if grep -o -- "rtems-ci:ubuntu[0-9.]*-rtems[0-9]*'" \
+            .github/workflows/olympos.yml | grep -v -- "-rtems${version}'"; then
+          echo "::error::A version tag of the image in .github/workflows/olympos.yml does not name RTEMS ${version}."
+          exit 1
+        fi
         {
           echo "tag=ubuntu${UBUNTU}-${RECIPE}"
           echo "version-tag=ubuntu${UBUNTU}-rtems${version}"
@@ -198,24 +208,16 @@ jobs:
       # image, so that the image is not built twice.
       env:
         REFERENCE: ${{ env.IMAGE_PACKAGE }}:${{ steps.image.outputs.tag }}
-        VERSION_REFERENCE: ${{ env.IMAGE_PACKAGE }}:${{ steps.image.outputs.version-tag }}
         JOB: Atlas (${{ matrix.ubuntu }})
         TOKEN: ${{ github.token }}
       run: |
         status=0
         if [ "${SAVE_CACHE}" = true ]; then
           python3 .github/registry.py exists "${REFERENCE}" || status=$?
-        elif [ "${BUILD_PACKAGES}" = true ]; then
+        else
           python3 .github/registry.py wait "${REFERENCE}" "${JOB}" \
             tooling/Dockerfile bin/build_analyzers.py bin/build_tools.py \
             spec-pkg-analyzers || status=$?
-        else
-          python3 .github/registry.py wait "${VERSION_REFERENCE}" "${JOB}" ||
-            status=$?
-          if [ "${status}" = 2 ]; then
-            echo "::error::The image ${VERSION_REFERENCE} does not exist.  A push or a manual run of eb/main publishes it."
-            exit 1
-          fi
         fi
         case "${status}" in
           0) echo "found=true" >>"${GITHUB_OUTPUT}" ;;
@@ -242,8 +244,8 @@ jobs:
     - name: Name the images
       id: images
       # A run which pushes its images uses them.  A pull request from a fork
-      # against eb/main uses the image of its recipe if it exists.  Each
-      # other run uses the images with the version tag.
+      # against eb/main uses the image of its recipe if it exists, and the
+      # images with the version tag otherwise.
       env:
         RECIPE: ${{ hashFiles('tooling/Dockerfile', 'bin/build_analyzers.py', 'bin/build_tools.py', 'spec-pkg-analyzers/**/*.yml') }}
         TOKEN: ${{ github.token }}
@@ -254,18 +256,15 @@ jobs:
           status=0
           if [ "${PUSH_IMAGE}" = true ]; then
             :
-          elif [ "${BUILD_PACKAGES}" = true ]; then
+          else
             python3 .github/registry.py wait "${reference}" \
               "Atlas (${ubuntu})" tooling/Dockerfile bin/build_analyzers.py \
               bin/build_tools.py spec-pkg-analyzers || status=$?
-          else
-            status=2
           fi
           case "${status}" in
             0) ;;
             2) reference="${IMAGE_PACKAGE}:ubuntu${ubuntu}-rtems${version}"
-               if [ "${BUILD_PACKAGES}" = true ] &&
-                   ! python3 .github/registry.py exists "${reference}"; then
+               if ! python3 .github/registry.py exists "${reference}"; then
                  echo "::error::The image ${reference} does not exist.  A push or a manual run of eb/main publishes it."
                  exit 1
                fi ;;
@@ -434,7 +433,8 @@ jobs:
     name: Hephaistos
     needs: [Argos, Atlas]
     # Argos runs only for a pull request.  A pull request run needs its
-    # success.
+    # success.  The job is skipped where Atlas is skipped.  The other jobs
+    # then fetch the tools with the version tag.
     if: ${{ !cancelled() && needs.Atlas.result == 'success' && (needs.Argos.result == 'success' || github.event_name != 'pull_request') }}
     runs-on: ubuntu-24.04
     # The job runs in the image of the CI, see Atlas.
@@ -501,22 +501,14 @@ jobs:
       env:
         JOB: Hephaistos (${{ matrix.arch }})
         REFERENCE: ${{ env.TOOLS_PACKAGE }}:${{ steps.tools.outputs.tag }}
-        VERSION_REFERENCE: ${{ env.TOOLS_PACKAGE }}:${{ steps.tools.outputs.version-tag }}
         TOKEN: ${{ github.token }}
       run: |
         status=0
         if [ "${SAVE_CACHE}" = true ]; then
           python3 .github/registry.py exists "${REFERENCE}" || status=$?
-        elif [ "${BUILD_PACKAGES}" = true ]; then
+        else
           python3 .github/registry.py wait "${REFERENCE}" "${JOB}" \
             bin/build_tools.py spec-pkg-tools || status=$?
-        else
-          python3 .github/registry.py wait "${VERSION_REFERENCE}" "${JOB}" ||
-            status=$?
-          if [ "${status}" = 2 ]; then
-            echo "::error::The tools ${VERSION_REFERENCE} do not exist.  A push or a manual run of eb/main publishes them."
-            exit 1
-          fi
         fi
         case "${status}" in
           0) echo "found=true" >>"${GITHUB_OUTPUT}" ;;
@@ -638,11 +630,11 @@ jobs:
     # Run whenever the toolchain of the package exists.  A toolchain failure
     # for an unrelated architecture must not hide a package test regression.
     # The branch rtems.org/ci holds no specification, so it has no package.
-    if: ${{ !cancelled() && needs.Atlas.result == 'success' && (needs.Argos.result == 'success' || github.event_name != 'pull_request') && needs.Hephaistos.result != 'cancelled' && (github.event.pull_request.base.ref || github.ref_name) != 'rtems.org/ci' }}
+    if: ${{ !cancelled() && (needs.Atlas.result == 'success' || needs.Atlas.result == 'skipped') && (needs.Argos.result == 'success' || github.event_name != 'pull_request') && needs.Hephaistos.result != 'cancelled' && (github.event.pull_request.base.ref || github.ref_name) != 'rtems.org/ci' }}
     runs-on: ubuntu-24.04
     # The job runs in the image of the CI, see Atlas.
     container:
-      image: ${{ matrix.ubuntu == '26.04' && needs.Atlas.outputs.image-26 || needs.Atlas.outputs.image-24 }}
+      image: ${{ matrix.ubuntu == '26.04' && (needs.Atlas.outputs.image-26 || format('ghcr.io/{0}/rtems-ci:ubuntu26.04-rtems7', github.repository_owner)) || (needs.Atlas.outputs.image-24 || format('ghcr.io/{0}/rtems-ci:ubuntu24.04-rtems7', github.repository_owner)) }}
       credentials:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
@@ -704,6 +696,7 @@ jobs:
         package: ${{ env.TOOLS_PACKAGE }}
         tag: ${{ env.BUILD_PACKAGES == 'true' && steps.tools.outputs.tag || steps.tools.outputs.version-tag }}
         arch: ${{ env.TOOLS_ARCH }}
+        artifact: ${{ env.BUILD_PACKAGES }}
     - name: Restore the workspace
       # The test reports of a workspace are worth nothing after a change of
       # the tools, so the identifier of the tools is part of the key.  The package reuses
@@ -789,11 +782,11 @@ jobs:
   Sisyphos:
     name: Sisyphos (${{ matrix.group }})
     needs: [Argos, Hephaistos, Atlas]
-    if: ${{ !cancelled() && needs.Atlas.result == 'success' && (needs.Argos.result == 'success' || github.event_name != 'pull_request') && needs.Hephaistos.result != 'cancelled' }}
+    if: ${{ !cancelled() && (needs.Atlas.result == 'success' || needs.Atlas.result == 'skipped') && (needs.Argos.result == 'success' || github.event_name != 'pull_request') && needs.Hephaistos.result != 'cancelled' }}
     runs-on: ubuntu-24.04
     # The job runs in the image of the CI, see Atlas.
     container:
-      image: ${{ needs.Atlas.outputs.image-24 }}
+      image: ${{ needs.Atlas.outputs.image-24 || format('ghcr.io/{0}/rtems-ci:ubuntu24.04-rtems7', github.repository_owner) }}
       credentials:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
@@ -876,6 +869,7 @@ jobs:
         package: ${{ env.TOOLS_PACKAGE }}
         tag: ${{ env.BUILD_PACKAGES == 'true' && steps.tools.outputs.tag || steps.tools.outputs.version-tag }}
         arch: ${{ env.TOOLS_ARCH }}
+        artifact: ${{ env.BUILD_PACKAGES }}
     - name: Restore the build directory
       # The build directory of the branch serves its pull requests.  The one
       # of eb/main serves a branch without an entry.  It still rebuilds less
@@ -974,11 +968,11 @@ jobs:
     needs: [Argos, Hephaistos, Atlas]
     # Phase 2 of the special configurations.  Each configuration builds one
     # BSP with its options and runs its tests.
-    if: ${{ !cancelled() && needs.Atlas.result == 'success' && (needs.Argos.result == 'success' || github.event_name != 'pull_request') && needs.Hephaistos.result != 'cancelled' }}
+    if: ${{ !cancelled() && (needs.Atlas.result == 'success' || needs.Atlas.result == 'skipped') && (needs.Argos.result == 'success' || github.event_name != 'pull_request') && needs.Hephaistos.result != 'cancelled' }}
     runs-on: ubuntu-24.04
     # The job runs in the image of the CI, see Atlas.
     container:
-      image: ${{ needs.Atlas.outputs.image-24 }}
+      image: ${{ needs.Atlas.outputs.image-24 || format('ghcr.io/{0}/rtems-ci:ubuntu24.04-rtems7', github.repository_owner) }}
       credentials:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
@@ -1042,6 +1036,7 @@ jobs:
         package: ${{ env.TOOLS_PACKAGE }}
         tag: ${{ env.BUILD_PACKAGES == 'true' && steps.tools.outputs.tag || steps.tools.outputs.version-tag }}
         arch: ${{ env.TOOLS_ARCH }}
+        artifact: ${{ env.BUILD_PACKAGES }}
     - name: Restore the build directory
       # As in Sisyphos.
       uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0

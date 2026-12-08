@@ -33,11 +33,9 @@
 # The command fetch prints the digest of the manifest.
 #
 # The command wait waits for the job of a push or a manual run of the workflow
-# on eb/main which publishes the package.  With recipe paths, it waits for a
-# run with the same recipe and returns as soon as the package version exists.
-# Without recipe paths, it waits until no such job runs, because the job moves
-# the tag to a new package version.  The token needs the permission to read
-# actions.
+# on eb/main which publishes the package.  It waits for a run with the same
+# recipe paths and returns as soon as the package version exists.  The token
+# needs the permission to read actions.
 
 import argparse
 import base64
@@ -189,7 +187,7 @@ def _is_publishing(job: str, paths: list[str]) -> bool:
         if any(item["name"] == job and item["status"] == "completed"
                for item in jobs):
             continue
-        if not paths or _has_recipe(run["head_sha"], paths):
+        if _has_recipe(run["head_sha"], paths):
             print(
                 f"registry.py: wait for job '{job}' of run {run['html_url']}",
                 file=sys.stderr)
@@ -199,8 +197,7 @@ def _is_publishing(job: str, paths: list[str]) -> bool:
 
 def _wait(repository: str, tag: str, job: str, paths: list[str]) -> bool:
     while True:
-        if paths and _manifest(repository, tag,
-                               _token(repository)) is not None:
+        if _manifest(repository, tag, _token(repository)) is not None:
             return True
         if not _is_publishing(job, paths):
             # The job may publish between the two queries.
@@ -226,7 +223,7 @@ def main(argv: list[str]) -> int:
     wait.add_argument("reference", help="ghcr.io/OWNER/NAME:TAG")
     wait.add_argument("job", help="the name of the job which publishes it")
     wait.add_argument("paths",
-                      nargs="*",
+                      nargs="+",
                       help="the paths of the recipe of the package version")
     args = parser.parse_args(argv[1:])
     try:
