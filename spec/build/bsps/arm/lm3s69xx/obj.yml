@@ -19,11 +19,15 @@ install:
   - bsps/arm/lm3s69xx/include/bsp/ssi.h
   - bsps/arm/lm3s69xx/include/bsp/syscon.h
   - bsps/arm/lm3s69xx/include/bsp/uart.h
+- destination: ${BSP_INCLUDEDIR}/dev/irq
+  source:
+  - bsps/include/dev/irq/armv7m-tm27.h
 - destination: ${BSP_LIBDIR}
   source:
   - bsps/arm/lm3s69xx/start/linkcmds.lm3s3749
   - bsps/arm/lm3s69xx/start/linkcmds.lm3s6965
   - bsps/arm/lm3s69xx/start/linkcmds.lm3s6965_qemu
+  - bsps/arm/lm3s69xx/start/linkcmds.lm4f120_qemu
 links: []
 source:
 - bsps/arm/lm3s69xx/console/console-config.c

@@ -56,13 +56,13 @@
 #ifdef BSP_START_IN_HYP_SUPPORT
 void BSP_START_TEXT_SECTION bsp_start_hook_hyp_mode(void)
 {
-  /* Nothing to do */
+  _AArch32_PMSA_Initialize_default();
 }
 #endif
 
-void bsp_start_hook_0( void )
-{
 #ifdef RTEMS_SMP
+static void arm_fvp_smp_start_hook_0( void )
+{
   uint32_t cpu_index_self;
 
   cpu_index_self = _SMP_Get_current_processor();
@@ -79,7 +79,6 @@ void bsp_start_hook_0( void )
       }
     }
 
-    _AArch32_PMSA_Initialize_default();
     arm_gic_irq_initialize_secondary_cpu();
 
     /* Change the VBAR from the start to the normal vector table */
@@ -90,12 +89,29 @@ void bsp_start_hook_0( void )
       _Per_CPU_Get_by_index( cpu_index_self )
     );
   }
+}
+#endif
+
+void bsp_start_hook_0( void )
+{
+  uint32_t sctlr;
+
+#ifndef BSP_START_IN_HYP_SUPPORT
+  _AArch32_PMSA_Initialize_default();
+#endif
+
+  /* Enable instruction and data cache usage */
+  sctlr = _AArch32_Read_sctlr();
+  sctlr |=  AARCH32_SCTLR_I | AARCH32_SCTLR_C;
+  _AArch32_Write_sctlr( sctlr );
+
+#ifdef RTEMS_SMP
+  arm_fvp_smp_start_hook_0();
 #endif
 }
 
 void bsp_start_hook_1( void )
 {
   bsp_start_copy_sections();
-  _AArch32_PMSA_Initialize_default();
   bsp_start_clear_bss();
 }

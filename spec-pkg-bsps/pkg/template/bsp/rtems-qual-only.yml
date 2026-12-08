@@ -19,6 +19,7 @@ attributes:
   - /build/testsuites/support/librtemstest
   - /build/testsuites/isvv/grp
   - /build/testsuites/membench/grp
+  - /build/testsuites/performance/grp
   - /build/testsuites/validation/grp
   - /build/testsuites/unit/grp
   directory: $${.:/component/deployment-directory}/src/rtems-${.:/component/arch}-${.:/bsp}${.:/config:dash}-qual-only

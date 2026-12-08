@@ -7,6 +7,11 @@ build-type: option
 copyrights:
 - Copyright (C) 2020 embedded brains GmbH & Co. KG
 default:
+- enabled-by: arm/lm4f120_qemu
+  value:
+  - -mthumb
+  - -mcpu=cortex-m4
+  - -mfloat-abi=hard
 - enabled-by: true
   value:
   - -mthumb

@@ -137,11 +137,17 @@ static inline void Clear_tm27_intr( void )
 
   sc = rtems_interrupt_clear( ARMV7M_TM27_IRQ_LOW );
   _Assert_Unused_variable_equals( sc, RTEMS_SUCCESSFUL );
+
+  sc = rtems_interrupt_clear( ARMV7M_TM27_IRQ_HIGH );
+  _Assert_Unused_variable_equals( sc, RTEMS_SUCCESSFUL );
 }
 
 static inline void Lower_tm27_intr( void )
 {
-  /* The interrupt is cleared by the acknowledge of the processor. */
+  rtems_status_code sc;
+
+  sc = rtems_interrupt_raise( ARMV7M_TM27_IRQ_HIGH );
+  _Assert_Unused_variable_equals( sc, RTEMS_SUCCESSFUL );
 }
 
 /*

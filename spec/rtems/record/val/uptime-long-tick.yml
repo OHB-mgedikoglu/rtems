@@ -5,13 +5,14 @@ enabled-by: true
 links: []
 test-actions:
 - action-brief: |
-    Remove the items of each processor. Wait for four clock ticks. Fetch the items
-    of each processor.
+    Remove the items of each processor. Produce four clock ticks with the software
+    timecounter. Fetch the items of each processor.
   action-code: |
     sbintime_t before;
     sbintime_t after;
     uint32_t   cpu_index;
     uint32_t   cpu_max;
+    int        i;
 
     cpu_max = rtems_scheduler_get_processor_maximum();
 
@@ -23,7 +24,11 @@ test-actions:
     }
 
     before = _Timecounter_Sbinuptime();
-    (void) rtems_task_wake_after( 4 );
+
+    for ( i = 0; i < 4; ++i ) {
+      TimecounterTick();
+    }
+
     after = _Timecounter_Sbinuptime();
   checks:
   - brief: |
@@ -66,7 +71,8 @@ test-includes:
 - rtems/score/percpu.h
 - rtems/score/timecounter.h
 - sys/time.h
-test-local-includes: []
+test-local-includes:
+- tx-support.h
 test-setup: null
 test-stop: null
 test-support: |

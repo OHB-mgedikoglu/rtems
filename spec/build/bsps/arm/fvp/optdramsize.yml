@@ -8,6 +8,8 @@ build-type: option
 copyrights:
 - Copyright (C) 2020 embedded brains GmbH & Co. KG
 default:
+- enabled-by: arm/mps3_an536
+  value: 0x04000000
 - enabled-by: arm/fvp_cortex_r52
   value: 0x01fffc00
 - enabled-by: true

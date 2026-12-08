@@ -6,6 +6,8 @@ build-type: option
 copyrights:
 - Copyright (C) 2020 embedded brains GmbH & Co. KG
 default:
+- enabled-by: arm/mps3_an536
+  value: 96
 - enabled-by: true
   value: 64
 description: |

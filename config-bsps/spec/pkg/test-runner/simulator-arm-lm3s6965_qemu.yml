@@ -1,0 +1,41 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+command:
+- ${../deployment/qemu:/directory}/bin/qemu-system-arm
+- -no-reboot
+- -nographic
+- -net
+- none
+- -serial
+- mon:stdio
+- -machine
+- lm3s6965evb
+- -icount
+- shift=4,sleep=off
+- -m
+- 256M
+- -kernel
+- ${.:/test-executable}
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+default-timeout-in-seconds: 180.0
+description: |
+  Run the tests of the lm3s6965_qemu BSP on Qemu.  The machine of the
+  LM3S6965 evaluation board gets 256 MiB of RAM in the external RAM region.
+  The console of the board is the first serial device.
+discard-patterns: []
+do-not-run: []
+enabled-by: arm/lm3s6965_qemu
+links:
+- role: proxy-member
+  uid: simulator
+- role: weak-package-build-dependency
+  uid: ../deployment/qemu
+max-process-count: 1
+max-retry-count-per-executable: 1
+min-timeout-in-seconds: 20.0
+name: Qemu [lm3s6965evb]
+params: {}
+pkg-type: test-runner
+test-runner-type: subprocess
+timeout-scaler: 4.0
+type: pkg

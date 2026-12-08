@@ -6,12 +6,15 @@ copyrights:
 cppflags: []
 cxxflags: []
 enabled-by:
+- arm/lm3s3749
+- arm/lm3s6965
+- arm/lm3s6965_qemu
+- arm/lm4f120
 - arm/lpc17xx_ea_ram
 - arm/lpc17xx_ea_rom_int
 - arm/lpc17xx_plx800_ram
 - arm/lpc17xx_plx800_rom_int
 - arm/stm32f105rc
-- bsps/arm/lm3s69xx
 - bsps/arm/lpc176x
 includes: []
 install: []

@@ -6,6 +6,7 @@ copyrights:
 cppflags: []
 cxxflags: []
 enabled-by:
+- arm/lm4f120_qemu
 - arm/lpc40xx_ea_ram
 - arm/lpc40xx_ea_rom_int
 - arm/stm32f4

@@ -52,7 +52,8 @@
  * @ingroup RTEMSTestSuitesValidation
  *
  * @brief This validation test suite provides a configuration with the event
- *   recording enabled and a clock tick of one second.
+ *   recording enabled and a clock tick of one second. The Clock Driver is
+ *   disabled.
  *
  * @{
  */
@@ -93,7 +94,7 @@ static void Init( rtems_task_argument arg )
   rtems_fatal( RTEMS_FATAL_SOURCE_EXIT, (uint32_t) exit_code );
 }
 
-#define CONFIGURE_APPLICATION_NEEDS_CLOCK_DRIVER
+#define CONFIGURE_APPLICATION_DOES_NOT_NEED_CLOCK_DRIVER
 
 #define CONFIGURE_MICROSECONDS_PER_TICK 1000000
 

@@ -33,9 +33,10 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 
-/* No peripheral which the BSP supports drives the vectors 39 and 40 */
-#define ARMV7M_TM27_IRQ_LOW 39
+/* No device drives the NVIC lines 40 and 41 */
 
-#define ARMV7M_TM27_IRQ_HIGH 40
+#define ARMV7M_TM27_IRQ_LOW 40
+
+#define ARMV7M_TM27_IRQ_HIGH 41
 
 #include <dev/irq/armv7m-tm27.h>
