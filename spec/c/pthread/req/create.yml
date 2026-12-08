@@ -242,25 +242,6 @@ post-conditions:
       ${../if/cancel-deferred:/name}.
   test-epilogue: null
   test-prologue: null
-- name: Preemptible
-  states:
-  - name: 'Yes'
-    test-code: |
-      T_true( ctx->routine_preemptible );
-    text: |
-      The created thread shall be preemptible.
-  test-epilogue: null
-  test-prologue: null
-- name: HomeScheduler
-  states:
-  - name: Caller
-    test-code: |
-      T_eq_u32( ctx->routine_scheduler, ctx->caller_scheduler );
-    text: |
-      The ${/glossary/scheduler-home:/term} of the created thread shall be the
-      ${/glossary/scheduler-home:/term} of the calling thread.
-  test-epilogue: null
-  test-prologue: null
 - name: Affinity
   states:
   - name: Online
@@ -589,18 +570,18 @@ pre-conditions:
       While the system has no inactive thread object available.
   test-epilogue: null
   test-prologue: null
-- name: Ext
+- name: ThreadInit
   states:
-  - name: Ok
+  - name: Accepted
     test-code: |
-      ctx->create_extension_status = true;
+      ctx->thread_init_accepts = true;
     text: |
-      While none of the thread create extensions fails.
-  - name: Err
+      While the thread initialization of the directive accepts the thread.
+  - name: Rejected
     test-code: |
-      ctx->create_extension_status = false;
+      ctx->thread_init_accepts = false;
     text: |
-      While at least one of the thread create extensions fails.
+      While the thread initialization of the directive rejects the thread.
   test-epilogue: null
   test-prologue: null
 rationale: |
@@ -678,8 +659,17 @@ rationale: |
 
   Dimension Free covers the ${/glossary/object-inactive:/plural} of POSIX
   threads, 2 states. The test suite configures one POSIX thread, which the test
-  occupies with another thread for the state No. Dimension Ext covers the thread
-  create extensions, 2 states.
+  occupies with another thread for the state No.
+
+  Dimension ThreadInit covers the result of the thread initialization, 2 states,
+  since the function reacts to it itself: after a rejected thread it releases the
+  object allocator lock and returns ${/c/errno/if/eagain:/name}. When the thread
+  initialization rejects a thread is stated by
+  ${/score/thread/req/initialize:/spec}. The test rejects the thread through a
+  thread create extension, which is the only way for a POSIX thread, since the
+  function passes no other input which the thread initialization can reject. The
+  post-conditions CreateExt and DelExt do not apply to this case, since the
+  thread initialization states its extension calls.
 
   The post-conditions Objects, Allocator, CreateExt, DelExt, and FreedId observe
   the effects of a call which fails: the call returns the thread object, does not
@@ -690,20 +680,40 @@ rationale: |
   when the call initializes the thread, which happens after the allocation of the
   thread object and the stack and before the processor affinity is set.
 
-  The post-conditions CancelType, Preemptible, HomeScheduler, and Affinity
-  observe the properties which the function gives each created thread. The
-  function also records whether the thread was created with the inherited
-  scheduling. Only pthread_getattr_np() reads this record, which this requirement
-  does not cover.
+  The post-conditions CancelType and Affinity observe the properties which the
+  function gives each created thread. The function also records whether the
+  thread was created with the inherited scheduling. Only pthread_getattr_np()
+  reads this record, which this requirement does not cover.
+
+  The thread initialization is specified by ${create-thread-initialize:/spec},
+  which states the values which the function passes to the thread initialization.
+  The test case ${../val/create-delegation:/spec} validates it with the thread
+  initialization runner, once for each delegation. So this requirement does not
+  cover the preemption, the ${/glossary/scheduler-home:/term}, the floating-point
+  context, the interrupt level, the thread-local storage, and the thread create
+  and delete extension calls of a rejected thread. The post-conditions Priority
+  and Stack stay, since the function forms the
+  ${../glossary/thread-priority:/term} and the stack from the attributes object
+  or the calling thread itself. The post-conditions CreateExt, DelExt, and
+  FreedId stay for the processor affinity set which fails after the
+  initialization of the thread.
+
+  The function reads the ${/glossary/scheduler-home:/term} of the calling thread
+  itself, since it converts and checks the priority of the attributes object for
+  this scheduler. An input which the function and the thread initialization both
+  read would need a pre-condition here. This requirement has none for the
+  ${/glossary/scheduler-home:/term}, since no test can tell its states apart: the
+  schedulers of the test suites have the same maximum priority, so the conversion
+  and the check give the same result for each of them. The thread initialization
+  runner varies the ${/glossary/scheduler-home:/term} for its own checks.
 
   With RTEMS_DEBUG, the function checks the status of the start of the thread.
   The pre-qualified build does not define RTEMS_DEBUG.
 
   The created thread records its argument, its identifier, its detach state, its
-  policy and priority, its stack, its cancel type, its preemption mode, its home
-  scheduler, and its processor affinity set. It reads its detach state and its
-  stack from the thread control block, since no pre-qualified function returns
-  them.
+  policy and priority, its stack, its cancel type, and its processor affinity
+  set. It reads its detach state and its stack from the thread control block,
+  since no pre-qualified function returns them.
 requirement-type: functional
 skip-reasons: {}
 test-action: |
@@ -788,16 +798,17 @@ test-context:
   member: |
     rtems_id extension_id
 - brief: |
-    This member is true, while the thread create extension shall use
-    create_extension_status.
+    This member is true, while the thread create and delete extensions count the
+    calls.
   description: null
   member: |
     bool extension_active
 - brief: |
-    This member specifies the return value of the thread create extension.
+    This member is true, if the thread create extension of the test accepts the
+    thread.
   description: null
   member: |
-    bool create_extension_status
+    bool thread_init_accepts
 - brief: |
     This member provides the attributes object.
   description: null
@@ -926,17 +937,6 @@ test-context:
   member: |
     int routine_cancel_type
 - brief: |
-    This member is true, if the created thread is preemptible.
-  description: null
-  member: |
-    bool routine_preemptible
-- brief: |
-    This member contains the identifier of the home scheduler of the created
-    thread.
-  description: null
-  member: |
-    rtems_id routine_scheduler
-- brief: |
     This member contains the processor affinity set of the created thread.
   description: null
   member: |
@@ -946,12 +946,6 @@ test-context:
   description: null
   member: |
     rtems_mode caller_mode
-- brief: |
-    This member contains the identifier of the home scheduler of the calling
-    thread.
-  description: null
-  member: |
-    rtems_id caller_scheduler
 - brief: |
     This member contains the set of online processors.
   description: null
@@ -1052,7 +1046,6 @@ test-prepare: |
   ctx->affinity = AFFINITY_NORMAL;
   ctx->detach = PTHREAD_CREATE_JOINABLE;
   ctx->free = true;
-  ctx->create_extension_status = true;
   ctx->routine_calls = 0;
   ctx->routine_arg = NULL;
   ctx->routine_self = 0;
@@ -1062,8 +1055,6 @@ test-prepare: |
   ctx->routine_on_buffer = false;
   memset( &ctx->routine_stack, 0, sizeof( ctx->routine_stack ) );
   ctx->routine_cancel_type = -1;
-  ctx->routine_preemptible = false;
-  ctx->routine_scheduler = 0;
   CPU_ZERO( &ctx->routine_affinity );
   ctx->caller_mode = RTEMS_TIMESLICE;
   ctx->thread_obj = INITIAL_THREAD;
@@ -1089,9 +1080,6 @@ test-setup:
       _Objects_Get_maximum_index( &_POSIX_Threads_Information.Objects ),
       MAX_POSIX_THREADS
     );
-
-    sc = rtems_task_get_scheduler( RTEMS_SELF, &ctx->caller_scheduler );
-    T_rsc_success( sc );
 
     CPU_ZERO( &ctx->online_obj );
 
@@ -1137,7 +1125,6 @@ test-support: |
   {
     Context           *ctx;
     struct sched_param param;
-    rtems_mode         mode;
     char               on_stack;
 
     ctx = &CPthreadReqCreate_Instance;
@@ -1158,13 +1145,6 @@ test-support: |
         &ctx->routine_cancel_type
       ),
       0
-    );
-    T_rsc_success(
-      rtems_task_mode( RTEMS_CURRENT_MODE, RTEMS_CURRENT_MODE, &mode )
-    );
-    ctx->routine_preemptible = ( mode & RTEMS_PREEMPT_MASK ) == RTEMS_PREEMPT;
-    T_rsc_success(
-      rtems_task_get_scheduler( RTEMS_SELF, &ctx->routine_scheduler )
     );
     T_rsc_success( rtems_task_get_affinity(
       RTEMS_SELF,
@@ -1344,7 +1324,7 @@ test-support: |
     if ( ctx->extension_active ) {
       ++ctx->create_extension_calls;
       ctx->created_id = created->Object.id;
-      return ctx->create_extension_status;
+      return ctx->thread_init_accepts;
     }
 
     return true;
@@ -1453,7 +1433,7 @@ transition-map:
       then: Again
     - if:
         pre-conditions:
-          Ext: Err
+          ThreadInit: Rejected
       then: Again
     - if:
         and:
@@ -1542,21 +1522,21 @@ transition-map:
     - else: Same
     Allocator: Released
     CreateExt:
-    - if:
-        post-conditions:
-          Status: Ok
-      then: 'Yes'
-    - if:
+    - if: &id001
         and:
         - pre-conditions:
-            Ext: Err
             Free: 'Yes'
+            ThreadInit: Rejected
         - post-conditions:
             Status: Again
         - not:
             pre-conditions:
               Attr: Init
               Stack: Huge
+      then: N/A
+    - if:
+        post-conditions:
+          Status: Ok
       then: 'Yes'
     - if:
         and:
@@ -1566,10 +1546,10 @@ transition-map:
             - Unsupported
             - Only
             Attr: Init
-            Ext: Ok
             Free: 'Yes'
             Routine: Valid
             Scope: Process
+            ThreadInit: Accepted
         - not:
             pre-conditions:
               Stack:
@@ -1591,6 +1571,8 @@ transition-map:
       then: 'Yes'
     - else: 'No'
     DelExt:
+    - if: *id001
+      then: N/A
     - if:
         and:
         - post-conditions:
@@ -1611,18 +1593,6 @@ transition-map:
         post-conditions:
           Status: Ok
       then: Deferred
-    - else: N/A
-    Preemptible:
-    - if:
-        post-conditions:
-          Status: Ok
-      then: 'Yes'
-    - else: N/A
-    HomeScheduler:
-    - if:
-        post-conditions:
-          Status: Ok
-      then: Caller
     - else: N/A
     Affinity:
     - if:
@@ -1672,5 +1642,5 @@ transition-map:
         pre-conditions:
           Attr: Init
     Free: all
-    Ext: all
+    ThreadInit: all
 type: requirement

@@ -1,0 +1,347 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 OHB System AG
+enabled-by: true
+links: []
+test-actions:
+- action-brief: |
+    Run the thread initialization tests defined by
+    ${/score/thread/req/initialize:/spec} with ${../if/create:/name} and the
+    default attributes.
+  action-code: |
+    Initialize( NULL );
+    ${/score/thread/req/initialize:/test-run}( &pc_ctx.thread );
+    Destroy();
+  checks: []
+  links:
+  - role: validation
+    uid: ../req/create-thread-initialize
+- action-brief: |
+    Run the thread initialization tests defined by
+    ${/score/thread/req/initialize:/spec} with ${../if/create:/name} and an
+    attributes object with the explicit scheduling and no stack address.
+  action-code: |
+    PrepareAttr( true, false );
+    Initialize( &attr );
+    ${/score/thread/req/initialize:/test-run}( &pc_ctx.thread );
+    Destroy();
+  checks: []
+  links:
+  - role: validation
+    uid: ../req/create-thread-initialize
+- action-brief: |
+    Run the thread initialization tests defined by
+    ${/score/thread/req/initialize:/spec} with ${../if/create:/name} and an
+    attributes object with the explicit scheduling and a stack set by
+    ${../if/attr-setstack:/name}.
+  action-code: |
+    PrepareAttr( true, true );
+    Initialize( &attr );
+    ${/score/thread/req/initialize:/test-run}( &pc_ctx.thread );
+    Destroy();
+  checks: []
+  links:
+  - role: validation
+    uid: ../req/create-thread-initialize
+- action-brief: |
+    Run the thread initialization tests defined by
+    ${/score/thread/req/initialize:/spec} with ${../if/create:/name} and an
+    attributes object with the inherited scheduling and a stack set by
+    ${../if/attr-setstack:/name}.
+  action-code: |
+    PrepareAttr( false, true );
+    Initialize( &attr );
+    ${/score/thread/req/initialize:/test-run}( &pc_ctx.thread );
+    Destroy();
+  checks: []
+  links:
+  - role: validation
+    uid: ../req/create-thread-initialize
+test-brief: |
+  Tests the delegations of the ${../if/create:/name} directive to the thread
+  initialization.
+test-context: []
+test-context-support: null
+test-description: null
+test-header: null
+test-includes:
+- pthread.h
+- rtems.h
+- string.h
+- rtems/posix/priorityimpl.h
+- rtems/posix/pthreadimpl.h
+- rtems/score/chainimpl.h
+- rtems/score/schedulerimpl.h
+- rtems/score/threadimpl.h
+- rtems/test-thread-queue.h
+test-local-includes:
+- ts-config.h
+- tx-support.h
+- tr-thread-initialize.h
+test-setup: null
+test-stop: null
+test-support: |
+  #if ( CPU_HARDWARE_FP == TRUE ) || ( CPU_SOFTWARE_FP == TRUE )
+  #define STACK_FP_SIZE CONTEXT_FP_SIZE
+  #else
+  #define STACK_FP_SIZE 0
+  #endif
+
+  #define STACK_SIZE \
+    ( TEST_MAXIMUM_TLS_SIZE + TEST_MINIMUM_STACK_SIZE + STACK_FP_SIZE )
+
+  /*
+   * This structure provides the context of the handlers which create threads
+   * with pthread_create() for the thread initialization runner.
+   */
+  typedef struct {
+    /*
+     * This member contains the thread creation test context.
+     */
+    ThreadCreateContext thread;
+
+    /*
+     * This member references the attributes object of the pthread_create()
+     * calls, NULL for the default attributes.  The create handler replaces the
+     * priority by the request, if the attributes object specifies the explicit
+     * scheduling.
+     */
+    const pthread_attr_t *attr;
+
+    /*
+     * This member contains the identifier of the created thread.
+     */
+    pthread_t thread_id;
+
+    /*
+     * This member is true, if the created thread uses the stack buffer of the
+     * attributes object.
+     */
+    bool stack_buffer_in_use;
+  } PthreadCreateContext;
+
+  #define EVENT_RELEASE RTEMS_EVENT_1
+
+  #define KILL_ZOMBIES_LIMIT 100000
+
+  #define MAX_POSIX_THREADS 1
+
+  static size_t CountInactiveThreads( void )
+  {
+    const Chain_Control *inactive;
+    const Chain_Node    *node;
+    size_t               count;
+
+    inactive = &_POSIX_Threads_Information.Objects.Inactive;
+    node = _Chain_Immutable_first( inactive );
+    count = 0;
+
+    while ( node != _Chain_Immutable_tail( inactive ) ) {
+      ++count;
+      node = _Chain_Immutable_next( node );
+    }
+
+    return count;
+  }
+
+  /*
+   * Waits until the system reclaimed the joined thread, so that the next
+   * creation finds the only POSIX thread object inactive.
+   */
+  static void ReclaimThreads( void )
+  {
+    uint32_t i;
+
+    for ( i = 0; CountInactiveThreads() < MAX_POSIX_THREADS; ++i ) {
+      T_assert_lt_u32( i, KILL_ZOMBIES_LIMIT );
+      KillZombies();
+    }
+  }
+
+  static void *ThreadBody( void *arg )
+  {
+    PthreadCreateContext *ctx;
+
+    ctx = arg;
+    ThreadCreateBody( &ctx->thread );
+    ReceiveAllEvents( EVENT_RELEASE );
+
+    return NULL;
+  }
+
+  static Status_Control CreateThread( ThreadCreateContext *base )
+  {
+    PthreadCreateContext *ctx;
+    ThreadCreateRequest  *request;
+    pthread_attr_t        attr;
+    const pthread_attr_t *call_attr;
+    rtems_id              runner_scheduler_id;
+    rtems_id              scheduler_id;
+    rtems_task_priority   runner_priority;
+    int                   eno;
+
+    ctx = RTEMS_CONTAINER_OF( base, PthreadCreateContext, thread );
+    request = &base->request;
+
+    /*
+     * The handler passes NULL for the default attributes.  It reads the default
+     * values from an attributes object initialized for this purpose.
+     */
+    if ( ctx->attr != NULL ) {
+      attr = *ctx->attr;
+      call_attr = &attr;
+    } else {
+      T_eq_int( pthread_attr_init( &attr ), 0 );
+      call_attr = NULL;
+    }
+
+    /*
+     * The directive takes the home scheduler of the calling thread as the home
+     * scheduler of the created thread.
+     */
+    runner_scheduler_id = GetSelfScheduler();
+    runner_priority = GetSelfPriority();
+    scheduler_id = _Scheduler_Build_id(
+      _Scheduler_Get_index( request->scheduler )
+    );
+
+    if ( scheduler_id != runner_scheduler_id ) {
+      SetSelfScheduler( scheduler_id, runner_priority );
+    }
+
+    if ( attr.inheritsched == PTHREAD_EXPLICIT_SCHED ) {
+      attr.schedparam.sched_priority = _POSIX_Priority_From_core(
+        request->scheduler,
+        request->priority
+      );
+    } else {
+      /* The directive takes the priority of the calling thread */
+      request->priority = _Thread_Get_executing()->Real_priority.priority;
+    }
+
+    /* The directive cannot specify the object name */
+    request->name = 0;
+
+    if ( attr.stackaddr != NULL ) {
+      base->stack_area_begin = attr.stackaddr;
+      base->stack_area_size = attr.stacksize;
+    }
+
+    ctx->thread_id = 0;
+    eno = pthread_create( &ctx->thread_id, call_attr, ThreadBody, ctx );
+
+    if ( scheduler_id != runner_scheduler_id ) {
+      SetSelfScheduler( runner_scheduler_id, runner_priority );
+    }
+
+    if ( eno == 0 ) {
+      if ( attr.stackaddr != NULL ) {
+        ctx->stack_buffer_in_use = true;
+      } else {
+        test_task_stack_get_last(
+          &base->stack_area_begin,
+          &base->stack_area_size
+        );
+      }
+    }
+
+    if ( ctx->attr == NULL ) {
+      T_eq_int( pthread_attr_destroy( &attr ), 0 );
+    }
+
+    return STATUS_BUILD( 0, eno );
+  }
+
+  static void DestroyThread( ThreadCreateContext *base )
+  {
+    PthreadCreateContext *ctx;
+
+    ctx = RTEMS_CONTAINER_OF( base, PthreadCreateContext, thread );
+    SendEvents( ctx->thread_id, EVENT_RELEASE );
+    T_eq_int( pthread_join( ctx->thread_id, NULL ), 0 );
+
+    ReclaimThreads();
+    ctx->stack_buffer_in_use = false;
+  }
+
+  static size_t GetFreeStacks( ThreadCreateContext *base )
+  {
+    PthreadCreateContext *ctx;
+    size_t                count;
+
+    ctx = RTEMS_CONTAINER_OF( base, PthreadCreateContext, thread );
+    count = test_task_stack_free_count();
+
+    if ( ctx->attr != NULL && ctx->attr->stackaddr != NULL ) {
+      count += ctx->stack_buffer_in_use ? 0 : 1;
+    }
+
+    return count;
+  }
+
+  static void PthreadCreateInitialize( PthreadCreateContext *ctx )
+  {
+    ctx->thread.create = CreateThread;
+    ctx->thread.destroy = DestroyThread;
+    ctx->thread.get_free_stacks = GetFreeStacks;
+    ctx->thread.convert_status = TQConvertStatusPOSIX;
+    ctx->thread.can_disable_floating_point = false;
+    ctx->thread.can_disable_preemption = false;
+    ctx->thread.can_disable_interrupts = false;
+    ctx->attr = NULL;
+    ctx->thread_id = 0;
+      ctx->stack_buffer_in_use = false;
+    ThreadCreateInitialize( &ctx->thread );
+  }
+
+  static PthreadCreateContext pc_ctx;
+
+  static pthread_attr_t attr;
+
+  static RTEMS_ALIGNED( CPU_STACK_ALIGNMENT ) char stack_buffer[ STACK_SIZE ];
+
+  static void PrepareAttr( bool explicit_scheduling, bool given_stack )
+  {
+    T_eq_int( pthread_attr_init( &attr ), 0 );
+
+    if ( explicit_scheduling ) {
+      T_eq_int(
+        pthread_attr_setinheritsched( &attr, PTHREAD_EXPLICIT_SCHED ),
+        0
+      );
+      T_eq_int( pthread_attr_setschedpolicy( &attr, SCHED_FIFO ), 0 );
+    } else {
+      T_eq_int(
+        pthread_attr_setinheritsched( &attr, PTHREAD_INHERIT_SCHED ),
+        0
+      );
+    }
+
+    if ( given_stack ) {
+      T_eq_int(
+        pthread_attr_setstack( &attr, stack_buffer, sizeof( stack_buffer ) ),
+        0
+      );
+    }
+  }
+
+  static void Initialize( const pthread_attr_t *the_attr )
+  {
+    memset( &pc_ctx, 0, sizeof( pc_ctx ) );
+    PthreadCreateInitialize( &pc_ctx );
+    pc_ctx.attr = the_attr;
+    SetSelfPriority( PRIO_NORMAL );
+  }
+
+  static void Destroy( void )
+  {
+    ThreadCreateDestroy( &pc_ctx.thread );
+    RestoreRunnerPriority();
+
+    if ( pc_ctx.attr != NULL ) {
+      T_eq_int( pthread_attr_destroy( &attr ), 0 );
+    }
+  }
+test-target: testsuites/validation/tc-pthread-create-delegation.c
+test-teardown: null
+type: test-case

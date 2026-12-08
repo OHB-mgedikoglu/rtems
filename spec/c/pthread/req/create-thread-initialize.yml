@@ -1,0 +1,40 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 OHB System AG
+enabled-by: true
+functional-type: function
+links:
+- role: interface-function
+  uid: ../if/create
+- role: function-implementation
+  uid: /score/thread/req/initialize
+rationale: |
+  A POSIX thread cannot choose its object name, so the thread initialization gets
+  zero. The attributes object has no floating-point attribute, no preemption
+  mode, and no interrupt level, so each thread is a floating-point thread,
+  preemptible, and starts with an interrupt level of zero. The attributes which
+  select an input of the thread initialization are the
+  ${../glossary/thread-inherit-scheduler:/term} and the
+  ${../glossary/thread-stack-address:/term}.
+requirement-type: functional
+text: |
+  The ${../if/create:/name} directive shall initialize the thread as specified by
+  ${/score/thread/req/initialize:/spec} where the object name is zero, where the
+  thread is a floating-point thread, where the thread is preemptible, where the
+  thread starts with an interrupt level of zero, where the
+  ${/glossary/scheduler-home:/term} of the calling thread specifies the
+  ${/glossary/scheduler-home:/term}, where the attributes object is the object
+  referenced by the ${../if/create:/params[1]/name} parameter, or the default
+  attributes object if the parameter is ${/c/if/null:/name}, where the
+  ${/c/if/sched_param:/definition[0]/default/name} member of the
+  ${/c/sched/glossary/parameter:/term} of the attributes object specifies the
+  priority, if the ${../glossary/thread-inherit-scheduler:/term} of the
+  attributes object is ${../if/explicit-sched:/name}, otherwise the
+  ${/glossary/priority-real:/term} of the calling thread specifies the priority,
+  and where the ${../glossary/thread-stack-address:/term} and the
+  ${../glossary/thread-stack-size:/term} of the attributes object provide the
+  stack area and the stack free handler does nothing, if the
+  ${../glossary/thread-stack-address:/term} is not ${/c/if/null:/name}, otherwise
+  the task stack allocator provides the stack area and the task stack deallocator
+  is the stack free handler.
+type: requirement
