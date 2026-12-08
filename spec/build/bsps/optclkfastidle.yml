@@ -39,7 +39,6 @@ enabled-by:
 - aarch64/zynqmp_qemu_ilp32
 - aarch64/zynqmp_qemu
 - arm/altcycv_devkit
-- arm/lm3s6965_qemu
 - arm/realview_pbx_a9_qemu
 - arm/xilinx_zynq_a9_qemu
 - arm/xilinx_zynqmp_ultra96

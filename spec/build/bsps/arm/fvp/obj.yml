@@ -19,6 +19,7 @@ install:
   - bsps/include/dev/clock/arm-generic-timer.h
 links: []
 source:
+- bsps/arm/fvp/console/console-cmsdk-apb-uart.c
 - bsps/arm/fvp/console/console.c
 - bsps/arm/fvp/console/printk-support.c
 - bsps/arm/fvp/start/bspreset.c

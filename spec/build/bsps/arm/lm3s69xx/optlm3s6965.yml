@@ -9,6 +9,7 @@ default:
 - enabled-by:
   - arm/lm3s6965
   - arm/lm3s6965_qemu
+  - arm/lm4f120_qemu
   value: true
 - enabled-by: true
   value: false

@@ -41,6 +41,8 @@
 #include <rtems/score/percpu.h>
 #include <rtems/score/timecounter.h>
 
+#include "tx-support.h"
+
 #include <rtems/test.h>
 
 /**
@@ -55,8 +57,8 @@
  *
  * This test case performs the following actions:
  *
- * - Remove the items of each processor. Wait for four clock ticks. Fetch the
- *   items of each processor.
+ * - Remove the items of each processor. Produce four clock ticks with the
+ *   software timecounter. Fetch the items of each processor.
  *
  *   - Check that a clock tick of the test suite lasts longer than two to the
  *     power of RTEMS_RECORD_TIME_BITS counter ticks.
@@ -176,8 +178,8 @@ static T_fixture RtemsRecordValUptimeLongTick_Fixture = {
 };
 
 /**
- * @brief Remove the items of each processor. Wait for four clock ticks. Fetch
- *   the items of each processor.
+ * @brief Remove the items of each processor. Produce four clock ticks with the
+ *   software timecounter. Fetch the items of each processor.
  */
 static void RtemsRecordValUptimeLongTick_Action_0(
   RtemsRecordValUptimeLongTick_Context *ctx
@@ -187,6 +189,7 @@ static void RtemsRecordValUptimeLongTick_Action_0(
   sbintime_t after;
   uint32_t   cpu_index;
   uint32_t   cpu_max;
+  int        i;
 
   cpu_max = rtems_scheduler_get_processor_maximum();
 
@@ -198,7 +201,11 @@ static void RtemsRecordValUptimeLongTick_Action_0(
   }
 
   before = _Timecounter_Sbinuptime();
-  (void) rtems_task_wake_after( 4 );
+
+  for ( i = 0; i < 4; ++i ) {
+    TimecounterTick();
+  }
+
   after = _Timecounter_Sbinuptime();
 
   /*

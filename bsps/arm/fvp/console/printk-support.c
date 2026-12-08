@@ -29,6 +29,10 @@
 #include "config.h"
 #endif
 
+#include <bspopts.h>
+
+#ifndef ARM_FVP_CONSOLE_CMSDK_APB_UART_BASE
+
 #include <bsp/semihosting.h>
 #include <rtems/bspIo.h>
 
@@ -56,3 +60,5 @@ int arm_fvp_console_input( void )
 BSP_output_char_function_type BSP_output_char = arm_fvp_console_output;
 
 BSP_polling_getchar_function_type BSP_poll_char = arm_fvp_console_input;
+
+#endif /* ARM_FVP_CONSOLE_CMSDK_APB_UART_BASE */

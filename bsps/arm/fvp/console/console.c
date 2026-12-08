@@ -29,6 +29,10 @@
 #include "config.h"
 #endif
 
+#include <bspopts.h>
+
+#ifndef ARM_FVP_CONSOLE_CMSDK_APB_UART_BASE
+
 #include <bsp/semihosting.h>
 
 #include <rtems/console.h>
@@ -85,3 +89,5 @@ rtems_status_code console_initialize(
 
   return RTEMS_SUCCESSFUL;
 }
+
+#endif /* ARM_FVP_CONSOLE_CMSDK_APB_UART_BASE */

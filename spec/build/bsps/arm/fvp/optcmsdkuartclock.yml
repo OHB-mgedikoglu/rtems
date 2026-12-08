@@ -1,0 +1,19 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+actions:
+- get-integer: null
+- assert-uint32: null
+- define: null
+build-type: option
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+default:
+- enabled-by: true
+  value: 50000000
+description: |
+  Defines the frequency in Hz of the APB clock of the Arm CMSDK APB UART which
+  provides the console.
+enabled-by: true
+format: '{}'
+links: []
+name: ARM_FVP_CONSOLE_CMSDK_APB_UART_CLOCK
+type: build

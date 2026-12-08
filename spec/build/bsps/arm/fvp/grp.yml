@@ -29,7 +29,11 @@ links:
 - role: build-dependency
   uid: ../../dev/irq/objarmgicv3
 - role: build-dependency
+  uid: ../../objdevserialcmsdkapbuart
+- role: build-dependency
   uid: ../../objmem
+- role: build-dependency
+  uid: ../../optconsolebaud
 - role: build-dependency
   uid: ../optgicspicount
 - role: build-dependency
@@ -46,6 +50,10 @@ links:
   uid: ../optgtusevirt
 - role: build-dependency
   uid: ../../optstarthyp
+- role: build-dependency
+  uid: optcmsdkuartbase
+- role: build-dependency
+  uid: optcmsdkuartclock
 - role: build-dependency
   uid: optnullsize
 - role: build-dependency

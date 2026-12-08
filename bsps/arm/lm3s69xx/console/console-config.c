@@ -77,6 +77,18 @@ static int output_char(int c)
   return 0;
 }
 
-BSP_output_char_function_type BSP_output_char = output_char;
+/*
+ * The simple console drivers do not call the device initialization of the
+ * legacy console driver.  So the first output sets up the UART.
+ */
+static int output_char_init(int c)
+{
+  lm3s69xx_uart_initialize_registers((int) Console_Port_Minor);
+  BSP_output_char = output_char;
+
+  return output_char(c);
+}
+
+BSP_output_char_function_type BSP_output_char = output_char_init;
 
 BSP_polling_getchar_function_type BSP_poll_char = NULL;
