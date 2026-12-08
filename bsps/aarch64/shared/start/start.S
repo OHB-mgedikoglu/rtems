@@ -92,10 +92,12 @@
 
 #define AARCH64_START_EL3_STACK_SIZE 4096
 
+  /* The EL3 stacks occupy MMU pages of their own */
   .pushsection ".bsp_el3_stack", "aw", %nobits
-  .balign 4096
+  .balign 65536
 _AArch64_Start_el3_stacks:
   .space BSP_START_MAXIMUM_PROCESSORS * AARCH64_START_EL3_STACK_SIZE
+  .balign 65536
   .popsection
 #endif
 

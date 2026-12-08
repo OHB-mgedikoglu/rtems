@@ -49,182 +49,391 @@ aarch64_mmu_control aarch64_mmu_instance = {
   .used_page_tables = 1
 };
 
-/* AArch64 uses levels 0, 1, 2, and 3 */
-#define MMU_MAX_SUBTABLE_PAGE_BITS ( 3 * MMU_BITS_PER_LEVEL + MMU_PAGE_BITS )
+/*
+ * With the 64 KiB granule, the walk uses levels 1, 2, and 3.  This code
+ * numbers them 0, 1, and 2.  A descriptor of level 1 cannot be a block.
+ */
+#define MMU_MAX_SUBTABLE_PAGE_BITS ( 2 * MMU_BITS_PER_LEVEL + MMU_PAGE_BITS )
 
-/* setup straight mapped block entries */
-BSP_START_TEXT_SECTION static inline void aarch64_mmu_page_table_set_blocks(
+#define MMU_ENTRIES_PER_TABLE ( 1U << MMU_BITS_PER_LEVEL )
+
+/*
+ * These descriptor fields select the output address, the memory attributes,
+ * the shareability, and the descriptor type.  A change of one of them in a
+ * valid descriptor needs the break-before-make sequence of the Arm
+ * Architecture Reference Manual, section D5.10.1.
+ */
+#define MMU_DESC_BREAK_MASK \
+  ( MMU_DESC_PAGE_TABLE_MASK | MMU_DESC_MAIR_ATTR( 0x3 ) | \
+    MMU_DESC_SH_INNER | MMU_DESC_TYPE_TABLE | MMU_DESC_VALID )
+
+/* The attribute indices 2 and 3 select Normal memory */
+BSP_START_TEXT_SECTION static inline bool aarch64_mmu_is_normal( uint64_t flags )
+{
+  return ( flags & MMU_DESC_VALID ) != 0 &&
+    ( flags & MMU_DESC_MAIR_ATTR( 0x2 ) ) != 0;
+}
+
+BSP_START_TEXT_SECTION static inline bool aarch64_mmu_is_valid( uint64_t descriptor )
+{
+  return ( descriptor & MMU_DESC_VALID ) != 0;
+}
+
+/*
+ * In a descriptor of level 1 or 2, the bit selects a table.  In a descriptor
+ * of level 3, the same bit selects a page, so the walk never calls this
+ * function for a descriptor of level 3.
+ */
+BSP_START_TEXT_SECTION static inline bool aarch64_mmu_is_table( uint64_t descriptor )
+{
+  return ( descriptor & ( MMU_DESC_TYPE_TABLE | MMU_DESC_VALID ) ) ==
+    ( MMU_DESC_TYPE_TABLE | MMU_DESC_VALID );
+}
+
+BSP_START_TEXT_SECTION static inline uint64_t *aarch64_mmu_get_table( uint64_t descriptor )
+{
+  return (uint64_t *) (uintptr_t) ( descriptor & MMU_DESC_PAGE_TABLE_MASK );
+}
+
+/*
+ * The function fills the page table with the descriptors of a split block.
+ * The descriptors keep the attributes of the block.  A page table below an
+ * invalid descriptor gets invalid descriptors.
+ */
+BSP_START_TEXT_SECTION static void aarch64_mmu_page_table_set_blocks(
   uint64_t *page_table,
-  uint64_t base,
-  uint32_t bits_offset,
-  uint64_t default_attr
+  uint64_t  base,
+  uint32_t  bits_offset,
+  uint64_t  default_attr
 )
 {
-  uint64_t page_flag = 0;
+  uint64_t page_flag;
+  uint32_t i;
+
+  if ( !aarch64_mmu_is_valid( default_attr ) ) {
+    /*
+     * With the MMU off, the table is Device memory.  A call of memset() may
+     * use DC ZVA, which raises an alignment fault on Device memory.
+     */
+    volatile uint64_t *entries = page_table;
+
+    for ( i = 0; i < MMU_ENTRIES_PER_TABLE; ++i ) {
+      entries[ i ] = 0;
+    }
+
+    return;
+  }
+
+  page_flag = 0;
 
   if ( bits_offset == MMU_PAGE_BITS ) {
     page_flag = MMU_DESC_TYPE_PAGE;
   }
 
-  for ( uint64_t i = 0; i < ( 1 << MMU_BITS_PER_LEVEL ); i++ ) {
-    page_table[i] = base | ( i << bits_offset );
-    page_table[i] |= default_attr | page_flag;
+  for ( i = 0; i < MMU_ENTRIES_PER_TABLE; ++i ) {
+    page_table[ i ] = base | ( (uint64_t) i << bits_offset ) | default_attr |
+      page_flag;
   }
 }
 
-BSP_START_TEXT_SECTION static inline uint64_t *
-aarch64_mmu_page_table_alloc( aarch64_mmu_control *control )
+/*
+ * The invalidation reaches the TLB of each processor of the inner shareable
+ * domain.  The ISB after each DSB is the workaround of the Cortex-A72 erratum
+ * 1387635.
+ */
+BSP_START_TEXT_SECTION static void aarch64_mmu_invalidate_tlb( void )
 {
-  size_t used_page_tables = control->used_page_tables;
+  __asm__ volatile (
+    "dsb ishst\n"
+    "tlbi vmalle1is\n"
+    "dsb ish\n"
+    "isb"
+    : : : "memory"
+  );
+}
 
-  if ( used_page_tables >= AARCH64_MMU_TRANSLATION_TABLE_PAGES ) {
-    return NULL;
+/*
+ * The translation tables map each address with global entries, so the
+ * invalidation covers all address space identifiers.
+ */
+BSP_START_TEXT_SECTION static void aarch64_mmu_invalidate_tlb_by_address(
+  uint64_t address
+)
+{
+  __asm__ volatile (
+    "dsb ishst\n"
+    "tlbi vaae1is, %0\n"
+    "dsb ish\n"
+    "isb"
+    : : "r" ( address >> 12 ) : "memory"
+  );
+}
+
+BSP_START_TEXT_SECTION static void aarch64_mmu_clean_and_invalidate_data_cache(
+  uint64_t begin,
+  uint64_t size
+)
+{
+  uint64_t line_size;
+  uint64_t address;
+  uint64_t end;
+
+  line_size = UINT32_C( 4 ) <<
+    AARCH64_CTR_EL0_DMINLINE_GET( _AArch64_Read_ctr_el0() );
+  end = begin + size;
+
+  for ( address = begin; address < end; address += line_size ) {
+    __asm__ volatile ( "dc civac, %0" : : "r" ( address ) : "memory" );
   }
 
+  __asm__ volatile ( "dsb ish" : : : "memory" );
+}
+
+/*
+ * The function writes a page, block, or invalid descriptor which maps the
+ * memory area of the address and the size.  While the translation tables are
+ * live, a change of a field of MMU_DESC_BREAK_MASK from one valid descriptor
+ * to another uses the break-before-make sequence.  Each other change takes
+ * effect with the TLB invalidation at the end of the mapping.
+ *
+ * Lines of the memory area may be in the data caches.  They conflict with a
+ * new memory type, so the function cleans and invalidates them through the
+ * new translation.  The cache maintenance by address applies to each memory
+ * type.
+ */
+BSP_START_TEXT_SECTION static void aarch64_mmu_set_descriptor(
+  aarch64_mmu_control *control,
+  uint64_t            *descriptor,
+  uint64_t             value,
+  uint64_t             address,
+  uint64_t             size
+)
+{
+  uint64_t old;
+
+  old = *descriptor;
+
+  if ( old == value ) {
+    return;
+  }
+
+  if (
+    control->live && aarch64_mmu_is_valid( old ) &&
+    aarch64_mmu_is_valid( value ) &&
+    ( ( old ^ value ) & MMU_DESC_BREAK_MASK ) != 0
+  ) {
+    *descriptor = 0;
+    aarch64_mmu_invalidate_tlb_by_address( address );
+    *descriptor = value;
+
+    if (
+      aarch64_mmu_is_valid( value ) &&
+      ( ( old ^ value ) & MMU_DESC_MAIR_ATTR( 0x3 ) ) != 0
+    ) {
+      __asm__ volatile ( "dsb ishst\nisb" : : : "memory" );
+      aarch64_mmu_clean_and_invalidate_data_cache( address, size );
+    }
+
+    return;
+  }
+
+  *descriptor = value;
+  control->invalidate = true;
+}
+
+/*
+ * The function writes the table descriptor of a new page table to an invalid
+ * descriptor or, without a live translation table, to a block descriptor.
+ * The entries of the new page table are visible before its table descriptor.
+ */
+BSP_START_TEXT_SECTION static void aarch64_mmu_set_table_descriptor(
+  aarch64_mmu_control *control,
+  uint64_t            *descriptor,
+  const uint64_t      *page_table
+)
+{
+  __asm__ volatile ( "dsb ishst" : : : "memory" );
+  *descriptor = (uintptr_t) page_table | MMU_DESC_TYPE_TABLE | MMU_DESC_VALID;
+  control->invalidate = true;
+}
+
+BSP_START_TEXT_SECTION static void aarch64_mmu_complete_change(
+  aarch64_mmu_control *control
+)
+{
+  if ( control->live && control->invalidate ) {
+    aarch64_mmu_invalidate_tlb();
+  }
+
+  control->invalidate = false;
+}
+
+BSP_START_TEXT_SECTION static uint64_t *aarch64_mmu_page_table_alloc(
+  aarch64_mmu_control *control
+)
+{
+  size_t used_page_tables;
+
+  used_page_tables = control->used_page_tables;
+  _Assert( used_page_tables < AARCH64_MMU_TRANSLATION_TABLE_PAGES );
   control->used_page_tables = used_page_tables + 1;
+
   return (uint64_t *)
     ( (uintptr_t) control->ttb + ( used_page_tables << MMU_PAGE_BITS ) );
 }
 
 BSP_START_TEXT_SECTION static inline uintptr_t aarch64_mmu_get_index(
-  uintptr_t root_address,
-  uintptr_t vaddr,
-  uint32_t shift
-)
-{
-  uintptr_t mask = ( 1 << MMU_BITS_PER_LEVEL ) - 1;
-
-  return ( ( vaddr - root_address ) >> shift ) & mask;
-}
-
-BSP_START_TEXT_SECTION static uint64_t *
-aarch64_mmu_get_sub_table(
-  aarch64_mmu_control *control,
-  uint64_t *page_table_entry,
-  uintptr_t physical_root_address,
-  uint32_t shift
-)
-{
-  /* check if the index already has a page table */
-  if ( ( *page_table_entry & MMU_DESC_TYPE_TABLE ) == MMU_DESC_TYPE_TABLE ) {
-    /* extract page table address */
-    uint64_t table_pointer = *page_table_entry & MMU_DESC_PAGE_TABLE_MASK;
-    /* This cast should be safe since the address was inserted in this mode */
-    return (uint64_t *) (uintptr_t) table_pointer;
-  }
-
-  /* allocate new page table and set block */
-  uint64_t *sub_table = aarch64_mmu_page_table_alloc( control );
-
-  if ( sub_table == NULL ) {
-    return NULL;
-  }
-
-  aarch64_mmu_page_table_set_blocks(
-    sub_table,
-    physical_root_address,
-    shift - MMU_BITS_PER_LEVEL,
-    *page_table_entry & ~MMU_DESC_PAGE_TABLE_MASK
-  );
-  *page_table_entry = (uintptr_t) sub_table;
-  *page_table_entry |= MMU_DESC_TYPE_TABLE | MMU_DESC_VALID;
-
-  return sub_table;
-}
-
-BSP_START_TEXT_SECTION static inline rtems_status_code aarch64_mmu_map_block(
-  aarch64_mmu_control *control,
-  uint64_t *page_table,
   uint64_t root_address,
-  uint64_t addr,
-  uint64_t size,
-  int8_t level,
-  uint64_t flags
+  uint64_t vaddr,
+  uint32_t shift
+)
+{
+  return (uintptr_t)
+    ( ( ( vaddr - root_address ) >> shift ) & ( MMU_ENTRIES_PER_TABLE - 1 ) );
+}
+
+/*
+ * The count object of a mapping without a change of a descriptor.  The
+ * page_tables member is the count of page tables which the mapping allocates.
+ * The split member is true, if and only if the mapping splits a valid block.
+ */
+typedef struct {
+  size_t page_tables;
+  bool   split;
+} aarch64_mmu_count;
+
+/*
+ * With a count object, the function changes no descriptor.  It records the
+ * changes in the object.  A page table of NULL stands for a new page table.
+ * Each of its entries is the descriptor of the fill parameter.
+ *
+ * A page table stays in place once a table descriptor references it.  A
+ * mapping of a whole block below a table descriptor changes the entries of the
+ * page table.  So the mapping never replaces a table descriptor and never
+ * frees a page table.
+ */
+BSP_START_TEXT_SECTION static void aarch64_mmu_map_block(
+  aarch64_mmu_control *control,
+  uint64_t            *page_table,
+  uint64_t             root_address,
+  uint64_t             addr,
+  uint64_t             size,
+  int8_t               level,
+  uint64_t             flags,
+  aarch64_mmu_count   *count,
+  uint64_t             fill
 )
 {
   uint32_t shift = ( 2 - level ) * MMU_BITS_PER_LEVEL + MMU_PAGE_BITS;
-  uint64_t granularity = 1LLU << shift;
+  uint64_t granularity = UINT64_C( 1 ) << shift;
 
   do {
     uintptr_t index = aarch64_mmu_get_index( root_address, addr, shift );
-    uint64_t block_bottom = RTEMS_ALIGN_DOWN( addr, granularity );
-    uint64_t chunk_size = granularity;
+    uint64_t  block_bottom = RTEMS_ALIGN_DOWN( addr, granularity );
+    uint64_t  chunk_size = block_bottom + granularity - addr;
+    uint64_t  descriptor;
 
-    /* check for perfect block match */
-    if ( block_bottom == addr ) {
-      if ( size >= chunk_size ) {
-        /* level -1 can't contain block descriptors, fall through to subtable */
-        if ( level != -1 ) {
-          uint64_t page_flag = 0;
+    if ( chunk_size > size ) {
+      chunk_size = size;
+    }
 
-          if ( level == 2 ) {
-            page_flag = MMU_DESC_TYPE_PAGE;
-          }
+    if ( page_table != NULL ) {
+      descriptor = page_table[ index ];
+    } else {
+      descriptor = fill;
+    }
 
-          /* when page_flag is set the last level must be a page descriptor */
-          if ( page_flag || ( page_table[index] & MMU_DESC_TYPE_TABLE ) != MMU_DESC_TYPE_TABLE ) {
-            /* no sub-table, apply block properties */
-            page_table[index] = addr | flags | page_flag;
-            size -= chunk_size;
-            addr += chunk_size;
-            continue;
-          }
+    if (
+      !aarch64_mmu_is_valid( descriptor ) && !aarch64_mmu_is_valid( flags )
+    ) {
+      /* The chunk is not mapped and stays unmapped */
+    } else if (
+      level == 2 ||
+      ( level == 1 && chunk_size == granularity &&
+        !aarch64_mmu_is_table( descriptor ) && !aarch64_mmu_is_normal( flags ) )
+    ) {
+      /* A page or block descriptor maps the chunk */
+      if ( count == NULL ) {
+        uint64_t page_flag = 0;
+
+        if ( level == 2 ) {
+          page_flag = MMU_DESC_TYPE_PAGE;
+        }
+
+        aarch64_mmu_set_descriptor(
+          control,
+          &page_table[ index ],
+          aarch64_mmu_is_valid( flags ) ? ( addr | flags | page_flag ) : 0,
+          addr,
+          chunk_size
+        );
+      }
+    } else if (
+      level == 0 || aarch64_mmu_is_table( descriptor ) ||
+      !aarch64_mmu_is_valid( descriptor ) ||
+      ( ( descriptor ^ flags ) &
+        ~( MMU_DESC_PAGE_TABLE_MASK | MMU_DESC_TYPE_TABLE ) ) != 0
+    ) {
+      /*
+       * A page table maps the chunk.  A block with the attributes of the
+       * mapping needs no page table.
+       */
+      uint64_t  new_root_address = root_address + index * granularity;
+      uint64_t *sub_table;
+      uint64_t  sub_fill;
+
+      if ( aarch64_mmu_is_table( descriptor ) ) {
+        sub_fill = 0;
+
+        if ( page_table != NULL ) {
+          sub_table = aarch64_mmu_get_table( descriptor );
+        } else {
+          sub_table = NULL;
         }
       } else {
-        /*
-         * Block starts on a boundary, but is short.
-         *
-         * The size is >= MMU_PAGE_SIZE since
-         * aarch64_mmu_set_translation_table_entries() aligns the memory region
-         * to page boundaries.  The minimum chunk_size is MMU_PAGE_SIZE.
-         */
-        _Assert( level < 2 );
-        chunk_size = size;
+        sub_fill = descriptor & ~MMU_DESC_PAGE_TABLE_MASK;
+
+        if ( count == NULL ) {
+          sub_table = aarch64_mmu_page_table_alloc( control );
+          aarch64_mmu_page_table_set_blocks(
+            sub_table,
+            new_root_address,
+            shift - MMU_BITS_PER_LEVEL,
+            sub_fill
+          );
+          aarch64_mmu_set_table_descriptor(
+            control,
+            &page_table[ index ],
+            sub_table
+          );
+        } else {
+          sub_table = NULL;
+          ++count->page_tables;
+
+          if ( aarch64_mmu_is_valid( descriptor ) ) {
+            count->split = true;
+          }
+        }
       }
-    } else {
-      uintptr_t block_top = RTEMS_ALIGN_UP( addr, granularity );
-      chunk_size = block_top - addr;
 
-      if ( chunk_size > size ) {
-        chunk_size = size;
-      }
-    }
-
-    /* Deal with any subtable modification  */
-    uint64_t new_root_address = root_address + index * granularity;
-    rtems_status_code sc;
-
-    uint64_t *sub_table = aarch64_mmu_get_sub_table(
-      control,
-      &page_table[index],
-      new_root_address,
-      shift
-    );
-
-    if ( sub_table == NULL ) {
-      return RTEMS_TOO_MANY;
-    }
-
-    sc = aarch64_mmu_map_block(
-      control,
-      sub_table,
-      new_root_address,
-      addr,
-      chunk_size,
-      level + 1,
-      flags
-    );
-
-    if ( sc != RTEMS_SUCCESSFUL ) {
-      return sc;
+      aarch64_mmu_map_block(
+        control,
+        sub_table,
+        new_root_address,
+        addr,
+        chunk_size,
+        level + 1,
+        flags,
+        count,
+        sub_fill
+      );
     }
 
     size -= chunk_size;
     addr += chunk_size;
   } while ( size > 0 );
-
-  return RTEMS_SUCCESSFUL;
 }
+
 /* Get the maximum number of bits supported by this hardware */
 BSP_START_TEXT_SECTION static inline uint64_t
 aarch64_mmu_get_cpu_pa_bits( void )
@@ -267,6 +476,7 @@ aarch64_mmu_set_translation_table_entries(
   uint64_t begin = RTEMS_ALIGN_DOWN( config->begin, MMU_PAGE_SIZE );
   uint64_t end = RTEMS_ALIGN_UP( (uint64_t) config->end, MMU_PAGE_SIZE );
   uint64_t size = end - begin;
+  aarch64_mmu_count count;
 
   if ( config->begin == config->end ) {
     return RTEMS_SUCCESSFUL;
@@ -280,15 +490,46 @@ aarch64_mmu_set_translation_table_entries(
     return RTEMS_INVALID_SIZE;
   }
 
-  return aarch64_mmu_map_block(
+  control->live = ( _AArch64_Read_sctlr_el1() & AARCH64_SCTLR_EL1_M ) != 0;
+  count.page_tables = 0;
+  count.split = false;
+  aarch64_mmu_map_block(
     control,
     control->ttb,
     0x0,
     begin,
     size,
-    -1,
-    config->flags
+    0,
+    config->flags,
+    &count,
+    0
   );
+
+  if ( control->live && count.split ) {
+    return RTEMS_INCORRECT_STATE;
+  }
+
+  if (
+    count.page_tables >
+    AARCH64_MMU_TRANSLATION_TABLE_PAGES - control->used_page_tables
+  ) {
+    return RTEMS_TOO_MANY;
+  }
+
+  aarch64_mmu_map_block(
+    control,
+    control->ttb,
+    0x0,
+    begin,
+    size,
+    0,
+    config->flags,
+    NULL,
+    0
+  );
+  aarch64_mmu_complete_change( control );
+
+  return RTEMS_SUCCESSFUL;
 }
 
 BSP_START_TEXT_SECTION static void aarch64_mmu_invalidate_data_cache(

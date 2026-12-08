@@ -55,12 +55,12 @@ extern "C" {
 #define MMU_DESC_TYPE_PAGE                 ( 1 << 1 )
 #define MMU_DESC_VALID                     ( 1 << 0 )
 #define MMU_DESC_MAIR_ATTR( val )          ( ( val & 0x3 ) << 2 )
-#define MMU_DESC_PAGE_TABLE_MASK           0xFFFFFFFFF000LL
+#define MMU_DESC_PAGE_TABLE_MASK           0xFFFFFFFF0000LL
 
-/* Page table configuration */
-#define MMU_PAGE_BITS           12
+/* The translation granule is 64 KiB */
+#define MMU_PAGE_BITS           16
 #define MMU_PAGE_SIZE           ( 1 << MMU_PAGE_BITS )
-#define MMU_BITS_PER_LEVEL      9
+#define MMU_BITS_PER_LEVEL      13
 
 #define AARCH64_MMU_FLAGS_BASE \
   ( MMU_DESC_VALID | MMU_DESC_SH_INNER | MMU_DESC_AF )
@@ -85,8 +85,33 @@ extern "C" {
 /**
  * @brief Maps the memory area with the attributes.
  *
- * The function serializes the calls of several processors.  It disables
- * interrupts during the call.
+ * The function aligns the begin address of the memory area down and the end
+ * address up to the page size of 64 KiB.  It serializes the calls of several
+ * processors and disables interrupts during the call.
+ *
+ * The setup of the BSP maps Normal memory by pages and Device memory by the
+ * largest blocks which fit.  While the MMU uses the translation tables, the
+ * function never splits a block into pages and never merges pages into a
+ * block.  It accepts these changes of a page or a block:
+ *
+ * * An unmapped page or block becomes mapped.
+ *
+ * * A mapped page or block becomes unmapped.
+ *
+ * * The access permissions of a mapped page or block change.  The memory stays
+ *   accessible during the call.
+ *
+ * * The output address, the memory attributes, or the shareability of a
+ *   mapped page or block change.  The function uses the break-before-make
+ *   sequence.  No processor shall access the page or block during the call.
+ *   This includes the code and the stack of the caller.  If the memory
+ *   attributes change, then the function cleans and invalidates the data cache
+ *   lines of the page or block after the change.
+ *
+ * The translation of an address outside the memory area stays valid during
+ * the call.  Each page or block which changes with break-before-make costs one
+ * TLB invalidation by address on all processors.  Each other change costs one
+ * TLB invalidation of all entries on all processors at the end of the call.
  *
  * @param addr is the begin address of the memory area.
  *
@@ -94,7 +119,20 @@ extern "C" {
  *
  * @param flags are the attributes of the memory area.
  *
- * @return Returns the status of aarch64_mmu_set_translation_table_entries().
+ * @retval ::RTEMS_SUCCESSFUL The requested operation was successful.
+ *
+ * @retval ::RTEMS_INVALID_ADDRESS The begin address of the memory area cannot
+ *   be mapped by the MMU.
+ *
+ * @retval ::RTEMS_INVALID_SIZE The end address of the memory area cannot be
+ *   mapped by the MMU.
+ *
+ * @retval ::RTEMS_INCORRECT_STATE The MMU uses the translation tables and the
+ *   mapping needs a split of a mapped block into pages.  The function changed
+ *   no translation table entry.
+ *
+ * @retval ::RTEMS_TOO_MANY The mapping needs more page tables than are
+ *   available.  The function changed no translation table entry.
  */
 rtems_status_code aarch64_mmu_map(
   uintptr_t addr,

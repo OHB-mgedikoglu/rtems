@@ -12,7 +12,8 @@ default:
 - enabled-by: true
   value: 64
 description: |
-  Defines the number of MMU translation table pages to provide.
+  Defines the number of MMU page tables to provide.  Each page table has a
+  size of 64 KiB.
 enabled-by: true
 format: '{}'
 links: []

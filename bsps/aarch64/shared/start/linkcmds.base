@@ -49,8 +49,13 @@ bsp_stack_exception_size = ALIGN (bsp_stack_exception_size, bsp_stack_align);
 bsp_vector_table_size = DEFINED (bsp_vector_table_size) ? bsp_vector_table_size : 64;
 
 bsp_section_xbarrier_align = DEFINED (bsp_section_xbarrier_align) ? bsp_section_xbarrier_align : 1;
-bsp_section_robarrier_align = DEFINED (bsp_section_robarrier_align) ? bsp_section_robarrier_align : 1;
-bsp_section_rwbarrier_align = DEFINED (bsp_section_rwbarrier_align) ? bsp_section_rwbarrier_align : 1;
+
+/*
+ * The MMU maps Normal memory by pages of 64 KiB.  The read-only data and the
+ * read-write data begin on a page of their own.
+ */
+bsp_section_robarrier_align = DEFINED (bsp_section_robarrier_align) ? bsp_section_robarrier_align : 64K;
+bsp_section_rwbarrier_align = DEFINED (bsp_section_rwbarrier_align) ? bsp_section_rwbarrier_align : 64K;
 
 bsp_stack_hyp_size = DEFINED (bsp_stack_hyp_size) ? bsp_stack_hyp_size : 0;
 bsp_stack_hyp_size = ALIGN (bsp_stack_hyp_size, bsp_stack_align);
@@ -323,7 +328,8 @@ SECTIONS {
 
 	/*
 	 * The translation tables of EL1 do not map this section.  The PSCI
-	 * service of EL3 uses it with the MMU and the caches off.
+	 * service of EL3 uses it with the MMU and the caches off.  The section
+	 * occupies pages of 64 KiB of its own.
 	 */
 	.bspel3stack (NOLOAD) : ALIGN_WITH_INPUT {
 		bsp_section_el3_stack_begin = .;

@@ -67,12 +67,6 @@ rtems_status_code aarch64_mmu_map(
     control,
     &config
   );
-  _AARCH64_Data_synchronization_barrier();
-  __asm__ volatile(
-    "tlbi vmalle1\n"
-  );
-  _AARCH64_Data_synchronization_barrier();
-  _AARCH64_Instruction_synchronization_barrier();
 
   rtems_interrupt_lock_release( &aarch64_mmu_lock, &lock_context );
 
