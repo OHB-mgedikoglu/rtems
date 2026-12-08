@@ -40,8 +40,8 @@
   \node[stepnum] at (-0.6,0) {1};
   \node[usedb, minimum width=13mm] (a1) at (0,0) {U1};
   \node[usedb, minimum width=13mm] (a2) at (a1.east) {U4};
-  \node[freeb, minimum width=16mm] (a3) at (a2.east) {F1\\32 bytes};
-  \node[hitb, minimum width=16mm] (a4) at (a3.east) {U2\\56 bytes};
+  \node[freeb, minimum width=18mm] (a3) at (a2.east) {F1\\32 bytes};
+  \node[hitb, minimum width=18mm] (a4) at (a3.east) {U2\\56 bytes};
   \node[freeb, minimum width=24mm] (a5) at (a4.east) {F2\\160 bytes};
   \node[usedb, minimum width=13mm] (a6) at (a5.east) {U3};
   \draw[gapline] ([yshift=-7mm]a3.south west) --
@@ -51,8 +51,8 @@
   \node[stepnum] at (-0.6,-2.5) {2};
   \node[usedb, minimum width=13mm] (b1) at (0,-2.5) {U1};
   \node[usedb, minimum width=13mm] (b2) at (b1.east) {U4};
-  \node[hitb, minimum width=16mm] (b3) at (b2.east) {F1\\32 bytes};
-  \node[usedb, minimum width=16mm] (b4) at (b3.east) {U2\\56 bytes};
+  \node[hitb, minimum width=18mm] (b3) at (b2.east) {F1\\32 bytes};
+  \node[usedb, minimum width=18mm] (b4) at (b3.east) {U2\\56 bytes};
   \node[hitb, minimum width=24mm] (b5) at (b4.east) {F2\\160 bytes};
   \node[usedb, minimum width=13mm] (b6) at (b5.east) {U3};
   \draw[move] (b4.north) to[bend right=35] (b3.north);
@@ -62,7 +62,7 @@
   \node[stepnum] at (-0.6,-4.4) {3};
   \node[usedb, minimum width=13mm] (c1) at (0,-4.4) {U1};
   \node[usedb, minimum width=13mm] (c2) at (c1.east) {U4};
-  \node[hitb, minimum width=56mm] (c3) at (c2.east) {F1\\32 + 56 + 160 bytes};
+  \node[hitb, minimum width=60mm] (c3) at (c2.east) {F1\\32 + 56 + 160 bytes};
   \node[usedb, minimum width=13mm] (c4) at (c3.east) {U3};
   \node[txt] at (10.5,-4.4) {Merge the gap into F1.  The descriptors of U2
     and F2 become spare.\\\code{\_RBHeap\_Merge\_gap()}};

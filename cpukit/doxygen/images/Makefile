@@ -41,10 +41,14 @@ SVG_HEADER = -e 's/^% \(SPDX-License-Identifier: .*\)$$/<!-- \1 -->/p' \
 
 OFL_LICENSE = <!-- SPDX-License-Identifier: OFL-1.1 -->\n
 INTER_COPYRIGHT = <!-- SPDX-FileCopyrightText: 2016 The Inter Project Authors -->\n
+AMS_COPYRIGHT = <!-- SPDX-FileCopyrightText: 1997, 2009 American Mathematical Society -->\n
 INCONSOLATA_COPYRIGHT = <!-- SPDX-FileCopyrightText: 2006-2012 Raph Levien -->\n<!-- SPDX-FileCopyrightText: 2011-2012 Cyreal -->\n<!-- SPDX-FileCopyrightText: 2013-2016 Michael Sharpe -->\n
 sdd-%.svg: SVG_NOTICE = $(INTER_COPYRIGHT)$(OFL_LICENSE)
 example-%.svg: SVG_NOTICE = $(INTER_COPYRIGHT)$(OFL_LICENSE)
 example-sequence.svg: SVG_NOTICE = $(INTER_COPYRIGHT)$(INCONSOLATA_COPYRIGHT)$(OFL_LICENSE)
+rbheap-%.svg: SVG_NOTICE = $(INTER_COPYRIGHT)$(INCONSOLATA_COPYRIGHT)$(OFL_LICENSE)
+rbheap-layout.svg: SVG_NOTICE = $(INTER_COPYRIGHT)$(OFL_LICENSE)
+rbheap-classes.svg rbheap-pairs.svg: SVG_NOTICE = $(INTER_COPYRIGHT)$(INCONSOLATA_COPYRIGHT)$(AMS_COPYRIGHT)$(OFL_LICENSE)
 # REUSE-IgnoreEnd
 
 %.svg: %.tex rbheap.sty

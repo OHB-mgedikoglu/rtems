@@ -31,9 +31,9 @@
       font=\ttfamily},
     tnode/.style={draw=ebblue, fill=boxfill, circle, minimum size=9mm,
       inner sep=0pt},
-    slot/.style={draw=ebblue, fill=boxfill, minimum width=12mm,
+    slot/.style={draw=ebblue, fill=boxfill, minimum width=13mm,
       minimum height=9mm, align=center, inner sep=1pt},
-    hdr/.style={slot, fill=groupfill, minimum width=14mm},
+    hdr/.style={slot, fill=groupfill, minimum width=16mm},
     edge/.style={thick, draw=ebblue}]
   % Control
   \node[title, font=\ttfamily\bfseries] at (0,10.9) {RBHeap\_Control};
@@ -75,19 +75,19 @@
     {Each node of a tree is a descriptor in a slab};
   % Slab S in area 1
   \node[hdr] (hS) at (6.2,3.5) {Header};
-  \foreach \n/\x in {S/7.5, F2/8.7, U3/9.9, H/11.1} {
+  \foreach \n/\x in {S/7.65, F2/8.95, U3/10.25, H/11.55} {
     \node[slot] (s\n) at (\x,3.5) {\n};
   }
   % Resident slab A
-  \node[hdr] (hA) at (13.8,3.5) {Header};
-  \foreach \n/\x in {A/15.1, U2/16.3, F3/17.5, XA/18.7} {
+  \node[hdr] (hA) at (14.4,3.5) {Header};
+  \foreach \n/\x in {A/15.85, U2/17.15, F3/18.45, XA/19.75} {
     \node[slot] (s\n) at (\x,3.5) {\n};
   }
   \node[slot, spare] at (sXA) {Spare};
   \node[slot, align=center] at (sA) {Begin\\\code{0}};
   % Slab O in area 2
-  \node[hdr] (hO) at (21.4,3.5) {Header};
-  \foreach \n/\x in {O/22.7, U1/23.9, XO/25.1, F1/26.3} {
+  \node[hdr] (hO) at (22.6,3.5) {Header};
+  \foreach \n/\x in {O/24.05, U1/25.35, XO/26.65, F1/27.95} {
     \node[slot] (s\n) at (\x,3.5) {\n};
   }
   \node[slot, spare] at (sXO) {Spare};
@@ -113,8 +113,8 @@
   \end{scope}
   % Lists
   \draw[link, rounded corners=4pt] (slabs.east) -| (4.6,1.45) -| (hA.south);
-  \node[note, anchor=west] at (14.0,1.45) {Slab list \code{resident}};
+  \node[note, anchor=west] at (14.6,1.45) {Slab list \code{resident}};
   \draw[link, rounded corners=4pt] (occ.east) -| (hO.south);
-  \node[note, anchor=west] at (22.0,1.45) {Slab list \code{occupied[1]}};
+  \node[note, anchor=west] at (22.8,1.45) {Slab list \code{occupied[1]}};
 \end{tikzpicture}
 \end{document}
