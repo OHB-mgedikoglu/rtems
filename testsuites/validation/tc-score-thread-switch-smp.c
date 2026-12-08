@@ -38,6 +38,7 @@
 #include <rtems.h>
 #include <string.h>
 #include <rtems/counter.h>
+#include <rtems/score/atomic.h>
 #include <rtems/score/smp.h>
 #include <rtems/score/statesimpl.h>
 #include <rtems/score/threadimpl.h>
@@ -104,36 +105,36 @@ typedef struct {
   /**
    * @brief This member defines what the extensions observe.
    */
-  volatile int mode;
+  Atomic_Uint mode;
 
   /**
    * @brief This member is true, if the worker executes.
    */
-  volatile bool worker_running;
+  Atomic_Uint worker_running;
 
   /**
    * @brief This member is true, if the delayed thread switch out of the worker
    *   ended.
    */
-  volatile bool out_done;
+  Atomic_Uint out_done;
 
   /**
    * @brief This member is true, if the thread switch in of the worker on the
    *   first processor took place.
    */
-  volatile bool switch_in_seen;
+  bool switch_in_seen;
 
   /**
    * @brief This member is true, if the thread switch out ended before the
    *   thread switch in of the worker on the first processor.
    */
-  volatile bool switch_in_after_out;
+  bool switch_in_after_out;
 
   /**
    * @brief This member is true, if the runner started to kill the zombie
    *   threads.
    */
-  volatile bool kill_started;
+  Atomic_Uint kill_started;
 
   /**
    * @brief This member is true, if the thread switch out ended before the
@@ -145,19 +146,19 @@ typedef struct {
    * @brief This member is true, if the system invoked the thread delete
    *   extensions for the worker.
    */
-  volatile bool delete_seen;
+  Atomic_Uint delete_seen;
 
   /**
    * @brief This member is true, if the thread control block of the worker was
    *   kept during its thread switch out.
    */
-  volatile bool tcb_kept;
+  Atomic_Uint tcb_kept;
 
   /**
    * @brief This member is true, if the allocated stack area of the worker was
    *   kept during its thread switch out.
    */
-  volatile bool stack_kept;
+  Atomic_Uint stack_kept;
 } ScoreThreadValSwitchSmp_Context;
 
 static ScoreThreadValSwitchSmp_Context ScoreThreadValSwitchSmp_Instance;
@@ -176,12 +177,33 @@ typedef ScoreThreadValSwitchSmp_Context Context;
 
 static Context *switch_ctx;
 
+static bool LoadFlag( const Atomic_Uint *flag )
+{
+  return _Atomic_Load_uint( flag, ATOMIC_ORDER_ACQUIRE ) != 0;
+}
+
+static void StoreFlag( Atomic_Uint *flag, bool value )
+{
+  _Atomic_Store_uint( flag, value ? 1 : 0, ATOMIC_ORDER_RELEASE );
+}
+
+static unsigned int LoadMode( const Context *ctx )
+{
+  return _Atomic_Load_uint( &ctx->mode, ATOMIC_ORDER_ACQUIRE );
+}
+
+static void StoreMode( Context *ctx, unsigned int mode )
+{
+  _Atomic_Store_uint( &ctx->mode, mode, ATOMIC_ORDER_RELEASE );
+}
+
 static void SwitchOut( rtems_tcb *executing, rtems_tcb *heir )
 {
   Context            *ctx;
   uint8_t             stack[ 16 ];
   rtems_counter_ticks begin;
   rtems_counter_ticks timeout;
+  bool                stack_kept;
 
   (void) heir;
   ctx = switch_ctx;
@@ -190,18 +212,18 @@ static void SwitchOut( rtems_tcb *executing, rtems_tcb *heir )
     return;
   }
 
-  if ( ctx->mode == MODE_MIGRATE ) {
+  if ( LoadMode( ctx ) == MODE_MIGRATE ) {
     if ( _SMP_Get_current_processor() != 1 ) {
       return;
     }
 
     rtems_counter_delay_nanoseconds( DELAY_NS );
-    ctx->out_done = true;
+    StoreFlag( &ctx->out_done, true );
     return;
   }
 
   if (
-    ctx->mode != MODE_DELETE ||
+    LoadMode( ctx ) != MODE_DELETE ||
     ( executing->current_state & STATES_ZOMBIE ) == 0
   ) {
     return;
@@ -212,20 +234,21 @@ static void SwitchOut( rtems_tcb *executing, rtems_tcb *heir )
   timeout = rtems_counter_nanoseconds_to_ticks( TIMEOUT_NS );
 
   while (
-    !ctx->kill_started &&
+    !LoadFlag( &ctx->kill_started ) &&
     rtems_counter_difference( rtems_counter_read(), begin ) < timeout
   ) {
     /* Wait for the runner */
   }
 
   rtems_counter_delay_nanoseconds( DELAY_NS );
-  ctx->tcb_kept = !ctx->delete_seen;
-  ctx->stack_kept = memcmp(
-                      stack,
-                      executing->Start.Initial_stack.area,
-                      sizeof( stack )
-                    ) == 0;
-  ctx->out_done = true;
+  StoreFlag( &ctx->tcb_kept, !LoadFlag( &ctx->delete_seen ) );
+  stack_kept = memcmp(
+                 stack,
+                 executing->Start.Initial_stack.area,
+                 sizeof( stack )
+               ) == 0;
+  StoreFlag( &ctx->stack_kept, stack_kept );
+  StoreFlag( &ctx->out_done, true );
 }
 
 static void Delete( rtems_tcb *executing, rtems_tcb *deleted )
@@ -235,8 +258,10 @@ static void Delete( rtems_tcb *executing, rtems_tcb *deleted )
   (void) executing;
   ctx = switch_ctx;
 
-  if ( ctx != NULL && deleted == ctx->worker && ctx->mode == MODE_DELETE ) {
-    ctx->delete_seen = true;
+  if (
+    ctx != NULL && deleted == ctx->worker && LoadMode( ctx ) == MODE_DELETE
+  ) {
+    StoreFlag( &ctx->delete_seen, true );
   }
 }
 
@@ -247,13 +272,13 @@ static void SwitchIn( rtems_tcb *executing )
   ctx = switch_ctx;
 
   if (
-    ctx == NULL || executing != ctx->worker || ctx->mode != MODE_MIGRATE ||
-    _SMP_Get_current_processor() != 0
+    ctx == NULL || executing != ctx->worker ||
+    LoadMode( ctx ) != MODE_MIGRATE || _SMP_Get_current_processor() != 0
   ) {
     return;
   }
 
-  ctx->switch_in_after_out = ctx->out_done;
+  ctx->switch_in_after_out = LoadFlag( &ctx->out_done );
   ctx->switch_in_seen = true;
 }
 
@@ -262,10 +287,12 @@ static void Worker( rtems_task_argument arg )
   Context *ctx;
 
   ctx = (Context *) arg;
-  ctx->worker_running = true;
+  StoreFlag( &ctx->worker_running, true );
 
   while ( true ) {
-    if ( ctx->mode == MODE_MIGRATE && _SMP_Get_current_processor() == 0 ) {
+    if (
+      LoadMode( ctx ) == MODE_MIGRATE && _SMP_Get_current_processor() == 0
+    ) {
       SuspendSelf();
     }
   }
@@ -273,22 +300,22 @@ static void Worker( rtems_task_argument arg )
 
 static void StartWorker( Context *ctx )
 {
-  ctx->mode = MODE_NONE;
-  ctx->worker_running = false;
-  ctx->out_done = false;
+  StoreMode( ctx, MODE_NONE );
+  StoreFlag( &ctx->worker_running, false );
+  StoreFlag( &ctx->out_done, false );
   ctx->switch_in_seen = false;
   ctx->switch_in_after_out = false;
-  ctx->kill_started = false;
+  StoreFlag( &ctx->kill_started, false );
   ctx->out_done_at_kill_return = false;
-  ctx->delete_seen = false;
-  ctx->tcb_kept = false;
-  ctx->stack_kept = false;
+  StoreFlag( &ctx->delete_seen, false );
+  StoreFlag( &ctx->tcb_kept, false );
+  StoreFlag( &ctx->stack_kept, false );
   ctx->worker_id = CreateTask( "WORK", PRIO_HIGH );
   ctx->worker = GetThread( ctx->worker_id );
   SetAffinityOne( ctx->worker_id, 1 );
   StartTask( ctx->worker_id, Worker, ctx );
 
-  while ( !ctx->worker_running ) {
+  while ( !LoadFlag( &ctx->worker_running ) ) {
     /* Wait for the worker */
   }
 }
@@ -368,9 +395,9 @@ static void ScoreThreadValSwitchSmp_Action_0(
 )
 {
   StartWorker( ctx );
-  ctx->mode = MODE_MIGRATE;
+  StoreMode( ctx, MODE_MIGRATE );
   SetAffinityOne( ctx->worker_id, 0 );
-  ctx->mode = MODE_NONE;
+  StoreMode( ctx, MODE_NONE );
   DeleteTask( ctx->worker_id );
   KillZombies();
 
@@ -392,12 +419,12 @@ static void ScoreThreadValSwitchSmp_Action_1(
 )
 {
   StartWorker( ctx );
-  ctx->mode = MODE_DELETE;
+  StoreMode( ctx, MODE_DELETE );
   DeleteTask( ctx->worker_id );
-  ctx->kill_started = true;
+  StoreFlag( &ctx->kill_started, true );
   KillZombies();
-  ctx->out_done_at_kill_return = ctx->out_done;
-  ctx->mode = MODE_NONE;
+  ctx->out_done_at_kill_return = LoadFlag( &ctx->out_done );
+  StoreMode( ctx, MODE_NONE );
 
   /*
    * Check that the zombie threads were killed after the thread switch out of
@@ -410,13 +437,13 @@ static void ScoreThreadValSwitchSmp_Action_1(
    * worker during its thread switch out. The system invokes them when it frees
    * the thread control block.
    */
-  T_true( ctx->tcb_kept );
+  T_true( LoadFlag( &ctx->tcb_kept ) );
 
   /*
    * Check that the allocated stack area of the worker was kept during its
    * thread switch out.
    */
-  T_true( ctx->stack_kept );
+  T_true( LoadFlag( &ctx->stack_kept ) );
 }
 
 /**
