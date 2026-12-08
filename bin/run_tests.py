@@ -94,7 +94,8 @@ class Target:
     def __init__(self,
                  simulator: str = "qemu",
                  options: dict[str, str] | None = None,
-                 do_not_run: tuple[str, ...] = ()) -> None:
+                 do_not_run: tuple[str, ...] = (),
+                 ci: bool = False) -> None:
         # The last element of the target UID.  It names the deployment which
         # provides the simulator, so a BSP which gains a second simulator
         # gains a target of its own for it.
@@ -102,6 +103,11 @@ class Target:
         self.options = {"BUILD_TESTS": "True"}
         self.options.update(options or {})
         self.do_not_run = do_not_run
+        # The list command names only the targets of the CI.  The CI tests
+        # one BSP of each processor family and simulator, without the BSPs
+        # of the packages, which the package builds test.  The other targets
+        # serve local tests and the special configurations.
+        self.ci = ci
 
 
 def _runner(bsp: str) -> str:
@@ -127,17 +133,17 @@ TARGETS: dict[str, Target] = {
             # fourth allocation finds no space.  The machine of the
             # runner has 4 GiB.
             "BSP_A53_RAM_LENGTH": "0x10000000",
-        }),
+        }, ci=True),
     "arm/lm3s6965_qemu":
     Target(),
     "arm/lm4f120_qemu":
-    Target(),
+    Target(ci=True),
     "arm/mps3_an536":
-    Target(),
+    Target(ci=True),
     "arm/realview_pbx_a9_qemu":
     Target(),
     "arm/xilinx_zynq_a9_qemu":
-    Target(),
+    Target(ci=True),
     # The pc686 variant is built without SSE.  The C library selects the SSE
     # path of the floating point environment from the CPUID bit, while RTEMS
     # sets CR4.OSFXSR only when it is compiled for SSE, so psxfenv01 takes an
@@ -151,19 +157,19 @@ TARGETS: dict[str, Target] = {
             # command line is parsed in bsp_start(), so a test which
             # terminates before that prints nothing at all.
             "USE_COM1_AS_CONSOLE": "True",
-        }),
+        }, ci=True),
     "microblaze/petalogix_s3adsp1800":
-    Target(),
+    Target(ci=True),
     "mips/jmr3904":
     Target("gdb-sim"),
     "mips/malta":
-    Target(),
+    Target(ci=True),
     "moxie/moxiesim":
-    Target("gdb-sim"),
+    Target("gdb-sim", ci=True),
     "or1k/generic_or1k":
-    Target(),
+    Target(ci=True),
     "powerpc/psim":
-    Target("gdb-sim"),
+    Target("gdb-sim", ci=True),
     "riscv/gr765":
     Target("sis", options=_SMP_OPTIONS),
     "riscv/griscv":
@@ -175,9 +181,9 @@ TARGETS: dict[str, Target] = {
     "riscv/grv32imac":
     Target("sis", options=_GRV32_OPTIONS),
     "riscv/grv32imafdc":
-    Target("sis", options=_GRV32_OPTIONS),
+    Target("sis", options=_GRV32_OPTIONS, ci=True),
     "riscv/rv64imafdc":
-    Target(),
+    Target(ci=True),
     "sparc/gr712rc":
     Target("sis"),
     "sparc/gr740":
@@ -185,7 +191,7 @@ TARGETS: dict[str, Target] = {
     "sparc/gr765":
     Target("sis"),
     "x86_64/amd64":
-    Target(),
+    Target(ci=True),
 }
 
 
@@ -753,8 +759,8 @@ def _list(args: argparse.Namespace) -> int:
     names twice, once to build the tests and once to run them.
     """
     prefix = f"{args.arch}/" if args.arch else ""
-    for bsp in sorted(TARGETS):
-        if bsp.startswith(prefix):
+    for bsp, target in sorted(TARGETS.items()):
+        if bsp.startswith(prefix) and target.ci:
             print(f"{bsp}\t{_runner(bsp)}")
     return 0
 
