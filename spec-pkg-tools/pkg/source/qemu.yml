@@ -332,6 +332,32 @@ archive-patches:
     \ }\n \n-- \n2.53.0\n\n"
   type: inline
 - enabled-by: true
+  patch: "From c12e5edd5e64c5c2e959dd71decbe9cd67f041af Mon Sep 17 00:00:00 2001\n\
+    From: Sebastian Huber <sebastian.huber@embedded-brains.de>\nDate: Tue, 8 Dec 2026\
+    \ 23:33:18 +0100\nSubject: [PATCH] accel/tcg: Cut the slice only for a new interrupt\n\
+    \nThe GIC sets the interrupt line of every vCPU again after each\nchange of its\
+    \ state.  A vCPU which masks a pending interrupt therefore\nreceived this interrupt\
+    \ again after each EOI of another vCPU.  For each\nof these calls, the running\
+    \ vCPU lost its slice down to 4096\ninstructions, although the target vCPU had\
+    \ nothing new to do.  A vCPU\nwhich handled a periodic timer interrupt, while\
+    \ the other vCPUs spun with\nmasked interrupts, ran about 4000 instructions per\
+    \ round.  The other\nvCPUs ran up to 1.5 million instructions each.  The timer\
+    \ handler fell\nbehind and did not return.\n\nCut the slice only if the interrupt\
+    \ was not pending before.\n\nAssisted-by: Claude:claude-opus-5-5 claude-code\n\
+    Signed-off-by: Sebastian Huber <sebastian.huber@embedded-brains.de>\n---\n accel/tcg/tcg-accel-ops.c\
+    \ | 5 ++++-\n 1 file changed, 4 insertions(+), 1 deletion(-)\n\ndiff --git a/accel/tcg/tcg-accel-ops.c\
+    \ b/accel/tcg/tcg-accel-ops.c\nindex 3816ffb..460d82b 100644\n--- a/accel/tcg/tcg-accel-ops.c\n\
+    +++ b/accel/tcg/tcg-accel-ops.c\n@@ -124,6 +124,8 @@ static void icount_cut_slice(CPUState\
+    \ *running)\n /* mask must never be zero, except for A20 change call */\n void\
+    \ tcg_handle_interrupt(CPUState *cpu, int mask)\n {\n+    bool raised = (qatomic_read(&cpu->interrupt_request)\
+    \ & mask) != mask;\n+\n     cpu_set_interrupt(cpu, mask);\n \n     /*\n@@ -135,7\
+    \ +137,8 @@ void tcg_handle_interrupt(CPUState *cpu, int mask)\n     } else {\n\
+    \         qatomic_set(&cpu->neg.icount_decr.u16.high, -1);\n \n-        if (icount_enabled()\
+    \ && current_cpu != NULL && current_cpu != cpu) {\n+        if (icount_enabled()\
+    \ && raised && current_cpu != NULL &&\n+            current_cpu != cpu) {\n  \
+    \           icount_cut_slice(current_cpu);\n         }\n     }\n-- \n2.53.0\n"
+  type: inline
+- enabled-by: true
   patch: "From c82c7317f8a5f810434dade64c61681da0879785 Mon Sep 17 00:00:00 2001\n\
     From: Sebastian Huber <sebastian.huber@embedded-brains.de>\nDate: Tue, 8 Dec 2026\
     \ 05:59:27 +0100\nSubject: [PATCH] hw/arm/stellaris: Add RAM in the external RAM\
