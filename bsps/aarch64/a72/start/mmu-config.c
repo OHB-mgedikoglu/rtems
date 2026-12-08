@@ -3,14 +3,14 @@
 /**
  * @file
  *
- * @ingroup RTEMSBSPsAArch64Shared
+ * @ingroup RTEMSBSPsAArch64A72
  *
- * @brief AArch64 MMU dummy implementation.
+ * @brief This source file contains the definition of ::aarch64_mmu_config_table
+ *   and ::aarch64_mmu_config_table_size.
  */
 
 /*
- * Copyright (C) 2021 On-Line Applications Research Corporation (OAR)
- * Written by Kinsey Moore <kinsey.moore@oarcorp.com>
+ * Copyright (C) 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -34,20 +34,24 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 
+#include <bsp.h>
+#include <bsp/aarch64-mmu.h>
+#include <bsp/start.h>
 #include <libcpu/mmu-vmsav8-64.h>
 
-/*
- * This must have a non-header implementation because it is used by libdebugger.
- */
-rtems_status_code aarch64_mmu_map(
-  uintptr_t addr,
-  uint64_t size,
-  uint64_t flags
-)
-{
-  (void) addr;
-  (void) size;
-  (void) flags;
+BSP_START_DATA_SECTION const aarch64_mmu_config_entry
+aarch64_mmu_config_table[] = {
+  AARCH64_MMU_DEFAULT_SECTIONS,
+  { /* GIC distributor, CPU interface and redistributors */
+    .begin = 0x08000000U,
+    .end = 0x09000000U,
+    .flags = AARCH64_MMU_DEVICE
+  }, { /* PL011 console */
+    .begin = BSP_A72_QEMU_VPL011_BASE,
+    .end = BSP_A72_QEMU_VPL011_BASE + BSP_A72_QEMU_VPL011_LENGTH,
+    .flags = AARCH64_MMU_DEVICE
+  }
+};
 
-  return RTEMS_SUCCESSFUL;
-}
+BSP_START_DATA_SECTION const size_t aarch64_mmu_config_table_size =
+  RTEMS_ARRAY_SIZE( aarch64_mmu_config_table );
