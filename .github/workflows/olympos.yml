@@ -55,7 +55,7 @@ env:
   # The analyzers package keeps this number of versions.
   ANALYZERS_PACKAGE_VERSIONS: 2
 jobs:
-  argos:
+  Argos:
     name: Argos
     if: ${{ github.event_name == 'pull_request' && (github.event.action != 'edited' || github.event.changes.base) }}
     runs-on: ubuntu-24.04
@@ -123,12 +123,12 @@ jobs:
         path: inspect-changes.md
         overwrite: true
 
-  hephaistos:
+  Hephaistos:
     name: Hephaistos
-    needs: argos
+    needs: Argos
     # Argos runs only for a pull request.  A pull request run needs its
     # success.
-    if: ${{ !cancelled() && (needs.argos.result == 'success' || github.event_name != 'pull_request') }}
+    if: ${{ !cancelled() && (needs.Argos.result == 'success' || github.event_name != 'pull_request') }}
     runs-on: ubuntu-24.04
     permissions:
       actions: read
@@ -321,10 +321,10 @@ jobs:
 
   asklepios:
     name: Asklepios
-    needs: argos
+    needs: Argos
     # Argos runs only for a pull request.  A pull request run needs its
     # success.
-    if: ${{ !cancelled() && (needs.argos.result == 'success' || github.event_name != 'pull_request') }}
+    if: ${{ !cancelled() && (needs.Argos.result == 'success' || github.event_name != 'pull_request') }}
     runs-on: ubuntu-24.04
     permissions:
       actions: read
@@ -488,13 +488,13 @@ jobs:
             gh api --method DELETE "${versions}/${id}"
           done
 
-  zerberus:
+  Zerberus:
     name: Zerberus (${{ matrix.arch }}/${{ matrix.bsp }})
-    needs: [argos, hephaistos]
+    needs: [Argos, Hephaistos]
     # Run whenever the toolchain of the package exists.  A toolchain failure
     # for an unrelated architecture must not hide a package test regression.
     # The branch rtems.org/ci holds no specification, so it has no package.
-    if: ${{ !cancelled() && (needs.argos.result == 'success' || github.event_name != 'pull_request') && needs.hephaistos.result != 'cancelled' && (github.event.pull_request.base.ref || github.ref_name) != 'rtems.org/ci' }}
+    if: ${{ !cancelled() && (needs.Argos.result == 'success' || github.event_name != 'pull_request') && needs.Hephaistos.result != 'cancelled' && (github.event.pull_request.base.ref || github.ref_name) != 'rtems.org/ci' }}
     runs-on: ubuntu-24.04
     permissions:
       # The save of a cache entry deletes the entry which it replaces.
@@ -627,10 +627,10 @@ jobs:
         key: workspace-${{ env.BRANCH }}-zerberus-${{ matrix.arch }}-${{ matrix.bsp }}-${{ steps.fetch.outputs.id }}-${{ hashFiles(format('config-bsps/spec/target/{0}/{1}/*/test-timeouts.yml', matrix.arch, matrix.bsp), format('config-bsps/spec/pkg/test-runner/simulator-{0}-{1}.yml', matrix.arch, matrix.bsp)) }}-${{ github.sha }}
         prefix: workspace-${{ env.BRANCH }}-zerberus-${{ matrix.arch }}-${{ matrix.bsp }}-
 
-  sisyphos:
+  Sisyphos:
     name: Sisyphos
-    needs: [argos, hephaistos]
-    if: ${{ !cancelled() && (needs.argos.result == 'success' || github.event_name != 'pull_request') && needs.hephaistos.result != 'cancelled' }}
+    needs: [Argos, Hephaistos]
+    if: ${{ !cancelled() && (needs.Argos.result == 'success' || github.event_name != 'pull_request') && needs.Hephaistos.result != 'cancelled' }}
     runs-on: ubuntu-24.04
     permissions:
       # The save of a cache entry deletes the entry which it replaces.
@@ -778,12 +778,12 @@ jobs:
         key: build-${{ env.BRANCH }}-sisyphos-${{ matrix.arch }}-${{ steps.fetch.outputs.id }}-${{ github.sha }}
         prefix: build-${{ env.BRANCH }}-sisyphos-${{ matrix.arch }}-
 
-  daidalos:
+  Daidalos:
     name: Daidalos (${{ matrix.arch }}/${{ matrix.bsp }}/${{ matrix.config }})
-    needs: [argos, hephaistos]
+    needs: [Argos, Hephaistos]
     # Phase 2 of the special configurations.  Each configuration builds one
     # BSP with its options and runs its tests.
-    if: ${{ !cancelled() && (needs.argos.result == 'success' || github.event_name != 'pull_request') && needs.hephaistos.result != 'cancelled' }}
+    if: ${{ !cancelled() && (needs.Argos.result == 'success' || github.event_name != 'pull_request') && needs.Hephaistos.result != 'cancelled' }}
     runs-on: ubuntu-24.04
     permissions:
       # The save of a cache entry deletes the entry which it replaces.
