@@ -54,6 +54,7 @@ actions:
   - strip
   - -s
   - ${.:/glob-executables:*/bin/*}
+  - ${.:/glob-executables:*/libexec/*}
   enabled-by: true
   env: []
   expected-return-code: null

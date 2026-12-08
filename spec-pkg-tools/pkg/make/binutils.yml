@@ -87,6 +87,7 @@ actions:
   - strip
   - -s
   - ${.:/output/deployment/glob-executables:*/bin/*}
+  - ${.:/output/deployment/glob:*/lib/bfd-plugins/*.so}
   enabled-by: true
   env: []
   expected-return-code: null

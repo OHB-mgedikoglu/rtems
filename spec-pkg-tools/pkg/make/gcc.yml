@@ -101,6 +101,7 @@ actions:
   - strip
   - -s
   - ${.:/output/deployment/glob-executables:*/bin/*,*/cc1*,*/collect2*,*/g++*,*/gnat*,*/lto*}
+  - ${.:/output/deployment/glob:*/liblto_plugin.so,*/plugin/gengtype,*/install-tools/fixincl}
   enabled-by: true
   env: []
   expected-return-code: null

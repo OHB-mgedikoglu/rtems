@@ -53,6 +53,31 @@ actions:
   env: []
   expected-return-code: 0
   working-directory: ${.:/params/build-directory}
+- action: subprocess
+  command:
+  - find
+  - ${.:/params/build-directory}/destdir
+  - -type
+  - f
+  - (
+  - -name
+  - liblto_plugin.so
+  - -o
+  - -name
+  - gengtype
+  - -o
+  - -name
+  - fixincl
+  - )
+  - -exec
+  - strip
+  - -s
+  - '{}'
+  - +
+  enabled-by: true
+  env: []
+  expected-return-code: 0
+  working-directory: ${.:/params/build-directory}
 - action: directory-state-move-tree
   enabled-by: true
   excludes: []
