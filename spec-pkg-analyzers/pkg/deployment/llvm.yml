@@ -53,6 +53,7 @@ actions:
   - -DCMAKE_BUILD_TYPE=Release
   - -DCMAKE_INSTALL_PREFIX=${.:/component/deployment-directory}
   - -DLLVM_ENABLE_PROJECTS=clang
+  - -DCLANG_VENDOR=EB
   - -DLLVM_TARGETS_TO_BUILD=RISCV;Sparc
   - -DLLVM_DISTRIBUTION_COMPONENTS=clang;clang-resource-headers;scan-build;scan-view
   - -DLLVM_ENABLE_Z3_SOLVER=ON
