@@ -787,7 +787,7 @@ jobs:
         prefix: workspace-${{ env.BRANCH }}-zerberus-${{ matrix.arch }}-${{ matrix.bsp }}-
 
   Sisyphos:
-    name: Sisyphos
+    name: Sisyphos (${{ matrix.group }})
     needs: [Argos, Hephaistos, Atlas]
     if: ${{ !cancelled() && needs.Atlas.result == 'success' && (needs.Argos.result == 'success' || github.event_name != 'pull_request') && needs.Hephaistos.result != 'cancelled' }}
     runs-on: ubuntu-24.04
@@ -805,23 +805,46 @@ jobs:
     timeout-minutes: 300
     strategy:
       fail-fast: false
+      # The group names the job.  The arm BSPs form two groups, the
+      # Cortex-M BSPs and the others.  Both groups take the same expression,
+      # so each arm BSP is in exactly one of them.
       matrix:
-        arch:
-        - aarch64
-        - arm
-        - i386
-        - m68k
-        - microblaze
-        - mips
-        - moxie
-        - nios2
-        - or1k
-        - powerpc
-        - riscv
-        - sparc
-        - x86_64
+        include:
+        - arch: aarch64
+          group: aarch64
+        - arch: arm
+          group: arm
+          bsps: &cortex-m-bsps arm/(atsamv|efm32gg11|imxrt.*|lm3s.*|lm4f120.*|lpc17.*|lpc40xx.*|nucleo-h7.*|stm32.*)
+          invert: "1"
+        - arch: arm
+          group: cortex-m
+          bsps: *cortex-m-bsps
+        - arch: i386
+          group: i386
+        - arch: m68k
+          group: m68k
+        - arch: microblaze
+          group: microblaze
+        - arch: mips
+          group: mips
+        - arch: moxie
+          group: moxie
+        - arch: nios2
+          group: nios2
+        - arch: or1k
+          group: or1k
+        - arch: powerpc
+          group: powerpc
+        - arch: riscv
+          group: riscv
+        - arch: sparc
+          group: sparc
+        - arch: x86_64
+          group: x86_64
     env:
       TOOLS_ARCH: ${{ matrix.arch }}
+      BSPS: ${{ matrix.bsps }}
+      BSPS_INVERT: ${{ matrix.invert }}
     steps:
     - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
       with:
@@ -862,10 +885,10 @@ jobs:
       uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
       with:
         path: build
-        key: build-${{ env.BRANCH }}-sisyphos-${{ matrix.arch }}-${{ steps.fetch.outputs.id }}-${{ github.sha }}
+        key: build-${{ env.BRANCH }}-sisyphos-${{ matrix.group }}-${{ steps.fetch.outputs.id }}-${{ github.sha }}
         restore-keys: |
-          build-${{ env.BRANCH }}-sisyphos-${{ matrix.arch }}-${{ steps.fetch.outputs.id }}-
-          build-eb/main-sisyphos-${{ matrix.arch }}-${{ steps.fetch.outputs.id }}-
+          build-${{ env.BRANCH }}-sisyphos-${{ matrix.group }}-${{ steps.fetch.outputs.id }}-
+          build-eb/main-sisyphos-${{ matrix.group }}-${{ steps.fetch.outputs.id }}-
     - name: Restore the test logs
       # A report of the previous run is reused for an executable whose loaded
       # image did not change, so a run tests what the commits since the entry
@@ -875,11 +898,11 @@ jobs:
       uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
       with:
         path: test-logs
-        key: test-logs-${{ env.BRANCH }}-sisyphos-${{ matrix.arch }}-${{ steps.fetch.outputs.id }}-${{ github.sha }}
+        key: test-logs-${{ env.BRANCH }}-sisyphos-${{ matrix.group }}-${{ steps.fetch.outputs.id }}-${{ github.sha }}
         restore-keys: |
-          test-logs-${{ env.BRANCH }}-sisyphos-${{ matrix.arch }}-${{ steps.fetch.outputs.id }}-
+          test-logs-${{ env.BRANCH }}-sisyphos-${{ matrix.group }}-${{ steps.fetch.outputs.id }}-
     - name: Phase 1, build the BSPs
-      # All BSPs of the architecture in their default configuration.  The two
+      # All BSPs of the group in their default configuration.  The two
       # phases share the step time of the other jobs.
       timeout-minutes: 90
       run: |
@@ -893,7 +916,7 @@ jobs:
       if: ${{ always() }}
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
       with:
-        name: log-bsps-${{ matrix.arch }}
+        name: log-bsps-${{ matrix.group }}
         path: log-bsps.txt
         overwrite: true
     - name: Phase 2, run the simulator tests
@@ -914,7 +937,7 @@ jobs:
       if: ${{ always() }}
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
       with:
-        name: log-tests-${{ matrix.arch }}
+        name: log-tests-${{ matrix.group }}
         path: |
           log-tests.txt
           test-report.md
@@ -925,7 +948,7 @@ jobs:
       if: ${{ !cancelled() && hashFiles('test-logs/**/report.ctrf.json') != '' }}
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
       with:
-        name: ctrf-${{ matrix.arch }}
+        name: ctrf-${{ matrix.group }}
         path: test-logs/**/report.ctrf.json
         overwrite: true
     - name: Save the test logs
@@ -935,16 +958,16 @@ jobs:
       uses: ./.github/actions/save-latest-cache
       with:
         path: test-logs
-        key: test-logs-${{ env.BRANCH }}-sisyphos-${{ matrix.arch }}-${{ steps.fetch.outputs.id }}-${{ github.sha }}
-        prefix: test-logs-${{ env.BRANCH }}-sisyphos-${{ matrix.arch }}-
+        key: test-logs-${{ env.BRANCH }}-sisyphos-${{ matrix.group }}-${{ steps.fetch.outputs.id }}-${{ github.sha }}
+        prefix: test-logs-${{ env.BRANCH }}-sisyphos-${{ matrix.group }}-
     - name: Save the build directory
       # As the test logs.
       if: ${{ !cancelled() && env.SAVE_BRANCH_CACHE == 'true' }}
       uses: ./.github/actions/save-latest-cache
       with:
         path: build
-        key: build-${{ env.BRANCH }}-sisyphos-${{ matrix.arch }}-${{ steps.fetch.outputs.id }}-${{ github.sha }}
-        prefix: build-${{ env.BRANCH }}-sisyphos-${{ matrix.arch }}-
+        key: build-${{ env.BRANCH }}-sisyphos-${{ matrix.group }}-${{ steps.fetch.outputs.id }}-${{ github.sha }}
+        prefix: build-${{ env.BRANCH }}-sisyphos-${{ matrix.group }}-
 
   Daidalos:
     name: Daidalos (${{ matrix.arch }}/${{ matrix.bsp }}/${{ matrix.config }})
