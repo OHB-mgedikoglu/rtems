@@ -82,6 +82,20 @@ extern "C" {
   ( AARCH64_MMU_FLAGS_BASE | MMU_DESC_MAIR_ATTR( 2 ) )
 #define AARCH64_MMU_DEVICE ( AARCH64_MMU_FLAGS_BASE | MMU_DESC_MAIR_ATTR( 0 ) )
 
+/**
+ * @brief Maps the memory area with the attributes.
+ *
+ * The function serializes the calls of several processors.  It disables
+ * interrupts during the call.
+ *
+ * @param addr is the begin address of the memory area.
+ *
+ * @param size is the size in bytes of the memory area.
+ *
+ * @param flags are the attributes of the memory area.
+ *
+ * @return Returns the status of aarch64_mmu_set_translation_table_entries().
+ */
 rtems_status_code aarch64_mmu_map(
   uintptr_t addr,
   uint64_t  size,

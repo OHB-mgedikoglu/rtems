@@ -35,7 +35,13 @@
  */
 
 #include <bsp/aarch64-mmu.h>
-#include <rtems/score/cpu.h>
+#include <rtems/rtems/intr.h>
+
+/*
+ * The lock serializes the changes of the translation tables by several
+ * processors.
+ */
+RTEMS_INTERRUPT_LOCK_DEFINE( static, aarch64_mmu_lock, "AArch64 MMU" );
 
 /*
  * This must have a non-header implementation because it is used by libdebugger.
@@ -52,14 +58,10 @@ rtems_status_code aarch64_mmu_map(
     .flags = flags
   };
   rtems_status_code sc;
-  ISR_Level        level;
+  rtems_interrupt_lock_context lock_context;
   aarch64_mmu_control *control = &aarch64_mmu_instance;
 
-  /*
-   * Disable interrupts so they don't run while the MMU tables are being
-   * modified.
-   */
-  _ISR_Local_disable( level );
+  rtems_interrupt_lock_acquire( &aarch64_mmu_lock, &lock_context );
 
   sc = aarch64_mmu_set_translation_table_entries(
     control,
@@ -72,7 +74,7 @@ rtems_status_code aarch64_mmu_map(
   _AARCH64_Data_synchronization_barrier();
   _AARCH64_Instruction_synchronization_barrier();
 
-  _ISR_Local_enable( level );
+  rtems_interrupt_lock_release( &aarch64_mmu_lock, &lock_context );
 
   return sc;
 }
