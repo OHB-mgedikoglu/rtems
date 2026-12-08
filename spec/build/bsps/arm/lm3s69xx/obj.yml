@@ -38,6 +38,7 @@ source:
 - bsps/arm/lm3s69xx/start/io.c
 - bsps/arm/lm3s69xx/start/syscon.c
 - bsps/arm/shared/clock/clock-armv7m.c
+- bsps/arm/shared/cpucounter/cpucounter-armv7m.c
 - bsps/arm/shared/irq/irq-armv7m.c
 - bsps/arm/shared/irq/irq-dispatch-armv7m.c
 - bsps/arm/shared/start/bsp-start-memcpy.S
@@ -45,8 +46,6 @@ source:
 - bsps/arm/shared/start/bspstarthook0-empty.c
 - bsps/shared/cache/nocache.c
 - bsps/shared/dev/btimer/btimer-cpucounter.c
-- bsps/shared/dev/cpucounter/cpucounterfrequency.c
-- bsps/shared/dev/cpucounter/cpucounterread.c
 - bsps/shared/dev/getentropy/getentropy-cpucounter.c
 - bsps/shared/dev/serial/legacy-console-control.c
 - bsps/shared/dev/serial/legacy-console-select.c
