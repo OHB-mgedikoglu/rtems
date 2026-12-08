@@ -1,0 +1,27 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+actions:
+- get-integer: null
+- define: null
+build-type: option
+copyrights:
+- Copyright (C) 2022 embedded brains GmbH & Co. KG
+default:
+- enabled-by:
+    and:
+    - riscv/mpfs_u54
+    - RTEMS_SMP
+  value: 4
+- enabled-by:
+  - riscv/mpfs_e51
+  - riscv/mpfs_u54
+  value: 1
+- enabled-by: true
+  value: null
+description: |
+  This option defines the count of harts which the BSP uses.  Where it has
+  no value, the BSP reads the hart count from the device tree.
+enabled-by: true
+format: '{}'
+links: []
+name: RISCV_HART_COUNT
+type: build

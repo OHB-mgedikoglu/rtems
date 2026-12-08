@@ -1,0 +1,22 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+actions:
+- get-integer: null
+- format-and-define: null
+build-type: option
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+default:
+- enabled-by:
+  - riscv/mpfs_e51
+  - riscv/mpfs_u54
+  value: 150000000
+- enabled-by: true
+  value: null
+description: |
+  This is the clock frequency in Hz of the NS16550 device which the kernel
+  I/O support uses.
+enabled-by: true
+format: '{}'
+links: []
+name: RISCV_CONSOLE_KERNEL_IO_CLOCK
+type: build

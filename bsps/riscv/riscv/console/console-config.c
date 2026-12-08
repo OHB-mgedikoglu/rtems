@@ -11,7 +11,7 @@
  */
 
 /*
- * Copyright (C) 2018 embedded brains GmbH & Co. KG
+ * Copyright (C) 2018, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -74,10 +74,12 @@ static struct {
   int (*getchar)(rtems_termios_device_context *base);
 } riscv_console;
 
+#ifndef RISCV_CONSOLE_KERNEL_IO_BASE
 static int riscv_output_char(int c)
 {
   return (*riscv_console.output_char)(riscv_console.context, c);
 }
+#endif
 
 #ifdef RISCV_ENABLE_HTIF_SUPPORT
 static int riscv_htif_output_char(rtems_termios_device_context *base, int c)
@@ -292,9 +294,12 @@ static void riscv_console_probe(void)
     node = fdt_next_node(fdt, node, NULL);
   }
 
+#ifndef RISCV_CONSOLE_KERNEL_IO_BASE
   BSP_output_char = riscv_output_char;
+#endif
 }
 
+#ifndef RISCV_CONSOLE_KERNEL_IO_BASE
 static int riscv_output_char_init(int c)
 {
   riscv_console_probe();
@@ -304,6 +309,7 @@ static int riscv_output_char_init(int c)
 BSP_output_char_function_type BSP_output_char = riscv_output_char_init;
 
 BSP_polling_getchar_function_type BSP_poll_char = NULL;
+#endif
 
 rtems_status_code console_initialize(
   rtems_device_major_number major,

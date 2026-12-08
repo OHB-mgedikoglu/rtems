@@ -7,9 +7,15 @@ build-type: option
 copyrights:
 - Copyright (C) 2020 embedded brains GmbH & Co. KG
 default:
+- enabled-by: riscv/mpfs_e51
+  value:
+  - -march=rv64imc
+  - -mabi=lp64
+  - -mcmodel=medany
+  - -mstrict-align
 - enabled-by:
   - riscv/beaglevfire
-  - riscv/mpfs64imafdc
+  - riscv/mpfs_u54
   value:
   - -march=rv64imafdc
   - -mabi=lp64d

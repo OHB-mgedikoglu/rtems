@@ -26,8 +26,11 @@ source:
 - bsps/riscv/riscv/console/console-config.c
 - bsps/riscv/riscv/console/fe310-uart.c
 - bsps/riscv/riscv/console/htif.c
+- bsps/riscv/riscv/console/printk_support.c
 - bsps/riscv/riscv/start/bsp_fatal_halt.c
 - bsps/riscv/riscv/start/bspstart.c
+- bsps/riscv/riscv/start/fdt-support.c
+- bsps/riscv/riscv/start/get-core-frequency.c
 - bsps/riscv/shared/clock/clockdrv.c
 - bsps/riscv/shared/fdt/riscv-fdt-irq.c
 - bsps/riscv/shared/fdt/riscv-fdt.c

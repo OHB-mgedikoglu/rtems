@@ -8,7 +8,7 @@ copyrights:
 default:
 - enabled-by: riscv/beaglevfire
   value: 1
-- enabled-by: riscv/mpfs64imafdc
+- enabled-by: riscv/mpfs_u54
   value: 1
 - enabled-by: true
   value: 0

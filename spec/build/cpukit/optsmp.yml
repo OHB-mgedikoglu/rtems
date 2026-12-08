@@ -31,7 +31,7 @@ enabled-by:
 - riscv/griscv
 - riscv/grv32imac
 - riscv/grv32imafdc
-- riscv/mpfs64imafdc
+- riscv/mpfs_u54
 - riscv/noelgp32
 - riscv/noelmcl32
 - riscv/noelgp64
