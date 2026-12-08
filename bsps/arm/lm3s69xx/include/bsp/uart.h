@@ -52,6 +52,14 @@ extern "C" {
 
 extern const console_fns lm3s69xx_uart_fns;
 
+/**
+ * @brief Enables the clock of the UART and sets up its registers for the
+ *   polled output.
+ *
+ * @param minor is the minor number of the UART.
+ */
+void lm3s69xx_uart_initialize_registers(int minor);
+
 #ifdef __cplusplus
 }
 #endif /* __cplusplus */

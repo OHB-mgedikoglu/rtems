@@ -22,14 +22,14 @@
 
 static volatile lm3s69xx_uart *get_uart_regs(int minor)
 {
-  console_tbl *ct = Console_Port_Tbl [minor];
+  const console_tbl *ct = &Console_Configuration_Ports[minor];
 
   return (lm3s69xx_uart *) ct->ulCtrlPort1;
 }
 
 static unsigned int get_uart_number(int minor)
 {
-  console_tbl *ct = Console_Port_Tbl [minor];
+  const console_tbl *ct = &Console_Configuration_Ports[minor];
 
   return (unsigned int)ct->pDeviceParams;
 }
@@ -70,13 +70,17 @@ static void irq_handler(void *arg)
   } while (uart->mis != 0);
 }
 
-static void initialize(int minor)
+void lm3s69xx_uart_initialize_registers(int minor)
 {
-  const console_tbl *ct = Console_Port_Tbl[minor];
   volatile lm3s69xx_uart *uart = get_uart_regs(minor);
   unsigned int num = get_uart_number(minor);
 
   lm3s69xx_syscon_enable_uart_clock(num, true);
+
+  /* Let the UART send the characters of an earlier initialization */
+  while ((uart->fr & UARTFR_BUSY) != 0) {
+    /* Wait */
+  }
 
   uart->ctl = 0;
 
@@ -86,6 +90,13 @@ static void initialize(int minor)
 
   uart->lcrh = UARTLCRH_WLEN(0x3) | UARTLCRH_FEN;
   uart->ctl = UARTCTL_RXE | UARTCTL_TXE | UARTCTL_UARTEN;
+}
+
+static void initialize(int minor)
+{
+  const console_tbl *ct = &Console_Configuration_Ports[minor];
+
+  lm3s69xx_uart_initialize_registers(minor);
 
   int rv = rtems_interrupt_handler_install(ct->ulIntVector, "UART",
       RTEMS_INTERRUPT_UNIQUE, irq_handler, (void *)minor);
