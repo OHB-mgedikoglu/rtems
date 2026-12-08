@@ -37,17 +37,20 @@ runs:
         REF: ${{ github.ref }}
       run: |
         set -euo pipefail
-        keys="$(gh cache list --repo "${GITHUB_REPOSITORY}" --ref "${REF}" \
-          --key "${PREFIX}" --limit 100 --json key --jq '.[].key')"
+        # The REST API needs no option of a gh cache command, so the gh of
+        # each image works.  The key parameter of the list matches a prefix.
+        caches="/repos/${GITHUB_REPOSITORY}/actions/caches"
+        entries="$(gh api --method GET --paginate "${caches}" \
+          -f key="${PREFIX}" -f ref="${REF}" -F per_page=100 \
+          --jq '.actions_caches[] | [.id, .key] | @tsv')"
         # Without the saved entry, a deletion would leave nothing to restore.
-        if ! grep -qxF -- "${KEY}" <<<"${keys}"; then
+        if ! cut -f2 <<<"${entries}" | grep -qxF -- "${KEY}"; then
           echo "::warning::There is no entry ${KEY}, so no entry is deleted."
           exit 0
         fi
-        while read -r key; do
+        while IFS=$'\t' read -r id key; do
           if test "${key}" != "${KEY}"; then
             echo "delete ${key}"
-            gh cache delete --repo "${GITHUB_REPOSITORY}" --ref "${REF}" \
-              -- "${key}"
+            gh api --method DELETE "${caches}/${id}"
           fi
-        done <<<"${keys}"
+        done <<<"${entries}"

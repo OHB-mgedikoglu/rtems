@@ -49,11 +49,23 @@ env:
   # builds.
   BUILD_PACKAGES: ${{ github.ref == 'refs/heads/eb/main' || github.event.pull_request.base.ref == 'eb/main' }}
   TOOLS_PACKAGE: ghcr.io/${{ github.repository_owner }}/rtems-tools
+  # Hephaistos builds the tools in the 24.04 image.  The tag of the tools
+  # names this system.
+  TOOLS_OS: ubuntu24
   # Each architecture keeps this number of tools package versions.
   TOOLS_PACKAGE_VERSIONS: 2
+  # The source package of the analyzers keeps this number of versions.
   ANALYZERS_PACKAGE: ghcr.io/${{ github.repository_owner }}/rtems-analyzers
-  # The analyzers package keeps this number of versions.
   ANALYZERS_PACKAGE_VERSIONS: 2
+  # The image of the CI.  Each Ubuntu version keeps this number of image
+  # versions.
+  IMAGE_PACKAGE: ghcr.io/${{ github.repository_owner }}/rtems-ci
+  IMAGE_PACKAGE_VERSIONS: 2
+# A container job runs a step with sh by default.  The steps use the shell
+# of a step on the host.
+defaults:
+  run:
+    shell: bash -e {0}
 jobs:
   Argos:
     name: Argos
@@ -123,13 +135,314 @@ jobs:
         path: inspect-changes.md
         overwrite: true
 
-  Hephaistos:
-    name: Hephaistos
+  Atlas:
+    name: Atlas (${{ matrix.ubuntu }})
     needs: Argos
     # Argos runs only for a pull request.  A pull request run needs its
     # success.
     if: ${{ !cancelled() && (needs.Argos.result == 'success' || github.event_name != 'pull_request') }}
     runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: read
+      packages: write
+    timeout-minutes: 300
+    # The image of a job cannot depend on the files of the repository, so
+    # Atlas names the images for the jobs which run in them.  Each leg
+    # waits for both images of a run of eb/main, so both legs write the
+    # same references.
+    outputs:
+      image-24: ${{ steps.images.outputs.image-24 }}
+      image-26: ${{ steps.images.outputs.image-26 }}
+    strategy:
+      fail-fast: false
+      matrix:
+        ubuntu: ["24.04", "26.04"]
+    env:
+      UBUNTU: ${{ matrix.ubuntu }}
+      # The corresponding source does not depend on the Ubuntu version, so
+      # one image build provides it.
+      SOURCE_BUILD: ${{ matrix.ubuntu == '24.04' }}
+      # A run of eb/main and a pull request against it from a branch of this
+      # repository push the image to the private registry.  A pull request
+      # from a fork has no write access to the registry.
+      PUSH_IMAGE: ${{ ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/eb/main') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.base.ref == 'eb/main') }}
+    steps:
+    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      with:
+        # Nothing in this job pushes to git, and it handles the content of
+        # a pull request.  Do not leave the token in .git/config.
+        persist-credentials: false
+    - name: Set up Python
+      uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+      with:
+        python-version: "3.12"
+    - name: Identify the image
+      id: image
+      # The tag names the Ubuntu version and the recipe of the image.  All
+      # branches use the recipe of eb/main.  The source package keeps the
+      # tag scheme of the runner image.
+      env:
+        RECIPE: ${{ hashFiles('tooling/Dockerfile', 'bin/build_analyzers.py', 'bin/build_tools.py', 'spec-pkg-analyzers/**/*.yml') }}
+      run: |
+        version="$(sed -n 's/^RTEMS_VERSION ?= //p' Makefile)"
+        {
+          echo "tag=ubuntu${UBUNTU}-${RECIPE}"
+          echo "version-tag=ubuntu${UBUNTU}-rtems${version}"
+          echo "source-tag=${ImageOS}-${RECIPE}"
+          echo "source-version-tag=${ImageOS}-rtems${version}"
+        } >>"${GITHUB_OUTPUT}"
+    - name: Look up the image
+      id: lookup
+      # A run which does not publish waits while a run of eb/main builds the
+      # image, so that the image is not built twice.
+      env:
+        REFERENCE: ${{ env.IMAGE_PACKAGE }}:${{ steps.image.outputs.tag }}
+        VERSION_REFERENCE: ${{ env.IMAGE_PACKAGE }}:${{ steps.image.outputs.version-tag }}
+        JOB: Atlas (${{ matrix.ubuntu }})
+        TOKEN: ${{ github.token }}
+      run: |
+        status=0
+        if [ "${SAVE_CACHE}" = true ]; then
+          python3 .github/registry.py exists "${REFERENCE}" || status=$?
+        elif [ "${BUILD_PACKAGES}" = true ]; then
+          python3 .github/registry.py wait "${REFERENCE}" "${JOB}" \
+            tooling/Dockerfile bin/build_analyzers.py bin/build_tools.py \
+            spec-pkg-analyzers || status=$?
+        else
+          python3 .github/registry.py wait "${VERSION_REFERENCE}" "${JOB}" ||
+            status=$?
+          if [ "${status}" = 2 ]; then
+            echo "::error::The image ${VERSION_REFERENCE} does not exist.  A push or a manual run of eb/main publishes it."
+            exit 1
+          fi
+        fi
+        case "${status}" in
+          0) echo "found=true" >>"${GITHUB_OUTPUT}" ;;
+          2) echo "found=false" >>"${GITHUB_OUTPUT}" ;;
+          *) exit 1 ;;
+        esac
+    - name: Look up the source package
+      id: source
+      # The image and its corresponding source go to the registry together.
+      # A run which pushes builds the image again if only its source is
+      # missing.
+      if: ${{ env.SOURCE_BUILD == 'true' && env.PUSH_IMAGE == 'true' }}
+      env:
+        REFERENCE: ${{ env.ANALYZERS_PACKAGE }}:${{ steps.image.outputs.source-tag }}
+        TOKEN: ${{ github.token }}
+      run: |
+        status=0
+        python3 .github/registry.py exists "${REFERENCE}" || status=$?
+        case "${status}" in
+          0) echo "found=true" >>"${GITHUB_OUTPUT}" ;;
+          2) echo "found=false" >>"${GITHUB_OUTPUT}" ;;
+          *) exit 1 ;;
+        esac
+    - name: Name the images
+      id: images
+      # A run which pushes its images uses them.  A pull request from a fork
+      # against eb/main uses the image of its recipe if it exists.  Each
+      # other run uses the images with the version tag.
+      env:
+        RECIPE: ${{ hashFiles('tooling/Dockerfile', 'bin/build_analyzers.py', 'bin/build_tools.py', 'spec-pkg-analyzers/**/*.yml') }}
+        TOKEN: ${{ github.token }}
+      run: |
+        version="$(sed -n 's/^RTEMS_VERSION ?= //p' Makefile)"
+        for ubuntu in 24.04 26.04; do
+          reference="${IMAGE_PACKAGE}:ubuntu${ubuntu}-${RECIPE}"
+          status=0
+          if [ "${PUSH_IMAGE}" = true ]; then
+            :
+          elif [ "${BUILD_PACKAGES}" = true ]; then
+            python3 .github/registry.py wait "${reference}" \
+              "Atlas (${ubuntu})" tooling/Dockerfile bin/build_analyzers.py \
+              bin/build_tools.py spec-pkg-analyzers || status=$?
+          else
+            status=2
+          fi
+          case "${status}" in
+            0) ;;
+            2) reference="${IMAGE_PACKAGE}:ubuntu${ubuntu}-rtems${version}"
+               if [ "${BUILD_PACKAGES}" = true ] &&
+                   ! python3 .github/registry.py exists "${reference}"; then
+                 echo "::error::The image ${reference} does not exist.  A push or a manual run of eb/main publishes it."
+                 exit 1
+               fi ;;
+            *) exit 1 ;;
+          esac
+          echo "image-${ubuntu%%.*}=${reference}" >>"${GITHUB_OUTPUT}"
+          echo "Ubuntu ${ubuntu}: ${reference}"
+        done
+    - name: Free disk space
+      # The build stage of LLVM and the layers of the image need more space
+      # than the runner image leaves free.  The job does not use the SDKs
+      # which this step removes.
+      if: ${{ steps.lookup.outputs.found != 'true' || steps.source.outputs.found == 'false' }}
+      run: |
+        df -h /
+        sudo rm -rf /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/.ghcup \
+          /usr/local/lib/android /usr/share/dotnet /usr/share/swift
+        docker system prune --all --force >/dev/null
+        df -h /
+    - name: Build the image
+      # The step timeout stays below the job timeout, so the log steps
+      # still run.  The ci stage checks the versions of the analyzers.  The
+      # CI does not build the package image of the same Dockerfile.
+      if: ${{ steps.lookup.outputs.found != 'true' || steps.source.outputs.found == 'false' }}
+      timeout-minutes: 240
+      env:
+        # The source package of a pull request names its head commit,
+        # because no branch holds the merge commit.
+        COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        REFERENCE: ${{ env.IMAGE_PACKAGE }}:${{ steps.image.outputs.tag }}
+        SOURCE: ${{ github.server_url }}/${{ github.repository }}
+      run: |
+        docker build -f tooling/Dockerfile --provenance=false \
+          --build-arg "UBUNTU=${UBUNTU}" --build-arg "RTEMS_COMMIT=${COMMIT}" \
+          --label "org.opencontainers.image.source=${SOURCE}" \
+          --target ci --progress plain -t "${REFERENCE}" . \
+          >>"log-image-${UBUNTU}.txt" 2>&1
+    - name: Export the corresponding source
+      # The build cache of the image provides the source stage.
+      if: ${{ env.SOURCE_BUILD == 'true' && (steps.lookup.outputs.found != 'true' || steps.source.outputs.found == 'false') }}
+      env:
+        COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+      run: |
+        docker build -f tooling/Dockerfile --provenance=false \
+          --build-arg "UBUNTU=${UBUNTU}" --build-arg "RTEMS_COMMIT=${COMMIT}" \
+          --target source --output type=local,dest=analyzers-dist . \
+          >>"log-image-${UBUNTU}.txt" 2>&1
+    - name: Image log tail
+      if: ${{ always() && hashFiles(format('log-image-{0}.txt', matrix.ubuntu)) != '' }}
+      run: |
+        tail -n 1000 "log-image-${UBUNTU}.txt"
+    - name: Image log artifact
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      if: ${{ always() && hashFiles(format('log-image-{0}.txt', matrix.ubuntu)) != '' }}
+      with:
+        name: log-image-${{ matrix.ubuntu }}
+        path: log-image-${{ matrix.ubuntu }}.txt
+        overwrite: true
+    # The image contains GPL code.  The images stay in the private registry,
+    # and no artifact holds an image.  The source package offers the license
+    # summary and the corresponding source of the analyzers.
+    - name: Analyzers source artifact
+      if: ${{ env.SOURCE_BUILD == 'true' && (steps.lookup.outputs.found != 'true' || steps.source.outputs.found == 'false') }}
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      with:
+        name: analyzers-source
+        path: |
+          analyzers-dist/LICENSES.txt
+          analyzers-dist/README.txt
+          analyzers-dist/source
+        compression-level: 0
+        retention-days: 1
+        overwrite: true
+    - name: Log in to the registry
+      if: ${{ env.PUSH_IMAGE == 'true' }}
+      env:
+        TOKEN: ${{ github.token }}
+      run: |
+        docker login ghcr.io --username "${GITHUB_ACTOR}" --password-stdin \
+          <<<"${TOKEN}"
+    - name: Set up ORAS
+      if: ${{ env.PUSH_IMAGE == 'true' }}
+      uses: oras-project/setup-oras@005458ad77f1c8facd38a094e4af2e69e5607ff4 # v2.0.2
+      with:
+        version: 1.3.4
+    - name: Publish the source package
+      # The source annotation links the package to the repository.  The
+      # source goes before the 24.04 image of this leg.  The 26.04 leg does
+      # not wait for it.
+      if: ${{ steps.source.outputs.found == 'false' }}
+      working-directory: analyzers-dist
+      env:
+        REFERENCE: ${{ env.ANALYZERS_PACKAGE }}:${{ steps.image.outputs.source-tag }}
+        SOURCE: ${{ github.server_url }}/${{ github.repository }}
+        TOKEN: ${{ github.token }}
+      run: |
+        oras login ghcr.io --username "${GITHUB_ACTOR}" --password-stdin \
+          <<<"${TOKEN}"
+        oras push "${REFERENCE}" \
+          --annotation "org.opencontainers.image.source=${SOURCE}" \
+          LICENSES.txt:text/plain \
+          README.txt:text/plain \
+          source/*
+    - name: Publish the image
+      if: ${{ steps.lookup.outputs.found != 'true' && env.PUSH_IMAGE == 'true' }}
+      env:
+        REFERENCE: ${{ env.IMAGE_PACKAGE }}:${{ steps.image.outputs.tag }}
+      run: |
+        docker push "${REFERENCE}"
+    - name: Tag the image version
+      # The version tag names the one image of this Ubuntu version for this
+      # RTEMS version.  A tag of ORAS adds no package version.
+      if: ${{ env.SAVE_CACHE == 'true' }}
+      env:
+        REFERENCE: ${{ env.IMAGE_PACKAGE }}:${{ steps.image.outputs.tag }}
+        VERSION_TAG: ${{ steps.image.outputs.version-tag }}
+        TOKEN: ${{ github.token }}
+      run: |
+        oras login ghcr.io --username "${GITHUB_ACTOR}" --password-stdin \
+          <<<"${TOKEN}"
+        oras tag "${REFERENCE}" "${VERSION_TAG}"
+    - name: Tag the source package version
+      if: ${{ env.SAVE_CACHE == 'true' && env.SOURCE_BUILD == 'true' }}
+      env:
+        REFERENCE: ${{ env.ANALYZERS_PACKAGE }}:${{ steps.image.outputs.source-tag }}
+        VERSION_TAG: ${{ steps.image.outputs.source-version-tag }}
+        TOKEN: ${{ github.token }}
+      run: |
+        oras login ghcr.io --username "${GITHUB_ACTOR}" --password-stdin \
+          <<<"${TOKEN}"
+        oras tag "${REFERENCE}" "${VERSION_TAG}"
+    - name: Delete the older images
+      # Each Ubuntu version keeps the image with the version tag and the
+      # IMAGE_PACKAGE_VERSIONS newest other images, for example of pull
+      # requests.
+      if: ${{ env.SAVE_CACHE == 'true' }}
+      env:
+        GH_TOKEN: ${{ github.token }}
+        OWNER: ${{ github.repository_owner }}
+      run: |
+        versions="/orgs/${OWNER}/packages/container/${IMAGE_PACKAGE##*/}/versions"
+        gh api --paginate "${versions}" --jq \
+          ".[] | select(any(.metadata.container.tags[]; startswith(\"ubuntu${UBUNTU}-\"))) | select(all(.metadata.container.tags[]; test(\"-rtems[0-9]+\$\") | not)) | [.created_at, .id] | @tsv" |
+          sort -r | tail -n "+$((IMAGE_PACKAGE_VERSIONS + 1))" |
+          while read -r created id; do
+            echo "delete version ${id} of ${created}"
+            gh api --method DELETE "${versions}/${id}"
+          done
+    - name: Delete the older source packages
+      # A version holds the license summary and the corresponding source,
+      # so a deletion removes both.  The version with the version tag stays.
+      if: ${{ env.SAVE_CACHE == 'true' && env.SOURCE_BUILD == 'true' }}
+      env:
+        GH_TOKEN: ${{ github.token }}
+        OWNER: ${{ github.repository_owner }}
+      run: |
+        versions="/orgs/${OWNER}/packages/container/${ANALYZERS_PACKAGE##*/}/versions"
+        gh api --paginate "${versions}" --jq \
+          '.[] | select(all(.metadata.container.tags[]; test("-rtems[0-9]+$") | not)) | [.created_at, .id] | @tsv' |
+          sort -r | tail -n "+$((ANALYZERS_PACKAGE_VERSIONS + 1))" |
+          while read -r created id; do
+            echo "delete version ${id} of ${created}"
+            gh api --method DELETE "${versions}/${id}"
+          done
+  Hephaistos:
+    name: Hephaistos
+    needs: [Argos, Atlas]
+    # Argos runs only for a pull request.  A pull request run needs its
+    # success.
+    if: ${{ !cancelled() && needs.Atlas.result == 'success' && (needs.Argos.result == 'success' || github.event_name != 'pull_request') }}
+    runs-on: ubuntu-24.04
+    # The job runs in the image of the CI, see Atlas.
+    container:
+      image: ${{ needs.Atlas.outputs.image-24 }}
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
     permissions:
       actions: read
       contents: read
@@ -160,24 +473,26 @@ jobs:
         # Nothing in this job pushes, and it handles the content of
         # a pull request.  Do not leave the token in .git/config.
         persist-credentials: false
-    - name: Set up Python
-      uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
-      with:
-        python-version: "3.12"
+    - name: Trust the checkout
+      # The job runs as root in the container, and the user of the runner
+      # owns the workspace.  The checkout action registers the directory
+      # only for its own git commands.
+      run: |
+        git config --global --add safe.directory "${GITHUB_WORKSPACE}"
     - name: Identify the tools
       id: tools
-      # The tag names the operating system of the runner image, the
-      # architecture and the toolchain recipe and nothing else.  The
-      # toolchains link against the libraries of that operating system.  All
-      # branches use the recipe of eb/main, so they share one set of
-      # toolchains.  The image variables exist in the process environment
-      # only, not in the env context of an expression.
+      # The tag names the system which builds the tools, the architecture
+      # and the toolchain recipe and nothing else.  Hephaistos builds the
+      # tools in the 24.04 image.  The gr712rc job of Zerberus runs in the
+      # 26.04 image and uses the same tools, so the tag takes the system
+      # from TOOLS_OS and not from the image of the job.  All branches use
+      # the recipe of eb/main, so they share one set of toolchains.
       env:
         RECIPE: ${{ hashFiles('bin/build_tools.py', 'spec-pkg-tools/**/*.yml') }}
       run: |
         version="$(sed -n 's/^RTEMS_VERSION ?= //p' Makefile)"
-        echo "tag=${ImageOS}-${TOOLS_ARCH}-${RECIPE}" >>"${GITHUB_OUTPUT}"
-        echo "version-tag=${ImageOS}-${TOOLS_ARCH}-rtems${version}" \
+        echo "tag=${TOOLS_OS}-${TOOLS_ARCH}-${RECIPE}" >>"${GITHUB_OUTPUT}"
+        echo "version-tag=${TOOLS_OS}-${TOOLS_ARCH}-rtems${version}" \
           >>"${GITHUB_OUTPUT}"
     - name: Look up the tools package
       id: lookup
@@ -222,8 +537,6 @@ jobs:
       if: ${{ steps.lookup.outputs.found != 'true' }}
       timeout-minutes: 270
       run: |
-        sudo apt-get update
-        sudo apt-get -y install binutils-multiarch bison build-essential cmake flex git gnutls-dev meson libglib2.0-dev libpixman-1-dev libssl-dev ninja-build
         make tools TOOLS_OPTIONS=--distribution-directory=tools-dist >log-tools.txt 2>&1
     - name: Tools log tail
       if: ${{ always() && hashFiles('log-tools.txt') != '' }}
@@ -319,183 +632,20 @@ jobs:
             gh api --method DELETE "${versions}/${id}"
           done
 
-  asklepios:
-    name: Asklepios
-    needs: Argos
-    # Argos runs only for a pull request.  A pull request run needs its
-    # success.
-    if: ${{ !cancelled() && (needs.Argos.result == 'success' || github.event_name != 'pull_request') }}
-    runs-on: ubuntu-24.04
-    permissions:
-      actions: read
-      contents: read
-      packages: write
-    timeout-minutes: 300
-    steps:
-    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
-      with:
-        # Nothing in this job pushes, and it handles the content of
-        # a pull request.  Do not leave the token in .git/config.
-        persist-credentials: false
-    - name: Set up Python
-      uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
-      with:
-        python-version: "3.12"
-    - name: Identify the analyzers
-      id: analyzers
-      # The tag names the operating system of the runner image and the recipe
-      # of the static analysis tools.  The tools link against the libraries
-      # of that operating system.  All branches use the recipe of eb/main.
-      env:
-        RECIPE: ${{ hashFiles('bin/build_analyzers.py', 'bin/build_tools.py', 'spec-pkg-analyzers/**/*.yml') }}
-      run: |
-        version="$(sed -n 's/^RTEMS_VERSION ?= //p' Makefile)"
-        echo "tag=${ImageOS}-${RECIPE}" >>"${GITHUB_OUTPUT}"
-        echo "version-tag=${ImageOS}-rtems${version}" >>"${GITHUB_OUTPUT}"
-    - name: Look up the analyzers package
-      id: lookup
-      # A run which does not publish waits while a run of eb/main builds the
-      # analyzers, so that the analyzers are not built twice.
-      env:
-        REFERENCE: ${{ env.ANALYZERS_PACKAGE }}:${{ steps.analyzers.outputs.tag }}
-        VERSION_REFERENCE: ${{ env.ANALYZERS_PACKAGE }}:${{ steps.analyzers.outputs.version-tag }}
-        TOKEN: ${{ github.token }}
-      run: |
-        status=0
-        if [ "${SAVE_CACHE}" = true ]; then
-          python3 .github/registry.py exists "${REFERENCE}" || status=$?
-        elif [ "${BUILD_PACKAGES}" = true ]; then
-          python3 .github/registry.py wait "${REFERENCE}" Asklepios \
-            bin/build_analyzers.py bin/build_tools.py spec-pkg-analyzers || status=$?
-        else
-          python3 .github/registry.py wait "${VERSION_REFERENCE}" Asklepios ||
-            status=$?
-          if [ "${status}" = 2 ]; then
-            echo "::error::The analyzers ${VERSION_REFERENCE} do not exist.  A push or a manual run of eb/main publishes them."
-            exit 1
-          fi
-        fi
-        case "${status}" in
-          0) echo "found=true" >>"${GITHUB_OUTPUT}" ;;
-          2) echo "found=false" >>"${GITHUB_OUTPUT}" ;;
-          *) exit 1 ;;
-        esac
-    - name: Set up uv
-      if: ${{ steps.lookup.outputs.found != 'true' }}
-      uses: ./.github/actions/fetch-uv
-      with:
-        publish: false
-    - name: Build analyzers
-      # The step timeout stays below the job timeout, so the log steps
-      # still run.
-      if: ${{ steps.lookup.outputs.found != 'true' }}
-      timeout-minutes: 270
-      run: |
-        sudo apt-get update
-        sudo apt-get -y install build-essential cmake git ninja-build
-        make analyzers ANALYZERS_OPTIONS=--distribution-directory=analyzers-dist >log-analyzers.txt 2>&1
-    - name: Analyzers log tail
-      if: ${{ always() && hashFiles('log-analyzers.txt') != '' }}
-      run: |
-        tail -n 1000 log-analyzers.txt
-    - name: Analyzers log artifact
-      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-      if: ${{ always() && hashFiles('log-analyzers.txt') != '' }}
-      with:
-        name: log-analyzers
-        path: log-analyzers.txt
-        overwrite: true
-    - name: Pack the analyzers
-      if: ${{ steps.lookup.outputs.found != 'true' }}
-      run: |
-        tar -cf - analyzers | zstd -T0 --quiet >analyzers-dist/analyzers.tar.zst
-    # The analyzers contain GPL code.  Each place which offers the analyzers
-    # offers the license summary and the corresponding source as well.
-    - name: Analyzers artifact
-      # The later jobs of the run take the analyzers from here if there is
-      # no package, for example in a pull request which changes the recipe.
-      if: ${{ steps.lookup.outputs.found != 'true' }}
-      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-      with:
-        name: analyzers
-        path: |
-          analyzers-dist/LICENSES.txt
-          analyzers-dist/README.txt
-          analyzers-dist/analyzers.tar.zst
-        compression-level: 0
-        retention-days: 1
-        overwrite: true
-    - name: Analyzers source artifact
-      if: ${{ steps.lookup.outputs.found != 'true' }}
-      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-      with:
-        name: analyzers-source
-        path: |
-          analyzers-dist/LICENSES.txt
-          analyzers-dist/README.txt
-          analyzers-dist/source
-        compression-level: 0
-        retention-days: 1
-        overwrite: true
-    - name: Set up ORAS
-      if: ${{ env.SAVE_CACHE == 'true' }}
-      uses: oras-project/setup-oras@005458ad77f1c8facd38a094e4af2e69e5607ff4 # v2.0.2
-      with:
-        version: 1.3.4
-    - name: Publish the analyzers package
-      # The source annotation links the package to the repository.
-      if: ${{ steps.lookup.outputs.found != 'true' && env.SAVE_CACHE == 'true' }}
-      working-directory: analyzers-dist
-      env:
-        REFERENCE: ${{ env.ANALYZERS_PACKAGE }}:${{ steps.analyzers.outputs.tag }}
-        SOURCE: ${{ github.server_url }}/${{ github.repository }}
-        TOKEN: ${{ github.token }}
-      run: |
-        oras login ghcr.io --username "${GITHUB_ACTOR}" --password-stdin \
-          <<<"${TOKEN}"
-        oras push "${REFERENCE}" \
-          --annotation "org.opencontainers.image.source=${SOURCE}" \
-          analyzers.tar.zst:application/zstd \
-          LICENSES.txt:text/plain \
-          README.txt:text/plain \
-          source/*
-    - name: Tag the analyzers version
-      # The version tag names the one set of analyzers for this RTEMS
-      # version.
-      if: ${{ env.SAVE_CACHE == 'true' }}
-      env:
-        REFERENCE: ${{ env.ANALYZERS_PACKAGE }}:${{ steps.analyzers.outputs.tag }}
-        VERSION_TAG: ${{ steps.analyzers.outputs.version-tag }}
-        TOKEN: ${{ github.token }}
-      run: |
-        oras login ghcr.io --username "${GITHUB_ACTOR}" --password-stdin \
-          <<<"${TOKEN}"
-        oras tag "${REFERENCE}" "${VERSION_TAG}"
-    - name: Delete the older analyzers packages
-      # A version holds the analyzers together with their source, so a
-      # deletion removes both.
-      if: ${{ steps.lookup.outputs.found != 'true' && env.SAVE_CACHE == 'true' }}
-      env:
-        GH_TOKEN: ${{ github.token }}
-        OWNER: ${{ github.repository_owner }}
-      run: |
-        versions="/orgs/${OWNER}/packages/container/${ANALYZERS_PACKAGE##*/}/versions"
-        gh api --paginate "${versions}" --jq \
-          '.[] | [.created_at, .id] | @tsv' |
-          sort -r | tail -n "+$((ANALYZERS_PACKAGE_VERSIONS + 1))" |
-          while read -r created id; do
-            echo "delete version ${id} of ${created}"
-            gh api --method DELETE "${versions}/${id}"
-          done
-
   Zerberus:
     name: Zerberus (${{ matrix.arch }}/${{ matrix.bsp }})
-    needs: [Argos, Hephaistos]
+    needs: [Argos, Hephaistos, Atlas]
     # Run whenever the toolchain of the package exists.  A toolchain failure
     # for an unrelated architecture must not hide a package test regression.
     # The branch rtems.org/ci holds no specification, so it has no package.
-    if: ${{ !cancelled() && (needs.Argos.result == 'success' || github.event_name != 'pull_request') && needs.Hephaistos.result != 'cancelled' && (github.event.pull_request.base.ref || github.ref_name) != 'rtems.org/ci' }}
+    if: ${{ !cancelled() && needs.Atlas.result == 'success' && (needs.Argos.result == 'success' || github.event_name != 'pull_request') && needs.Hephaistos.result != 'cancelled' && (github.event.pull_request.base.ref || github.ref_name) != 'rtems.org/ci' }}
     runs-on: ubuntu-24.04
+    # The job runs in the image of the CI, see Atlas.
+    container:
+      image: ${{ matrix.ubuntu == '26.04' && needs.Atlas.outputs.image-26 || needs.Atlas.outputs.image-24 }}
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
     permissions:
       # The save of a cache entry deletes the entry which it replaces.
       actions: write
@@ -505,15 +655,21 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # gr712rc runs in the 26.04 image, so that each pull request uses
+        # both images.
         include:
         - arch: sparc
           bsp: gr712rc
+          ubuntu: "26.04"
         - arch: sparc
           bsp: gr740
+          ubuntu: "24.04"
         - arch: sparc
           bsp: gr765
+          ubuntu: "24.04"
         - arch: riscv
           bsp: gr765
+          ubuntu: "24.04"
     env:
       PKG_BSP: ${{ matrix.bsp }}
       TOOLS_ARCH: ${{ matrix.arch }}
@@ -523,10 +679,12 @@ jobs:
         # Nothing in this job pushes, and it handles the content of
         # a pull request.  Do not leave the token in .git/config.
         persist-credentials: false
-    - name: Set up Python
-      uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
-      with:
-        python-version: "3.12"
+    - name: Trust the checkout
+      # The job runs as root in the container, and the user of the runner
+      # owns the workspace.  The checkout action registers the directory
+      # only for its own git commands.
+      run: |
+        git config --global --add safe.directory "${GITHUB_WORKSPACE}"
     - name: Set up uv
       uses: ./.github/actions/fetch-uv
     - name: Identify the tools
@@ -536,8 +694,8 @@ jobs:
         RECIPE: ${{ hashFiles('bin/build_tools.py', 'spec-pkg-tools/**/*.yml') }}
       run: |
         version="$(sed -n 's/^RTEMS_VERSION ?= //p' Makefile)"
-        echo "tag=${ImageOS}-${TOOLS_ARCH}-${RECIPE}" >>"${GITHUB_OUTPUT}"
-        echo "version-tag=${ImageOS}-${TOOLS_ARCH}-rtems${version}" \
+        echo "tag=${TOOLS_OS}-${TOOLS_ARCH}-${RECIPE}" >>"${GITHUB_OUTPUT}"
+        echo "version-tag=${TOOLS_OS}-${TOOLS_ARCH}-rtems${version}" \
           >>"${GITHUB_OUTPUT}"
     - name: Fetch the tools
       id: fetch
@@ -601,6 +759,7 @@ jobs:
       if: ${{ always() && hashFiles('log-pkg.txt') != '' }}
       run: |
         tail -n 1000 log-pkg.txt
+        df -h /
     - name: Package log artifact
       if: ${{ always() }}
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -629,9 +788,15 @@ jobs:
 
   Sisyphos:
     name: Sisyphos
-    needs: [Argos, Hephaistos]
-    if: ${{ !cancelled() && (needs.Argos.result == 'success' || github.event_name != 'pull_request') && needs.Hephaistos.result != 'cancelled' }}
+    needs: [Argos, Hephaistos, Atlas]
+    if: ${{ !cancelled() && needs.Atlas.result == 'success' && (needs.Argos.result == 'success' || github.event_name != 'pull_request') && needs.Hephaistos.result != 'cancelled' }}
     runs-on: ubuntu-24.04
+    # The job runs in the image of the CI, see Atlas.
+    container:
+      image: ${{ needs.Atlas.outputs.image-24 }}
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
     permissions:
       # The save of a cache entry deletes the entry which it replaces.
       actions: write
@@ -663,10 +828,12 @@ jobs:
         # Nothing in this job pushes, and it handles the content of
         # a pull request.  Do not leave the token in .git/config.
         persist-credentials: false
-    - name: Set up Python
-      uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
-      with:
-        python-version: "3.12"
+    - name: Trust the checkout
+      # The job runs as root in the container, and the user of the runner
+      # owns the workspace.  The checkout action registers the directory
+      # only for its own git commands.
+      run: |
+        git config --global --add safe.directory "${GITHUB_WORKSPACE}"
     - name: Set up uv
       uses: ./.github/actions/fetch-uv
     - name: Identify the tools
@@ -676,8 +843,8 @@ jobs:
         RECIPE: ${{ hashFiles('bin/build_tools.py', 'spec-pkg-tools/**/*.yml') }}
       run: |
         version="$(sed -n 's/^RTEMS_VERSION ?= //p' Makefile)"
-        echo "tag=${ImageOS}-${TOOLS_ARCH}-${RECIPE}" >>"${GITHUB_OUTPUT}"
-        echo "version-tag=${ImageOS}-${TOOLS_ARCH}-rtems${version}" \
+        echo "tag=${TOOLS_OS}-${TOOLS_ARCH}-${RECIPE}" >>"${GITHUB_OUTPUT}"
+        echo "version-tag=${TOOLS_OS}-${TOOLS_ARCH}-rtems${version}" \
           >>"${GITHUB_OUTPUT}"
     - name: Fetch the tools
       id: fetch
@@ -721,6 +888,7 @@ jobs:
       if: ${{ always() && hashFiles('log-bsps.txt') != '' }}
       run: |
         tail -n 1000 log-bsps.txt
+        df -h /
     - name: BSPs log artifact
       if: ${{ always() }}
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -780,11 +948,17 @@ jobs:
 
   Daidalos:
     name: Daidalos (${{ matrix.arch }}/${{ matrix.bsp }}/${{ matrix.config }})
-    needs: [Argos, Hephaistos]
+    needs: [Argos, Hephaistos, Atlas]
     # Phase 2 of the special configurations.  Each configuration builds one
     # BSP with its options and runs its tests.
-    if: ${{ !cancelled() && (needs.Argos.result == 'success' || github.event_name != 'pull_request') && needs.Hephaistos.result != 'cancelled' }}
+    if: ${{ !cancelled() && needs.Atlas.result == 'success' && (needs.Argos.result == 'success' || github.event_name != 'pull_request') && needs.Hephaistos.result != 'cancelled' }}
     runs-on: ubuntu-24.04
+    # The job runs in the image of the CI, see Atlas.
+    container:
+      image: ${{ needs.Atlas.outputs.image-24 }}
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
     permissions:
       # The save of a cache entry deletes the entry which it replaces.
       actions: write
@@ -820,10 +994,12 @@ jobs:
         # Nothing in this job pushes, and it handles the content of
         # a pull request.  Do not leave the token in .git/config.
         persist-credentials: false
-    - name: Set up Python
-      uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
-      with:
-        python-version: "3.12"
+    - name: Trust the checkout
+      # The job runs as root in the container, and the user of the runner
+      # owns the workspace.  The checkout action registers the directory
+      # only for its own git commands.
+      run: |
+        git config --global --add safe.directory "${GITHUB_WORKSPACE}"
     - name: Set up uv
       uses: ./.github/actions/fetch-uv
     - name: Identify the tools
@@ -833,8 +1009,8 @@ jobs:
         RECIPE: ${{ hashFiles('bin/build_tools.py', 'spec-pkg-tools/**/*.yml') }}
       run: |
         version="$(sed -n 's/^RTEMS_VERSION ?= //p' Makefile)"
-        echo "tag=${ImageOS}-${TOOLS_ARCH}-${RECIPE}" >>"${GITHUB_OUTPUT}"
-        echo "version-tag=${ImageOS}-${TOOLS_ARCH}-rtems${version}" \
+        echo "tag=${TOOLS_OS}-${TOOLS_ARCH}-${RECIPE}" >>"${GITHUB_OUTPUT}"
+        echo "version-tag=${TOOLS_OS}-${TOOLS_ARCH}-rtems${version}" \
           >>"${GITHUB_OUTPUT}"
     - name: Fetch the tools
       id: fetch
