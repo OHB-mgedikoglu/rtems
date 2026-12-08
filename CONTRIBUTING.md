@@ -165,6 +165,15 @@ the virtual environment. The inspection uses `uv` to export all items of the
 base with the tools which the base pins. It stores the result in
 `tmp/inspect-changes/`, so the next inspection of the same base reuses it.
 
+`BSPS=<regex>` restricts `make bsps` and `make tests` to the BSPs whose full
+name matches the extended regular expression, such as `BSPS='arm/lm3s.*'`.
+`BSPS_INVERT=1` selects the BSPs which do not match it.
+
+`make tests` and Sisyphos test the BSPs whose target in `bin/run_tests.py` has
+`ci=True`. These are one BSP of each processor family and simulator, without
+the BSPs of the packages, which Zerberus tests.
+`python3 bin/run_tests.py run <bsp>` tests each other target locally.
+
 `python3 bin/run_tests.py configurations` lists the special configurations. The
 test runner items scale the measured test durations by four. The CI runner is
 slower than the host which measured them, and the package build and the
@@ -211,7 +220,7 @@ Olympos runs these jobs:
 | Argos      | inspects the category, the item format and the export of each commit of a pull request |
 | Hephaistos | builds the tools of each architecture                                                  |
 | Atlas      | builds the CI images for Ubuntu 24.04 and 26.04                                        |
-| Sisyphos   | builds all BSPs of each architecture and runs their test suites                        |
+| Sisyphos   | builds all BSPs of each architecture and runs their test suites, arm in two groups     |
 | Daidalos   | builds each special configuration and runs its test suites                             |
 | Zerberus   | builds the packages of the gr712rc, gr740 and gr765 BSPs                               |
 

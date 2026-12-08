@@ -10,6 +10,12 @@ ALL_ARCHS = aarch64 arm i386 m68k microblaze mips moxie nios2 or1k powerpc \
 	riscv sparc x86_64
 TOOLS_ARCH ?=
 ARCHS = $(or $(TOOLS_ARCH),$(ALL_ARCHS))
+# BSPS selects BSPs of the architectures with an extended regular expression
+# which matches the whole BSP name, such as arm/lm3s6965_qemu.  BSPS_INVERT=1
+# selects the BSPs which do not match it.  An empty BSPS selects all BSPs.
+BSPS ?=
+BSPS_INVERT ?=
+BSP_FILTER = $(if $(BSPS),grep -E -x $(if $(BSPS_INVERT),-v )-- '$(BSPS)',cat)
 TOOLS_PREFIX ?= $(CURDIR)/tools/$(RTEMS_VERSION)
 # Further options of bin/build_tools.py.
 TOOLS_OPTIONS ?=
@@ -120,10 +126,10 @@ bsps: | prepare
 	. $(VENV)/bin/activate
 	set -e
 	./waf bsplist "--rtems-bsps=$(subst $(eval) ,$(comma),$(ARCHS:%=%/.*))" | \
-	    grep -v '_ilp32' | \
+	    grep -v '_ilp32' | $(BSP_FILTER) | \
 	    python3 bin/run_tests.py config --default "OPTIMIZATION_FLAGS=$(TEST_OPTIMIZATION_FLAGS)" \
 	        --default "BUILD_VALIDATIONTESTS=True" \
-	        --all-bsps $$(for arch in $(ARCHS); do python3 bin/run_tests.py list $$arch; done | cut -f1) \
+	        --all-bsps $$(for arch in $(ARCHS); do python3 bin/run_tests.py list $$arch; done | cut -f1 | $(BSP_FILTER)) \
 	        >config.ini
 	./waf configure "--rtems-tools=$(TOOLS_PREFIX)"
 	./waf
@@ -134,7 +140,7 @@ tests: | prepare
 	. $(VENV)/bin/activate
 	: >$(TEST_REPORT)
 	status=0
-	for bsp in $$(for arch in $(ARCHS); do python3 bin/run_tests.py list $$arch; done | cut -f1); do
+	for bsp in $$(for arch in $(ARCHS); do python3 bin/run_tests.py list $$arch; done | cut -f1 | $(BSP_FILTER)); do
 	  python3 bin/run_tests.py run --reuse $(RUN_OPTIONS) "$$bsp" >>$(TEST_REPORT) || status=1
 	done
 	exit $$status
