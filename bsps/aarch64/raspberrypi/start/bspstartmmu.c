@@ -108,8 +108,5 @@ BSP_START_TEXT_SECTION void rpi_setup_secondary_cpu_mmu_and_cache( void )
   /* Perform basic MMU setup */
   aarch64_mmu_setup();
 
-  /* Use the existing root page table already configured by CPU0 */
-  _AArch64_Write_ttbr0_el1( (uintptr_t) bsp_translation_table_base );
-
   aarch64_mmu_enable( control );
 }

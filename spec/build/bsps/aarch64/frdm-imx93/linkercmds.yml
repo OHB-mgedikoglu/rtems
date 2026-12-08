@@ -36,10 +36,7 @@ content: |
 
   BSP_IMX93_LOADOFFSET = 0x80200000;
 
-  AARCH64_MMU_TT_PAGES_SIZE = 0x10000 * ${AARCH64_MMU_TRANSLATION_TABLE_PAGES};
-
   MEMORY {
-  RAM_MMU  : ORIGIN = BSP_RAM_BASE, LENGTH = AARCH64_MMU_TT_PAGES_SIZE
   RAM      : ORIGIN = BSP_IMX93_LOADOFFSET, LENGTH = BSP_RAM_END - BSP_IMX93_LOADOFFSET
   RAM1     : ORIGIN = BSP_RAM1_BASE, LENGTH = BSP_RAM1_LENGTH
   NOCACHE  : ORIGIN = 0x80100000, LENGTH = 1M
@@ -68,8 +65,6 @@ content: |
   bsp_section_rwbarrier_align = DEFINED (bsp_section_rwbarrier_align) ? bsp_section_rwbarrier_align : 1M;
 
   bsp_vector_table_in_start_section = 1;
-  bsp_translation_table_base = ORIGIN (RAM_MMU);
-  bsp_translation_table_end = ORIGIN (RAM_MMU) + LENGTH (RAM_MMU);
 
   OUTPUT_FORMAT ("elf64-littleaarch64")
   OUTPUT_ARCH (aarch64)

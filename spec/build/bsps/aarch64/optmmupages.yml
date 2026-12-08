@@ -1,7 +1,7 @@
 SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
 actions:
 - get-integer: null
-- assert-ge: 1
+- assert-ge: 0
 - assert-le: 2048
 - env-assign: null
 - format-and-define: null
@@ -10,10 +10,12 @@ copyrights:
 - Copyright (C) 2021 On-Line Applications Research (OAR)
 default:
 - enabled-by: true
-  value: 64
+  value: 4
 description: |
-  Defines the number of MMU page tables to provide.  Each page table has a
-  size of 64 KiB.
+  Defines the number of spare MMU page tables for the mappings at run time.
+  Each page table has a size of 64 KiB.  The MMU setup allocates the spare
+  page tables and the page tables of the configuration table from the top of
+  the work area.
 enabled-by: true
 format: '{}'
 links: []

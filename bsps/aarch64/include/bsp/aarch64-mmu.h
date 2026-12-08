@@ -113,10 +113,6 @@ typedef struct {
     .end = (uintptr_t) bsp_section_nocachenoload_end, \
     .flags = AARCH64_MMU_DEVICE \
   }, { \
-    .begin = (uintptr_t) bsp_translation_table_base, \
-    .end = (uintptr_t) bsp_translation_table_end, \
-    .flags = AARCH64_MMU_DATA_RW_CACHED \
-  }, { \
     .begin = (uintptr_t) bsp_start_vector_table_begin, \
     .end = (uintptr_t) bsp_start_vector_table_end, \
     .flags = AARCH64_MMU_CODE_CACHED \
@@ -149,12 +145,23 @@ typedef struct {
   uint64_t *ttb;
 
   /**
-   * @brief This member contains the count of used page tables.
+   * @brief This member contains the begin address of the page table which the
+   *   next allocation takes.
    *
-   * A maximum of ::AARCH64_MMU_TRANSLATION_TABLE_PAGES can be used.  A page
-   * table stays in use once a translation table references it.
+   * The page tables are allocated from the top of the work area downwards.
+   * Each page table has a size of ::MMU_PAGE_SIZE.  A page table stays in use
+   * once a translation table references it.
    */
-  size_t used_page_tables;
+  uintptr_t page_table_next;
+
+  /**
+   * @brief This member contains the lowest begin address of a page table.
+   *
+   * After the setup, the work area ends at this address.  The area between
+   * this address and ::aarch64_mmu_control::page_table_next holds the
+   * spare page tables for the mappings at run time.
+   */
+  uintptr_t page_table_limit;
 
   /**
    * @brief This member is true, if and only if the MMU uses the translation
@@ -214,9 +221,17 @@ rtems_status_code aarch64_mmu_set_translation_table_entries(
  * mapping is infeasible, then the BSP fatal error
  * ::AARCH64_FATAL_MMU_CANNOT_MAP_BLOCK will be issued.
  *
+ * The function allocates the page tables from the top of the work section
+ * downwards.  It keeps ::AARCH64_MMU_TRANSLATION_TABLE_PAGES spare page tables
+ * below them for the mappings at run time.  The work area ends at the lowest
+ * page table, see ::aarch64_mmu_control::page_table_limit.  The configuration
+ * table shall contain each memory region which the system uses as Normal
+ * memory, since a mapping at run time can use the spare page tables only.
+ * This includes the memory regions which a BSP takes from a device tree.
+ *
  * The boot processor calls this function with the MMU and the data cache off.
  * The function invalidates the data cache lines of the areas which the start
- * code writes, including the translation tables.
+ * code writes, including the page tables.
  *
  * @param[in, out] control is a reference to the MMU control state.
  *

@@ -42,12 +42,12 @@
 #include <rtems/score/aarch64-system-registers.h>
 #include <rtems/score/assert.h>
 
-aarch64_mmu_control aarch64_mmu_instance = {
-  .ttb = (uint64_t *) bsp_translation_table_base,
-
-  /* One page table is used for the initial setup at the base */
-  .used_page_tables = 1
-};
+/*
+ * Some BSPs set up the MMU before the start code clears the .bss section, so
+ * the object is in the .data section.
+ */
+RTEMS_SECTION( ".data.aarch64_mmu_instance" )
+aarch64_mmu_control aarch64_mmu_instance;
 
 /*
  * With the 64 KiB granule, the walk uses levels 1, 2, and 3.  This code
@@ -268,18 +268,25 @@ BSP_START_TEXT_SECTION static void aarch64_mmu_complete_change(
   control->invalidate = false;
 }
 
+BSP_START_TEXT_SECTION static size_t aarch64_mmu_page_table_available(
+  const aarch64_mmu_control *control
+)
+{
+  return ( control->page_table_next - control->page_table_limit ) >>
+    MMU_PAGE_BITS;
+}
+
 BSP_START_TEXT_SECTION static uint64_t *aarch64_mmu_page_table_alloc(
   aarch64_mmu_control *control
 )
 {
-  size_t used_page_tables;
+  uintptr_t page_table;
 
-  used_page_tables = control->used_page_tables;
-  _Assert( used_page_tables < AARCH64_MMU_TRANSLATION_TABLE_PAGES );
-  control->used_page_tables = used_page_tables + 1;
+  _Assert( aarch64_mmu_page_table_available( control ) > 0 );
+  page_table = control->page_table_next - MMU_PAGE_SIZE;
+  control->page_table_next = page_table;
 
-  return (uint64_t *)
-    ( (uintptr_t) control->ttb + ( used_page_tables << MMU_PAGE_BITS ) );
+  return (uint64_t *) page_table;
 }
 
 BSP_START_TEXT_SECTION static inline uintptr_t aarch64_mmu_get_index(
@@ -509,10 +516,7 @@ aarch64_mmu_set_translation_table_entries(
     return RTEMS_INCORRECT_STATE;
   }
 
-  if (
-    count.page_tables >
-    AARCH64_MMU_TRANSLATION_TABLE_PAGES - control->used_page_tables
-  ) {
+  if ( count.page_tables > aarch64_mmu_page_table_available( control ) ) {
     return RTEMS_TOO_MANY;
   }
 
@@ -555,7 +559,9 @@ BSP_START_TEXT_SECTION static void aarch64_mmu_invalidate_data_cache(
  * previous stage in the data cache would return the old content after the MMU
  * enable.  The function discards the lines of these areas.
  */
-BSP_START_TEXT_SECTION static void aarch64_mmu_invalidate_start_areas( void )
+BSP_START_TEXT_SECTION static void aarch64_mmu_invalidate_start_areas(
+  const aarch64_mmu_control *control
+)
 {
   aarch64_mmu_invalidate_data_cache(
     bsp_section_fast_text_begin,
@@ -581,16 +587,16 @@ BSP_START_TEXT_SECTION static void aarch64_mmu_invalidate_start_areas( void )
     bsp_section_rtemsstack_begin,
     bsp_section_rtemsstack_end
   );
+  aarch64_mmu_invalidate_data_cache(
+    (const void *) control->page_table_next,
+    bsp_section_work_end
+  );
 #ifdef BSP_START_ENABLE_EL3_PSCI
   aarch64_mmu_invalidate_data_cache(
     bsp_section_el3_stack_begin,
     bsp_section_el3_stack_end
   );
 #endif
-  aarch64_mmu_invalidate_data_cache(
-    bsp_translation_table_base,
-    bsp_translation_table_end
-  );
   __asm__ volatile ( "dsb sy" : : : "memory" );
 }
 
@@ -600,8 +606,19 @@ BSP_START_TEXT_SECTION void aarch64_mmu_setup_translation_table(
   size_t config_count
 )
 {
-  size_t i;
+  uintptr_t spare;
+  size_t    i;
 
+  control->page_table_next =
+    RTEMS_ALIGN_DOWN( (uintptr_t) bsp_section_work_end, MMU_PAGE_SIZE );
+  control->page_table_limit =
+    RTEMS_ALIGN_UP( (uintptr_t) bsp_section_work_begin, MMU_PAGE_SIZE );
+
+  if ( aarch64_mmu_page_table_available( control ) == 0 ) {
+    bsp_fatal( AARCH64_FATAL_MMU_CANNOT_MAP_BLOCK );
+  }
+
+  control->ttb = aarch64_mmu_page_table_alloc( control );
   aarch64_mmu_page_table_set_blocks(
     control->ttb,
     (uintptr_t) NULL,
@@ -620,5 +637,13 @@ BSP_START_TEXT_SECTION void aarch64_mmu_setup_translation_table(
     }
   }
 
-  aarch64_mmu_invalidate_start_areas();
+  spare = (uintptr_t) AARCH64_MMU_TRANSLATION_TABLE_PAGES << MMU_PAGE_BITS;
+
+  if ( aarch64_mmu_page_table_available( control ) <
+       AARCH64_MMU_TRANSLATION_TABLE_PAGES ) {
+    bsp_fatal( AARCH64_FATAL_MMU_CANNOT_MAP_BLOCK );
+  }
+
+  control->page_table_limit = control->page_table_next - spare;
+  aarch64_mmu_invalidate_start_areas( control );
 }
