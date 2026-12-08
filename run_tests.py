@@ -128,6 +128,10 @@ TARGETS: dict[str, Target] = {
             # runner has 4 GiB.
             "BSP_A53_RAM_LENGTH": "0x10000000",
         }),
+    "arm/lm3s6965_qemu":
+    Target(),
+    "arm/lm4f120_qemu":
+    Target(),
     "arm/mps3_an536":
     Target(),
     "arm/realview_pbx_a9_qemu":
