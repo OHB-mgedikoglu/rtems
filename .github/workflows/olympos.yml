@@ -173,7 +173,7 @@ jobs:
       # toolchains.  The image variables exist in the process environment
       # only, not in the env context of an expression.
       env:
-        RECIPE: ${{ hashFiles('build_tools.py', 'spec-pkg-tools/**/*.yml') }}
+        RECIPE: ${{ hashFiles('bin/build_tools.py', 'spec-pkg-tools/**/*.yml') }}
       run: |
         version="$(sed -n 's/^RTEMS_VERSION ?= //p' Makefile)"
         echo "tag=${ImageOS}-${TOOLS_ARCH}-${RECIPE}" >>"${GITHUB_OUTPUT}"
@@ -194,7 +194,7 @@ jobs:
           python3 .github/registry.py exists "${REFERENCE}" || status=$?
         elif [ "${BUILD_PACKAGES}" = true ]; then
           python3 .github/registry.py wait "${REFERENCE}" "${JOB}" \
-            build_tools.py spec-pkg-tools || status=$?
+            bin/build_tools.py spec-pkg-tools || status=$?
         else
           python3 .github/registry.py wait "${VERSION_REFERENCE}" "${JOB}" ||
             status=$?
@@ -347,7 +347,7 @@ jobs:
       # of the static analysis tools.  The tools link against the libraries
       # of that operating system.  All branches use the recipe of eb/main.
       env:
-        RECIPE: ${{ hashFiles('build_analyzers.py', 'build_tools.py', 'spec-pkg-analyzers/**/*.yml') }}
+        RECIPE: ${{ hashFiles('bin/build_analyzers.py', 'bin/build_tools.py', 'spec-pkg-analyzers/**/*.yml') }}
       run: |
         version="$(sed -n 's/^RTEMS_VERSION ?= //p' Makefile)"
         echo "tag=${ImageOS}-${RECIPE}" >>"${GITHUB_OUTPUT}"
@@ -366,7 +366,7 @@ jobs:
           python3 .github/registry.py exists "${REFERENCE}" || status=$?
         elif [ "${BUILD_PACKAGES}" = true ]; then
           python3 .github/registry.py wait "${REFERENCE}" Asklepios \
-            build_analyzers.py build_tools.py spec-pkg-analyzers || status=$?
+            bin/build_analyzers.py bin/build_tools.py spec-pkg-analyzers || status=$?
         else
           python3 .github/registry.py wait "${VERSION_REFERENCE}" Asklepios ||
             status=$?
@@ -533,7 +533,7 @@ jobs:
       id: tools
       # As in Hephaistos.
       env:
-        RECIPE: ${{ hashFiles('build_tools.py', 'spec-pkg-tools/**/*.yml') }}
+        RECIPE: ${{ hashFiles('bin/build_tools.py', 'spec-pkg-tools/**/*.yml') }}
       run: |
         version="$(sed -n 's/^RTEMS_VERSION ?= //p' Makefile)"
         echo "tag=${ImageOS}-${TOOLS_ARCH}-${RECIPE}" >>"${GITHUB_OUTPUT}"
@@ -555,10 +555,10 @@ jobs:
       uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
       with:
         path: workspace
-        key: workspace-${{ env.BRANCH }}-zerberus-${{ matrix.arch }}-${{ matrix.bsp }}-${{ steps.fetch.outputs.id }}-${{ hashFiles(format('config-bsps/spec/target/{0}/{1}/*/test-timeouts.yml', matrix.arch, matrix.bsp), format('config-bsps/spec/pkg/test-runner/simulator-{0}-{1}.yml', matrix.arch, matrix.bsp)) }}-${{ github.sha }}
+        key: workspace-${{ env.BRANCH }}-zerberus-${{ matrix.arch }}-${{ matrix.bsp }}-${{ steps.fetch.outputs.id }}-${{ hashFiles(format('tooling/config-bsps/spec/target/{0}/{1}/*/test-timeouts.yml', matrix.arch, matrix.bsp), format('tooling/config-bsps/spec/pkg/test-runner/simulator-{0}-{1}.yml', matrix.arch, matrix.bsp)) }}-${{ github.sha }}
         restore-keys: |
-          workspace-${{ env.BRANCH }}-zerberus-${{ matrix.arch }}-${{ matrix.bsp }}-${{ steps.fetch.outputs.id }}-${{ hashFiles(format('config-bsps/spec/target/{0}/{1}/*/test-timeouts.yml', matrix.arch, matrix.bsp), format('config-bsps/spec/pkg/test-runner/simulator-{0}-{1}.yml', matrix.arch, matrix.bsp)) }}-
-          workspace-eb/main-zerberus-${{ matrix.arch }}-${{ matrix.bsp }}-${{ steps.fetch.outputs.id }}-${{ hashFiles(format('config-bsps/spec/target/{0}/{1}/*/test-timeouts.yml', matrix.arch, matrix.bsp), format('config-bsps/spec/pkg/test-runner/simulator-{0}-{1}.yml', matrix.arch, matrix.bsp)) }}-
+          workspace-${{ env.BRANCH }}-zerberus-${{ matrix.arch }}-${{ matrix.bsp }}-${{ steps.fetch.outputs.id }}-${{ hashFiles(format('tooling/config-bsps/spec/target/{0}/{1}/*/test-timeouts.yml', matrix.arch, matrix.bsp), format('tooling/config-bsps/spec/pkg/test-runner/simulator-{0}-{1}.yml', matrix.arch, matrix.bsp)) }}-
+          workspace-eb/main-zerberus-${{ matrix.arch }}-${{ matrix.bsp }}-${{ steps.fetch.outputs.id }}-${{ hashFiles(format('tooling/config-bsps/spec/target/{0}/{1}/*/test-timeouts.yml', matrix.arch, matrix.bsp), format('tooling/config-bsps/spec/pkg/test-runner/simulator-{0}-{1}.yml', matrix.arch, matrix.bsp)) }}-
     - name: Make
       timeout-minutes: 270
       run: |
@@ -624,7 +624,7 @@ jobs:
       uses: ./.github/actions/save-latest-cache
       with:
         path: workspace
-        key: workspace-${{ env.BRANCH }}-zerberus-${{ matrix.arch }}-${{ matrix.bsp }}-${{ steps.fetch.outputs.id }}-${{ hashFiles(format('config-bsps/spec/target/{0}/{1}/*/test-timeouts.yml', matrix.arch, matrix.bsp), format('config-bsps/spec/pkg/test-runner/simulator-{0}-{1}.yml', matrix.arch, matrix.bsp)) }}-${{ github.sha }}
+        key: workspace-${{ env.BRANCH }}-zerberus-${{ matrix.arch }}-${{ matrix.bsp }}-${{ steps.fetch.outputs.id }}-${{ hashFiles(format('tooling/config-bsps/spec/target/{0}/{1}/*/test-timeouts.yml', matrix.arch, matrix.bsp), format('tooling/config-bsps/spec/pkg/test-runner/simulator-{0}-{1}.yml', matrix.arch, matrix.bsp)) }}-${{ github.sha }}
         prefix: workspace-${{ env.BRANCH }}-zerberus-${{ matrix.arch }}-${{ matrix.bsp }}-
 
   Sisyphos:
@@ -673,7 +673,7 @@ jobs:
       id: tools
       # As in Hephaistos.
       env:
-        RECIPE: ${{ hashFiles('build_tools.py', 'spec-pkg-tools/**/*.yml') }}
+        RECIPE: ${{ hashFiles('bin/build_tools.py', 'spec-pkg-tools/**/*.yml') }}
       run: |
         version="$(sed -n 's/^RTEMS_VERSION ?= //p' Makefile)"
         echo "tag=${ImageOS}-${TOOLS_ARCH}-${RECIPE}" >>"${GITHUB_OUTPUT}"
@@ -811,7 +811,7 @@ jobs:
           bsp: psim
           config: mp
     env:
-      # The name of the special configuration of run_tests.py.
+      # The name of the special configuration of bin/run_tests.py.
       CONFIG: ${{ matrix.bsp }}-${{ matrix.config }}
       TOOLS_ARCH: ${{ matrix.arch }}
     steps:
@@ -830,7 +830,7 @@ jobs:
       id: tools
       # As in Hephaistos.
       env:
-        RECIPE: ${{ hashFiles('build_tools.py', 'spec-pkg-tools/**/*.yml') }}
+        RECIPE: ${{ hashFiles('bin/build_tools.py', 'spec-pkg-tools/**/*.yml') }}
       run: |
         version="$(sed -n 's/^RTEMS_VERSION ?= //p' Makefile)"
         echo "tag=${ImageOS}-${TOOLS_ARCH}-${RECIPE}" >>"${GITHUB_OUTPUT}"
