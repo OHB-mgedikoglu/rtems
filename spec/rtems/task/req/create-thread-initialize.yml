@@ -1,0 +1,25 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+functional-type: function
+links:
+- role: interface-function
+  uid: ../if/create
+- role: function-implementation
+  uid: /score/thread/req/initialize
+rationale: null
+requirement-type: functional
+text: |
+  The ${../if/create:/name} directive shall initialize the thread of the task as
+  specified by ${/score/thread/req/initialize:/spec} where the
+  ${../if/create:/params[0]/name} parameter specifies the object name, where the
+  ${../if/create:/params[1]/name} parameter specifies the priority, where the
+  thread is a floating-point thread if and only if the floating-point attribute
+  is set or ${/score/cpu/if/all-tasks-are-fp:/name} is ${/c/if/true:/name}, where
+  the preemption mode of the initial modes specifies the preemptibility, where
+  the interrupt level of the initial modes specifies the interrupt level, where
+  the ${/glossary/scheduler-home:/term} of the calling task specifies the
+  ${/glossary/scheduler-home:/term}, where the task stack allocator provides the
+  stack area, and where the task stack deallocator is the stack free handler.
+type: requirement

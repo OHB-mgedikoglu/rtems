@@ -1,0 +1,24 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+functional-type: function
+links:
+- role: interface-function
+  uid: ../if/create
+- role: function-implementation
+  uid: create-task
+rationale: null
+requirement-type: functional
+text: |
+  The ${../if/create:/name} directive shall create the task as specified by
+  ${create-task:/spec} where the ${../if/create:/params[0]/name} parameter
+  specifies the name of the task configuration, where the
+  ${../if/create:/params[1]/name} parameter specifies the initial priority of the
+  task configuration, where the ${../if/create:/params[3]/name} parameter
+  specifies the initial modes of the task configuration, where the
+  ${../if/create:/params[4]/name} parameter specifies the attributes of the task
+  configuration, where the ${../if/create:/params[5]/name} parameter specifies
+  the identifier parameter, and where ${create:/spec} specifies the task stack
+  preparation.
+type: requirement

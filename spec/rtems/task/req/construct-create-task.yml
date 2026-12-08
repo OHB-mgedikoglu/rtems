@@ -1,0 +1,19 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+functional-type: function
+links:
+- role: interface-function
+  uid: ../if/construct
+- role: function-implementation
+  uid: create-task
+rationale: null
+requirement-type: functional
+text: |
+  The ${../if/construct:/name} directive shall create the task as specified by
+  ${create-task:/spec} where the ${../if/construct:/params[0]/name} parameter
+  specifies the task configuration, where the ${../if/construct:/params[1]/name}
+  parameter specifies the identifier parameter, and where ${construct:/spec}
+  specifies the task stack preparation.
+type: requirement
