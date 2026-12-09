@@ -5,8 +5,8 @@
 name: Fetch tools
 description: |
   Fetches the tools of the tools package version with the tag into the
-  `tools` directory.  The tools artifact of the run is the fallback for a tag
-  without a version.  The job requires the `packages: read` permission.
+  `tools` directory.  The tools artifact of the run may be the fallback for a
+  tag without a version.  The job requires the `packages: read` permission.
 inputs:
   package:
     description: |
@@ -19,6 +19,11 @@ inputs:
   arch:
     description: |
       Defines the architecture which names the tools artifact.
+    required: true
+  artifact:
+    description: |
+      Is true, if the tools artifact of the run is the fallback for a missing
+      package version.  Otherwise, a missing package version is an error.
     required: true
 outputs:
   id:
@@ -38,6 +43,7 @@ runs:
       env:
         PACKAGE: ${{ inputs.package }}
         TAG: ${{ inputs.tag }}
+        ARTIFACT: ${{ inputs.artifact }}
         TOKEN: ${{ github.token }}
       run: |
         mkdir -p tools-download
@@ -47,7 +53,11 @@ runs:
         case "${status}" in
           0) echo "found=true" >>"${GITHUB_OUTPUT}"
              echo "id=${digest/:/-}" >>"${GITHUB_OUTPUT}" ;;
-          2) echo "found=false" >>"${GITHUB_OUTPUT}"
+          2) if [ "${ARTIFACT}" != true ]; then
+               echo "::error::The tools ${PACKAGE}:${TAG} do not exist.  A push or a manual run of eb/main publishes them."
+               exit 1
+             fi
+             echo "found=false" >>"${GITHUB_OUTPUT}"
              echo "id=${TAG}" >>"${GITHUB_OUTPUT}" ;;
           *) exit 1 ;;
         esac
