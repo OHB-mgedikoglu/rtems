@@ -1,11 +1,13 @@
 SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
 copyrights:
-- Copyright (C) 2020 embedded brains GmbH & Co. KG
+- Copyright (C) 2020, 2026 embedded brains GmbH & Co. KG
 enabled-by: true
 functional-type: action
 links:
 - role: interface-function
   uid: ../if/delete
+- role: function-implementation
+  uid: /score/object/req/free
 post-conditions:
 - name: Status
   states:
@@ -45,6 +47,21 @@ post-conditions:
   test-prologue: |
     rtems_status_code sc;
     rtems_id          id;
+- name: Free
+  states:
+  - name: 'Yes'
+    test-code: |
+      T_true( TxObjectsIsFreed( &_Partition_Information, ctx->id ) );
+    text: |
+      The partition object shall be freed as specified by
+      ${/score/object/req/free:/spec}.
+  - name: Nop
+    test-code: |
+      T_false( TxObjectsIsFreed( &_Partition_Information, ctx->id ) );
+    text: |
+      The ${../if/delete:/name} directive shall free no partition object.
+  test-epilogue: null
+  test-prologue: null
 pre-conditions:
 - name: Id
   states:
@@ -116,7 +133,9 @@ test-description: null
 test-header: null
 test-includes:
 - rtems.h
-test-local-includes: []
+- rtems/rtems/partdata.h
+test-local-includes:
+- tx-objects.h
 test-prepare: |
   rtems_status_code sc;
 
@@ -149,6 +168,7 @@ transition-map:
 - enabled-by: true
   post-conditions:
     Status: Ok
+    Free: 'Yes'
   pre-conditions:
     Id:
     - Part
@@ -157,6 +177,7 @@ transition-map:
 - enabled-by: true
   post-conditions:
     Status: InvId
+    Free: Nop
   pre-conditions:
     Id:
     - NoObj
@@ -164,6 +185,7 @@ transition-map:
 - enabled-by: true
   post-conditions:
     Status: InUse
+    Free: Nop
   pre-conditions:
     Id:
     - Part

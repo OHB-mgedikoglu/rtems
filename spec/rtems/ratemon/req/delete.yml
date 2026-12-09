@@ -1,11 +1,13 @@
 SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
 copyrights:
-- Copyright (C) 2021 embedded brains GmbH & Co. KG
+- Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
 enabled-by: true
 functional-type: action
 links:
 - role: interface-function
   uid: ../if/delete
+- role: function-implementation
+  uid: /score/object/req/free
 post-conditions:
 - name: Status
   states:
@@ -44,6 +46,21 @@ post-conditions:
   test-prologue: |
     rtems_status_code sc;
     rtems_id          id;
+- name: Free
+  states:
+  - name: 'Yes'
+    test-code: |
+      T_true( TxObjectsIsFreed( &_Rate_monotonic_Information, ctx->id ) );
+    text: |
+      The period object shall be freed as specified by
+      ${/score/object/req/free:/spec}.
+  - name: Nop
+    test-code: |
+      T_false( TxObjectsIsFreed( &_Rate_monotonic_Information, ctx->id ) );
+    text: |
+      The ${../if/delete:/name} directive shall free no period object.
+  test-epilogue: null
+  test-prologue: null
 pre-conditions:
 - name: Id
   states:
@@ -86,8 +103,10 @@ test-description: null
 test-header: null
 test-includes:
 - rtems.h
+- rtems/rtems/ratemondata.h
 - string.h
-test-local-includes: []
+test-local-includes:
+- tx-objects.h
 test-prepare: |
   if ( ctx->period_id == 0 ) {
     rtems_status_code sc;
@@ -121,6 +140,7 @@ transition-map:
   post-conditions:
     Status: Ok
     Name: Invalid
+    Free: 'Yes'
   pre-conditions:
     Id:
     - Period
@@ -128,6 +148,7 @@ transition-map:
   post-conditions:
     Status: InvId
     Name: Valid
+    Free: Nop
   pre-conditions:
     Id:
     - NoObj

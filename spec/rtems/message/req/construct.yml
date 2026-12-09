@@ -1,11 +1,13 @@
 SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
 copyrights:
-- Copyright (C) 2020, 2021 embedded brains GmbH & Co. KG
+- Copyright (C) 2020, 2026 embedded brains GmbH & Co. KG
 enabled-by: true
 functional-type: action
 links:
 - role: interface-function
   uid: ../if/construct
+- role: function-implementation
+  uid: /score/object/req/allocate
 post-conditions:
 - name: Status
   states:
@@ -214,13 +216,15 @@ pre-conditions:
     test-code: |
       /* Nothing to do */
     text: |
-      While the system has at least one inactive message queue object available.
+      While the system can allocate a message queue object as specified by
+      ${/score/object/req/allocate:/spec}.
   - name: 'No'
     test-code: |
       i = 0;
-      ctx->seized_objects = T_seize_objects( Create, &i );
+      ctx->seized_objects = SeizeObjects( Create, &i );
     text: |
-      While the system has no inactive message queue object available.
+      While the system cannot allocate a message queue object as specified by
+      ${/score/object/req/allocate:/spec}.
   test-epilogue: null
   test-prologue: |
     size_t i;
@@ -290,7 +294,7 @@ test-cleanup: |
     T_eq_u32( ctx->storage_free_counter, 0 );
   }
 
-  T_surrender_objects( &ctx->seized_objects, rtems_message_queue_delete );
+  SurrenderObjects( &ctx->seized_objects, rtems_message_queue_delete );
 test-context:
 - brief: null
   description: null

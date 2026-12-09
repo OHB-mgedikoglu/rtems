@@ -6,6 +6,10 @@ functional-type: action
 links:
 - role: requirement-refinement
   uid: group
+- role: function-implementation
+  uid: /score/object/req/allocate
+- role: function-implementation
+  uid: /score/object/req/free
 post-conditions:
 - name: Status
   states:
@@ -202,12 +206,14 @@ pre-conditions:
     test-code: |
       ctx->free = true;
     text: |
-      While the system has at least one inactive task object available.
+      While the system can allocate a task object as specified by
+      ${/score/object/req/allocate:/spec}.
   - name: 'No'
     test-code: |
       ctx->free = false;
     text: |
-      While the system has no inactive task object available.
+      While the system cannot allocate a task object as specified by
+      ${/score/object/req/allocate:/spec}.
   test-epilogue: null
   test-prologue: null
 - name: Zombie
@@ -514,7 +520,7 @@ test-context:
   member: |
     void *seized_objects
 - brief: |
-    This member is true, if the variant needs an inactive task object.
+    This member is true, if the variant can allocate a task object.
   description: null
   member: |
     bool free
@@ -750,14 +756,15 @@ test-support: |
 
   /*
    * The seized task objects stay seized across the variants.  This function
-   * seizes the task objects which a previous variant made inactive.
+   * seizes the task objects which a previous variant made inactive.  The task
+   * object class cannot extend while task objects are seized.
    */
   static void SeizeTasks( Context *ctx )
   {
     Objects_Control *objects;
     Objects_Control *last;
 
-    objects = T_seize_objects( SeizeTask, ctx );
+    objects = SeizeObjects( SeizeTask, ctx );
 
     if ( objects == NULL ) {
       return;
@@ -822,14 +829,14 @@ test-support: |
     }
 
     if ( ctx->free ) {
-      T_surrender_objects( &ctx->seized_objects, rtems_task_delete );
+      SurrenderObjects( &ctx->seized_objects, rtems_task_delete );
     } else if ( keep_zombie ) {
       T_quiet_eq_sz( CountInactiveTasks(), 0 );
     } else {
       inactive = CountInactiveTasks();
       needed = ctx->zombie ? 1 : 0;
 
-      if ( inactive > needed ) {
+      if ( inactive >= needed ) {
         SeizeTasks( ctx );
         inactive = 0;
       }
@@ -872,7 +879,7 @@ test-teardown:
     rtems_status_code sc;
 
     KillZombies();
-    T_surrender_objects( &ctx->seized_objects, rtems_task_delete );
+    SurrenderObjects( &ctx->seized_objects, rtems_task_delete );
     SetHomeScheduler( ctx->scheduler_a_id );
 
     sc = rtems_extension_delete( ctx->extension_id );

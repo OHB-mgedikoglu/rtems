@@ -1,11 +1,13 @@
 SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
 copyrights:
-- Copyright (C) 2021 embedded brains GmbH & Co. KG
+- Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
 enabled-by: true
 functional-type: action
 links:
 - role: interface-function
   uid: ../if/delete
+- role: function-implementation
+  uid: /score/object/req/free
 post-conditions:
 - name: Status
   states:
@@ -70,6 +72,21 @@ post-conditions:
       T_eq_u32( ctx->worker_counter[ 1 ], 0 );
     text: |
       Tasks waiting at the semaphore shall remain blocked.
+  test-epilogue: null
+  test-prologue: null
+- name: Free
+  states:
+  - name: 'Yes'
+    test-code: |
+      T_true( TxObjectsIsFreed( &_Semaphore_Information, ctx->id ) );
+    text: |
+      The semaphore object shall be freed as specified by
+      ${/score/object/req/free:/spec}.
+  - name: Nop
+    test-code: |
+      T_false( TxObjectsIsFreed( &_Semaphore_Information, ctx->id ) );
+    text: |
+      The ${../if/delete:/name} directive shall free no semaphore object.
   test-epilogue: null
   test-prologue: null
 pre-conditions:
@@ -267,8 +284,10 @@ test-description: null
 test-header: null
 test-includes:
 - rtems.h
+- rtems/rtems/semdata.h
 - string.h
 test-local-includes:
+- tx-objects.h
 - tx-support.h
 test-prepare: |
   ctx->counter = 0;
@@ -368,6 +387,7 @@ transition-map:
     Status: InvId
     Name: Valid
     Flush: 'No'
+    Free: Nop
   pre-conditions:
     Id:
     - NoObj
@@ -378,6 +398,7 @@ transition-map:
     Status: Ok
     Name: Invalid
     Flush: 'No'
+    Free: 'Yes'
   pre-conditions:
     Id:
     - Binary
@@ -389,6 +410,7 @@ transition-map:
     Status: InUse
     Name: Valid
     Flush: 'No'
+    Free: Nop
   pre-conditions:
     Id:
     - Binary
@@ -411,6 +433,7 @@ transition-map:
     Status: Ok
     Name: Invalid
     Flush: 'No'
+    Free: 'Yes'
   pre-conditions:
     Id:
     - PrioCeiling
@@ -425,6 +448,7 @@ transition-map:
     Status: InUse
     Name: Valid
     Flush: 'No'
+    Free: Nop
   pre-conditions:
     Id:
     - PrioCeiling
@@ -445,5 +469,6 @@ transition-map:
           State: Blocked
       then-specified-by: Discipline
     - else: 'No'
+    Free: 'Yes'
   pre-conditions: default
 type: requirement

@@ -1,11 +1,13 @@
 SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
 copyrights:
-- Copyright (C) 2021 embedded brains GmbH & Co. KG
+- Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
 enabled-by: true
 functional-type: action
 links:
 - role: interface-function
   uid: ../if/create
+- role: function-implementation
+  uid: /score/object/req/allocate
 post-conditions:
 - name: Status
   states:
@@ -177,12 +179,14 @@ pre-conditions:
     test-code: |
       /* Nothing to do */
     text: |
-      While the system has at least one inactive barrier object available.
+      While the system can allocate a barrier object as specified by
+      ${/score/object/req/allocate:/spec}.
   - name: 'No'
     test-code: |
-      ctx->seized_objects = T_seize_objects( Create, NULL );
+      ctx->seized_objects = SeizeObjects( Create, NULL );
     text: |
-      While the system has no inactive barrier object available.
+      While the system cannot allocate a barrier object as specified by
+      ${/score/object/req/allocate:/spec}.
   test-epilogue: null
   test-prologue: null
 rationale: null
@@ -206,7 +210,7 @@ test-cleanup: |
     ctx->id_value = INVALID_ID;
   }
 
-  T_surrender_objects( &ctx->seized_objects, rtems_barrier_delete );
+  SurrenderObjects( &ctx->seized_objects, rtems_barrier_delete );
 test-context:
 - brief: null
   description: null

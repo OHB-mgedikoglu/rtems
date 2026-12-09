@@ -6,6 +6,8 @@ functional-type: action
 links:
 - role: interface-function
   uid: ../if/delete
+- role: function-implementation
+  uid: /score/object/req/free
 post-conditions:
 - name: Status
   states:
@@ -71,6 +73,21 @@ post-conditions:
     text: |
       The directive shall release the object allocator mutex when it ends and at no
       other time.
+  test-epilogue: null
+  test-prologue: null
+- name: Free
+  states:
+  - name: 'Yes'
+    test-code: |
+      T_true( TxObjectsIsFreed( &_Timer_Information, ctx->id ) );
+    text: |
+      The timer object shall be freed as specified by
+      ${/score/object/req/free:/spec}.
+  - name: Nop
+    test-code: |
+      T_false( TxObjectsIsFreed( &_Timer_Information, ctx->id ) );
+    text: |
+      The ${../if/delete:/name} directive shall free no timer object.
   test-epilogue: null
   test-prologue: null
 pre-conditions:
@@ -315,10 +332,12 @@ test-description: null
 test-header: null
 test-includes:
 - rtems.h
+- rtems/rtems/timerdata.h
 - rtems/score/statesimpl.h
 - rtems/score/threadimpl.h
 - string.h
 test-local-includes:
+- tx-objects.h
 - tx-support.h
 test-prepare: |
   delete_ctx = ctx;
@@ -504,6 +523,7 @@ transition-map:
     Name: None
     WaitForServer: 'No'
     YieldAllocMtx: 'No'
+    Free: 'Yes'
   pre-conditions:
     Id:
     - Timer
@@ -519,6 +539,7 @@ transition-map:
     Name: Other
     WaitForServer: 'No'
     YieldAllocMtx: 'No'
+    Free: 'Yes'
   pre-conditions:
     Id:
     - Timer
@@ -535,6 +556,7 @@ transition-map:
     Name: None
     WaitForServer: 'No'
     YieldAllocMtx: 'Yes'
+    Free: 'Yes'
   pre-conditions:
     Id:
     - Timer
@@ -550,6 +572,7 @@ transition-map:
     Name: Other
     WaitForServer: 'No'
     YieldAllocMtx: 'Yes'
+    Free: 'Yes'
   pre-conditions:
     Id:
     - Timer
@@ -566,6 +589,7 @@ transition-map:
     Name: None
     WaitForServer: 'Yes'
     YieldAllocMtx: 'Yes'
+    Free: 'Yes'
   pre-conditions:
     Id:
     - Timer
@@ -581,6 +605,7 @@ transition-map:
     Name: Other
     WaitForServer: 'Yes'
     YieldAllocMtx: 'Yes'
+    Free: 'Yes'
   pre-conditions:
     Id:
     - Timer
@@ -597,6 +622,7 @@ transition-map:
     Name: None
     WaitForServer: 'No'
     YieldAllocMtx: 'No'
+    Free: 'Yes'
   pre-conditions:
     Id:
     - Timer
@@ -612,6 +638,7 @@ transition-map:
     Name: Other
     WaitForServer: 'No'
     YieldAllocMtx: 'No'
+    Free: 'Yes'
   pre-conditions:
     Id:
     - Timer
@@ -628,6 +655,7 @@ transition-map:
     Name: N/A
     WaitForServer: 'No'
     YieldAllocMtx: 'No'
+    Free: Nop
   pre-conditions:
     Id:
     - NoObj
@@ -641,6 +669,7 @@ transition-map:
     Name: N/A
     WaitForServer: 'No'
     YieldAllocMtx: 'No'
+    Free: Nop
   pre-conditions:
     Id:
     - NoObj
