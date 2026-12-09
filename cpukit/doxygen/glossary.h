@@ -86,6 +86,14 @@
  * RTEMSGlossaryStackCheckerPatternArea "stack checker pattern area".
  * </dd>
  *
+ * <dt>@anchor RTEMSGlossaryAllocationBlock allocation block</dt>
+ * <dd>
+ * An allocation block is a set of objects of one @ref RTEMSGlossaryObjectClass
+ * "object class" which the system allocates as one unit. The number of objects
+ * of an allocation block is the value which the application passes to
+ * rtems_resource_unlimited().
+ * </dd>
+ *
  * <dt>@anchor RTEMSGlossaryAMP AMP</dt>
  * <dd>
  * This term is an acronym for Asymmetric Multiprocessing.
@@ -1164,6 +1172,13 @@
  * task is able to execute.
  * </dd>
  *
+ * <dt>@anchor RTEMSGlossaryInactiveObject inactive object</dt>
+ * <dd>
+ * An inactive object is an object of an @ref RTEMSGlossaryObjectClass
+ * "object class" which is not in use. The system takes the object of a create
+ * directive from the inactive objects of the object class.
+ * </dd>
+ *
  * <dt>@anchor RTEMSGlossaryIneligibleScheduler ineligible scheduler</dt>
  * <dd>
  * An ineligible scheduler of a @ref RTEMSGlossaryTask "task" is a @ref
@@ -1547,6 +1562,39 @@
  * In this document, this term is used to refer collectively to tasks, timers,
  * message queues, partitions, regions, semaphores, ports, and rate monotonic
  * periods. All RTEMS objects have IDs and user-assigned names.
+ * </dd>
+ *
+ * <dt>@anchor RTEMSGlossaryObjectAllocationCount object allocation count</dt>
+ * <dd>
+ * The object allocation count is the number of @ref RTEMSGlossaryObject
+ * "objects" of one kind which the application configuration specifies. In an
+ * unlimited objects configuration, the system allocates the objects of this
+ * kind in units of this number. Otherwise, it is the maximum number of objects
+ * of this kind. In an unlimited objects configuration, a valid object
+ * allocation count is greater than zero. Otherwise, it is greater than or
+ * equal to zero. In both cases, it is less than or equal to 65535.
+ * </dd>
+ *
+ * <dt>@anchor RTEMSGlossaryObjectClass object class</dt>
+ * <dd>
+ * An object class is the set of all @ref RTEMSGlossaryObject "objects" of one
+ * kind, such as the tasks or the timers. The application configuration defines
+ * the maximum number of objects of each object class.
+ * </dd>
+ *
+ * <dt>@anchor RTEMSGlossaryObjectIndex object index</dt>
+ * <dd>
+ * The object index is the part of an @ref RTEMSGlossaryID "ID" which selects
+ * an object of its @ref RTEMSGlossaryObjectClass "object class". It ranges
+ * from 1 to 65535, so an object class contains at most 65535 objects.
+ * </dd>
+ *
+ * <dt>@anchor RTEMSGlossaryObjectLookup object lookup</dt>
+ * <dd>
+ * An object lookup is the search of an object of an @ref
+ * RTEMSGlossaryObjectClass "object class" by its @ref RTEMSGlossaryID "ID". A
+ * successful object lookup returns the object with interrupts disabled on the
+ * processor which performs the lookup.
  * </dd>
  *
  * <dt>@anchor RTEMSGlossaryObjectOriented object-oriented</dt>
@@ -2513,6 +2561,15 @@
  * <dd>
  * The Unix epoch is a point in time. It is 1970-01-01T00:00:00Z in [ISO
  * 8601](https://en.wikipedia.org/wiki/ISO_8601) time format.
+ * </dd>
+ *
+ * <dt>@anchor RTEMSGlossaryUnlimitedMode unlimited mode</dt>
+ * <dd>
+ * An @ref RTEMSGlossaryObjectClass "object class" is in unlimited mode, if the
+ * application defines its maximum number of objects through
+ * rtems_resource_unlimited(). In unlimited mode, the system extends the object
+ * class by an @ref RTEMSGlossaryAllocationBlock "allocation block" when it has
+ * no @ref RTEMSGlossaryInactiveObject "inactive object".
  * </dd>
  *
  * <dt>@anchor RTEMSGlossaryUppercaseLetter uppercase letter</dt>
