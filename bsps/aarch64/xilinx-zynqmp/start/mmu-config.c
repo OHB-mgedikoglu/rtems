@@ -65,6 +65,22 @@ aarch64_mmu_config_table[] = {
     .begin = (uintptr_t) bsp_r1_ram_base,
     .end = (uintptr_t) bsp_r1_ram_end,
     .flags = AARCH64_MMU_DATA_RW_CACHED
+  /*
+   * Map the PL device memory area.  Registers of a soft IP core live here,
+   * for example the AXI UART Lite, so the area needs the device memory
+   * attributes and not the normal memory attributes of the block below.
+   *
+   * The area spans a gibibyte, the same as the RPU BSP maps through
+   * ZYNQMP_MEMORY_DEVPL_ORIGIN and ZYNQMP_MEMORY_DEVPL_LENGTH.  A design
+   * places a core anywhere in it, so mapping only the start of it leaves a
+   * core such as the UART Lite of the ZCU104 design at 0xa0000000
+   * unreachable.  The block below overlaps this one and is applied after it,
+   * which is what gives that sub-range its normal memory attributes.
+   */
+  }, {
+    .begin = 0x80000000U,
+    .end = 0xc0000000U,
+    .flags = AARCH64_MMU_DEVICE
   }, {
     .begin = 0xb0000000U,
     .end = 0xb0200000U,

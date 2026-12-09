@@ -38,6 +38,12 @@
 #include <bsp/bspsmp-arm-psci.h>
 #include <bsp.h>
 
+#if defined(BSP_CPU_ON_USES_SMC) && \
+  defined(BSP_START_ENABLE_EL3_START_SUPPORT) && \
+  !defined(BSP_START_ENABLE_EL3_PSCI)
+#error "After a start in EL3, no service handles the SMC of CPU_ON"
+#endif
+
 #if defined( AARCH64_MULTILIB_ARCH_V8 ) || \
   defined( AARCH64_MULTILIB_ARCH_V8_ILP32 )
 #define REGISTER_PREFIX "x"

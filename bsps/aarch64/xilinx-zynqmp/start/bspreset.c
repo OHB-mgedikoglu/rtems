@@ -3,14 +3,13 @@
 /**
  * @file
  *
- * @ingroup RTEMSBSPsAArch64Shared
+ * @ingroup RTEMSBSPsAArch64XilinxZynqMP
  *
- * @brief AArch64 MMU dummy implementation.
+ * @brief This source file contains the implementation of bsp_reset().
  */
 
 /*
- * Copyright (C) 2021 On-Line Applications Research Corporation (OAR)
- * Written by Kinsey Moore <kinsey.moore@oarcorp.com>
+ * Copyright (C) 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -34,20 +33,49 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include <libcpu/mmu-vmsav8-64.h>
+#include <bsp.h>
+#include <bsp/bootcard.h>
+#include <bsp/start.h>
 
-/*
- * This must have a non-header implementation because it is used by libdebugger.
- */
-rtems_status_code aarch64_mmu_map(
-  uintptr_t addr,
-  uint64_t size,
-  uint64_t flags
-)
+void bsp_reset( rtems_fatal_source source, rtems_fatal_code code )
 {
-  (void) addr;
-  (void) size;
-  (void) flags;
+  /* CRL_APB_CRL_WPROT */
+  volatile uint32_t *crl_wprot = (volatile uint32_t *) 0xff5e001c;
 
-  return RTEMS_SUCCESSFUL;
+  (void) source;
+  (void) code;
+
+#ifdef BSP_START_ENABLE_EL3_PSCI
+  {
+    uint64_t current_el;
+
+    /* A fatal error of the PSCI service calls this function in EL3 */
+    __asm__ volatile ( "mrs %0, CurrentEL" : "=r" ( current_el ) );
+
+    if ( current_el == ( UINT64_C( 3 ) << 2 ) ) {
+      bsp_start_el3_psci_system_reset();
+    }
+  }
+#endif
+
+  while ( true ) {
+    /*
+     * The clock control driver sets the write protection after each write of
+     * CRL_APB.  A set protection blocks the write of RESET_CTRL by the
+     * firmware.  The reset clears it without the lock of that driver.
+     */
+    *crl_wprot = 0;
+
+    /*
+     * PSCI_FN_SYSTEM_RESET.  SMCCC 1.0 allows the callee to change x0 to
+     * x17.
+     */
+    __asm__ volatile (
+      "mov x0, #9\n"
+      "movk x0, #0x8400, lsl #16\n"
+      "smc #0\n"
+      : : : "x0", "x1", "x2", "x3", "x4", "x5", "x6", "x7", "x8", "x9",
+      "x10", "x11", "x12", "x13", "x14", "x15", "x16", "x17", "memory"
+    );
+  }
 }

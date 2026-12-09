@@ -69,14 +69,7 @@ static inline void arm_interrupt_restore_interrupts(uint32_t status)
 
 static inline void arm_interrupt_facility_set_exception_handler(void)
 {
-  AArch64_set_exception_handler(
-    AARCH64_EXCEPTION_SPx_IRQ,
-    _AArch64_Exception_interrupt_no_nest
-  );
-  AArch64_set_exception_handler(
-    AARCH64_EXCEPTION_SP0_IRQ,
-    _AArch64_Exception_interrupt_nest
-  );
+  /* The CPU port initializes the IRQ handlers statically. */
 }
 
 /** @} */

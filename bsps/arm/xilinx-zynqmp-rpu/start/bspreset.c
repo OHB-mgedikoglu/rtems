@@ -39,6 +39,9 @@
 
 void bsp_reset( rtems_fatal_source source, rtems_fatal_code code )
 {
+  /* CRL_APB_CRL_WPROT */
+  volatile uint32_t *crl_wprot = (volatile uint32_t *) 0xff5e001c;
+
   /* CRL_APB_RESET_CTRL */
   volatile uint32_t *reset_ctrl = (volatile uint32_t *) 0xff5e0218;
 
@@ -55,6 +58,12 @@ void bsp_reset( rtems_fatal_source source, rtems_fatal_code code )
   __asm__ volatile ("");
 
   while (true) {
+    /*
+     * The clock control driver sets the write protection after each write of
+     * CRL_APB.  The reset clears it without the lock of that driver.
+     */
+    *crl_wprot = 0;
+
     /*
      * Request a soft system reset.  This is a system-level reset which is the
      * equivalent to asserting the external PS_SRST_B reset signal pin.

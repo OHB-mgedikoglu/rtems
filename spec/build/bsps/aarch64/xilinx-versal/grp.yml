@@ -15,6 +15,12 @@ links:
 - role: build-dependency
   uid: ../start
 - role: build-dependency
+  uid: ../objstarthooks
+- role: build-dependency
+  uid: ../objstarthookel3
+- role: build-dependency
+  uid: ../objstarthookel2
+- role: build-dependency
   uid: ../optmmupages
 - role: build-dependency
   uid: ../optgtusevirt
@@ -24,6 +30,10 @@ links:
   uid: abi
 - role: build-dependency
   uid: obj
+- role: build-dependency
+  uid: objresetloop
+- role: build-dependency
+  uid: objresetpsci
 - role: build-dependency
   uid: optloadoff
 - role: build-dependency
@@ -57,7 +67,7 @@ links:
 - role: build-dependency
   uid: ../../objdevspixil
 - role: build-dependency
-  uid: ../../objmem
+  uid: ../objmem
 - role: build-dependency
   uid: ../../objxqspiflash
 - role: build-dependency

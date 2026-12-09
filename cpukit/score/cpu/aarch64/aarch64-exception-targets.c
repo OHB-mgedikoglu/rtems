@@ -43,7 +43,7 @@ void aarch64_exception_dump_spx(void);
 AArch64_Exception_Handler aarch64_exception_sp0_synchronous =
   (AArch64_Exception_Handler) &_AArch64_Exception_default;
 AArch64_Exception_Handler aarch64_exception_sp0_irq =
-  &aarch64_exception_dump_sp0;
+  &_AArch64_Exception_interrupt_nest;
 AArch64_Exception_Handler aarch64_exception_sp0_fiq =
   &aarch64_exception_dump_sp0;
 AArch64_Exception_Handler aarch64_exception_sp0_serror =
@@ -51,7 +51,7 @@ AArch64_Exception_Handler aarch64_exception_sp0_serror =
 AArch64_Exception_Handler aarch64_exception_spx_synchronous =
   (AArch64_Exception_Handler) &_AArch64_Exception_default;
 AArch64_Exception_Handler aarch64_exception_spx_irq =
-  &aarch64_exception_dump_spx;
+  &_AArch64_Exception_interrupt_no_nest;
 AArch64_Exception_Handler aarch64_exception_spx_fiq =
   &aarch64_exception_dump_spx;
 AArch64_Exception_Handler aarch64_exception_spx_serror =
