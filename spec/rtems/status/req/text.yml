@@ -22,8 +22,8 @@ post-conditions:
       The return value of ${../if/text:/name} shall reference a string which is equal
       to "RTEMS_CALLED_FROM_ISR".
   - name: IllegalOnRemoteObject
-    test-code: |2+
-
+    test-code: |
+      T_eq_str( ctx->result, "RTEMS_ILLEGAL_ON_REMOTE_OBJECT" );
     text: |
       The return value of ${../if/text:/name} shall reference a string which is equal
       to "RTEMS_ILLEGAL_ON_REMOTE_OBJECT".
@@ -213,8 +213,8 @@ pre-conditions:
       While the ${../if/text:/params[0]/name} parameter value is equal to
       ${../if/called-from-isr:/name}.
   - name: IllegalOnRemoteObject
-    test-code: |2+
-
+    test-code: |
+      ctx->code = RTEMS_ILLEGAL_ON_REMOTE_OBJECT;
     text: |
       While the ${../if/text:/params[0]/name} parameter value is equal to
       ${../if/illegal-on-remote-object:/name}.
