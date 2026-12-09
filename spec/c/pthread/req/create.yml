@@ -394,7 +394,7 @@ pre-conditions:
       ${/c/sched/if/sporadic:/name}.
   - name: Invalid
     representatives:
-    - name: MinusOne
+    - name: Below
       test-code: |
         ctx->policy = -1;
     - name: Max
@@ -405,6 +405,26 @@ pre-conditions:
       While the ${/c/sched/glossary/policy:/term} of the attributes object is not
       ${/c/sched/if/fifo:/name}, ${/c/sched/if/rr:/name}, ${/c/sched/if/other:/name},
       or ${/c/sched/if/sporadic:/name}.
+  test-epilogue: null
+  test-prologue: null
+- name: HomeScheduler
+  states:
+  - name: First
+    test-code: |
+      SetHomeScheduler( ctx->scheduler_a_id );
+    text: |
+      While the ${/glossary/scheduler-home:/term} of the calling thread is the first
+      scheduler of the scheduler table.
+  - name: Other
+    test-code: |
+      if ( ctx->scheduler_b_id == INVALID_ID ) {
+        ${.:skip}
+      } else {
+        SetHomeScheduler( ctx->scheduler_b_id );
+      }
+    text: |
+      While the ${/glossary/scheduler-home:/term} of the calling thread is not the
+      first scheduler of the scheduler table.
   test-epilogue: null
   test-prologue: null
 - name: Priority
@@ -427,10 +447,10 @@ pre-conditions:
     - name: Min
       test-code: |
         ctx->attr_priority = INT_MIN;
-    - name: BelowMin
+    - name: Below
       test-code: |
         ctx->attr_priority = GetPOSIXPriorityMinimum() - 1;
-    - name: AboveMax
+    - name: Above
       test-code: |
         ctx->attr_priority = GetPOSIXPriorityMaximum() + 1;
     - name: Max
@@ -583,6 +603,12 @@ rationale: |
   the function and in the translation of the scheduling parameters is not built.
   The state Invalid takes the values below and above the values of the policies.
 
+  Dimension HomeScheduler covers the ${/glossary/scheduler-home:/term} of the
+  calling thread, 2 states. The function converts and checks the priority of the
+  attributes object for this scheduler, and the thread initialization uses it, so
+  it is a pre-condition of both. The state Other needs a second scheduler which
+  owns a processor. A test suite without such a scheduler skips the state.
+
   Dimension Priority covers the sched_priority member of the
   ${/c/sched/glossary/parameter:/term} of the attributes object, 2 states. The
   state Valid takes the lowest and the highest valid priority, the state Invalid
@@ -682,12 +708,25 @@ test-cleanup: |
     T_eq_int( pthread_attr_destroy( &ctx->attr_obj ), 0 );
     ctx->attr_initialized = false;
   }
+
+  SetHomeScheduler( ctx->scheduler_a_id );
 test-context:
 - brief: |
     This member contains the identifier of the runner task.
   description: null
   member: |
     rtems_id runner_id
+- brief: |
+    This member contains the scheduler A identifier.
+  description: null
+  member: |
+    rtems_id scheduler_a_id
+- brief: |
+    This member contains the scheduler B identifier, if a second scheduler owns a
+    processor, otherwise the invalid object identifier.
+  description: null
+  member: |
+    rtems_id scheduler_b_id
 - brief: |
     This member contains the identifier of the thread create extension set.
   description: null
@@ -918,6 +957,7 @@ test-includes:
 - rtems/score/threadimpl.h
 - rtems/score/tls.h
 test-local-includes:
+- ts-config.h
 - tx-support.h
 test-prepare: |
   ctx->attr_destroy = false;
@@ -950,6 +990,15 @@ test-setup:
 
     ctx->runner_id = rtems_task_self();
     (void) SetSelfPriority( PRIO_NORMAL );
+    ctx->scheduler_a_id = GetSelfScheduler();
+    ctx->scheduler_b_id = INVALID_ID;
+
+    #if defined( RTEMS_SMP )
+    if ( rtems_scheduler_get_processor_maximum() > 1 ) {
+      sc = rtems_scheduler_ident( TEST_SCHEDULER_B_NAME, &ctx->scheduler_b_id );
+      T_rsc_success( sc );
+    }
+    #endif
     (void) SetMode( RTEMS_TIMESLICE, RTEMS_TIMESLICE_MASK );
 
     sc = rtems_extension_create(
@@ -1094,9 +1143,30 @@ test-support: |
       case AFFINITY_ASKEW:
         ctx->attr_obj.affinitysetsize = 1;
         break;
-      case AFFINITY_UNSUPPORTED:
-        CPU_CLR( 0, &ctx->cpuset_obj[ 0 ] );
+      case AFFINITY_UNSUPPORTED: {
+        rtems_status_code sc;
+        cpu_set_t         home;
+        int               cpu;
+
+        /*
+         * The home scheduler supports no set without one of its processors,
+         * except the set of all online processors.
+         */
+        sc = rtems_scheduler_get_processor_set(
+          GetSelfScheduler(),
+          sizeof( home ),
+          &home
+        );
+        T_rsc_success( sc );
+
+        for ( cpu = 0; cpu < CPU_SETSIZE; ++cpu ) {
+          if ( CPU_ISSET( cpu, &home ) ) {
+            CPU_CLR( cpu, &ctx->cpuset_obj[ 0 ] );
+          }
+        }
+
         break;
+      }
       case AFFINITY_ONLY:
         CPU_ZERO( &ctx->cpuset_obj[ 0 ] );
         ctx->attr_obj.affinitysetsize = sizeof( ctx->cpuset_obj );
@@ -1195,6 +1265,13 @@ test-support: |
       --ctx->occupied;
       SendEvents( ctx->occupants[ ctx->occupied ], EVENT_RELEASE );
       T_eq_int( pthread_join( ctx->occupants[ ctx->occupied ], NULL ), 0 );
+    }
+  }
+
+  static void SetHomeScheduler( rtems_id scheduler_id )
+  {
+    if ( GetSelfScheduler() != scheduler_id ) {
+      SetSelfScheduler( scheduler_id, GetSelfPriority() );
     }
   }
 
@@ -1529,6 +1606,7 @@ transition-map:
         pre-conditions:
           Attr: Init
           Inherit: Explicit
+    HomeScheduler: all
     Priority:
       applicable:
         pre-conditions:
