@@ -1,0 +1,17 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+arch: aarch64
+bsp: ls1046a
+build-type: bsp
+cflags: []
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+cppflags: []
+enabled-by: true
+family: ls1046a
+includes: []
+install: []
+links:
+- role: build-dependency
+  uid: grp
+source: []
+type: build

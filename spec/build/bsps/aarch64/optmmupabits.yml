@@ -13,8 +13,10 @@ actions:
 - format-and-define: null
 build-type: option
 copyrights:
-- Copyright (C) 2024 embedded brains GmbH & Co. KG
+- Copyright (C) 2024, 2026 embedded brains GmbH & Co. KG
 default:
+- enabled-by: bsps/aarch64/ls1046a
+  value: 44
 - enabled-by: bsps/aarch64/xilinx-zynqmp
   value: 40
 - enabled-by: true

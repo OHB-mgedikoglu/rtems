@@ -9,6 +9,8 @@ copyrights:
 default:
 - enabled-by: aarch64/versal_qemu
   value: true
+- enabled-by: BSP_LS1046A_NO_SECURE_MONITOR
+  value: true
 - enabled-by: true
   value: false
 description: |

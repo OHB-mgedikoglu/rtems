@@ -1,0 +1,19 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+actions:
+- get-integer: null
+- assert-ge: 1
+- define: null
+build-type: option
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+default:
+- enabled-by: true
+  value: 4
+description: |
+  Defines the maximum count of processors which the start code supports.  The
+  start code provides an EL3 stack for each of these processors.
+enabled-by: BSP_START_ENABLE_EL3_PSCI
+format: '{}'
+links: []
+name: BSP_START_MAXIMUM_PROCESSORS
+type: build
