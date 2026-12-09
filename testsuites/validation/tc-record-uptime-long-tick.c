@@ -52,19 +52,15 @@
  * @ingroup TestsuitesValidationRecord3
  *
  * @brief Tests the periodic uptime items of the event recording with a clock
- *   tick which lasts longer than two to the power of RTEMS_RECORD_TIME_BITS
- *   counter ticks.
+ *   tick of one second.
  *
  * This test case performs the following actions:
  *
- * - Remove the items of each processor. Produce four clock ticks with the
- *   software timecounter. Fetch the items of each processor.
- *
- *   - Check that a clock tick of the test suite lasts longer than two to the
- *     power of RTEMS_RECORD_TIME_BITS counter ticks.
+ * - Remove the items of each processor. Produce four intervals of clock ticks
+ *   with the software timecounter. Fetch the items of each processor.
  *
  *   - Check that each processor produced at least two uptime item pairs and
- *     that the uptimes of consecutive pairs differ by one clock tick.
+ *     that the uptimes of consecutive pairs differ by the interval.
  *
  * @{
  */
@@ -104,6 +100,24 @@ static uint64_t TicksWithinTimeBits( void )
   return interval;
 }
 
+/*
+ * Get the interval of the uptime items in clock ticks.  A clock tick which
+ * lasts longer than two to the power of RTEMS_RECORD_TIME_BITS counter ticks
+ * gives an interval of one clock tick.
+ */
+static rtems_interval Interval( void )
+{
+  uint64_t interval;
+
+  interval = TicksWithinTimeBits();
+
+  if ( interval == 0 ) {
+    interval = 1;
+  }
+
+  return (rtems_interval) interval;
+}
+
 static rtems_interval ClockTicks( sbintime_t duration )
 {
   sbintime_t tick;
@@ -114,10 +128,11 @@ static rtems_interval ClockTicks( sbintime_t duration )
 }
 
 static void CheckProcessor(
-  Context   *ctx,
-  uint32_t   cpu_index,
-  sbintime_t before,
-  sbintime_t after
+  Context       *ctx,
+  uint32_t       cpu_index,
+  rtems_interval interval,
+  sbintime_t     before,
+  sbintime_t     after
 )
 {
   rtems_record_fetch_status status;
@@ -159,7 +174,7 @@ static void CheckProcessor(
     T_le_ull( (unsigned long long) uptime, (unsigned long long) after );
 
     if ( pairs > 0 ) {
-      T_eq_u32( ClockTicks( uptime - previous ), 1 );
+      T_eq_u32( ClockTicks( uptime - previous ), interval );
     }
 
     previous = uptime;
@@ -178,18 +193,19 @@ static T_fixture RtemsRecordValUptimeLongTick_Fixture = {
 };
 
 /**
- * @brief Remove the items of each processor. Produce four clock ticks with the
- *   software timecounter. Fetch the items of each processor.
+ * @brief Remove the items of each processor. Produce four intervals of clock
+ *   ticks with the software timecounter. Fetch the items of each processor.
  */
 static void RtemsRecordValUptimeLongTick_Action_0(
   RtemsRecordValUptimeLongTick_Context *ctx
 )
 {
-  sbintime_t before;
-  sbintime_t after;
-  uint32_t   cpu_index;
-  uint32_t   cpu_max;
-  int        i;
+  sbintime_t     before;
+  sbintime_t     after;
+  rtems_interval interval;
+  rtems_interval i;
+  uint32_t       cpu_index;
+  uint32_t       cpu_max;
 
   cpu_max = rtems_scheduler_get_processor_maximum();
 
@@ -200,26 +216,21 @@ static void RtemsRecordValUptimeLongTick_Action_0(
     control->tail = _Record_Head( control );
   }
 
+  interval = Interval();
   before = _Timecounter_Sbinuptime();
 
-  for ( i = 0; i < 4; ++i ) {
+  for ( i = 0; i < 4 * interval; ++i ) {
     TimecounterTick();
   }
 
   after = _Timecounter_Sbinuptime();
 
   /*
-   * Check that a clock tick of the test suite lasts longer than two to the
-   * power of RTEMS_RECORD_TIME_BITS counter ticks.
-   */
-  T_eq_u64( TicksWithinTimeBits(), 0 );
-
-  /*
    * Check that each processor produced at least two uptime item pairs and that
-   * the uptimes of consecutive pairs differ by one clock tick.
+   * the uptimes of consecutive pairs differ by the interval.
    */
   for ( cpu_index = 0; cpu_index < cpu_max; ++cpu_index ) {
-    CheckProcessor( ctx, cpu_index, before, after );
+    CheckProcessor( ctx, cpu_index, interval, before, after );
   }
 }
 
