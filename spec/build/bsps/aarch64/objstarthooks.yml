@@ -1,0 +1,17 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+build-type: objects
+cflags: []
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+cppflags: []
+cxxflags: []
+enabled-by: true
+extra-files: []
+includes: []
+install: []
+links: []
+source:
+- bsps/aarch64/shared/start/start-el3-initialize.c
+- bsps/aarch64/shared/start/start-el3-psci.c
+- bsps/aarch64/shared/start/start-vectors-el3-el2.S
+type: build

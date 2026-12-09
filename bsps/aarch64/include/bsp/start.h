@@ -65,20 +65,72 @@ extern "C" {
 void _start(void);
 
 /**
-* @brief Start entry hook 0.
-*
-* This hook will be called from the start entry code after all modes and
-* stack pointers are initialized but before the copying of the exception
-* vectors.
-*/
+ * @brief Start hook of each processor in EL3.
+ *
+ * The start code calls this hook on each processor which starts in EL3.  The
+ * MMU and the caches of EL3 are off.  TPIDR_EL1 references the per-CPU control
+ * of the processor.  If BSP_START_ENABLE_EL3_PSCI is defined, then the hook
+ * runs on the EL3 stack of the processor, otherwise on the interrupt stack of
+ * the processor.
+ */
+void bsp_start_hook_el3(void);
+
+/**
+ * @brief Start hook of the boot processor in EL3.
+ *
+ * The start code calls this hook on the boot processor after
+ * bsp_start_hook_el3(), if the system starts in EL3.  The hook runs on the
+ * stack of bsp_start_hook_el3().
+ */
 void bsp_start_hook_0(void);
 
 /**
-* @brief Start entry hook 1.
-*
-* This hook will be called from the start entry code after copying of the
-* exception vectors but before the call to boot_card().
-*/
+ * @brief Start hook of each processor in EL2.
+ *
+ * The start code calls this hook on each processor which starts in EL3 or
+ * EL2, before it returns to EL1.  The MMU and the caches of EL2 are off.
+ * TPIDR_EL1 references the per-CPU control of the processor.  The hook runs on
+ * the interrupt stack of the processor.
+ */
+void bsp_start_hook_el2(void);
+
+/**
+ * @brief Initializes the controls of EL3 with the values of the default
+ *   bsp_start_hook_el3().
+ *
+ * The function writes SCTLR_EL3, SCR_EL3, CPTR_EL3, MDCR_EL3, CNTPS_CTL_EL1,
+ * and VBAR_EL3.  If ID_AA64PFR0_EL1 reports the system register interface of
+ * the GIC CPU interface, then the function writes ICC_SRE_EL3.  If
+ * BSP_START_ENABLE_EL3_PSCI is defined, then the EL3 vector table serves the
+ * PSCI calls CPU_ON and SYSTEM_RESET.
+ */
+void aarch64_start_el3_initialize(void);
+
+/**
+ * @brief Releases the processor with the MPIDR_EL1 value so that it enters
+ *   _start in EL3.
+ *
+ * The BSP provides this function, if BSP_START_ENABLE_EL3_PSCI is defined.
+ *
+ * @param mpidr is the MPIDR_EL1 value of the processor.
+ *
+ * @return Returns the PSCI status of the call.
+ */
+int32_t bsp_start_el3_psci_cpu_on(uint64_t mpidr);
+
+/**
+ * @brief Resets the system.
+ *
+ * The BSP provides this function, if BSP_START_ENABLE_EL3_PSCI is defined.
+ */
+RTEMS_NO_RETURN void bsp_start_el3_psci_system_reset(void);
+
+/**
+ * @brief Start hook of each processor in EL1.
+ *
+ * The start code calls this hook on each processor in EL1 before the call to
+ * boot_card().
+ */
 void bsp_start_hook_1(void);
 
 BSP_START_TEXT_SECTION static inline void

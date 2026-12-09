@@ -258,7 +258,7 @@ static inline void AArch64_interrupt_flash( uint64_t isr_cookie )
 
 #define _CPU_ISR_Disable( _isr_cookie ) \
   do { \
-    _isr_cookie = AArch64_interrupt_disable(); \
+    _isr_cookie = (uint32_t) AArch64_interrupt_disable(); \
   } while (0)
 
 #define _CPU_ISR_Enable( _isr_cookie )  \
@@ -407,6 +407,19 @@ typedef enum {
   AARCH64_EXCEPTION_LEL32_FIQ = 14,
   AARCH64_EXCEPTION_LEL32_SERROR = 15,
   MAX_EXCEPTIONS = 16,
+
+  /**
+   * @brief An exception of the vector table of EL2 has this value plus the
+   *   value of its entry.
+   */
+  AARCH64_EXCEPTION_EL2_BASE = 16,
+
+  /**
+   * @brief An exception of the vector table of EL3 has this value plus the
+   *   value of its entry.
+   */
+  AARCH64_EXCEPTION_EL3_BASE = 32,
+
   AARCH64_EXCEPTION_MAKE_ENUM_64_BIT = INT_MAX
 } AArch64_symbolic_exception_name;
 

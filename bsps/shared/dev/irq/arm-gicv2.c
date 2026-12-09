@@ -99,6 +99,9 @@ void bsp_interrupt_dispatch(void)
     arm_interrupt_restore_interrupts(status);
 
     cpuif->icceoir = icciar;
+
+    /* Make sure the write to GICC_EOIR completed before we read GICC_IAR */
+    (void)cpuif->icceoir;
   }
 }
 

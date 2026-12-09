@@ -29,6 +29,7 @@ source:
 - bsps/aarch64/xilinx-zynqmp/ecc/ddr.c
 - bsps/aarch64/xilinx-zynqmp/ecc/ocm.c
 - bsps/aarch64/xilinx-zynqmp/fdt/bsp_fdt.c
+- bsps/aarch64/xilinx-zynqmp/start/bspreset.c
 - bsps/aarch64/xilinx-zynqmp/start/bspstart.c
 - bsps/aarch64/xilinx-zynqmp/start/bspstarthooks.c
 - bsps/aarch64/xilinx-zynqmp/start/bspstartmmu.c
@@ -40,7 +41,6 @@ source:
 - bsps/shared/dev/serial/console-termios-init.c
 - bsps/shared/dev/serial/console-termios.c
 - bsps/shared/irq/irq-default-handler.c
-- bsps/shared/start/bspreset-arm-psci.S
 - bsps/shared/start/gettargethash-default.c
 - bsps/shared/start/sbrk.c
 type: build

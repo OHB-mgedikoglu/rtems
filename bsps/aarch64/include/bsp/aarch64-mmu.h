@@ -113,10 +113,6 @@ typedef struct {
     .end = (uintptr_t) bsp_section_nocachenoload_end, \
     .flags = AARCH64_MMU_DEVICE \
   }, { \
-    .begin = (uintptr_t) bsp_translation_table_base, \
-    .end = (uintptr_t) bsp_translation_table_end, \
-    .flags = AARCH64_MMU_DATA_RW_CACHED \
-  }, { \
     .begin = (uintptr_t) bsp_start_vector_table_begin, \
     .end = (uintptr_t) bsp_start_vector_table_end, \
     .flags = AARCH64_MMU_CODE_CACHED \
@@ -149,11 +145,35 @@ typedef struct {
   uint64_t *ttb;
 
   /**
-   * @brief This member contains the count of used page tables.
+   * @brief This member contains the begin address of the page table which the
+   *   next allocation takes.
    *
-   * A maximum of ::AARCH64_MMU_TRANSLATION_TABLE_PAGES can be used.
+   * The page tables are allocated from the top of the work area downwards.
+   * Each page table has a size of ::MMU_PAGE_SIZE.  A page table stays in use
+   * once a translation table references it.
    */
-  size_t used_page_tables;
+  uintptr_t page_table_next;
+
+  /**
+   * @brief This member contains the lowest begin address of a page table.
+   *
+   * After the setup, the work area ends at this address.  The area between
+   * this address and ::aarch64_mmu_control::page_table_next holds the
+   * spare page tables for the mappings at run time.
+   */
+  uintptr_t page_table_limit;
+
+  /**
+   * @brief This member is true, if and only if the MMU uses the translation
+   *   tables during the change.
+   */
+  bool live;
+
+  /**
+   * @brief This member is true, if and only if the change of the translation
+   *   tables needs a TLB invalidation.
+   */
+  bool invalidate;
 } aarch64_mmu_control;
 
 /**
@@ -164,6 +184,10 @@ extern aarch64_mmu_control aarch64_mmu_instance;
 /**
  * @brief Sets the MMU translation table entries associated with the memory
  *   region.
+ *
+ * The function maps Normal memory by pages and Device memory by the largest
+ * blocks which fit.  While the MMU uses the translation tables, the changes
+ * follow the rules of aarch64_mmu_map().
  *
  * @param[in, out] control is a reference to the MMU control state.
  *
@@ -178,8 +202,12 @@ extern aarch64_mmu_control aarch64_mmu_instance;
  * @retval ::RTEMS_INVALID_SIZE The end address of the memory region cannot be
  *   mapped by the MMU.
  *
- * @retval ::RTEMS_TOO_MANY There was no page table entry available to perform
- *   the mapping.
+ * @retval ::RTEMS_INCORRECT_STATE The MMU uses the translation tables and the
+ *   mapping needs a split of a mapped block into pages.  The function changed
+ *   no translation table entry.
+ *
+ * @retval ::RTEMS_TOO_MANY The mapping needs more page tables than are
+ *   available.  The function changed no translation table entry.
  */
 rtems_status_code aarch64_mmu_set_translation_table_entries(
   aarch64_mmu_control *control,
@@ -192,6 +220,18 @@ rtems_status_code aarch64_mmu_set_translation_table_entries(
  * The memory regions of the configuration table are mapped by the MMU.  If a
  * mapping is infeasible, then the BSP fatal error
  * ::AARCH64_FATAL_MMU_CANNOT_MAP_BLOCK will be issued.
+ *
+ * The function allocates the page tables from the top of the work section
+ * downwards.  It keeps ::AARCH64_MMU_TRANSLATION_TABLE_PAGES spare page tables
+ * below them for the mappings at run time.  The work area ends at the lowest
+ * page table, see ::aarch64_mmu_control::page_table_limit.  The configuration
+ * table shall contain each memory region which the system uses as Normal
+ * memory, since a mapping at run time can use the spare page tables only.
+ * This includes the memory regions which a BSP takes from a device tree.
+ *
+ * The boot processor calls this function with the MMU and the data cache off.
+ * The function invalidates the data cache lines of the areas which the start
+ * code writes, including the page tables.
  *
  * @param[in, out] control is a reference to the MMU control state.
  *
@@ -211,10 +251,21 @@ aarch64_mmu_enable( const aarch64_mmu_control *control )
 {
   uint64_t sctlr;
 
-  /* CPUECTLR_EL1.SMPEN is already set on ZynqMP and is not writable */
+  /*
+   * On a processor with CPUECTLR_EL1.SMPEN, the code which runs in EL3 sets
+   * the bit, for example the firmware or bsp_start_hook_el3().
+   */
 
-  /* Flush and invalidate cache */
-  rtems_cache_flush_entire_data();
+  /*
+   * The TLB of EL1 and EL0 may hold entries which belong to no translation
+   * table of the BSP, for example of an image which ran before the reset.
+   */
+  __asm__ volatile (
+    "tlbi vmalle1\n"
+    "dsb nsh\n"
+    "isb"
+    : : : "memory"
+  );
 
   _AArch64_Write_ttbr0_el1( (uintptr_t) control->ttb );
   _AARCH64_Instruction_synchronization_barrier();
@@ -247,12 +298,14 @@ aarch64_mmu_disable( void )
 
 BSP_START_TEXT_SECTION static inline void aarch64_mmu_setup( void )
 {
-  /* Set TCR */
-  /* 256TB/48 bits mappable (64-0x10) */
+  /*
+   * TTBR0_EL1 translates 48 bits of virtual address with the 64 KiB granule.
+   * The walk starts at level 1.
+   */
   _AArch64_Write_tcr_el1(
     AARCH64_TCR_EL1_T0SZ( 0x10 ) | AARCH64_TCR_EL1_IRGN0( 0x1 ) |
     AARCH64_TCR_EL1_ORGN0( 0x1 ) | AARCH64_TCR_EL1_SH0( 0x3 ) |
-    AARCH64_TCR_EL1_TG0( 0x0 ) | AARCH64_TCR_EL1_IPS( 0x5ULL ) |
+    AARCH64_TCR_EL1_TG0( 0x1 ) | AARCH64_TCR_EL1_IPS( 0x5ULL ) |
     AARCH64_TCR_EL1_EPD1
   );
 

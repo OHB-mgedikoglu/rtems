@@ -134,6 +134,15 @@ TARGETS: dict[str, Target] = {
             # runner has 4 GiB.
             "BSP_A53_RAM_LENGTH": "0x10000000",
         }, ci=True),
+    "aarch64/a72_lp64_qemu":
+    Target(
+        options={
+            # The BSP takes 128 MiB of the memory area.  dl09 allocates
+            # four blocks of 32 MiB next to the objects it loads, so the
+            # fourth allocation finds no space.  The machine of the
+            # runner has 4 GiB.
+            "BSP_A72_RAM_LENGTH": "0x10000000",
+        }),
     "arm/lm3s6965_qemu":
     Target(),
     "arm/lm4f120_qemu":
