@@ -100,9 +100,12 @@ void bsp_start_hook_0( void )
   _AArch32_PMSA_Initialize_default();
 #endif
 
-  /* Enable instruction and data cache usage */
+  /*
+   * The start code clears SCTLR[M] after the call of
+   * bsp_start_hook_hyp_mode().
+   */
   sctlr = _AArch32_Read_sctlr();
-  sctlr |=  AARCH32_SCTLR_I | AARCH32_SCTLR_C;
+  sctlr |= AARCH32_SCTLR_M | AARCH32_SCTLR_I | AARCH32_SCTLR_C;
   _AArch32_Write_sctlr( sctlr );
 
 #ifdef RTEMS_SMP
