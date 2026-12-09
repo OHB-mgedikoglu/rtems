@@ -121,6 +121,12 @@ typedef struct {
   bool given_stack_in_use;
 
   /**
+   * @brief This member contains the count of task stack deallocations before
+   *   the test action.
+   */
+  size_t deallocate_count;
+
+  /**
    * @brief This member contains the identifier of the created thread.
    */
   pthread_t thread;
@@ -283,6 +289,8 @@ static size_t GetFreeStacks( ThreadCreateContext *base )
   ctx = RTEMS_CONTAINER_OF( base, Context, base );
 
   if ( ctx->stack_kind == STACK_GIVEN ) {
+    /* The stack free handler shall not deallocate the given stack */
+    T_eq_sz( test_task_stack_deallocate_count(), ctx->deallocate_count );
     return ctx->given_stack_in_use ? 0 : 1;
   }
 
@@ -294,6 +302,7 @@ static void Initialize( bool inherit, StackKind stack_kind )
   memset( &tc_ctx, 0, sizeof( tc_ctx ) );
   tc_ctx.inherit = inherit;
   tc_ctx.stack_kind = stack_kind;
+  tc_ctx.deallocate_count = test_task_stack_deallocate_count();
   tc_ctx.base.create = Create;
   tc_ctx.base.destroy = DestroyThread;
   tc_ctx.base.get_free_stacks = GetFreeStacks;
