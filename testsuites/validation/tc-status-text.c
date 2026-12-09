@@ -240,7 +240,7 @@ static void RtemsStatusReqText_Pre_Code_Prepare(
        * While the `status_code` parameter value is equal to
        * RTEMS_ILLEGAL_ON_REMOTE_OBJECT.
        */
-
+      ctx->code = RTEMS_ILLEGAL_ON_REMOTE_OBJECT;
       break;
     }
 
@@ -521,7 +521,7 @@ static void RtemsStatusReqText_Post_Result_Check(
        * The return value of rtems_status_text() shall reference a string which
        * is equal to "RTEMS_ILLEGAL_ON_REMOTE_OBJECT".
        */
-
+      T_eq_str( ctx->result, "RTEMS_ILLEGAL_ON_REMOTE_OBJECT" );
       break;
     }
 
